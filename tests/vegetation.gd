@@ -1,0 +1,79 @@
+extends "res://tools/alpine.gd"
+# Verify the saved transforms in the graphics backend against the terrain triangles.
+var failures=0
+var forest_count=0
+var counts=[0,0,0,0,0,0,0,0,0,0]
+func verify(condition,description):
+    if not condition:
+        if failures<8:printerr(description)
+        failures+=1
+func ground_check(pos,points):
+    var sunk=0
+    for p in points:
+        var v=pos*p
+        if v.y<=height(v.x,v.z):sunk+=1
+    verify(sunk>0,"No ground contact at "+str(pos.origin))
+    forest_count+=1
+func _initialize():
+    var farm=load("res://farm.tscn").instantiate()
+    var valley=farm.get_node("Valley")
+    terrain=valley.get_node("Pastures and bridle paths").mesh.surface_get_arrays(0)[0]
+    var bark_count=0
+    for obj in valley.get_children()+[farm.get_node("Courtyard/September apple")]:
+        if not (obj.name.begins_with("Tree ") or obj.name=="September apple"):continue
+        var arrays=obj.mesh.surface_get_arrays(0)
+        ground_check(obj.transform,arrays[0])
+        var p=obj.position
+        var nearest=Vector2(clampf(p.x,-12.5,12.5),clampf(p.z,-9.,7.5))
+        var close=nearest.distance_to(Vector2(p.x,p.z))<=5.
+        var bark=obj.material_override.get_shader_parameter("bark")
+        verify(close==(bark!=null),"Bark radius "+obj.name)
+        if close:
+            bark_count+=1
+            verify(bark.get_width()==1024 and obj.material_override.get_shader_parameter("bark_strength")>0.,"Bark map")
+            if obj.name=="September apple":
+                var v=arrays[Mesh.ARRAY_TEX_UV]
+                verify(v[64].y==1. and arrays[0][0].distance_to(arrays[0][64])<.0001,"Closed trunk seam")
+            else:
+                var st=arrays[Mesh.ARRAY_TEX_UV]
+                var tags=arrays[Mesh.ARRAY_TEX_UV2]
+                for i in range(1,st.size()):
+                    if tags[i].x!=1 and tags[i-1].x==1:
+                        verify(is_equal_approx(st[i-1].y,1.),"Open bark seam "+obj.name)
+        verify(obj.material_override.get_shader_parameter("plant") in [1,3],"Missing wind "+obj.name)
+    for obj in farm.get_node("Alpine meadow").get_children():
+        if not obj is MultiMeshInstance3D:continue
+        var mm=obj.multimesh
+        if obj.name.begins_with("Fir ridges") or obj.name.begins_with("Woodland"):
+            var roots=[]
+            for p in mm.mesh.surface_get_arrays(0)[0]:
+                if p.y<0:roots.append(p)
+            for i in mm.instance_count:
+                var tr=obj.transform*mm.get_instance_transform(i)
+                ground_check(tr,roots)
+                var here=Vector2(tr.origin.x,tr.origin.z)
+                verify(here.distance_to(here.clamp(Vector2(-12.5,-9.),Vector2(12.5,7.5)))>5.,"Extra tree inside bark zone")
+        if obj.name.begins_with("Drift") and obj.name.right(1) in ["6","7"]:
+            for i in mm.instance_count:
+                var p=mm.get_instance_transform(i).origin
+                counts[int(Vector2(p.x,p.z).length()*.1)]+=1
+    verify(bark_count==6,"Five orchard trees and yard apple")
+    print("Checked tree bases ",forest_count," detailed bark ",bark_count)
+    verify(forest_count>300,"Missing trees")
+    var last=999.
+    for i in range(2,10):
+        var density=counts[i]/(PI*100.*(2*i+1))
+        print("Grass clumps/m², ",10*i,"–",10*(i+1)," m: ",snappedf(density,.001))
+        if i>=4:verify(density<last and density>0. if i<8 else density<=last,"Density band "+str(i))
+        last=density
+    var focus=farm.get_node("Player/Eyes").attributes
+    verify(focus.dof_blur_far_enabled and focus.dof_blur_far_distance==58. and focus.dof_blur_far_transition>90.,"Far focus")
+    for key in ["West border","West border south","North border"]:
+        var bed=farm.get_node("Garden/"+key)
+        var box=bed.get_node("Solid/Box")
+        verify(box.position.y+box.shape.size.y*.5<.075,"Stone height")
+        verify(bed.get_child(1).mesh.get_aabb().position.y<.03,"Soil height")
+    farm.free()
+    land.free()
+    print("Vegetation failures ",failures)
+    quit(0 if failures==0 else 1)

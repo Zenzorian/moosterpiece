@@ -1,0 +1,781 @@
+extends SceneTree
+# Art pass for the farmyard. All measurements in metres, +Z faces the road.
+const U=Vector3.UP
+const X=Vector3.RIGHT
+const Z=Vector3.BACK
+const BARK=Color("714131")
+const CEDAR=Color("bc7545")
+const OAK=Color("865034")
+const CREAM=Color("ffe7b9")
+const TIN=Color("364454")
+const BRASS=Color("dd983e")
+const TEAL=Color("32867e")
+const FOLIAGE=Color("577d36")
+const CLAY=Color("c96744")
+const TREE=Vector3(-3.99,0,2.67)
+const PUMP=Vector3(-6.7,0,5.8)
+const PORCH=Vector3(0,0,4.65)
+var yard=Node3D.new()
+var mat=load("res://shaders/brush.tres")
+var item
+var vertices=PackedVector3Array()
+var normals=PackedVector3Array()
+var colors=PackedColorArray()
+var uv=PackedVector2Array()
+var extra=PackedVector2Array()
+var indices=PackedInt32Array()
+var tris=0
+var origin=Vector3.ZERO
+var noise=FastNoiseLite.new()
+
+func start(label,p=Vector3.ZERO):
+    origin=p
+    item=MeshInstance3D.new()
+    item.position=p
+    item.name=label
+    yard.add_child(item,true)
+    item.owner=yard
+func solid(p,size,rot=Basis.IDENTITY):
+    var body=item.get_node_or_null("Body")
+    if not body:
+        body=StaticBody3D.new()
+        body.name="Body"
+        item.add_child(body)
+        body.owner=yard
+    var box=CollisionShape3D.new()
+    box.name="Collision"
+    body.add_child(box,true)
+    box.owner=yard
+    box.shape=BoxShape3D.new()
+    box.shape.size=size
+    box.transform=Transform3D(rot,p-origin)
+func finish(shadows=true):
+    var ar=[]
+    ar.resize(Mesh.ARRAY_MAX)
+    ar[Mesh.ARRAY_VERTEX]=vertices
+    ar[Mesh.ARRAY_NORMAL]=normals
+    ar[Mesh.ARRAY_COLOR]=colors
+    ar[Mesh.ARRAY_TEX_UV]=uv
+    ar[Mesh.ARRAY_TEX_UV2]=extra
+    ar[Mesh.ARRAY_INDEX]=indices
+    var mesh=ArrayMesh.new()
+    mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,ar)
+    item.mesh=mesh
+    item.material_override=load("res://shaders/apple.tres") if item.name in ["September apple","Apple canopy"] else mat
+    item.cast_shadow=1 if shadows else 0
+    tris+=indices.size()/3
+    vertices=PackedVector3Array()
+    normals=PackedVector3Array()
+    colors=PackedColorArray()
+    uv=PackedVector2Array()
+    extra=PackedVector2Array()
+    indices=PackedInt32Array()
+func vert(p,n,c,kind=0.,s=0.,v=0.,wave=0.):
+    vertices.append(p-origin)
+    normals.append(n)
+    colors.append(c)
+    uv.append(Vector2(s,v))
+    extra.append(Vector2(kind,wave))
+func tri(a,b,c):
+    indices.append(a)
+    indices.append(b)
+    indices.append(c)
+func quad(a,b,c,d):
+    tri(a,b,c)
+    tri(a,c,d)
+func plane(a,b,c,d,n,tint,mode=0.,wave=0.):
+    var i=vertices.size()
+    var w=1. if mode==3. else a.distance_to(b)*.61
+    var h=1. if mode==3. else a.distance_to(d)*1.9
+    var t=0. if mode==3. else fposmod(a.x+a.y+a.z,1.)
+    vert(a,n,tint,mode,t,0.,wave)
+    vert(b,n,tint,mode,t+w,0.,wave)
+    vert(c,n,tint,mode,t+w,h,wave)
+    vert(d,n,tint,mode,t,h,wave)
+    quad(i,i+1,i+2,i+3)
+func plank(a,b,wide,thick,c,top=U,kind=1.):
+    var f=(b-a).normalized()
+    if abs(f.dot(top))>.985:top=Z
+    var s=f.cross(top).normalized()
+    var n=s.cross(f)
+    var w=s*wide*.5
+    var h=n*thick*.5
+    plane(a-w+h,b-w+h,b+w+h,a+w+h,n,c,kind)
+    plane(a-w-h,b-w-h,b+w-h,a+w-h,-n,c*.78,kind)
+    plane(a-w-h,b-w-h,b-w+h,a-w+h,-s,c*.91,kind)
+    plane(a+w-h,b+w-h,b+w+h,a+w+h,s,c*.91,kind)
+    plane(a-w-h,a+w-h,a+w+h,a-w+h,-f,c*.82,kind)
+    plane(b-w-h,b+w-h,b+w+h,b-w+h,f,c*.82,kind)
+func radial(t):
+    return Vector3(cos(t),0,sin(t))
+func r(a,b):
+    return randf_range(a,b)
+func rod(a,b,ra,rb,c,steps=9,mode=0.,caps=true):
+    var dir=(b-a).normalized()
+    var vx=dir.cross(Z if abs(dir.y)>.95 else U).normalized()
+    var vy=dir.cross(vx)
+    var base=vertices.size()
+    for i in steps+1:
+        var t=i*TAU/steps
+        var e=vx*cos(t)+vy*sin(t)
+        var n=(e+dir*((ra-rb)/maxf(.001,a.distance_to(b)))).normalized()
+        vert(a+ra*e,n,c*.9,mode,0,t*ra)
+        vert(b+rb*e,n,c,mode,a.distance_to(b)*.65,t*ra)
+        var j=base+2*i
+        if i:quad(j-2,j,j+1,j-1)
+    if caps:
+        for k in 2:
+            var idx=vertices.size()
+            for i in steps:
+                vert(vertices[base+i*2+k]+origin,dir if k else -dir,c if k else c*.8,mode)
+                if i>=2:tri(idx,idx+i-1,idx+i)
+func cable(path,radius,c,sides=7):
+    for k in range(1,path.size()):
+        rod(path[k-1],path[k],radius,radius,c,sides,0.,false)
+func hoop(p,a,b,thick,c,count=22):
+    var pts=[]
+    for i in count+1:
+        var t=i*TAU/count
+        pts.append(p+a*cos(t)+b*sin(t))
+    cable(pts,thick,c,6)
+func oval(p,size,c,steps=9,rows=6,rough=0.,kind=0.):
+    var i=vertices.size()
+    for k in rows+1:
+        var t=PI*(float(k)/rows-.5)
+        for j in steps:
+            var e=radial(j*TAU/steps+k*.18)*cos(t)+U*sin(t)
+            var swell=1.+rough*noise.get_noise_3dv(p*7.+e*2.5)
+            var n=(e/size).normalized()
+            vert(p+size*e*swell,n,c*(.864+.164*e.y),kind)
+            if k:
+                var a=i+k*steps+j
+                var b=i+k*steps+(j+1)%steps
+                quad(a-steps,b-steps,b,a)
+func leaf(a,b,w,c,face=U,flutter=.005):
+    var dir=(b-a).normalized()
+    if abs(dir.dot(face))>.997:face=X
+    var s=dir.cross(face).normalized()
+    var n=s.cross(dir)
+    var p=a.lerp(b,.46)+n*w*.29
+    var i=vertices.size()
+    vert(a,n,c*.62)
+    vert(p-s*w,(n-s*.37).normalized(),c*.91,2,0,0,flutter)
+    vert(p+n*w*.21,n,c*1.15,2,0,0,flutter)
+    vert(p+s*w,(n+s*.38).normalized(),c*.85,2,0,0,flutter)
+    vert(b,n,c,2,0,0,flutter*1.35)
+    tri(i,i+1,i+2)
+    tri(i,i+2,i+3)
+    tri(i+2,i+1,i+4)
+    tri(i+2,i+4,i+3)
+func flower(p,n,size,c,petals=7,middle=Color("efa42a"),layers=1):
+    n=n.normalized()
+    var u=n.cross(X if abs(n.y)>.95 else U).normalized()
+    var v=u.cross(n)
+    for k in layers:
+        for j in petals:
+            var t=j*TAU/petals+.29*k
+            var dir=u*cos(t)+v*sin(t)
+            var w=(u*sin(t)-v*cos(t))*size*(2.53/petals)
+            var tip=p+dir*size*r(.87,1.08)*(1.-k*.23)+n*size*(.24+.21*k)
+            var mid=p.lerp(tip,.69)-n*size*.09
+            plane(p,mid-w,tip,mid+w,(n-dir*.23).normalized(),c*r(.9,1.18),2.,.004)
+    oval(p+n*size*.215,Vector3.ONE*size*(.287 if petals<12 else .43),middle,7,4)
+func apple(p,size):
+    var tint=[Color("ce3920"),Color("f16522"),Color("dc3523"),Color("eda02f")].pick_random()
+    # Paint each lobe from a shaded calyx to a gold blush at the shoulders.
+    var base=vertices.size()
+    var sun=radial(p.x*3.1+p.z)
+    for j in 11:
+        var angle=PI*j/10.
+        var h=-cos(angle)
+        for k in 15:
+            var t=TAU*k/15.
+            var dir=radial(t)
+            var width=sin(angle)*(.957+.096*h+.039*sin(t*5.))
+            var v=h*.974-.257*pow(maxf(0.,h),15.)+.103*pow(maxf(0.,-h),13.)
+            var n=(dir*(sin(angle)+.19)+U*(h-.99*pow(maxf(0.,h),16.))).normalized()
+            var c=tint.lerp(Color("ffb838"),pow(maxf(0.,dir.dot(sun)),3.)*.54+.095*sin(t*8.+angle))
+            vert(p+(dir*width+U*v)*size,n,c*(.94+.2*h))
+            if j:
+                var a=base+15*j+k
+                var b=base+15*j+(k+1)%15
+                quad(a-15,b-15,b,a)
+    var stem=p+(U*1.35+sun*.153)*size
+    rod(p+U*size*.68,stem,.004,.002,BARK,5)
+    leaf(stem-U*.012,stem+radial(r(0,TAU))*size*1.35,size*.36,Color("81a036"))
+# Parallel-transport the section along a cubic centre line. Keep a separate UV seam
+# and use neighbouring sections for continuous normals even across the bends.
+func branch(path,widths):
+    var main=widths[0]>.35
+    var sides=64 if main else 26 if widths[0]>.09 else 15
+    var spacing=.026 if main else .065 if widths[0]>.09 else .093
+    var points=[]
+    var radii=[]
+    for i in range(path.size()-1):
+        var count=maxi(3,ceili(path[i].distance_to(path[i+1])/spacing))
+        var pre=maxi(0,i-1)
+        var post=mini(path.size()-1,i+2)
+        for j in count:
+            var t=float(j)/count
+            points.append(path[i].cubic_interpolate(path[i+1],path[pre],path[post],t))
+            radii.append(cubic_interpolate(widths[i],widths[i+1],widths[pre],widths[post],t))
+    points.append(path.back())
+    radii.append(widths.back())
+    var v=Z if absf((points[1]-points[0]).normalized().z)<.88 else X
+    var rings=[]
+    var lengths=[0.]
+    var offset=path[-1].x*.315+path[-1].z*.72
+    for k in points.size():
+        if k:lengths.append(lengths.back()+points[k].distance_to(points[k-1]))
+        var tangent=(points[mini(k+1,points.size()-1)]-points[maxi(0,k-1)]).normalized()
+        var u=tangent.cross(v).normalized()
+        v=u.cross(tangent)
+        var s=lengths[k]
+        var ring=PackedVector3Array()
+        for j in sides:
+            var a=TAU*j/sides+.076*sin(s*3.+offset)
+            var direction=u*cos(a)+v*sin(a)
+            var flare=pow(.5+.5*cos(9.*a+.76*sin(a*3.)),3.)*exp(-s*3.5)
+            var rib=.048*cos(a*6.+s*1.81)+.028*sin(a*11.-s*2.6)
+            var undulation=.041*noise.get_noise_3dv(points[k]*3.3+direction*2.7)
+            var swell=0.
+            if main:
+                # A healed pruning wound and a second smaller knot on the road side.
+                for wound in [Vector3(3.82,1.22,.094),Vector3(1.05,.834,.061)]:
+                    var arc=wrapf(a-wound.x,-PI,PI)*radii[k]
+                    var h=(s-wound.y)*.716
+                    var dist=Vector2(arc,h).length()/wound.z
+                    swell+=.026*exp(-13.*pow(dist-.86,2.))-.021*exp(-dist*dist*4.)
+                rib+=.016*sin(19.*a+s*4.3)
+            var width=radii[k]*(1.+rib+undulation+flare*.27)+swell
+            ring.append(points[k]+direction*width)
+        rings.append(ring)
+    var start_index=vertices.size()
+    for k in points.size():
+        for j in sides+1:
+            var l=j%sides
+            var pos=rings[k][l]
+            var axial=rings[mini(k+1,points.size()-1)][l]-rings[maxi(0,k-1)][l]
+            var around=rings[k][(l+1)%sides]-rings[k][(l+sides-1)%sides]
+            var normal=axial.cross(around).normalized()
+            if normal.dot(pos-points[k])<0:normal=-normal
+            var tint=Color("835035")*(.91+.06*cos(l*TAU/sides*7.+lengths[k]*2.)+.094*noise.get_noise_3dv(pos*4.))
+            vert(pos,normal,tint,1.,lengths[k]*.4+offset,float(j)/sides)
+            if j and k:
+                var i=start_index+k*(sides+1)+j
+                quad(i-sides-2,i-1,i,i-sides-1)
+func crown(center,size,tint):
+    oval(center,Vector3(.754,.521,.751)*size,tint*.92,12,8,.47)
+    for i in 174:
+        var a=i*2.39996
+        var h=r(-.92,1.)
+        var n=radial(a)*sqrt(1.-h*h)+U*h
+        var p=center+n*Vector3(.97,.68,.97)*size*r(.71,1.09)
+        var u=radial(a+PI*.5)*r(.13,.32)*size
+        var v=(n+U*.252).normalized().cross(u)*r(.94,1.19)
+        var c=tint.lerp(Color("c8d853"),clampf(.25+n.y*.58,0.,.86))*r(.84,1.11)
+        plane(p-u-v,p+u-v,p+u+v,p-u+v,(n+U*.54).normalized(),c,3.,r(.014,.052))
+        if i%3==0:
+            var d=(n-U*.38).normalized()
+            for j in 3:
+                leaf(p,p+d*r(.084,.193)+radial(j*2.4)*.104,r(.034,.059),c,U,.019)
+func fruiting_tip(base,tip):
+    var direction=(tip-base).normalized()
+    var q=base.lerp(tip,.524)+U*.055
+    rod(base,q,.018,.011,BARK,7)
+    rod(q,tip,.011,.004,OAK,6)
+    for j in 6:
+        var a=q.lerp(tip,j/5.)
+        var d=radial(j*2.43+tip.y)*r(.08,.225)+U*r(-.126,.082)
+        var b=a+d+direction*.047
+        var colour=Color("4e832e").lerp(Color("aed34a"),r(.05,.96))
+        leaf(a,b,r(.035,.059),colour,U,.021)
+        rod(a,a.lerp(b,.7)+U*.021,.003,.0008,colour*1.23,4,0.,false)
+
+func old_tree():
+    start("September apple",TREE)
+    var fork=TREE+Vector3(-.22,1.53,-.062)
+    branch([TREE-U*.08,TREE+U*.17,TREE+Vector3(.072,.61,0),TREE+Vector3(-.071,1.11,.05),fork,TREE+Vector3(-.03,1.92,-.08),TREE+Vector3(.02,2.74,-.21),TREE+Vector3(.51,3.77,-.31)],[.455,.287,.224,.223,.242,.178,.106,.063])
+    solid(TREE+U*.84,Vector3(.42,1.68,.41))
+    for j in 9:
+        var d=radial(j*2.395)
+        var knee=TREE+d*.194+U*(.281+.121*cos(j*4.))
+        branch([TREE+U*.51,knee,TREE+d*.352+U*.073,TREE+d*r(.54,.83)-U*.038],[.108,.115,.086,.025])
+    var clusters=[]
+    seed(1598)
+    for k in 8:
+        var d=radial(k*2.4+.28)
+        var s=d.cross(U)
+        var top=fork+U*r(1.51,2.39)+d*r(1.32,2.21)+s*r(-.32,.32)
+        var joint=fork+U*r(.35,.87)+d*r(.48,.76)
+        var bend=joint.lerp(top,.61)-U*.153+s*.244
+        var collar=fork.lerp(TREE+Vector3(-.03,1.92,-.08),k*.111)
+        var elbow=collar.lerp(joint,.49)-U*.042
+        branch([collar,elbow,joint,bend,top],[.153,.128,.106,.061,.021])
+        var tip=top+s*r(.66,1.32)-d*.25+U*r(-.19,.36)
+        branch([joint.lerp(bend,.68),tip.lerp(bend,.49)+U*.1,tip],[.063,.041,.012])
+        clusters.append([top,r(.779,1.11)])
+        clusters.append([tip,r(.59,.87)])
+        for t in 5:
+            var point=tip if t%2 else top
+            var base=point.lerp(bend,r(.127,.33))
+            var aim=point+radial(t*2.4)*r(.256,.612)-U*r(.318,.641)
+            fruiting_tip(base,aim)
+            fruiting_tip(aim.lerp(base,.41),aim+s*r(-.39,.39)+d*.193)
+        for l in 3:
+            var low=top+radial(l*2.2)*.61-U*r(.607,.917)
+            if low.y>2.04:
+                var twig=low.lerp(top,.194)+U*.048
+                rod(twig,top,.01,.018,BARK,6)
+                rod(low,twig,.004,.009,BARK,6)
+                for j in 7:
+                    leaf(twig,twig+radial(2.4*j)*.181+U*.051*sin(j),.054,Color("799837"))
+                for f in 5:
+                    leaf(low+U*.077,low+radial(f*2.4)*r(.126,.219)+U*r(0,.13),.047,Color("70942f"))
+                apple(low,r(.064,.083))
+                fruiting_tip(twig,twig+s*.177+d*.22-U*.074)
+    finish()
+    start("Apple canopy",TREE+3*U)
+    for k in 6:
+        clusters.append([TREE+U*r(4.04,4.92)+radial(k*2.4)*r(.39,1.26),r(.91,1.27)])
+    for cluster in clusters:
+        crown(cluster[0],cluster[1],[Color("628435"),Color("688b2c"),Color("507e38"),Color("597f2c")].pick_random())
+    finish()
+
+func basket(p,scale_factor=1.,fruit=true):
+    var s=scale_factor
+    rod(p,p+U*.225*s,.152*s,.208*s,Color("ab6732"),21)
+    for j in 11:
+        var v=j*.021*s
+        hoop(p+v*U,X*(.151*s+v*.25),Z*(.151*s+v*.25),s*.0115,Color("dda254")*r(.88,1.1),22)
+    for j in 19:
+        var d=radial(j*TAU/19)
+        rod(p+d*.149*s,p+(d*.207+U*.232)*s,.012*s,.012*s,CEDAR,6)
+    var path=[]
+    for i in 19:
+        var t=PI*i/18.
+        path.append(p+(X*.201*cos(t)+U*(.206+.28*sin(t)))*s)
+    cable(path,s*.016,Color("a46335"))
+    if fruit:
+        for j in 9:
+            apple(p+(U*(.225+r(-.01,.033))+radial(j*2.4)*.139)*s,.057*s)
+        apple(p+U*.306*s,.074*s)
+
+func bench():
+    var p=TREE+Vector3(-.164,0,.696)
+    start("Reading bench",p)
+    for side in [-1,1]:
+        var q=p+X*.634*side
+        plank(q+Z*.204-U*.026,q+Z*.163+U*.616,.07,.073,TEAL)
+        plank(q-Z*.159-U*.02,q-Z*.277+U*.91,.076,.076,TEAL)
+        for y in [.371,.617]:
+            plank(q-Z*(.26 if y>.5 else .204)+U*y,q+Z*.242+U*y,.082,.059,TEAL*1.14)
+        plank(q+U*.401,q-X*side*.254+U*.148,.03,.047,TEAL,Z)
+    plank(p-X*.683+U*.148,p+X*.683+U*.148,.055,.089,TEAL)
+    for k in 7:
+        var mid=p+U*.428+Z*(k*.106-.149) if k<4 else p+Vector3(0,.55+(k-4)*.132,-.17-(k-4)*.018)
+        plank(mid-X*.816,mid+X*.816,.098 if k<4 else .121,.045,Color("df9854")*r(.9,1.05) if k<4 else TEAL*r(1.13,1.32),U if k<4 else Z+U*.132)
+        for side in [-1,1]:
+            oval(mid+X*side*.634+(.022*U if k<4 else .022*Z),.009*Vector3.ONE,BRASS,6,4)
+    solid(p+U*.3,Vector3(1.51,.59,.47))
+    var book=p+.485*X+U*.46
+    var dir=radial(-.31)
+    for y in [0,.044]:
+        plank(book+U*y-dir*.126,book+U*y+dir*.126,.18,.012,Color("a63320"))
+    plank(book+U*.021-dir*.12,book+U*.021+dir*.12,.168,.037,CREAM)
+    plank(book+U*.051-dir*.095,book+U*.051+dir*.09,.006,.002,BRASS)
+    var cup=p+Vector3(.275,.451,.083)
+    rod(cup,cup+U*.116,.047,.053,CREAM,14)
+    hoop(cup+U*.061-X*.058,X*.037,U*.039,.009,CREAM)
+    hoop(cup+U*.117,X*.052,Z*.052,.006,Color("386e85"))
+    rod(cup+U*.116,cup+U*.118,.046,.046,BARK,14)
+    finish()
+    start("Windfalls",p)
+    basket(p+Vector3(-.453,.453,.018),.83)
+    for a in [Vector3(.83,.057,.06),Vector3(.9,.049,.217),Vector3(-.63,.065,-.44),Vector3(.61,.068,-1.1),Vector3(-1.11,.058,.071)]:
+        apple(p+a,.063)
+    finish()
+
+func rosette(p,h,tint):
+    for i in 11:
+        var d=radial(i*2.4)
+        leaf(p,p+(d*r(.55,1.18)+U*r(.4,1.38))*h,h*r(.113,.232),tint*r(.74,1.25),U,.009)
+func posy(p,h,c,amount):
+    rosette(p,h*.61,Color("588430"))
+    for i in amount:
+        var tip=p+h*(U*r(.68,1.43)+radial(i*2.4)*r(.12,.64))
+        rod(p,tip,.006,.003,Color("739636"),4,0.,false)
+        flower(tip,(tip-p).normalized(),r(.036,.058),c,7)
+func sunflowers(p,count):
+    for j in count:
+        var base=p+radial(2.4*j)*r(.08,.46)
+        var n=radial(r(-2.96,.22))
+        var tip=base+U*r(.96,1.86)+n*.16
+        rod(base,tip,.018,.011,Color("698136"),6)
+        for i in 10:
+            var q=base.lerp(tip,.16+i*.076)
+            leaf(q,q+radial(i*2.4)*r(.17,.38)+U*r(-.082,.16),.084,FOLIAGE*r(.87,1.38),U,.017)
+        flower(tip,n+U*r(-.26,.41),r(.13,.196),Color("ffb41c"),18,Color("6e3820"),2)
+    for i in 6:
+        rosette(p+radial(i)*r(.17,.49),r(.21,.47),Color("729232"))
+
+func garden():
+    start("Woodland border",TREE)
+    for i in 40:
+        var p=TREE+radial(i*2.4)*r(.29,1.04)
+        if p.z>TREE.z+.32: continue
+        if i%3==0:
+            oval(p,Vector3(.214,.176,.201)*r(.68,1.32),Color("908473"),7,4,.24)
+        elif i%3==0:
+            posy(p,r(.18,.38),[Color("9e8aee"),CREAM,Color("f4905c")].pick_random(),6)
+        else:rosette(p,r(.16,.407),FOLIAGE)
+    finish()
+    start("Sun border",PUMP)
+    for p in [Vector3(-8.38,0,6.93),Vector3(-3.59,0,6.95),Vector3(-11.96,0,3.42),Vector3(-12.38,0,-1.87),Vector3(-.06,0,7.08)]:
+        sunflowers(p,5)
+        for j in 7:
+            posy(p+radial(j)*.518,r(.24,.55),[CREAM,Color("ba87d8"),Color("ef6753")].pick_random(),4)
+    finish()
+
+func flag(p,w,l,a,high):
+    var dx=radial(a)*w
+    var dz=radial(a+1.5708)*l
+    var pts=[]
+    var c=[Color("c89970"),Color("d9b189"),Color("afa093"),Color("dfbd92"),Color("b29177"),Color("afa096")].pick_random()
+    var center=p+U*high
+    for j in 8:
+        var t=TAU*(j+r(-.185,.185))/8.
+        var v=dx*clampf(cos(t)*1.24,-1.,1.)+dz*clampf(sin(t)*1.24,-1.,1.)
+        pts.append(center+v*r(.73,1.05)-U*r(.001,.008))
+    for j in 8:
+        var v=pts[j]
+        var b=pts[(j+1)%8]
+        var n=((b+v)*.5-center).normalized()
+        var i=vertices.size()
+        vert(center,U,c*1.024)
+        vert(v,U,c)
+        vert(b,U,c)
+        tri(i,i+1,i+2)
+        var step=n*minf(w*.12,.019)-U*.016
+        plane(v,b,b+step,v+step,(n+U).normalized(),c*.92)
+        plane(v+step,b+step,b+step-U*.09,v+step-U*.09,n,c*.63)
+
+func paths():
+    start("Stepping stones",PORCH)
+    for i in 12:
+        var z=4.571-i*.484
+        var x=-.66+.42*cos((z+7.5)*.56)-maxf(0.,z-3.45)*.53
+        var p=Vector3(x,0,z)
+        var side=1 if i%2 else -1
+        flag(p+X*side*.064,r(.246,.333),r(.172,.234),r(-.26,.25),r(.021,.038))
+        if i%3!=1:
+            flag(p-X*side*.391+Z*.058,r(.101,.146),r(.107,.182),r(-.4,.5),.023)
+    for j in 8:
+        var x=-1.68-j*.515
+        var z=4.65+.33*sin((x-1.5)*.72)
+        flag(Vector3(x,0,z+r(-.076,.076)),.229,r(.22,.332),r(-.19,.22),r(.024,.039))
+    for j in 3:
+        var rad=.289+.223*j
+        var n=8+j*6
+        for i in n:
+            if j==2 and randf()<.314:continue
+            var a=TAU*(i+j*.27)/n
+            flag(PUMP+radial(a)*rad,r(.084,.116),r(.081,.113),a,r(.014,.033))
+    for i in 138:
+        var z=r(-.85,4.39)
+        var x=-.66+.42*cos((z+7.5)*.56)-maxf(0.,z-3.45)*.53
+        if i%2:x=-5.73+.49*sin((z+7.5)*.54)
+        var p=Vector3(x+(1 if randf()>.5 else -1)*r(.42,.67),0,z)
+        if i%6:flag(p,r(.012,.063),r(.016,.046),r(0,PI),r(.006,.021))
+        else:rosette(p,r(.046,.116),Color("8caa36"))
+    finish(false)
+
+
+func rambler(path,density):
+    cable(path,.014,Color("624831"),6)
+    for i in range(1,path.size()):
+        var p=path[i]
+        for j in density:
+            var t=j*2.4+i
+            var a=p.lerp(path[i-1],randf())
+            var d=Vector3(r(-.8,.08),cos(t),sin(t))
+            var b=a+d*r(.083,.228)
+            rod(a,b,.005,.003,FOLIAGE,4,0.,false)
+            for k in 4:
+                var f=j+k*2.4
+                var tip=b+Vector3(r(-.08,.012),cos(f),sin(f))*r(.078,.164)
+                leaf(b,tip,r(.026,.057),[Color("669735"),Color("8aa436"),Color("385e33"),Color("52843c")].pick_random(),-X+U*r(.14,.81))
+            if randf()<.28:
+                var n=Vector3(-1,r(-.62,.61),r(-.81,.81)).normalized()
+                var c=[Color("fb6b65"),Color("ed4956"),Color("ff947a"),Color("fff0ba")].pick_random()
+                flower(b+n*.033,n,r(.063,.098),c,8,c*.834,3)
+
+func pot(p,h):
+    rod(p,p+h*U,.436*h,.634*h,CLAY,15)
+    rod(p+.79*h*U,p+h*U,.668*h,.682*h,CLAY*1.19,15)
+    rod(p+.99*h*U,p+1.01*h*U,.59*h,.601*h,Color("553633"),15)
+    hoop(p+U*.732*h,X*.593*h,Z*.593*h,h*.029,CREAM,16)
+
+func porch():
+    start("Climbing roses",PORCH)
+    for sign_z in [-1,1]:
+        var base=PORCH+X*.468+Z*.843*sign_z
+        var path=[]
+        for i in 17:
+            path.append(base+Vector3(.067*cos(i*1.36),.078+.168*i,.066*sin(i*1.36)+sign_z*.047))
+        for i in range(1,7):
+            path.append(base+Vector3(-.143,2.811+.059*cos(i*1.02),-.128*i*sign_z))
+        rambler(path,3 if sign_z==1 else 2)
+        var other=base+Z*sign_z*.25
+        rosette(other,.32,Color("59702c"))
+        pot(other,.39)
+        posy(other+U*.39,.293,Color("fea454"),12)
+        var basket_base=base+X*1.02+U*1.925+Z*sign_z*.121
+        pot(basket_base,.27)
+        for k in 3:
+            var d=radial(k*TAU/3.)
+            rod(basket_base+d*.18+U*.248,basket_base+.813*U,.008,.008,OAK,5)
+            posy(basket_base+d*.079+U*.252,.212,[Color("c175de"),Color("f75e6e"),CREAM][k],6)
+            var start_point=basket_base+U*.296+d*.167
+            for j in 11:
+                var end_point=start_point+Vector3(.031*cos(j),-.052,.026*sin(j*1.18))
+                rod(start_point,end_point,.004,.004,FOLIAGE,4,0.,false)
+                leaf(end_point,end_point+radial(j*2.39)*.109-U*.057,.039,Color("8db23a"))
+                start_point=end_point
+    finish()
+    var p=PORCH+X*1.646+U*.349
+    start("Woven welcome mat",p)
+    plank(p-Z*.54,p+Z*.54,.646,.016,Color("296b64"))
+    for side in [-1,1]:
+        for t in [.401,.439,.502]:
+            var q=p+Z*t*side+U*.009
+            plank(q-X*.319,q+X*.319,.018,.003,CREAM)
+        for i in 25:
+            var a=p+Z*.536*side+X*(i*.026-.312)
+            rod(a,a+Z*side*r(.034,.069),.005,.004,CREAM,4,0.,false)
+    for j in 9:
+        var a=p+U*.009+radial(j*TAU/9.)*.045
+        leaf(a,p+U*.011+radial(j*TAU/9.)*.212,.037,Color("eaa951"),U,0.)
+    finish(false)
+
+func bicycle():
+    var p=Vector3(-2.16,0,7.087)
+    start("Post bicycle",p)
+    var mint=Color("36b8a7")
+    var leather=Color("a84d25")
+    var steel=Color("b9bfc0")
+    var rubber=Color("352937")
+    var rear=p-X*.546+U*.33
+    var front=p+X*.547+U*.33
+    var crank=p-X*.089+U*.283
+    var saddle=p-X*.276+U*.893
+    var stem=p+X*.364+U*.911
+    solid(p+.42*U,Vector3(1.62,.84,.244))
+    for q in [rear,front]:
+        hoop(q,X*.31,U*.31,.026,rubber,36)
+        hoop(q,X*.289,U*.289,.014,CREAM,36)
+        hoop(q,X*.271,U*.271,.009,steel,36)
+        for j in 26:
+            var a=TAU*j/26.
+            rod(q+Z*(.025 if j%2 else -.025),q+(.273*cos(a)*X+.273*sin(a)*U),.0021,.0021,steel,4,0.,false)
+        rod(q-Z*.092,q+Z*.092,.029,.029,BRASS,9,4.)
+        var arc=[]
+        for i in 22:
+            var t=i*.112+(.47 if q==front else .799)
+            arc.append(q+(X*cos(t)+U*sin(t))*.353)
+        cable(arc,.024,mint,8)
+        for side in [-1,1]:
+            var hub=q+Z*side*.069
+            if q==rear:
+                rod(hub,crank,.014,.014,mint)
+                rod(hub,saddle-U*.122,.013,.013,mint)
+                rod(hub,hub-X*.125+U*.39,.008,.008,TIN)
+            else:
+                cable([hub,hub-X*.068+U*.121,stem+X*.051-U*.175],.017,mint)
+    rod(crank,saddle,.023,.018,mint)
+    rod(saddle-U*.114,saddle,.019,.019,steel)
+    oval(saddle-X*.019,Vector3(.121,.041,.089),leather,14,8)
+    oval(saddle+X*.081,Vector3(.083,.029,.039),leather)
+    rod(stem-U*.18+X*.056,stem+U*.052,.032,.023,mint)
+    for h in [0.,.089]:
+        cable([crank+U*h-X*h*.31,crank+X*.21+U*(h+.084),stem+U*(h-.175)+X*(.054-h*.28)],.02,mint)
+    var bar=stem+U*.129
+    rod(stem,bar,.016,.016,steel)
+    for side in [-1,1]:
+        var grip=bar+Z*side*.264+U*.064-X*.127
+        cable([bar,bar+Z*side*.149,grip],.013,steel)
+        rod(grip,grip-X*.124,.022,.022,leather)
+        var pedal=crank+Z*.092*side+Vector3(.107,.113,0)*side
+        rod(crank+Z*.09*side,pedal,.012,.012,steel)
+        rod(pedal,pedal+Z*.102*side,.022,.022,rubber)
+    oval(bar-Z*.139+U*.023,Vector3(.037,.033,.037),BRASS)
+    hoop(crank-Z*.072,X*.096,U*.096,.009,TIN)
+    for s in [-1,1]:
+        rod(crank-Z*.072+U*.096*s,rear-Z*.072+U*.037*s,.006,.006,TIN)
+    for j in 4:
+        var a=rear+U*.408+Z*(j-1.5)*.046
+        plank(a-X*.235,a+X*.148,.04,.022,CEDAR)
+    var bag=stem+X*.228-U*.141
+    basket(bag,.879,false)
+    for i in 4:
+        posy(bag+U*.207+radial(i*2.4)*.071,.167,[CREAM,Color("fa9147"),Color("ffa4aa"),Color("b691eb")][i],6)
+    rod(bag-X*.078-U*.013,stem,.021,.021,TIN)
+    rod(crank+X*.02,crank+Vector3(.106,-.29,-.14),.013,.014,TIN)
+    finish()
+
+
+func crate(p,a):
+    var x=radial(a)
+    var z=x.cross(U)
+    for side in [-1,1]:
+        for j in 3:
+            var q=p+U*(.065+j*.104)
+            var c=CEDAR*r(.91,1.18)
+            plank(q+x*.32*side-z*.21,q+x*.32*side+z*.21,.026,.086,c)
+            plank(q+z*.224*side-x*.332,q+z*.224*side+x*.332,.024,.086,c*.86)
+        for d in [-1,1]:
+            var e=p+x*.28*side+z*.181*d
+            plank(e,e+U*.319,.049,.048,OAK,z)
+            for h in [.063,.27]:
+                var h0=e+U*h+z*.058*d
+                oval(h0,Vector3.ONE*.009,TIN,6,4)
+    plank(p-x*.31+U*.024,p+x*.31+U*.024,.422,.03,OAK)
+func barn_tools():
+    var p=Vector3(2.132,0,-3.308)
+    start("Fork and feed crates",p)
+    crate(p,PI*.5)
+    crate(p+U*.319,1.72)
+    solid(p+U*.32,Vector3(.45,.64,.674))
+    for j in 77:
+        var q=p+U*.61+X*r(-.17,.17)+Z*r(-.3,.3)
+        var n=radial(j*2.4)
+        var c=Color("efb647")*r(.84,1.22)
+        leaf(q-U*.09,q+U*r(.053,.25)+n*.13,.017,c)
+        rod(q-U*.09,q+U*r(.05,.188)+n*.133,.005,.003,CREAM,4,0.,false)
+    var foot=p+Vector3(-.247,.028,.428)
+    var mid=foot+U*.345+X*.1
+    var end=foot+U*1.714+X*.477-Z*.158
+    rod(mid,end,.02,.024,Color("ebaf67"),9,1.)
+    rod(mid-U*.02,mid.lerp(end,.11),.027,.022,TIN,9,4.)
+    rod(mid-Z*.149,mid+Z*.149,.017,.017,TIN)
+    for i in 4:
+        var q=Z*(i-1.5)*.093
+        var k=q+foot+U*.138+X*.009
+        rod(q+foot,k,.004,.013,TIN)
+        rod(k,mid+q,.013,.014,TIN)
+    var corner=p+Vector3(-.124,0,-.73)
+    pot(corner,.34)
+    posy(corner+U*.329,.37,Color("ffb529"),7)
+    finish()
+    start("Barn hollyhocks",p)
+    for j in 9:
+        var q=Vector3(r(2.62,3.33),0,r(-2.11,-1.78))
+        var tip=q+U*r(.69,1.88)-X*r(.01,.149)
+        rod(q,tip,.012,.007,FOLIAGE,5)
+        rosette(q,.27,FOLIAGE)
+        var c=[Color("fb674b"),Color("f89476"),CREAM,Color("d03554")].pick_random()
+        for k in 9:
+            var n=radial(k*2.4)
+            var a=q.lerp(tip,.249+.092*k)
+            if k<5:leaf(a,a+.21*n+U*.094,.09,FOLIAGE*r(.93,1.4))
+            else:flower(a+n*.05,n+U*.36,.09-.006*(k-5),c,6,BRASS,2)
+    finish()
+
+func dairy():
+    var p=Vector3(-11.25,0,6.25)
+    start("Dairy fittings",p)
+    for h in [.384,1.334]:
+        rod(p+U*(h-.041),p+U*(h+.041),.914,.914,TEAL,44,4.,false)
+        hoop(p+U*(h-.044),X*.913,Z*.913,.009,BRASS,44)
+        for j in 21:
+            oval(p+radial(j*TAU/21.)*.915+U*h,.015*Vector3.ONE,BRASS,7,4)
+    var n=radial(-.841)
+    var side=n.cross(U)
+    var q=p+n*.934+U*1.046
+    rod(q-n*.098,q+n*.023,.264,.257,TEAL,32,4.)
+    hoop(q+n*.021,U*.243,side*.243,.012,BRASS,32)
+    for i in 13:
+        var a=i*TAU/13.
+        var d=U*cos(a)+side*sin(a)
+        leaf(q+n*.029,q+n*.03+d*.204,.033,CREAM,n,0.)
+    rod(q+n*.031,q+n*.042,.071,.071,BRASS,20)
+    finish()
+
+func borders():
+    start("Meadow pockets")
+    for data in [[-11.84,.19,.49,2.72],[-9.66,.93,1.36,.81],[-9.07,-2.416,.76,.33],[-7.55,2.89,.61,.72],[-3.27,.32,.97,.388],[-2.16,2.52,.421,.99],[-6.53,6.956,1.01,.29],[-.577,-2.79,.82,.32],[1.43,-1.96,.433,.44],[-10.74,4.5,.51,.23],[-2.15,7.22,.77,.17]]:
+        var center=Vector3(data[0],0,data[1])
+        for j in 19:
+            var p=center+radial(j*2.4)*sqrt(randf())*Vector3(data[2],0,data[3])
+            var c=[Color("ff5935"),Color("fff3ca"),Color("f8a216"),Color("f6daa9"),Color("9985ef")][(j/4)%5]
+            if j%3==0:
+                rosette(p,r(.13,.264),Color("86a33d"))
+            else:
+                var h=r(.145,.384)
+                for k in 4:
+                    var q=p+radial(k*2.4)*r(.043,.204)+U*h*r(.61,1.24)
+                    rod(p,q,.004,.002,Color("84a233"),3,0.,false)
+                    flower(q,q-p+U*.09,r(.03,.061),c,6,Color("712e26") if j<4 else Color("f89219"))
+    finish(false)
+    start("Fence stones")
+    for j in 22:
+        var p=Vector3(r(-12.41,-12.02),.028,r(-3.5,4.28))
+        oval(p,Vector3(.301,.213,.312)*r(.48,1.36),Color("a0947d")*r(.74,1.23),8,5,.38)
+        rosette(p+X*.184,.226,Color("769437"))
+    finish()
+
+
+func butterflies():
+    var spots=[Vector3(-3.04,.74,.56),Vector3(-9.5,.78,.84),Vector3(-2.81,.978,6.536),Vector3(5.8,.96,1.087),Vector3(1.101,1.113,3.09)]
+    for j in spots.size():
+        var insect=Node3D.new()
+        insect.set_script(load("res://scripts/butterfly.gd"))
+        insect.name="Butterfly "+str(j+1)
+        insect.phase=2.451*j
+        insect.position=spots[j]
+        yard.add_child(insect)
+        insect.owner=yard
+        for k in 3:
+            start(["Left","Right","Body"][k])
+            if k==2:
+                oval(Vector3.ZERO,Vector3(.004,.004,.026),BARK,6,4)
+            else:
+                var sign_x=1 if k else -1
+                var c=[Color("ffaf28"),Color("fff6c4"),Color("80bafd")][j%3]
+                for l in 2:
+                    var end=Vector3(.049*sign_x,0.,-.032) if l else Vector3(.036*sign_x,0.,.025)
+                    var w=.02 if l else .016
+                    leaf(Vector3.ZERO,end,w,Color("4e3021"),U,0.)
+                    leaf(U*.001,end*.88+U*.001,w*.861,c,U,0.)
+                    leaf(-U*.001,end*.88-U*.001,w*.861,c,U,0.)
+            finish(false)
+            item.owner=null
+            item.reparent(insect,false)
+            item.name=["Left","Right","Body"][k]
+            item.owner=yard
+            item.visibility_range_end=18.
+
+func _initialize():
+    seed(722)
+    noise.seed=712
+    noise.frequency=1.
+    yard.name="Courtyard"
+    old_tree()
+    seed(560)
+    bench()
+    garden()
+    paths()
+    porch()
+    bicycle()
+    barn_tools()
+    dairy()
+    borders()
+    butterflies()
+    var packed=PackedScene.new()
+    var status=packed.pack(yard)
+    if status==OK:status=ResourceSaver.save(packed,"res://courtyard.scn",ResourceSaver.FLAG_COMPRESS)
+    print("Courtyard ",status,"  triangles ",tris,"  groups ",yard.get_child_count())
+    yard.free()
+    quit(status)
+
+

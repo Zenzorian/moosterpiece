@@ -1,0 +1,3775 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/canvas.gdshader" id="canvas"]
+
+[ext_resource type="Material" path="res://shaders/soil.tres" id="soil"]
+[ext_resource type="Material" path="res://shaders/bark.tres" id="orchard_bark"]
+[ext_resource type="Material" path="res://shaders/tree.tres" id="breeze"]
+[ext_resource type="PackedScene" path="res://courtyard.scn" id="yard"]
+[ext_resource type="PackedScene" path="res://landscape.scn" id="mountains"]
+
+[ext_resource type="Script" path="res://scripts/game.gd" id="1_sty0e"]
+[ext_resource type="Material" path="res://shaders/brush.tres" id="2_j16sn"]
+[ext_resource type="ArrayMesh" path="res://meshes/barn_·_joinery.res" id="3_grvhd"]
+[ext_resource type="ArrayMesh" path="res://meshes/barn_·_overlapping_slate.res" id="4_lay7k"]
+[ext_resource type="ArrayMesh" path="res://meshes/barn_·_timberwork.res" id="5_q5tu5"]
+[ext_resource type="ArrayMesh" path="res://meshes/1_·_hand_milking.res" id="6_td20j"]
+[ext_resource type="ArrayMesh" path="res://meshes/2_·_machine_bay.res" id="7_gm4g4"]
+[ext_resource type="ArrayMesh" path="res://meshes/3_·_machine_bay.res" id="8_s703u"]
+[ext_resource type="ArrayMesh" path="res://meshes/4_·_machine_bay.res" id="9_00oye"]
+[ext_resource type="ArrayMesh" path="res://meshes/barn_ramp.res" id="10_e26tt"]
+[ext_resource type="ArrayMesh" path="res://meshes/field_ramp.res" id="11_u182w"]
+[ext_resource type="ArrayMesh" path="res://meshes/larch_planks.res" id="12_l3vl2"]
+[ext_resource type="ArrayMesh" path="res://meshes/stool_and_pails.res" id="13_k7nnq"]
+[ext_resource type="ArrayMesh" path="res://meshes/wash_pail.res" id="14_w5ah8"]
+[ext_resource type="ArrayMesh" path="res://meshes/fresh_water.res" id="15_hvle5"]
+[ext_resource type="ArrayMesh" path="res://meshes/muddy_water.res" id="16_16y7c"]
+[ext_resource type="ArrayMesh" path="res://meshes/cottage_·_joinery.res" id="17_bh6ja"]
+[ext_resource type="ArrayMesh" path="res://meshes/cottage_·_overlapping_slate.res" id="18_optl2"]
+[ext_resource type="ArrayMesh" path="res://meshes/cottage_·_timberwork.res" id="19_5dlou"]
+[ext_resource type="ArrayMesh" path="res://meshes/buttercups_and_chicory.res" id="20_8uban"]
+[ext_resource type="ArrayMesh" path="res://meshes/field_entrance.res" id="21_kq0q3"]
+[ext_resource type="ArrayMesh" path="res://meshes/hedgerows.res" id="22_3x6m1"]
+[ext_resource type="ArrayMesh" path="res://meshes/pastures_and_bridle_paths.res" id="23_ay6lu"]
+[ext_resource type="Shape3D" path="res://meshes/soil.res" id="24_nlddt"]
+[ext_resource type="ArrayMesh" path="res://meshes/pebbles.res" id="25_tg2qw"]
+[ext_resource type="ArrayMesh" path="res://meshes/split_rail_fencing.res" id="26_vb7rq"]
+[ext_resource type="ArrayMesh" path="res://meshes/tree_01.res" id="27_uiosy"]
+[ext_resource type="ArrayMesh" path="res://meshes/tree_02.res" id="28_niibo"]
+[ext_resource type="ArrayMesh" path="res://meshes/tree_03.res" id="29_774xy"]
+[ext_resource type="ArrayMesh" path="res://meshes/tree_04.res" id="30_q47i3"]
+[ext_resource type="ArrayMesh" path="res://meshes/tree_05.res" id="31_xdjea"]
+[ext_resource type="ArrayMesh" path="res://meshes/tree_06.res" id="32_l18st"]
+[ext_resource type="ArrayMesh" path="res://meshes/tree_07.res" id="33_vtjc5"]
+[ext_resource type="ArrayMesh" path="res://meshes/tree_08.res" id="34_tfdwu"]
+[ext_resource type="ArrayMesh" path="res://meshes/tree_09.res" id="35_ogpy2"]
+[ext_resource type="ArrayMesh" path="res://meshes/tree_10.res" id="36_82u52"]
+[ext_resource type="ArrayMesh" path="res://meshes/tree_11.res" id="37_4xed1"]
+[ext_resource type="ArrayMesh" path="res://meshes/tree_12.res" id="38_f5k6x"]
+[ext_resource type="ArrayMesh" path="res://meshes/tree_13.res" id="39_et4st"]
+[ext_resource type="ArrayMesh" path="res://meshes/tree_14.res" id="40_dm76s"]
+[ext_resource type="ArrayMesh" path="res://meshes/tree_15.res" id="41_bnvfr"]
+[ext_resource type="ArrayMesh" path="res://meshes/tree_16.res" id="42_1xs7d"]
+[ext_resource type="ArrayMesh" path="res://meshes/tree_17.res" id="43_scj0u"]
+[ext_resource type="ArrayMesh" path="res://meshes/tree_18.res" id="44_audbl"]
+[ext_resource type="ArrayMesh" path="res://meshes/tree_19.res" id="45_wenvi"]
+[ext_resource type="ArrayMesh" path="res://meshes/west_gate.res" id="46_qvhtu"]
+[ext_resource type="ArrayMesh" path="res://meshes/wind_in_the_grass.res" id="47_5nyys"]
+[ext_resource type="ArrayMesh" path="res://meshes/barn_fittings.res" id="48_vx7mq"]
+[ext_resource type="ArrayMesh" path="res://meshes/brush_crock.res" id="49_rw7l8"]
+[ext_resource type="ArrayMesh" path="res://meshes/north_border.res" id="50_6jgyr"]
+[ext_resource type="ArrayMesh" path="res://meshes/north_border_damp_earth.res" id="51_aaur8"]
+[ext_resource type="ArrayMesh" path="res://meshes/unfinished_study.res" id="52_yv3oa"]
+[ext_resource type="ArrayMesh" path="res://meshes/west_border.res" id="53_er0pw"]
+[ext_resource type="ArrayMesh" path="res://meshes/west_border_damp_earth.res" id="54_toyok"]
+[ext_resource type="ArrayMesh" path="res://meshes/west_border_south.res" id="55_k04yp"]
+[ext_resource type="ArrayMesh" path="res://meshes/west_border_south_damp_earth.res" id="56_4hw4r"]
+[ext_resource type="ArrayMesh" path="res://meshes/cartwheel_and_coil_of_hemp.res" id="57_gfd8k"]
+[ext_resource type="ArrayMesh" path="res://meshes/cooling_tank.res" id="58_0c60o"]
+[ext_resource type="ArrayMesh" path="res://meshes/hand_pump_and_stone_basin.res" id="59_y0pgo"]
+[ext_resource type="ArrayMesh" path="res://meshes/loose_oat_stems.res" id="60_dpmjp"]
+[ext_resource type="ArrayMesh" path="res://meshes/water_trough.res" id="61_boigi"]
+[ext_resource type="Script" path="res://scripts/herd.gd" id="62_4v0kg"]
+[ext_resource type="Shader" path="res://shaders/hide.gdshader" id="63_3recr"]
+[ext_resource type="Texture2D" path="res://art/Gouache.png" id="64_4ic2f"]
+[ext_resource type="Texture2D" path="res://art/Coat.png" id="65_pibbh"]
+[ext_resource type="ArrayMesh" path="res://meshes/hazel.res" id="66_kynkr"]
+[ext_resource type="Shader" path="res://shaders/sky.gdshader" id="67_n0q62"]
+[ext_resource type="Texture2D" path="res://art/Cumulus.png" id="68_l0a0f"]
+[ext_resource type="Script" path="res://scripts/player.gd" id="69_u2q2b"]
+
+[sub_resource type="ShaderMaterial" id="paintfinish"]
+shader = ExtResource("canvas")
+shader_parameter/paper = ExtResource("64_4ic2f")
+shader_parameter/toning = 0.86
+shader_parameter/surface = 0.64
+shader_parameter/detail = 0.24
+shader_parameter/vignette = 0.102
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_threshold"]
+size = Vector3(0.671, 0.08, 1.15)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fi37h"]
+size = Vector3(2.0900002, 4.1, 0.19)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8mp7t"]
+size = Vector3(2.0900002, 4.1, 0.19)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jfx6k"]
+size = Vector3(6.5, 4.1, 0.18)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pp3bo"]
+size = Vector3(0.19, 4.1, 5.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_87dm7"]
+size = Vector3(0.19, 4.1, 2.17)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_b6g70"]
+size = Vector3(0.18, 4.1, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_exvk2"]
+size = Vector3(0.105, 1.2, 0.108)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1hsjv"]
+size = Vector3(0.105, 1.2, 0.108)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_re18j"]
+size = Vector3(0.105, 1.2, 0.108)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ogwty"]
+size = Vector3(0.105, 1.2, 0.108)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lwaip"]
+size = Vector3(0.105, 1.2, 0.108)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_i1h1m"]
+size = Vector3(0.084, 0.106, 1.13)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_raqqi"]
+size = Vector3(0.084, 0.106, 1.13)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g6rvv"]
+size = Vector3(0.084, 0.106, 1.13)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rrcrt"]
+size = Vector3(0.084, 0.106, 1.13)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jvtlf"]
+size = Vector3(0.084, 0.106, 1.13)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8b3sm"]
+size = Vector3(0.084, 0.106, 1.13)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_m5c1g"]
+size = Vector3(0.084, 0.106, 1.13)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5wb3v"]
+size = Vector3(0.084, 0.106, 1.13)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_evvbi"]
+size = Vector3(0.084, 0.106, 1.13)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0apnw"]
+size = Vector3(0.084, 0.106, 1.13)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dltns"]
+size = Vector3(0.115, 0.14, 2.79)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6106i"]
+size = Vector3(0.157, 0.94, 0.157)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ayn42"]
+size = Vector3(0.157, 1.873, 0.157)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_t7tfp"]
+size = Vector3(0.104, 0.135, 2.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hhjky"]
+size = Vector3(0.104, 0.135, 2.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pxrtd"]
+size = Vector3(0.157, 0.94, 0.157)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_i2oti"]
+size = Vector3(0.157, 1.873, 0.157)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_u7k48"]
+size = Vector3(0.104, 0.135, 2.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bj5x5"]
+size = Vector3(0.104, 0.135, 2.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g6n2c"]
+size = Vector3(0.157, 0.94, 0.157)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5h14p"]
+size = Vector3(0.157, 1.873, 0.157)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vq7m7"]
+size = Vector3(0.104, 0.135, 2.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_oxaui"]
+size = Vector3(0.104, 0.135, 2.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sjups"]
+size = Vector3(0.157, 0.94, 0.157)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vudbs"]
+size = Vector3(0.157, 1.873, 0.157)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nxi0o"]
+size = Vector3(0.104, 0.135, 2.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ak7v5"]
+size = Vector3(0.104, 0.135, 2.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_x4iwt"]
+size = Vector3(1.2, 0.09, 2.1823807)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a8v1x"]
+size = Vector3(1.2, 0.09, 2.1823807)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_feyv1"]
+size = Vector3(10, 0.428, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_175ce"]
+size = Vector3(0.414, 0.428, 0.414)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_u008g"]
+size = Vector3(0.32, 0.34, 0.32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7ujkf"]
+size = Vector3(0.32, 0.34, 0.32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nmbqf"]
+size = Vector3(1.85, 0.33, 2.08)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_c32qx"]
+size = Vector3(0.9231, 0.08, 1.81)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1mn3o"]
+size = Vector3(0.143, 2.76, 0.143)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wf3dm"]
+size = Vector3(0.113, 0.093, 1.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l1d8j"]
+size = Vector3(0.143, 2.76, 0.143)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rfyl5"]
+size = Vector3(0.113, 0.093, 1.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8yiyp"]
+size = Vector3(1.5099996, 3.45, 0.19)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ftofy"]
+size = Vector3(2.2100005, 3.45, 0.19)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5y5cm"]
+size = Vector3(5, 3.45, 0.18)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jl28o"]
+size = Vector3(0.18, 3.45, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_d3u8j"]
+size = Vector3(0.18, 3.45, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_opd0m"]
+size = Vector3(5, 0.1, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_i5s8h"]
+size = Vector3(1.41, 0.51, 2.43)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vw4h1"]
+size = Vector3(0.94, 0.093, 1.85)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nwr4o"]
+size = Vector3(0.17, 2.44, 0.18)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jq7qq"]
+size = Vector3(0.17, 2.44, 0.18)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fg1nb"]
+size = Vector3(0.085, 0.135, 2.1428576)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qdip6"]
+size = Vector3(0.085, 0.135, 2.1428576)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7s411"]
+size = Vector3(0.085, 0.135, 2.1428566)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ec8l8"]
+size = Vector3(0.085, 0.135, 2.1428566)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1ssmo"]
+size = Vector3(0.085, 0.135, 2.1428578)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h4gx2"]
+size = Vector3(0.085, 0.135, 2.1428578)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_li6da"]
+size = Vector3(0.085, 0.135, 2.1428626)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0ox8n"]
+size = Vector3(0.085, 0.135, 2.1428626)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7rdm3"]
+size = Vector3(0.085, 0.135, 2.1428583)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kcw1e"]
+size = Vector3(0.085, 0.135, 2.1428583)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0hbnc"]
+size = Vector3(0.085, 0.135, 2.142864)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hhtic"]
+size = Vector3(0.085, 0.135, 2.142864)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5i826"]
+size = Vector3(0.085, 0.135, 2.142864)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pv54t"]
+size = Vector3(0.085, 0.135, 2.142864)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h2xgq"]
+size = Vector3(0.085, 0.135, 1.6666676)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5qayq"]
+size = Vector3(0.085, 0.135, 1.6666676)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8c1ie"]
+size = Vector3(0.085, 0.135, 1.6666667)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ahm6j"]
+size = Vector3(0.085, 0.135, 1.6666667)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_i5gpo"]
+size = Vector3(0.085, 0.135, 1.66667)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rbqgl"]
+size = Vector3(0.085, 0.135, 1.66667)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_byqlu"]
+size = Vector3(0.085, 0.135, 2.1428578)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3e4u2"]
+size = Vector3(0.085, 0.135, 2.1428578)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6h5pf"]
+size = Vector3(0.085, 0.135, 2.1428576)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kkram"]
+size = Vector3(0.085, 0.135, 2.1428576)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qhnnn"]
+size = Vector3(0.085, 0.135, 2.1428719)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jvoko"]
+size = Vector3(0.085, 0.135, 2.1428719)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8ox4u"]
+size = Vector3(0.085, 0.135, 2.1428647)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_y6hgp"]
+size = Vector3(0.085, 0.135, 2.1428647)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1kxn0"]
+size = Vector3(0.085, 0.135, 2.14286)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_o5muj"]
+size = Vector3(0.085, 0.135, 2.14286)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pqrg8"]
+size = Vector3(0.085, 0.135, 2.1428776)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0r66l"]
+size = Vector3(0.085, 0.135, 2.1428776)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vy6m4"]
+size = Vector3(0.085, 0.135, 2.1428614)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ulikd"]
+size = Vector3(0.085, 0.135, 2.1428614)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ab6vs"]
+size = Vector3(0.085, 0.135, 2.1500006)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4s13q"]
+size = Vector3(0.085, 0.135, 2.1500006)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_knc53"]
+size = Vector3(0.085, 0.135, 2.1500113)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xev8s"]
+size = Vector3(0.085, 0.135, 2.1500113)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3lhb2"]
+size = Vector3(0.085, 0.135, 2.1500041)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6qlcf"]
+size = Vector3(0.085, 0.135, 2.1500041)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dqya0"]
+size = Vector3(0.085, 0.135, 2.1500015)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_x4x74"]
+size = Vector3(0.085, 0.135, 2.1500015)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5vhaw"]
+size = Vector3(0.085, 0.135, 2.1500013)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_x7sjk"]
+size = Vector3(0.085, 0.135, 2.1500013)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_anvec"]
+size = Vector3(0.085, 0.135, 2.1500173)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0xhba"]
+size = Vector3(0.085, 0.135, 2.1500173)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8aoct"]
+size = Vector3(0.085, 0.135, 2.0000057)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ncanh"]
+size = Vector3(0.085, 0.135, 2.0000057)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_guae6"]
+size = Vector3(0.085, 0.135, 2.357388)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qq3an"]
+size = Vector3(0.085, 0.135, 2.357388)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1fobw"]
+size = Vector3(0.085, 0.135, 2.357366)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0evdp"]
+size = Vector3(0.085, 0.135, 2.357366)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_56o4l"]
+size = Vector3(0.085, 0.135, 2.359104)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kawp2"]
+size = Vector3(0.085, 0.135, 2.359104)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_r3b4m"]
+size = Vector3(0.085, 0.135, 2.3576708)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tgpqh"]
+size = Vector3(0.085, 0.135, 2.3576708)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8ocg8"]
+size = Vector3(0.085, 0.135, 2.3573558)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cy6mc"]
+size = Vector3(0.085, 0.135, 2.3573558)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kyp6s"]
+size = Vector3(0.085, 0.135, 2.3573563)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ivydt"]
+size = Vector3(0.085, 0.135, 2.3573563)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1jmn3"]
+size = Vector3(0.085, 0.135, 2.3573651)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cghr0"]
+size = Vector3(0.085, 0.135, 2.3573651)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_quvsu"]
+size = Vector3(0.085, 0.135, 2.358358)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_m5pwp"]
+size = Vector3(0.085, 0.135, 2.358358)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4dfeo"]
+size = Vector3(0.085, 0.135, 2.3581355)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ll2ry"]
+size = Vector3(0.085, 0.135, 2.3581355)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6iih6"]
+size = Vector3(0.085, 0.135, 2.3592994)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2d34b"]
+size = Vector3(0.085, 0.135, 2.3592994)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pv2rb"]
+size = Vector3(0.085, 0.135, 2.357642)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_eq0tg"]
+size = Vector3(0.085, 0.135, 2.357642)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f7iw4"]
+size = Vector3(0.085, 0.135, 2.357387)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ewfsl"]
+size = Vector3(0.085, 0.135, 2.357387)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_khtwx"]
+size = Vector3(0.085, 0.135, 2.3573604)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hwlbv"]
+size = Vector3(0.085, 0.135, 2.3573604)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bnejr"]
+size = Vector3(0.085, 0.135, 2.3573537)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h5o35"]
+size = Vector3(0.085, 0.135, 2.3573537)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_c6vei"]
+size = Vector3(0.085, 0.135, 2.043939)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ux5yx"]
+size = Vector3(0.085, 0.135, 2.043939)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dkbsb"]
+size = Vector3(0.40783167, 2.2044954, 0.40783167)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_csk5k"]
+size = Vector3(0.3834688, 2.0728042, 0.3834688)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sjsox"]
+size = Vector3(0.337473, 1.8241783, 0.337473)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_loag1"]
+size = Vector3(0.373919, 2.0211837, 0.373919)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_76pvf"]
+size = Vector3(0.39873222, 2.1553094, 0.39873222)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3hy80"]
+size = Vector3(0.40970567, 2.2146251, 0.40970567)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3kawk"]
+size = Vector3(0.33000028, 1.7837852, 0.33000028)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1026b"]
+size = Vector3(0.38877657, 2.101495, 0.38877657)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8510e"]
+size = Vector3(0.36068824, 1.9496663, 0.36068824)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5wf2i"]
+size = Vector3(0.3499536, 1.891641, 0.3499536)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dkvf0"]
+size = Vector3(0.34300548, 1.8540837, 0.34300548)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_filq6"]
+size = Vector3(0.38514358, 2.0818572, 0.38514358)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h1r7j"]
+size = Vector3(0.36937988, 1.9966481, 0.36937988)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_87nfg"]
+size = Vector3(0.40362495, 2.1817565, 0.40362495)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mnnar"]
+size = Vector3(0.39283505, 2.1234329, 0.39283505)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_k35h4"]
+size = Vector3(0.55278, 2.988, 0.55278)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_k02kt"]
+size = Vector3(0.4773, 2.58, 0.4773)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_e3atb"]
+size = Vector3(0.53206, 2.8760002, 0.53206)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6ybq8"]
+size = Vector3(0.57868004, 3.128, 0.57868004)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6jgrb"]
+size = Vector3(0.21, 1.38, 1.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_r24nn"]
+size = Vector3(0.54, 0.434, 0.49)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_iwyub"]
+size = Vector3(10.53, 0.06, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sabdh"]
+size = Vector3(0.77, 1.61, 0.48)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_66u4u"]
+size = Vector3(1.1399997, 0.06, 1.0999998)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3o7pv"]
+size = Vector3(1.1399997, 0.06, 1.8000005)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_r5u0k"]
+size = Vector3(1, 0.99, 0.19)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_u61xm"]
+size = Vector3(1.76, 1.88, 1.76)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hg06c"]
+size = Vector3(0.4, 0.76, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mtrro"]
+size = Vector3(0.34, 0.646, 0.34)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_oiy5h"]
+size = Vector3(0.3, 1.44, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f1fqv"]
+size = Vector3(1.4, 0.45, 0.6)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5ma3p"]
+render_priority = 0
+shader = ExtResource("63_3recr")
+shader_parameter/bristle = ExtResource("64_4ic2f")
+shader_parameter/fur = ExtResource("65_pibbh")
+shader_parameter/patch = Vector3(0.72156864, 0.36078432, 0.19607843)
+shader_parameter/leather = Vector3(0.13725491, 0.52156866, 0.5176471)
+shader_parameter/tag = 1
+
+[sub_resource type="Skin" id="Skin_a8vki"]
+bind_count = 24
+bind/0/name = &""
+bind/0/bone = 0
+bind/0/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.03, 0)
+bind/1/name = &""
+bind/1/bone = 1
+bind/1/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, -1.06, 0)
+bind/2/name = &""
+bind/2/bone = 2
+bind/2/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, -1.17, 0)
+bind/3/name = &""
+bind/3/bone = 3
+bind/3/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.065, -1.345, 0)
+bind/4/name = &""
+bind/4/bone = 4
+bind/4/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.172, -1.246, 0)
+bind/5/name = &""
+bind/5/bone = 5
+bind/5/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.989, -0.953, 0)
+bind/6/name = &""
+bind/6/bone = 6
+bind/6/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.888, -1.414, 0)
+bind/7/name = &""
+bind/7/bone = 7
+bind/7/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.014, -0.859, 0)
+bind/8/name = &""
+bind/8/bone = 8
+bind/8/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.116, -1.478, -0.153)
+bind/9/name = &""
+bind/9/bone = 9
+bind/9/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.317, -1.385, -0.169)
+bind/10/name = &""
+bind/10/bone = 10
+bind/10/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.557, -0.945, -0.229)
+bind/11/name = &""
+bind/11/bone = 11
+bind/11/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.572, -0.493, -0.229)
+bind/12/name = &""
+bind/12/bone = 12
+bind/12/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.538, -0.154, -0.229)
+bind/13/name = &""
+bind/13/bone = 13
+bind/13/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.704, -0.945, -0.229)
+bind/14/name = &""
+bind/14/bone = 14
+bind/14/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.771, -0.493, -0.229)
+bind/15/name = &""
+bind/15/bone = 15
+bind/15/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.723, -0.154, -0.229)
+bind/16/name = &""
+bind/16/bone = 16
+bind/16/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.116, -1.478, 0.153)
+bind/17/name = &""
+bind/17/bone = 17
+bind/17/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.317, -1.385, 0.169)
+bind/18/name = &""
+bind/18/bone = 18
+bind/18/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.557, -0.945, 0.229)
+bind/19/name = &""
+bind/19/bone = 19
+bind/19/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.572, -0.493, 0.229)
+bind/20/name = &""
+bind/20/bone = 20
+bind/20/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.538, -0.154, 0.229)
+bind/21/name = &""
+bind/21/bone = 21
+bind/21/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.704, -0.945, 0.229)
+bind/22/name = &""
+bind/22/bone = 22
+bind/22/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.771, -0.493, 0.229)
+bind/23/name = &""
+bind/23/bone = 23
+bind/23/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.723, -0.154, 0.229)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7huxl"]
+render_priority = 0
+shader = ExtResource("63_3recr")
+shader_parameter/bristle = ExtResource("64_4ic2f")
+shader_parameter/fur = ExtResource("65_pibbh")
+shader_parameter/patch = Vector3(0.21960784, 0.20392157, 0.25490198)
+shader_parameter/leather = Vector3(0.7607843, 0.30980393, 0.21176471)
+shader_parameter/tag = 2
+
+[sub_resource type="Skin" id="Skin_4xiek"]
+bind_count = 24
+bind/0/name = &""
+bind/0/bone = 0
+bind/0/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.03, 0)
+bind/1/name = &""
+bind/1/bone = 1
+bind/1/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, -1.06, 0)
+bind/2/name = &""
+bind/2/bone = 2
+bind/2/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, -1.17, 0)
+bind/3/name = &""
+bind/3/bone = 3
+bind/3/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.065, -1.345, 0)
+bind/4/name = &""
+bind/4/bone = 4
+bind/4/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.172, -1.246, 0)
+bind/5/name = &""
+bind/5/bone = 5
+bind/5/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.989, -0.953, 0)
+bind/6/name = &""
+bind/6/bone = 6
+bind/6/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.888, -1.414, 0)
+bind/7/name = &""
+bind/7/bone = 7
+bind/7/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.014, -0.859, 0)
+bind/8/name = &""
+bind/8/bone = 8
+bind/8/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.116, -1.478, -0.153)
+bind/9/name = &""
+bind/9/bone = 9
+bind/9/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.317, -1.385, -0.169)
+bind/10/name = &""
+bind/10/bone = 10
+bind/10/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.557, -0.945, -0.229)
+bind/11/name = &""
+bind/11/bone = 11
+bind/11/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.572, -0.493, -0.229)
+bind/12/name = &""
+bind/12/bone = 12
+bind/12/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.538, -0.154, -0.229)
+bind/13/name = &""
+bind/13/bone = 13
+bind/13/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.704, -0.945, -0.229)
+bind/14/name = &""
+bind/14/bone = 14
+bind/14/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.771, -0.493, -0.229)
+bind/15/name = &""
+bind/15/bone = 15
+bind/15/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.723, -0.154, -0.229)
+bind/16/name = &""
+bind/16/bone = 16
+bind/16/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.116, -1.478, 0.153)
+bind/17/name = &""
+bind/17/bone = 17
+bind/17/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.317, -1.385, 0.169)
+bind/18/name = &""
+bind/18/bone = 18
+bind/18/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.557, -0.945, 0.229)
+bind/19/name = &""
+bind/19/bone = 19
+bind/19/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.572, -0.493, 0.229)
+bind/20/name = &""
+bind/20/bone = 20
+bind/20/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.538, -0.154, 0.229)
+bind/21/name = &""
+bind/21/bone = 21
+bind/21/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.704, -0.945, 0.229)
+bind/22/name = &""
+bind/22/bone = 22
+bind/22/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.771, -0.493, 0.229)
+bind/23/name = &""
+bind/23/bone = 23
+bind/23/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.723, -0.154, 0.229)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cqn6f"]
+render_priority = 0
+shader = ExtResource("63_3recr")
+shader_parameter/bristle = ExtResource("64_4ic2f")
+shader_parameter/fur = ExtResource("65_pibbh")
+shader_parameter/patch = Vector3(0.4627451, 0.23921569, 0.17254902)
+shader_parameter/leather = Vector3(0.26666668, 0.49411765, 0.6)
+shader_parameter/tag = 3
+
+[sub_resource type="Skin" id="Skin_h2bwk"]
+bind_count = 24
+bind/0/name = &""
+bind/0/bone = 0
+bind/0/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.03, 0)
+bind/1/name = &""
+bind/1/bone = 1
+bind/1/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, -1.06, 0)
+bind/2/name = &""
+bind/2/bone = 2
+bind/2/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, -1.17, 0)
+bind/3/name = &""
+bind/3/bone = 3
+bind/3/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.065, -1.345, 0)
+bind/4/name = &""
+bind/4/bone = 4
+bind/4/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.172, -1.246, 0)
+bind/5/name = &""
+bind/5/bone = 5
+bind/5/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.989, -0.953, 0)
+bind/6/name = &""
+bind/6/bone = 6
+bind/6/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.888, -1.414, 0)
+bind/7/name = &""
+bind/7/bone = 7
+bind/7/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.014, -0.859, 0)
+bind/8/name = &""
+bind/8/bone = 8
+bind/8/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.116, -1.478, -0.153)
+bind/9/name = &""
+bind/9/bone = 9
+bind/9/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.317, -1.385, -0.169)
+bind/10/name = &""
+bind/10/bone = 10
+bind/10/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.557, -0.945, -0.229)
+bind/11/name = &""
+bind/11/bone = 11
+bind/11/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.572, -0.493, -0.229)
+bind/12/name = &""
+bind/12/bone = 12
+bind/12/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.538, -0.154, -0.229)
+bind/13/name = &""
+bind/13/bone = 13
+bind/13/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.704, -0.945, -0.229)
+bind/14/name = &""
+bind/14/bone = 14
+bind/14/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.771, -0.493, -0.229)
+bind/15/name = &""
+bind/15/bone = 15
+bind/15/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.723, -0.154, -0.229)
+bind/16/name = &""
+bind/16/bone = 16
+bind/16/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.116, -1.478, 0.153)
+bind/17/name = &""
+bind/17/bone = 17
+bind/17/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.317, -1.385, 0.169)
+bind/18/name = &""
+bind/18/bone = 18
+bind/18/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.557, -0.945, 0.229)
+bind/19/name = &""
+bind/19/bone = 19
+bind/19/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.572, -0.493, 0.229)
+bind/20/name = &""
+bind/20/bone = 20
+bind/20/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.538, -0.154, 0.229)
+bind/21/name = &""
+bind/21/bone = 21
+bind/21/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.704, -0.945, 0.229)
+bind/22/name = &""
+bind/22/bone = 22
+bind/22/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.771, -0.493, 0.229)
+bind/23/name = &""
+bind/23/bone = 23
+bind/23/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.723, -0.154, 0.229)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7bbc2"]
+render_priority = 0
+shader = ExtResource("63_3recr")
+shader_parameter/bristle = ExtResource("64_4ic2f")
+shader_parameter/fur = ExtResource("65_pibbh")
+shader_parameter/patch = Vector3(0.8039216, 0.5058824, 0.3019608)
+shader_parameter/leather = Vector3(0.5019608, 0.3764706, 0.5254902)
+shader_parameter/tag = 4
+
+[sub_resource type="Skin" id="Skin_pp6qh"]
+bind_count = 24
+bind/0/name = &""
+bind/0/bone = 0
+bind/0/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.03, 0)
+bind/1/name = &""
+bind/1/bone = 1
+bind/1/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, -1.06, 0)
+bind/2/name = &""
+bind/2/bone = 2
+bind/2/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, -1.17, 0)
+bind/3/name = &""
+bind/3/bone = 3
+bind/3/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.065, -1.345, 0)
+bind/4/name = &""
+bind/4/bone = 4
+bind/4/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.172, -1.246, 0)
+bind/5/name = &""
+bind/5/bone = 5
+bind/5/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.989, -0.953, 0)
+bind/6/name = &""
+bind/6/bone = 6
+bind/6/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.888, -1.414, 0)
+bind/7/name = &""
+bind/7/bone = 7
+bind/7/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.014, -0.859, 0)
+bind/8/name = &""
+bind/8/bone = 8
+bind/8/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.116, -1.478, -0.153)
+bind/9/name = &""
+bind/9/bone = 9
+bind/9/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.317, -1.385, -0.169)
+bind/10/name = &""
+bind/10/bone = 10
+bind/10/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.557, -0.945, -0.229)
+bind/11/name = &""
+bind/11/bone = 11
+bind/11/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.572, -0.493, -0.229)
+bind/12/name = &""
+bind/12/bone = 12
+bind/12/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.538, -0.154, -0.229)
+bind/13/name = &""
+bind/13/bone = 13
+bind/13/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.704, -0.945, -0.229)
+bind/14/name = &""
+bind/14/bone = 14
+bind/14/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.771, -0.493, -0.229)
+bind/15/name = &""
+bind/15/bone = 15
+bind/15/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.723, -0.154, -0.229)
+bind/16/name = &""
+bind/16/bone = 16
+bind/16/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.116, -1.478, 0.153)
+bind/17/name = &""
+bind/17/bone = 17
+bind/17/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.317, -1.385, 0.169)
+bind/18/name = &""
+bind/18/bone = 18
+bind/18/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.557, -0.945, 0.229)
+bind/19/name = &""
+bind/19/bone = 19
+bind/19/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.572, -0.493, 0.229)
+bind/20/name = &""
+bind/20/bone = 20
+bind/20/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.538, -0.154, 0.229)
+bind/21/name = &""
+bind/21/bone = 21
+bind/21/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.704, -0.945, 0.229)
+bind/22/name = &""
+bind/22/bone = 22
+bind/22/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.771, -0.493, 0.229)
+bind/23/name = &""
+bind/23/bone = 23
+bind/23/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.723, -0.154, 0.229)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3tbpp"]
+render_priority = 0
+shader = ExtResource("63_3recr")
+shader_parameter/bristle = ExtResource("64_4ic2f")
+shader_parameter/fur = ExtResource("65_pibbh")
+shader_parameter/patch = Vector3(0.20392157, 0.22352941, 0.26666668)
+shader_parameter/leather = Vector3(0.16078432, 0.47058824, 0.4117647)
+shader_parameter/tag = 5
+
+[sub_resource type="Skin" id="Skin_ekpq6"]
+bind_count = 24
+bind/0/name = &""
+bind/0/bone = 0
+bind/0/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.03, 0)
+bind/1/name = &""
+bind/1/bone = 1
+bind/1/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, -1.06, 0)
+bind/2/name = &""
+bind/2/bone = 2
+bind/2/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, -1.17, 0)
+bind/3/name = &""
+bind/3/bone = 3
+bind/3/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.065, -1.345, 0)
+bind/4/name = &""
+bind/4/bone = 4
+bind/4/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.172, -1.246, 0)
+bind/5/name = &""
+bind/5/bone = 5
+bind/5/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.989, -0.953, 0)
+bind/6/name = &""
+bind/6/bone = 6
+bind/6/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.888, -1.414, 0)
+bind/7/name = &""
+bind/7/bone = 7
+bind/7/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.014, -0.859, 0)
+bind/8/name = &""
+bind/8/bone = 8
+bind/8/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.116, -1.478, -0.153)
+bind/9/name = &""
+bind/9/bone = 9
+bind/9/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.317, -1.385, -0.169)
+bind/10/name = &""
+bind/10/bone = 10
+bind/10/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.557, -0.945, -0.229)
+bind/11/name = &""
+bind/11/bone = 11
+bind/11/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.572, -0.493, -0.229)
+bind/12/name = &""
+bind/12/bone = 12
+bind/12/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.538, -0.154, -0.229)
+bind/13/name = &""
+bind/13/bone = 13
+bind/13/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.704, -0.945, -0.229)
+bind/14/name = &""
+bind/14/bone = 14
+bind/14/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.771, -0.493, -0.229)
+bind/15/name = &""
+bind/15/bone = 15
+bind/15/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.723, -0.154, -0.229)
+bind/16/name = &""
+bind/16/bone = 16
+bind/16/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.116, -1.478, 0.153)
+bind/17/name = &""
+bind/17/bone = 17
+bind/17/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.317, -1.385, 0.169)
+bind/18/name = &""
+bind/18/bone = 18
+bind/18/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.557, -0.945, 0.229)
+bind/19/name = &""
+bind/19/bone = 19
+bind/19/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.572, -0.493, 0.229)
+bind/20/name = &""
+bind/20/bone = 20
+bind/20/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.538, -0.154, 0.229)
+bind/21/name = &""
+bind/21/bone = 21
+bind/21/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.704, -0.945, 0.229)
+bind/22/name = &""
+bind/22/bone = 22
+bind/22/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.771, -0.493, 0.229)
+bind/23/name = &""
+bind/23/bone = 23
+bind/23/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.723, -0.154, 0.229)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3e06k"]
+render_priority = 0
+shader = ExtResource("63_3recr")
+shader_parameter/bristle = ExtResource("64_4ic2f")
+shader_parameter/fur = ExtResource("65_pibbh")
+shader_parameter/patch = Vector3(0.3137255, 0.18431373, 0.1764706)
+shader_parameter/leather = Vector3(0.8352941, 0.57254905, 0.2509804)
+shader_parameter/tag = 6
+
+[sub_resource type="Skin" id="Skin_8l0uq"]
+bind_count = 24
+bind/0/name = &""
+bind/0/bone = 0
+bind/0/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.03, 0)
+bind/1/name = &""
+bind/1/bone = 1
+bind/1/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, -1.06, 0)
+bind/2/name = &""
+bind/2/bone = 2
+bind/2/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, -1.17, 0)
+bind/3/name = &""
+bind/3/bone = 3
+bind/3/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.065, -1.345, 0)
+bind/4/name = &""
+bind/4/bone = 4
+bind/4/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.172, -1.246, 0)
+bind/5/name = &""
+bind/5/bone = 5
+bind/5/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.989, -0.953, 0)
+bind/6/name = &""
+bind/6/bone = 6
+bind/6/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.888, -1.414, 0)
+bind/7/name = &""
+bind/7/bone = 7
+bind/7/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.014, -0.859, 0)
+bind/8/name = &""
+bind/8/bone = 8
+bind/8/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.116, -1.478, -0.153)
+bind/9/name = &""
+bind/9/bone = 9
+bind/9/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.317, -1.385, -0.169)
+bind/10/name = &""
+bind/10/bone = 10
+bind/10/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.557, -0.945, -0.229)
+bind/11/name = &""
+bind/11/bone = 11
+bind/11/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.572, -0.493, -0.229)
+bind/12/name = &""
+bind/12/bone = 12
+bind/12/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.538, -0.154, -0.229)
+bind/13/name = &""
+bind/13/bone = 13
+bind/13/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.704, -0.945, -0.229)
+bind/14/name = &""
+bind/14/bone = 14
+bind/14/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.771, -0.493, -0.229)
+bind/15/name = &""
+bind/15/bone = 15
+bind/15/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.723, -0.154, -0.229)
+bind/16/name = &""
+bind/16/bone = 16
+bind/16/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.116, -1.478, 0.153)
+bind/17/name = &""
+bind/17/bone = 17
+bind/17/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.317, -1.385, 0.169)
+bind/18/name = &""
+bind/18/bone = 18
+bind/18/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.557, -0.945, 0.229)
+bind/19/name = &""
+bind/19/bone = 19
+bind/19/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.572, -0.493, 0.229)
+bind/20/name = &""
+bind/20/bone = 20
+bind/20/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.538, -0.154, 0.229)
+bind/21/name = &""
+bind/21/bone = 21
+bind/21/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.704, -0.945, 0.229)
+bind/22/name = &""
+bind/22/bone = 22
+bind/22/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.771, -0.493, 0.229)
+bind/23/name = &""
+bind/23/bone = 23
+bind/23/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.723, -0.154, 0.229)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xhy06"]
+render_priority = 0
+shader = ExtResource("63_3recr")
+shader_parameter/bristle = ExtResource("64_4ic2f")
+shader_parameter/fur = ExtResource("65_pibbh")
+shader_parameter/patch = Vector3(0.53333336, 0.27058825, 0.14509805)
+shader_parameter/leather = Vector3(0.6117647, 0.23529412, 0.20392157)
+shader_parameter/tag = 7
+
+[sub_resource type="Skin" id="Skin_rpnic"]
+bind_count = 24
+bind/0/name = &""
+bind/0/bone = 0
+bind/0/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.03, 0)
+bind/1/name = &""
+bind/1/bone = 1
+bind/1/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, -1.06, 0)
+bind/2/name = &""
+bind/2/bone = 2
+bind/2/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, -1.17, 0)
+bind/3/name = &""
+bind/3/bone = 3
+bind/3/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.065, -1.345, 0)
+bind/4/name = &""
+bind/4/bone = 4
+bind/4/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.172, -1.246, 0)
+bind/5/name = &""
+bind/5/bone = 5
+bind/5/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.989, -0.953, 0)
+bind/6/name = &""
+bind/6/bone = 6
+bind/6/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.888, -1.414, 0)
+bind/7/name = &""
+bind/7/bone = 7
+bind/7/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.014, -0.859, 0)
+bind/8/name = &""
+bind/8/bone = 8
+bind/8/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.116, -1.478, -0.153)
+bind/9/name = &""
+bind/9/bone = 9
+bind/9/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.317, -1.385, -0.169)
+bind/10/name = &""
+bind/10/bone = 10
+bind/10/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.557, -0.945, -0.229)
+bind/11/name = &""
+bind/11/bone = 11
+bind/11/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.572, -0.493, -0.229)
+bind/12/name = &""
+bind/12/bone = 12
+bind/12/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.538, -0.154, -0.229)
+bind/13/name = &""
+bind/13/bone = 13
+bind/13/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.704, -0.945, -0.229)
+bind/14/name = &""
+bind/14/bone = 14
+bind/14/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.771, -0.493, -0.229)
+bind/15/name = &""
+bind/15/bone = 15
+bind/15/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.723, -0.154, -0.229)
+bind/16/name = &""
+bind/16/bone = 16
+bind/16/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.116, -1.478, 0.153)
+bind/17/name = &""
+bind/17/bone = 17
+bind/17/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.317, -1.385, 0.169)
+bind/18/name = &""
+bind/18/bone = 18
+bind/18/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.557, -0.945, 0.229)
+bind/19/name = &""
+bind/19/bone = 19
+bind/19/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.572, -0.493, 0.229)
+bind/20/name = &""
+bind/20/bone = 20
+bind/20/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.538, -0.154, 0.229)
+bind/21/name = &""
+bind/21/bone = 21
+bind/21/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.704, -0.945, 0.229)
+bind/22/name = &""
+bind/22/bone = 22
+bind/22/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.771, -0.493, 0.229)
+bind/23/name = &""
+bind/23/bone = 23
+bind/23/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.723, -0.154, 0.229)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0omll"]
+shader = ExtResource("67_n0q62")
+shader_parameter/clouds = ExtResource("68_l0a0f")
+
+[sub_resource type="Sky" id="Sky_qug31"]
+sky_material = SubResource("ShaderMaterial_0omll")
+process_mode = 3
+
+[sub_resource type="CameraAttributesPractical" id="ValleyFocus"]
+dof_blur_far_enabled = true
+dof_blur_far_distance = 58.0
+dof_blur_far_transition = 110.0
+dof_blur_amount = 0.046
+
+[sub_resource type="Environment" id="Environment_i2v60"]
+background_mode = 2
+sky = SubResource("Sky_qug31")
+ambient_light_source = 1
+reflected_light_source = 1
+ssao_enabled = true
+ssao_radius = 0.54
+ssao_intensity = 2.85
+ssao_light_affect = 0.62
+glow_enabled = true
+glow_levels/1 = 0.12
+glow_levels/2 = 0.56
+glow_levels/3 = 0.86
+glow_levels/4 = 0.56
+glow_levels/5 = 0.25
+glow_normalized = true
+glow_intensity = 0.37
+glow_strength = 1.12
+glow_blend_mode = 1
+glow_hdr_threshold = 0.69
+glow_hdr_scale = 1.54
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_aq4b7"]
+radius = 0.24
+height = 1.75
+
+[node name="Moosterpiece" type="Node3D" unique_id=147795282]
+script = ExtResource("1_sty0e")
+
+[node name="Barn" type="Node3D" parent="." unique_id=1037176417]
+
+[node name="Barn · joinery" type="MeshInstance3D" parent="Barn" unique_id=513492305]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -5.75)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("3_grvhd")
+
+[node name="Barn · overlapping slate" type="MeshInstance3D" parent="Barn" unique_id=1125384323]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -5.75)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("4_lay7k")
+
+[node name="Barn · timberwork" type="MeshInstance3D" parent="Barn" unique_id=1146396686]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -5.75)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("5_q5tu5")
+
+[node name="Solid" type="StaticBody3D" parent="Barn/Barn · timberwork" unique_id=1400004471]
+
+[node name="Box" type="CollisionShape3D" parent="Barn/Barn · timberwork/Solid" unique_id=771656335]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, -5, 2.05, -2.2050009)
+shape = SubResource("BoxShape3D_fi37h")
+
+[node name="Box2" type="CollisionShape3D" parent="Barn/Barn · timberwork/Solid" unique_id=617716803]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, -5.000001, 2.05, 2.2049994)
+shape = SubResource("BoxShape3D_8mp7t")
+
+[node name="Box3" type="CollisionShape3D" parent="Barn/Barn · timberwork/Solid" unique_id=1803322432]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, 5, 2.05, 4.7683716e-07)
+shape = SubResource("BoxShape3D_jfx6k")
+
+[node name="Box4" type="CollisionShape3D" parent="Barn/Barn · timberwork/Solid" unique_id=925624801]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, -2.4650006, 2.05, 3.25)
+shape = SubResource("BoxShape3D_pp3bo")
+
+[node name="Box5" type="CollisionShape3D" parent="Barn/Barn · timberwork/Solid" unique_id=1550255350]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, 3.915, 2.05, 3.250001)
+shape = SubResource("BoxShape3D_87dm7")
+
+[node name="Box6" type="CollisionShape3D" parent="Barn/Barn · timberwork/Solid" unique_id=869542176]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, 4.7683716e-07, 2.05, -3.25)
+shape = SubResource("BoxShape3D_b6g70")
+
+[node name="Box7" type="CollisionShape3D" parent="Barn/Barn · timberwork/Solid" unique_id=98803459]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, 1.3599997, 0.6, -1.8400002)
+shape = SubResource("BoxShape3D_exvk2")
+
+[node name="Box8" type="CollisionShape3D" parent="Barn/Barn · timberwork/Solid" unique_id=1167112867]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, 1.3599987, 0.6, 1.8400004)
+shape = SubResource("BoxShape3D_1hsjv")
+
+[node name="Box9" type="CollisionShape3D" parent="Barn/Barn · timberwork/Solid" unique_id=237847421]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, -0.5199995, 0.6, -1.8400002)
+shape = SubResource("BoxShape3D_re18j")
+
+[node name="Box10" type="CollisionShape3D" parent="Barn/Barn · timberwork/Solid" unique_id=221579883]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, -0.52000046, 0.6, 1.8400002)
+shape = SubResource("BoxShape3D_ogwty")
+
+[node name="Box11" type="CollisionShape3D" parent="Barn/Barn · timberwork/Solid" unique_id=235977503]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, -2.400001, 0.6, -1.8400006)
+shape = SubResource("BoxShape3D_lwaip")
+
+[node name="Box12" type="CollisionShape3D" parent="Barn/Barn · timberwork/Solid" unique_id=578967961]
+transform = Transform3D(-1.0000005, 0, 0, 0, 1, 0, 0, 0, -1.0000005, 1.3599997, 0.53, -2.4050007)
+shape = SubResource("BoxShape3D_i1h1m")
+
+[node name="Box13" type="CollisionShape3D" parent="Barn/Barn · timberwork/Solid" unique_id=1032515245]
+transform = Transform3D(-1.0000005, 0, 0, 0, 1, 0, 0, 0, -1.0000005, 1.3599997, 1.076, -2.4050007)
+shape = SubResource("BoxShape3D_raqqi")
+
+[node name="Box14" type="CollisionShape3D" parent="Barn/Barn · timberwork/Solid" unique_id=1474034142]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3599987, 0.53, 2.4050002)
+shape = SubResource("BoxShape3D_g6rvv")
+
+[node name="Box15" type="CollisionShape3D" parent="Barn/Barn · timberwork/Solid" unique_id=241436038]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3599987, 1.076, 2.4050002)
+shape = SubResource("BoxShape3D_rrcrt")
+
+[node name="Box16" type="CollisionShape3D" parent="Barn/Barn · timberwork/Solid" unique_id=1682632767]
+transform = Transform3D(-1.0000005, 0, 0, 0, 1, 0, 0, 0, -1.0000005, -0.5199995, 0.53, -2.4050007)
+shape = SubResource("BoxShape3D_jvtlf")
+
+[node name="Box17" type="CollisionShape3D" parent="Barn/Barn · timberwork/Solid" unique_id=50843047]
+transform = Transform3D(-1.0000005, 0, 0, 0, 1, 0, 0, 0, -1.0000005, -0.5199995, 1.076, -2.4050007)
+shape = SubResource("BoxShape3D_8b3sm")
+
+[node name="Box18" type="CollisionShape3D" parent="Barn/Barn · timberwork/Solid" unique_id=1391010451]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.52000046, 0.53, 2.4050002)
+shape = SubResource("BoxShape3D_m5c1g")
+
+[node name="Box19" type="CollisionShape3D" parent="Barn/Barn · timberwork/Solid" unique_id=269746444]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.52000046, 1.076, 2.4050002)
+shape = SubResource("BoxShape3D_5wb3v")
+
+[node name="Box20" type="CollisionShape3D" parent="Barn/Barn · timberwork/Solid" unique_id=1478831532]
+transform = Transform3D(-1.0000005, 0, 0, 0, 1, 0, 0, 0, -1.0000005, -2.400001, 0.53, -2.4050007)
+shape = SubResource("BoxShape3D_evvbi")
+
+[node name="Box21" type="CollisionShape3D" parent="Barn/Barn · timberwork/Solid" unique_id=1434216964]
+transform = Transform3D(-1.0000005, 0, 0, 0, 1, 0, 0, 0, -1.0000005, -2.400001, 1.076, -2.4050007)
+shape = SubResource("BoxShape3D_0apnw")
+
+[node name="Box22" type="CollisionShape3D" parent="Barn/Barn · timberwork/Solid" unique_id=566036802]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, 1.4549999, 0.71, 3.2050004)
+shape = SubResource("BoxShape3D_dltns")
+
+[node name="Platform" type="Node3D" parent="." unique_id=875154888]
+
+[node name="1 · Hand milking" type="MeshInstance3D" parent="Platform" unique_id=1843746906]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.39, 0.428, -5.9)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("6_td20j")
+
+[node name="Solid" type="StaticBody3D" parent="Platform/1 · Hand milking" unique_id=1857103312]
+
+[node name="Box" type="CollisionShape3D" parent="Platform/1 · Hand milking/Solid" unique_id=1715281568]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.23, 0.041999996, 0.6760001)
+shape = SubResource("BoxShape3D_6106i")
+
+[node name="Box2" type="CollisionShape3D" parent="Platform/1 · Hand milking/Solid" unique_id=351736945]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.23, 0.5085, -0.6300001)
+shape = SubResource("BoxShape3D_ayn42")
+
+[node name="Box3" type="CollisionShape3D" parent="Platform/1 · Hand milking/Solid" unique_id=205140919]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, 0.01999998, 0.475, -0.6300001)
+shape = SubResource("BoxShape3D_t7tfp")
+
+[node name="Box4" type="CollisionShape3D" parent="Platform/1 · Hand milking/Solid" unique_id=1718688739]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, 0.01999998, 1.125, -0.6300001)
+shape = SubResource("BoxShape3D_hhjky")
+
+[node name="2 · Machine bay" type="MeshInstance3D" parent="Platform" unique_id=1398533215]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.89, 0.428, -5.9)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("7_gm4g4")
+
+[node name="Solid" type="StaticBody3D" parent="Platform/2 · Machine bay" unique_id=123841979]
+
+[node name="Box" type="CollisionShape3D" parent="Platform/2 · Machine bay/Solid" unique_id=806619048]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.23, 0.041999996, 0.6760001)
+shape = SubResource("BoxShape3D_pxrtd")
+
+[node name="Box2" type="CollisionShape3D" parent="Platform/2 · Machine bay/Solid" unique_id=192781635]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.23, 0.5085, -0.6300001)
+shape = SubResource("BoxShape3D_i2oti")
+
+[node name="Box3" type="CollisionShape3D" parent="Platform/2 · Machine bay/Solid" unique_id=2046631388]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, 0.01999998, 0.475, -0.6300001)
+shape = SubResource("BoxShape3D_u7k48")
+
+[node name="Box4" type="CollisionShape3D" parent="Platform/2 · Machine bay/Solid" unique_id=1791179219]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, 0.01999998, 1.125, -0.6300001)
+shape = SubResource("BoxShape3D_bj5x5")
+
+[node name="3 · Machine bay" type="MeshInstance3D" parent="Platform" unique_id=947224744]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.39, 0.428, -5.9)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("8_s703u")
+
+[node name="Solid" type="StaticBody3D" parent="Platform/3 · Machine bay" unique_id=1622665231]
+
+[node name="Box" type="CollisionShape3D" parent="Platform/3 · Machine bay/Solid" unique_id=592934357]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.23, 0.041999996, 0.6760001)
+shape = SubResource("BoxShape3D_g6n2c")
+
+[node name="Box2" type="CollisionShape3D" parent="Platform/3 · Machine bay/Solid" unique_id=2076092015]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.23, 0.5085, -0.6300001)
+shape = SubResource("BoxShape3D_5h14p")
+
+[node name="Box3" type="CollisionShape3D" parent="Platform/3 · Machine bay/Solid" unique_id=1395133009]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, 0.01999998, 0.475, -0.6300001)
+shape = SubResource("BoxShape3D_vq7m7")
+
+[node name="Box4" type="CollisionShape3D" parent="Platform/3 · Machine bay/Solid" unique_id=1173844969]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, 0.01999998, 1.125, -0.6300001)
+shape = SubResource("BoxShape3D_oxaui")
+
+[node name="4 · Machine bay" type="MeshInstance3D" parent="Platform" unique_id=323456488]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.89, 0.428, -5.9)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("9_00oye")
+
+[node name="Solid" type="StaticBody3D" parent="Platform/4 · Machine bay" unique_id=890408804]
+
+[node name="Box" type="CollisionShape3D" parent="Platform/4 · Machine bay/Solid" unique_id=1700868108]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.23, 0.041999996, 0.6760001)
+shape = SubResource("BoxShape3D_sjups")
+
+[node name="Box2" type="CollisionShape3D" parent="Platform/4 · Machine bay/Solid" unique_id=1036398300]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.23, 0.5085, -0.6300001)
+shape = SubResource("BoxShape3D_vudbs")
+
+[node name="Box3" type="CollisionShape3D" parent="Platform/4 · Machine bay/Solid" unique_id=557604194]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, 0.01999998, 0.475, -0.6300001)
+shape = SubResource("BoxShape3D_nxi0o")
+
+[node name="Box4" type="CollisionShape3D" parent="Platform/4 · Machine bay/Solid" unique_id=718722567]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, 0.01999998, 1.125, -0.6300001)
+shape = SubResource("BoxShape3D_ak7v5")
+
+[node name="Barn ramp" type="MeshInstance3D" parent="Platform" unique_id=707950286]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, 0.428, -5.9)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("10_e26tt")
+
+[node name="Solid" type="StaticBody3D" parent="Platform/Barn ramp" unique_id=52686100]
+
+[node name="Box" type="CollisionShape3D" parent="Platform/Barn ramp/Solid" unique_id=632613025]
+transform = Transform3D(5.6810677e-08, 0.19611612, -0.9805807, -7.450581e-09, 0.9805807, 0.19611612, 1, -7.450581e-09, 5.6810677e-08, 1.0611749, -0.25812614, 0)
+shape = SubResource("BoxShape3D_x4iwt")
+
+[node name="Field ramp" type="MeshInstance3D" parent="Platform" unique_id=830288525]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.64, 0.428, -5.9)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("11_u182w")
+
+[node name="Solid" type="StaticBody3D" parent="Platform/Field ramp" unique_id=1777952602]
+
+[node name="Box" type="CollisionShape3D" parent="Platform/Field ramp/Solid" unique_id=1936672967]
+transform = Transform3D(5.6810677e-08, -0.19611612, 0.9805807, 7.450581e-09, 0.9805807, 0.19611612, -1, -7.450581e-09, 5.6810677e-08, -1.0611744, -0.25812614, 0)
+shape = SubResource("BoxShape3D_a8v1x")
+
+[node name="Larch planks" type="MeshInstance3D" parent="Platform" unique_id=1088808786]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.64, 0, -5.9)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("12_l3vl2")
+
+[node name="Solid" type="StaticBody3D" parent="Platform/Larch planks" unique_id=926831973]
+
+[node name="Box" type="CollisionShape3D" parent="Platform/Larch planks/Solid" unique_id=258021191]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.214, 0)
+shape = SubResource("BoxShape3D_feyv1")
+
+[node name="Stool and pails" type="MeshInstance3D" parent="Platform" unique_id=449474054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.7300005, 0, -4.62)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("13_k7nnq")
+
+[node name="Solid" type="StaticBody3D" parent="Platform/Stool and pails" unique_id=653814313]
+
+[node name="Box" type="CollisionShape3D" parent="Platform/Stool and pails/Solid" unique_id=2057858252]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.214, 0)
+shape = SubResource("BoxShape3D_175ce")
+
+[node name="Box2" type="CollisionShape3D" parent="Platform/Stool and pails/Solid" unique_id=357465371]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17000008, 0.17, -0.47000027)
+shape = SubResource("BoxShape3D_u008g")
+
+[node name="Wash pail" type="MeshInstance3D" parent="Platform" unique_id=1722108485]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.08, 0, -4.6)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("14_w5ah8")
+
+[node name="Solid" type="StaticBody3D" parent="Platform/Wash pail" unique_id=2047600806]
+
+[node name="Box" type="CollisionShape3D" parent="Platform/Wash pail/Solid" unique_id=1289597091]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0)
+shape = SubResource("BoxShape3D_7ujkf")
+
+[node name="Fresh water" type="MeshInstance3D" parent="Platform/Wash pail" unique_id=826821017]
+visible = false
+material_override = ExtResource("2_j16sn")
+cast_shadow = 0
+mesh = ExtResource("15_hvle5")
+
+[node name="Muddy water" type="MeshInstance3D" parent="Platform/Wash pail" unique_id=1674476684]
+material_override = ExtResource("2_j16sn")
+cast_shadow = 0
+mesh = ExtResource("16_16y7c")
+
+[node name="Cottage" type="Node3D" parent="." unique_id=1998885607]
+
+[node name="Cottage · joinery" type="MeshInstance3D" parent="Cottage" unique_id=1773519253]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 5)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("17_bh6ja")
+
+[node name="Solid" type="StaticBody3D" parent="Cottage/Cottage · joinery" unique_id=770148437]
+
+[node name="Box" type="CollisionShape3D" parent="Cottage/Cottage · joinery/Solid" unique_id=1494035807]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, -6.040001, 0.165, -0.35000134)
+shape = SubResource("BoxShape3D_nmbqf")
+
+[node name="Door sill" type="CollisionShape3D" parent="Cottage/Cottage · joinery/Solid"]
+transform = Transform3D(0.9393573198201464, 0.3429399739025932, 0, -0.3429399739025932, 0.9393573198201464, 0, 0, 0, 1, -4.713717598956104, 0.17742570720719414, -0.35)
+shape = SubResource("BoxShape3D_threshold")
+
+[node name="Porch treads" type="CollisionShape3D" parent="Cottage/Cottage · joinery/Solid"]
+transform = Transform3D(0.9339029376377593, -0.35752664665946704, 0, 0.35752664665946704, 0.9339029376377593, 0, 0, 0, 1, -7.466698934133621, 0.12764388249448963, -0.35)
+shape = SubResource("BoxShape3D_c32qx")
+
+[node name="Box4" type="CollisionShape3D" parent="Cottage/Cottage · joinery/Solid" unique_id=1392410801]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, -6.940001, 1.36, -1.1860013)
+shape = SubResource("BoxShape3D_1mn3o")
+
+[node name="Box5" type="CollisionShape3D" parent="Cottage/Cottage · joinery/Solid" unique_id=563298513]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, -6.040001, 1.18, -1.1860013)
+shape = SubResource("BoxShape3D_wf3dm")
+
+[node name="Box6" type="CollisionShape3D" parent="Cottage/Cottage · joinery/Solid" unique_id=478076666]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, -6.940001, 1.36, 0.48599863)
+shape = SubResource("BoxShape3D_l1d8j")
+
+[node name="Box7" type="CollisionShape3D" parent="Cottage/Cottage · joinery/Solid" unique_id=1267244402]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, -6.040001, 1.18, 0.48599863)
+shape = SubResource("BoxShape3D_rfyl5")
+
+[node name="Cottage · overlapping slate" type="MeshInstance3D" parent="Cottage" unique_id=594354992]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 5)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("18_optl2")
+
+[node name="Cottage · timberwork" type="MeshInstance3D" parent="Cottage" unique_id=1142354485]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 5)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("19_5dlou")
+
+[node name="Solid" type="StaticBody3D" parent="Cottage/Cottage · timberwork" unique_id=1130345315]
+
+[node name="Box" type="CollisionShape3D" parent="Cottage/Cottage · timberwork/Solid" unique_id=1461576997]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, -5, 1.725, -1.7450008)
+shape = SubResource("BoxShape3D_8yiyp")
+
+[node name="Box2" type="CollisionShape3D" parent="Cottage/Cottage · timberwork/Solid" unique_id=1013728473]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, -5.0000005, 1.725, 1.3949995)
+shape = SubResource("BoxShape3D_ftofy")
+
+[node name="Box3" type="CollisionShape3D" parent="Cottage/Cottage · timberwork/Solid" unique_id=494770920]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, 5, 1.725, 4.7683716e-07)
+shape = SubResource("BoxShape3D_5y5cm")
+
+[node name="Box4" type="CollisionShape3D" parent="Cottage/Cottage · timberwork/Solid" unique_id=356142447]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, 0, 1.725, 2.5)
+shape = SubResource("BoxShape3D_jl28o")
+
+[node name="Box5" type="CollisionShape3D" parent="Cottage/Cottage · timberwork/Solid" unique_id=1678226518]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, 0, 1.725, -2.5000002)
+shape = SubResource("BoxShape3D_d3u8j")
+
+[node name="Box6" type="CollisionShape3D" parent="Cottage/Cottage · timberwork/Solid" unique_id=1708019047]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, 0, 0.05, 0)
+shape = SubResource("BoxShape3D_opd0m")
+
+[node name="Box7" type="CollisionShape3D" parent="Cottage/Cottage · timberwork/Solid" unique_id=1809708680]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, 3.37, 0.39, 1.5300007)
+shape = SubResource("BoxShape3D_i5s8h")
+
+[node name="Box8" type="CollisionShape3D" parent="Cottage/Cottage · timberwork/Solid" unique_id=139521219]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, -1.2500005, 0.88, 1.8200002)
+shape = SubResource("BoxShape3D_vw4h1")
+
+[node name="Valley" type="Node3D" parent="." unique_id=413559321]
+
+[node name="Buttercups and chicory" type="MeshInstance3D" parent="Valley" unique_id=1439920886]
+material_override = ExtResource("2_j16sn")
+cast_shadow = 0
+mesh = ExtResource("20_8uban")
+
+[node name="Field entrance" type="MeshInstance3D" parent="Valley" unique_id=2120120247]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, -6.2)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("21_kq0q3")
+
+[node name="Solid" type="StaticBody3D" parent="Valley/Field entrance" unique_id=235767898]
+
+[node name="Box" type="CollisionShape3D" parent="Valley/Field entrance/Solid" unique_id=744947686]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, 0.8000002)
+shape = SubResource("BoxShape3D_nwr4o")
+
+[node name="Box2" type="CollisionShape3D" parent="Valley/Field entrance/Solid" unique_id=1454986107]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, -0.8000002)
+shape = SubResource("BoxShape3D_jq7qq")
+
+[node name="Hedgerows" type="MeshInstance3D" parent="Valley" unique_id=747436237]
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("22_3x6m1")
+
+[node name="Pastures and bridle paths" type="MeshInstance3D" parent="Valley" unique_id=1842703434]
+material_override = ExtResource("soil")
+cast_shadow = 0
+mesh = ExtResource("23_ay6lu")
+
+[node name="Soil" type="StaticBody3D" parent="Valley/Pastures and bridle paths" unique_id=2041164570]
+
+[node name="Terrain" type="CollisionShape3D" parent="Valley/Pastures and bridle paths/Soil" unique_id=1809713160]
+shape = ExtResource("24_nlddt")
+
+[node name="Pebbles" type="MeshInstance3D" parent="Valley" unique_id=21936729]
+material_override = ExtResource("2_j16sn")
+cast_shadow = 0
+mesh = ExtResource("25_tg2qw")
+
+[node name="Split rail fencing" type="MeshInstance3D" parent="Valley" unique_id=1048624075]
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("26_vb7rq")
+
+[node name="Solid" type="StaticBody3D" parent="Valley/Split rail fencing" unique_id=1532920251]
+
+[node name="Box" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=850812329]
+transform = Transform3D(-1.2058717e-07, -7.4239564e-05, -1.0000001, 0, 1, -7.4239564e-05, 1.0000001, 0, -1.2058717e-07, -11.428572, 0.48502114, -9)
+shape = SubResource("BoxShape3D_fg1nb")
+
+[node name="Box2" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=464940241]
+transform = Transform3D(-1.205882e-07, -7.426738e-05, -1.0000001, 0, 1, -7.426738e-05, 1.0000001, 0, -1.205882e-07, -11.428572, 1.032021, -9)
+shape = SubResource("BoxShape3D_qdip6")
+
+[node name="Box3" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=149372436]
+transform = Transform3D(-1.346081e-07, -0.0002481839, -1.0000001, 0, 0.99999994, -0.0002481839, 1.0000001, 0, -1.346081e-07, -9.285714, 0.48536658, -9)
+shape = SubResource("BoxShape3D_7s411")
+
+[node name="Box4" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1679765385]
+transform = Transform3D(-1.3460638e-07, -0.00024817, -1.0000001, 0, 0.99999994, -0.00024817, 1.0000001, 0, -1.3460638e-07, -9.285714, 1.0323665, -9)
+shape = SubResource("BoxShape3D_ec8l8")
+
+[node name="Box5" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1770679864]
+transform = Transform3D(1.4786178e-08, -0.00042340744, -0.9999999, 0, 0.9999999, -0.00042340744, 1, 0, 1.4786178e-08, -7.142857, 0.48608616, -9)
+shape = SubResource("BoxShape3D_1ssmo")
+
+[node name="Box6" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=253557915]
+transform = Transform3D(1.4786178e-08, -0.00042340744, -0.9999999, 0, 0.9999999, -0.00042340744, 1, 0, 1.4786178e-08, -7.142857, 1.0330861, -9)
+shape = SubResource("BoxShape3D_h4gx2")
+
+[node name="Box7" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=238198372]
+transform = Transform3D(-4.9170353e-08, 0.0022282384, -0.99999756, 0, 0.9999975, 0.0022282384, 1, 0, -4.9170353e-08, -4.9999995, 0.4841524, -9)
+shape = SubResource("BoxShape3D_li6da")
+
+[node name="Box8" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=861855734]
+transform = Transform3D(-4.9170353e-08, 0.0022282384, -0.99999756, 0, 0.9999975, 0.0022282384, 1, 0, -4.9170353e-08, -4.9999995, 1.0311524, -9)
+shape = SubResource("BoxShape3D_0ox8n")
+
+[node name="Box9" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1401378243]
+transform = Transform3D(1.00656536e-07, -0.0010138466, -0.99999946, 5.820766e-11, 0.99999946, -0.0010138466, 0.99999994, 5.820766e-11, 1.00656536e-07, -2.8571424, 0.48285127, -9)
+shape = SubResource("BoxShape3D_7rdm3")
+
+[node name="Box10" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=2092347970]
+transform = Transform3D(1.00670604e-07, -0.0010138189, -0.99999946, 5.820766e-11, 0.99999946, -0.0010138189, 0.99999994, 5.820766e-11, 1.00670604e-07, -2.8571424, 1.0298512, -9)
+shape = SubResource("BoxShape3D_kcw1e")
+
+[node name="Box11" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1518927305]
+transform = Transform3D(-5.438767e-08, 0.002533066, -0.9999969, -1.1641532e-10, 0.9999968, 0.002533066, 1.0000001, -1.1641532e-10, -5.438767e-08, -0.7142855, 0.48122352, -9)
+shape = SubResource("BoxShape3D_0hbnc")
+
+[node name="Box12" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1796272930]
+transform = Transform3D(-5.4352654e-08, 0.0025330386, -0.9999969, -1.1641532e-10, 0.9999968, 0.0025330386, 1.0000001, -1.1641532e-10, -5.4352654e-08, -0.7142855, 1.0282235, -9)
+shape = SubResource("BoxShape3D_hhtic")
+
+[node name="Box13" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1620653919]
+transform = Transform3D(-5.447589e-08, -0.002533136, -0.9999969, 1.1641532e-10, 0.9999968, -0.002533136, 1.0000001, 1.1641532e-10, -5.447589e-08, 1.4285715, 0.48122358, -9)
+shape = SubResource("BoxShape3D_5i826")
+
+[node name="Box14" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1127438741]
+transform = Transform3D(-5.442314e-08, -0.002533094, -0.9999969, 1.1641532e-10, 0.9999968, -0.002533094, 1.0000001, 1.1641532e-10, -5.442314e-08, 1.4285715, 1.0282235, -9)
+shape = SubResource("BoxShape3D_pv54t")
+
+[node name="Box15" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=635928956]
+transform = Transform3D(-1, 0, 0, 0, 0.99999946, -0.0010166282, 0, -0.0010166282, -0.9999995, 12.5, 0.48698977, -1.6666666)
+shape = SubResource("BoxShape3D_h2xgq")
+
+[node name="Box16" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=278110258]
+transform = Transform3D(-1, 0, 0, 0, 0.99999946, -0.001016664, 0, -0.001016664, -0.9999995, 12.5, 1.0339897, -1.6666666)
+shape = SubResource("BoxShape3D_5qayq")
+
+[node name="Box17" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=729071180]
+transform = Transform3D(-1, 0, 0, 0, 1, -3.1471252e-05, 0, -3.1471252e-05, -1, 12.5, 0.48786318, 8.940697e-08)
+shape = SubResource("BoxShape3D_8c1ie")
+
+[node name="Box18" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=476889802]
+transform = Transform3D(-1, 0, 0, 0, 1, -3.1471252e-05, 0, -3.1471252e-05, -1, 12.5, 1.0348631, 8.940697e-08)
+shape = SubResource("BoxShape3D_ahm6j")
+
+[node name="Box19" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=519959509]
+transform = Transform3D(-1.0000001, 0, 0, 0, 0.9999979, 0.0020378851, 0, 0.0020378851, -0.9999981, 12.5, 0.48619115, 1.6666667)
+shape = SubResource("BoxShape3D_i5gpo")
+
+[node name="Box20" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=442080785]
+transform = Transform3D(-1.0000001, 0, 0, 0, 0.9999979, 0.002037903, 0, 0.002037903, -0.9999981, 12.5, 1.0331911, 1.6666667)
+shape = SubResource("BoxShape3D_rbqgl")
+
+[node name="Box21" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=535278036]
+transform = Transform3D(4.2901505e-10, 0.00048652085, -0.99999994, -2.910383e-11, 0.9999999, 0.00048652085, 1, -2.910383e-11, 4.2901505e-10, -11.428572, 0.48330167, 7.5)
+shape = SubResource("BoxShape3D_byqlu")
+
+[node name="Box22" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1494868830]
+transform = Transform3D(4.3578297e-10, 0.000486493, -0.99999994, -1.4551915e-11, 0.9999999, 0.000486493, 1, -1.4551915e-11, 4.3578297e-10, -11.428572, 1.0303016, 7.5)
+shape = SubResource("BoxShape3D_3e4u2")
+
+[node name="Box23" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1083629755]
+transform = Transform3D(-1.671188e-08, 0.00088436593, -0.99999964, 0, 0.9999996, 0.00088436593, 1, 0, -1.671188e-08, -9.285714, 0.48183286, 7.5)
+shape = SubResource("BoxShape3D_6h5pf")
+
+[node name="Box24" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1777909379]
+transform = Transform3D(-1.6736479e-08, 0.0008844216, -0.99999964, 0, 0.9999996, 0.0008844216, 1, 0, -1.6736479e-08, -9.285714, 1.0288328, 7.5)
+shape = SubResource("BoxShape3D_kkram")
+
+[node name="Box25" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1304522809]
+transform = Transform3D(-1.1096131e-07, -0.003649439, -0.99999344, 0, 0.9999933, -0.003649439, 1.0000001, 0, -1.1096131e-07, -7.142857, 0.48479545, 7.5)
+shape = SubResource("BoxShape3D_qhnnn")
+
+[node name="Box26" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1661371401]
+transform = Transform3D(-1.1103748e-07, -0.0036494809, -0.99999344, 0, 0.9999933, -0.0036494809, 1.0000001, 0, -1.1103748e-07, -7.142857, 1.0317954, 7.5)
+shape = SubResource("BoxShape3D_jvoko")
+
+[node name="Box27" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1864832161]
+transform = Transform3D(-1.9582558e-09, 0.002630962, -0.99999666, -1.1641532e-10, 0.99999654, 0.002630962, 1.0000001, -1.1641532e-10, -1.9582558e-09, -4.9999995, 0.4858867, 7.5)
+shape = SubResource("BoxShape3D_8ox4u")
+
+[node name="Box28" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=2055412776]
+transform = Transform3D(-2.0129391e-09, 0.0026310035, -0.99999666, 0, 0.99999654, 0.0026310035, 1.0000001, 0, -2.0129391e-09, -4.9999995, 1.0328866, 7.5)
+shape = SubResource("BoxShape3D_y6hgp")
+
+[node name="Box29" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1097439677]
+transform = Transform3D(-1.2911067e-07, 0.0016316276, -0.9999988, 0, 0.9999987, 0.0016316276, 1.0000001, 0, -1.2911067e-07, -2.8571424, 0.48131964, 7.5)
+shape = SubResource("BoxShape3D_1kxn0")
+
+[node name="Box30" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=602009980]
+transform = Transform3D(-1.29088e-07, 0.0016315997, -0.9999988, 0, 0.9999987, 0.0016315997, 1.0000001, 0, -1.29088e-07, -2.8571424, 1.0283196, 7.5)
+shape = SubResource("BoxShape3D_o5muj")
+
+[node name="Box31" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1676354085]
+transform = Transform3D(-7.844392e-09, -0.004370901, -0.9999906, 0, 0.99999046, -0.004370901, 1.0000001, 0, -7.844392e-09, -0.7142855, 0.4842546, 7.5)
+shape = SubResource("BoxShape3D_pqrg8")
+
+[node name="Box32" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1260303199]
+transform = Transform3D(-7.813469e-09, -0.004370887, -0.9999906, 2.3283064e-10, 0.99999046, -0.004370887, 1.0000001, 2.3283064e-10, -7.813469e-09, -0.7142855, 1.0312545, 7.5)
+shape = SubResource("BoxShape3D_0r66l")
+
+[node name="Box33" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1792443686]
+transform = Transform3D(8.7611625e-08, 0.0019852165, -0.99999803, -1.1641532e-10, 0.99999803, 0.0019852165, 1, -1.1641532e-10, 8.7611625e-08, 1.4285715, 0.48681074, 7.5)
+shape = SubResource("BoxShape3D_vy6m4")
+
+[node name="Box34" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1122904771]
+transform = Transform3D(8.763948e-08, 0.0019851886, -0.99999803, -1.1641532e-10, 0.99999803, 0.0019851886, 1, -1.1641532e-10, 8.763948e-08, 1.4285715, 1.0338106, 7.5)
+shape = SubResource("BoxShape3D_ulikd")
+
+[node name="Box35" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1267892635]
+transform = Transform3D(1, 0, 0, 0, 0.99999976, 0.00071154063, 0, -0.00071154063, 0.99999976, -12.5, 0.48305804, 6.425)
+shape = SubResource("BoxShape3D_ab6vs")
+
+[node name="Box36" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=60364716]
+transform = Transform3D(1, 0, 0, 0, 0.99999976, 0.00071154063, 0, -0.00071154063, 0.99999976, -12.5, 1.0300579, 6.425)
+shape = SubResource("BoxShape3D_4s13q")
+
+[node name="Box37" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=456451103]
+transform = Transform3D(1, 0, 0, 0, 0.9999948, -0.0032257587, 0, 0.0032257587, 0.9999948, -12.5, 0.48576084, 4.2749996)
+shape = SubResource("BoxShape3D_knc53")
+
+[node name="Box38" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=543746272]
+transform = Transform3D(1, 0, 0, 0, 0.9999948, -0.003225731, 0, 0.003225731, 0.9999948, -12.5, 1.0327607, 4.2749996)
+shape = SubResource("BoxShape3D_xev8s")
+
+[node name="Box39" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=479143335]
+transform = Transform3D(1, 0, 0, 0, 0.99999803, 0.0019771932, 0, -0.0019771932, 0.99999803, -12.5, 0.48710304, 2.125)
+shape = SubResource("BoxShape3D_3lhb2")
+
+[node name="Box40" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=849761644]
+transform = Transform3D(1, 0, 0, 0, 0.99999803, 0.0019771515, 0, -0.0019771515, 0.99999803, -12.5, 1.0341029, 2.125)
+shape = SubResource("BoxShape3D_6qlcf")
+
+[node name="Box41" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1461120265]
+transform = Transform3D(1, 0, 0, 0, 0.99999934, 0.0011668918, 0, -0.0011668918, 0.99999934, -12.5, 0.48372316, -0.025000155)
+shape = SubResource("BoxShape3D_dqya0")
+
+[node name="Box42" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=200091667]
+transform = Transform3D(1, 0, 0, 0, 0.99999934, 0.0011669195, 0, -0.0011669195, 0.99999934, -12.5, 1.0307231, -0.025000155)
+shape = SubResource("BoxShape3D_x4x74")
+
+[node name="Box43" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=544114039]
+transform = Transform3D(1, 0, 0, 0, 0.9999992, 0.0012504632, 0, -0.0012504632, 0.9999992, -12.5, 0.48112452, -2.175)
+shape = SubResource("BoxShape3D_5vhaw")
+
+[node name="Box44" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1561874158]
+transform = Transform3D(1, 0, 0, 0, 0.9999992, 0.001250477, 0, -0.001250477, 0.9999992, -12.5, 1.0281243, -2.175)
+shape = SubResource("BoxShape3D_x7sjk")
+
+[node name="Box45" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1374218774]
+transform = Transform3D(1, 0, 0, 0, 0.99999213, -0.0039654514, 0, 0.0039654514, 0.99999213, -12.5, 0.48404315, -4.325)
+shape = SubResource("BoxShape3D_anvec")
+
+[node name="Box46" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1910482579]
+transform = Transform3D(1, 0, 0, 0, 0.99999213, -0.003965479, 0, 0.003965479, 0.99999213, -12.5, 1.031043, -4.325)
+shape = SubResource("BoxShape3D_0xhba")
+
+[node name="Box47" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=2123626242]
+transform = Transform3D(-1, 0, 0, 0, 0.99999714, -0.0023888133, 0, -0.0023888133, -0.99999714, -12.5, 0.48733044, -8)
+shape = SubResource("BoxShape3D_8aoct")
+
+[node name="Box48" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=2122296244]
+transform = Transform3D(-1, 0, 0, 0, 0.99999714, -0.0023888282, 0, -0.0023888282, -0.99999714, -12.5, 1.0343304, -8)
+shape = SubResource("BoxShape3D_ncanh")
+
+[node name="Box49" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1313546613]
+transform = Transform3D(-0.013332057, -0.00546143, -0.9998962, 2.3283064e-10, 0.9999851, -0.005461916, 0.9999111, -7.2818715e-05, -0.0133318575, -27.821428, 0.6211127, -7.2042856)
+shape = SubResource("BoxShape3D_guae6")
+
+[node name="Box50" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1719828335]
+transform = Transform3D(-0.013332057, -0.0054614553, -0.9998962, -2.3283064e-10, 0.9999851, -0.005461941, 0.9999111, -7.2818715e-05, -0.0133318575, -27.821428, 1.1681128, -7.2042856)
+shape = SubResource("BoxShape3D_qq3an")
+
+[node name="Box51" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1430414672]
+transform = Transform3D(-0.013332344, 0.003346526, -0.9999055, 1.1641532e-10, 0.9999944, 0.0033468236, 0.9999111, 4.4620712e-05, -0.013332269, -25.464285, 0.62360585, -7.1728573)
+shape = SubResource("BoxShape3D_1fobw")
+
+[node name="Box52" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1443939700]
+transform = Transform3D(-0.013332344, 0.0033465514, -0.9999055, 0, 0.9999944, 0.0033468488, 0.9999111, 4.4621178e-05, -0.013332269, -25.464285, 1.1706058, -7.1728573)
+shape = SubResource("BoxShape3D_0evdp")
+
+[node name="Box53" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=356844297]
+transform = Transform3D(-0.013332152, 0.038539805, -0.99916816, 0, 0.9992569, 0.03854323, 0.9999112, 0.00051386096, -0.013322245, -23.107143, 0.57419723, -7.1414285)
+shape = SubResource("BoxShape3D_56o4l")
+
+[node name="Box54" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1710498637]
+transform = Transform3D(-0.013332152, 0.038539805, -0.99916816, 0, 0.9992569, 0.03854323, 0.9999112, 0.00051386096, -0.013322245, -23.107143, 1.1211972, -7.1414285)
+shape = SubResource("BoxShape3D_kawp2")
+
+[node name="Box55" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=474853183]
+transform = Transform3D(-0.013332132, 0.016418992, -0.99977624, -1.8626451e-09, 0.9998652, 0.01642045, 0.99991107, 0.00021892134, -0.013330335, -20.75, 0.50937647, -7.1099997)
+shape = SubResource("BoxShape3D_r3b4m")
+
+[node name="Box56" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=395339210]
+transform = Transform3D(-0.013332133, 0.016419005, -0.99977624, -1.8626451e-09, 0.9998652, 0.016420465, 0.99991107, 0.00021892134, -0.013330336, -20.75, 1.0563765, -7.1099997)
+shape = SubResource("BoxShape3D_tgpqh")
+
+[node name="Box57" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1724321445]
+transform = Transform3D(-0.013331902, 0.0015489573, -0.99990994, -5.820766e-11, 0.9999988, 0.0015490949, 0.9999111, 2.0652427e-05, -0.013331886, -18.392857, 0.48819357, -7.0785713)
+shape = SubResource("BoxShape3D_8ocg8")
+
+[node name="Box58" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1006496319]
+transform = Transform3D(-0.013331902, 0.0015489447, -0.99990994, -1.1641532e-10, 0.9999988, 0.0015490823, 0.9999111, 2.065237e-05, -0.013331886, -18.392857, 1.0351934, -7.0785713)
+shape = SubResource("BoxShape3D_cy6mc")
+
+[node name="Box59" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=353794593]
+transform = Transform3D(-0.013332478, 0.0019316045, -0.9999093, 1.1641532e-10, 0.99999815, 0.0019317761, 0.9999112, 2.575497e-05, -0.013332453, -16.035713, 0.48409075, -7.047143)
+shape = SubResource("BoxShape3D_kyp6s")
+
+[node name="Box60" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=246286525]
+transform = Transform3D(-0.013332478, 0.001931617, -0.9999093, 1.1641532e-10, 0.99999815, 0.0019317886, 0.9999112, 2.5755202e-05, -0.013332453, -16.035713, 1.0310907, -7.047143)
+shape = SubResource("BoxShape3D_ivydt")
+
+[node name="Box61" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=69826916]
+transform = Transform3D(-0.013332116, -0.0033532018, -0.9999055, -1.1641532e-10, 0.9999944, -0.0033535, 0.9999111, -4.470907e-05, -0.013332042, -13.678572, 0.48576653, -7.015714)
+shape = SubResource("BoxShape3D_1jmn3")
+
+[node name="Box62" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=430265363]
+transform = Transform3D(-0.013332116, -0.0033532274, -0.9999055, -1.1641532e-10, 0.9999944, -0.0033535254, 0.9999111, -4.4709654e-05, -0.013332042, -13.678572, 1.0327665, -7.015714)
+shape = SubResource("BoxShape3D_cghr0")
+
+[node name="Box63" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1202086290]
+transform = Transform3D(0.01333228, 0.029189771, -0.99948496, 0, 0.9995738, 0.029192366, 0.9999111, -0.0003891997, 0.013326598, -27.821428, 0.7070868, -5.195714)
+shape = SubResource("BoxShape3D_quvsu")
+
+[node name="Box64" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=154224543]
+transform = Transform3D(0.01333228, 0.029189747, -0.99948496, 0, 0.9995738, 0.029192341, 0.9999111, -0.0003891997, 0.013326598, -27.821428, 1.2540867, -5.195714)
+shape = SubResource("BoxShape3D_m5pwp")
+
+[node name="Box65" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1150505207]
+transform = Transform3D(0.013331916, 0.025757547, -0.9995794, -9.313226e-10, 0.9996682, 0.025759835, 0.9999112, -0.00034342986, 0.013327492, -25.464285, 0.6422912, -5.227143)
+shape = SubResource("BoxShape3D_4dfeo")
+
+[node name="Box66" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1388420982]
+transform = Transform3D(0.013331916, 0.025757572, -0.9995794, 0, 0.9996682, 0.02575986, 0.9999112, -0.00034343172, 0.0133274915, -25.464285, 1.1892911, -5.227143)
+shape = SubResource("BoxShape3D_ll2ry")
+
+[node name="Box67" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1389397064]
+transform = Transform3D(0.0133321835, 0.040628262, -0.9990854, 0, 0.9991742, 0.04063187, 0.9999112, -0.0005417131, 0.013321173, -23.107143, 0.5639872, -5.2585716)
+shape = SubResource("BoxShape3D_6iih6")
+
+[node name="Box68" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=122613152]
+transform = Transform3D(0.0133321835, 0.040628262, -0.9990854, 0, 0.9991742, 0.04063187, 0.9999112, -0.0005417131, 0.013321173, -23.107143, 1.1109872, -5.2585716)
+shape = SubResource("BoxShape3D_2d34b")
+
+[node name="Box69" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1763791611]
+transform = Transform3D(0.013332054, 0.015653223, -0.9997886, 0, 0.99987745, 0.015654614, 0.9999111, -0.00020870753, 0.0133304205, -20.75, 0.49760184, -5.29)
+shape = SubResource("BoxShape3D_pv2rb")
+
+[node name="Box70" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=275749028]
+transform = Transform3D(0.013332054, 0.015653249, -0.9997886, 0, 0.99987745, 0.01565464, 0.9999111, -0.00020870753, 0.0133304205, -20.75, 1.0446017, -5.29)
+shape = SubResource("BoxShape3D_eq0tg")
+
+[node name="Box71" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1851503330]
+transform = Transform3D(0.013332262, -0.0053789755, -0.9998967, 0, 0.9999855, -0.0053794533, 0.9999111, 7.172045e-05, 0.013332069, -18.392857, 0.4854886, -5.3214283)
+shape = SubResource("BoxShape3D_f7iw4")
+
+[node name="Box72" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1282714862]
+transform = Transform3D(0.013332262, -0.0053789876, -0.9998967, 2.3283064e-10, 0.9999855, -0.005379466, 0.9999111, 7.1720686e-05, 0.013332069, -18.392857, 1.0324885, -5.3214283)
+shape = SubResource("BoxShape3D_ewfsl")
+
+[node name="Box73" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1011195213]
+transform = Transform3D(0.013332101, 0.002667972, -0.99990755, -1.1641532e-10, 0.9999964, 0.002668209, 0.9999111, -3.557268e-05, 0.013332053, -16.035713, 0.48868436, -5.352857)
+shape = SubResource("BoxShape3D_khtwx")
+
+[node name="Box74" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=648231973]
+transform = Transform3D(0.013332101, 0.0026679337, -0.99990755, -2.3283064e-10, 0.9999964, 0.0026681707, 0.9999111, -3.5572215e-05, 0.013332053, -16.035713, 1.0356843, -5.352857)
+shape = SubResource("BoxShape3D_hwlbv")
+
+[node name="Box75" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=464427016]
+transform = Transform3D(0.013332027, -0.0011735292, -0.9999105, -1.1641532e-10, 0.9999993, -0.0011736334, 0.9999112, 1.5647092e-05, 0.013332018, -13.678572, 0.4869227, -5.384286)
+shape = SubResource("BoxShape3D_bnejr")
+
+[node name="Box76" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=307813817]
+transform = Transform3D(0.013332027, -0.0011735039, -0.9999105, -5.820766e-11, 0.9999993, -0.0011736082, 0.9999112, 1.5646743e-05, 0.013332018, -13.678572, 1.0339227, -5.384286)
+shape = SubResource("BoxShape3D_h5o35")
+
+[node name="Box77" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=1012819434]
+transform = Transform3D(1, 0, 0, 0, 0.9980728, 0.06205419, 0, -0.06205419, 0.9980728, -29, 0.6780923, -6.2)
+shape = SubResource("BoxShape3D_c6vei")
+
+[node name="Box78" type="CollisionShape3D" parent="Valley/Split rail fencing/Solid" unique_id=97357995]
+transform = Transform3D(1, 0, 0, 0, 0.9980728, 0.06205419, 0, -0.06205419, 0.9980728, -29, 1.2250922, -6.2)
+shape = SubResource("BoxShape3D_ux5yx")
+
+[node name="Tree 01" type="MeshInstance3D" parent="Valley" unique_id=700503182]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.585468, -0.006801752, -12.154299)
+material_override = ExtResource("orchard_bark")
+mesh = ExtResource("27_uiosy")
+
+[node name="Solid" type="StaticBody3D" parent="Valley/Tree 01" unique_id=1273878891]
+
+[node name="Box" type="CollisionShape3D" parent="Valley/Tree 01/Solid" unique_id=1349504784]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1022477, 0)
+shape = SubResource("BoxShape3D_dkbsb")
+
+[node name="Tree 02" type="MeshInstance3D" parent="Valley" unique_id=294366571]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.53077, 0.004261381, -12.252502)
+material_override = ExtResource("orchard_bark")
+mesh = ExtResource("28_niibo")
+
+[node name="Solid" type="StaticBody3D" parent="Valley/Tree 02" unique_id=677329420]
+
+[node name="Box" type="CollisionShape3D" parent="Valley/Tree 02/Solid" unique_id=451323985]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0364021, 0)
+shape = SubResource("BoxShape3D_csk5k")
+
+[node name="Tree 03" type="MeshInstance3D" parent="Valley" unique_id=26170300]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.20653135, 0.0012304462, -12.336429)
+material_override = ExtResource("orchard_bark")
+mesh = ExtResource("29_774xy")
+
+[node name="Solid" type="StaticBody3D" parent="Valley/Tree 03" unique_id=272780736]
+
+[node name="Box" type="CollisionShape3D" parent="Valley/Tree 03/Solid" unique_id=299266055]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.91208917, 0)
+shape = SubResource("BoxShape3D_sjsox")
+
+[node name="Tree 04" type="MeshInstance3D" parent="Valley" unique_id=1437785395]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.994213, -0.0017428736, -12.23542)
+material_override = ExtResource("orchard_bark")
+mesh = ExtResource("30_q47i3")
+
+[node name="Solid" type="StaticBody3D" parent="Valley/Tree 04" unique_id=228703859]
+
+[node name="Box" type="CollisionShape3D" parent="Valley/Tree 04/Solid" unique_id=1793455901]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0105919, 0)
+shape = SubResource("BoxShape3D_loag1")
+
+[node name="Tree 05" type="MeshInstance3D" parent="Valley" unique_id=1591665286]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.248057, -0.0027144523, -12.284544)
+material_override = ExtResource("orchard_bark")
+mesh = ExtResource("31_xdjea")
+
+[node name="Solid" type="StaticBody3D" parent="Valley/Tree 05" unique_id=2134460216]
+
+[node name="Box" type="CollisionShape3D" parent="Valley/Tree 05/Solid" unique_id=1474876712]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0776547, 0)
+shape = SubResource("BoxShape3D_76pvf")
+
+[node name="Tree 06" type="MeshInstance3D" parent="Valley" unique_id=2142896016]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.512882, -0.0019437796, -17.531336)
+material_override = ExtResource("breeze")
+mesh = ExtResource("32_l18st")
+
+[node name="Solid" type="StaticBody3D" parent="Valley/Tree 06" unique_id=946565018]
+
+[node name="Box" type="CollisionShape3D" parent="Valley/Tree 06/Solid" unique_id=113424004]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1073126, 0)
+shape = SubResource("BoxShape3D_3hy80")
+
+[node name="Tree 07" type="MeshInstance3D" parent="Valley" unique_id=49133549]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.554382, 0.0008705517, -17.457787)
+material_override = ExtResource("breeze")
+mesh = ExtResource("33_vtjc5")
+
+[node name="Solid" type="StaticBody3D" parent="Valley/Tree 07" unique_id=1094104721]
+
+[node name="Box" type="CollisionShape3D" parent="Valley/Tree 07/Solid" unique_id=2019167576]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8918926, 0)
+shape = SubResource("BoxShape3D_3kawk")
+
+[node name="Tree 08" type="MeshInstance3D" parent="Valley" unique_id=374301058]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35705468, -0.005930569, -17.23016)
+material_override = ExtResource("breeze")
+mesh = ExtResource("34_tfdwu")
+
+[node name="Solid" type="StaticBody3D" parent="Valley/Tree 08" unique_id=702566422]
+
+[node name="Box" type="CollisionShape3D" parent="Valley/Tree 08/Solid" unique_id=856908036]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0507475, 0)
+shape = SubResource("BoxShape3D_1026b")
+
+[node name="Tree 09" type="MeshInstance3D" parent="Valley" unique_id=1278979772]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.178092, -0.0033011597, -17.340937)
+material_override = ExtResource("breeze")
+mesh = ExtResource("35_ogpy2")
+
+[node name="Solid" type="StaticBody3D" parent="Valley/Tree 09" unique_id=1394192016]
+
+[node name="Box" type="CollisionShape3D" parent="Valley/Tree 09/Solid" unique_id=1767455107]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.97483313, 0)
+shape = SubResource("BoxShape3D_8510e")
+
+[node name="Tree 10" type="MeshInstance3D" parent="Valley" unique_id=1584702674]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.173643, -0.003275389, -17.286894)
+material_override = ExtResource("breeze")
+mesh = ExtResource("36_82u52")
+
+[node name="Solid" type="StaticBody3D" parent="Valley/Tree 10" unique_id=1365969145]
+
+[node name="Box" type="CollisionShape3D" parent="Valley/Tree 10/Solid" unique_id=20509991]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9458205, 0)
+shape = SubResource("BoxShape3D_5wf2i")
+
+[node name="Tree 11" type="MeshInstance3D" parent="Valley" unique_id=901160722]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.525639, 0.21573035, -22.583193)
+material_override = ExtResource("breeze")
+mesh = ExtResource("37_4xed1")
+
+[node name="Solid" type="StaticBody3D" parent="Valley/Tree 11" unique_id=928693034]
+
+[node name="Box" type="CollisionShape3D" parent="Valley/Tree 11/Solid" unique_id=1831838330]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9270418, 0)
+shape = SubResource("BoxShape3D_dkvf0")
+
+[node name="Tree 12" type="MeshInstance3D" parent="Valley" unique_id=1762180064]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.325154, 0.037018213, -22.337952)
+material_override = ExtResource("breeze")
+mesh = ExtResource("38_f5k6x")
+
+[node name="Solid" type="StaticBody3D" parent="Valley/Tree 12" unique_id=815557234]
+
+[node name="Box" type="CollisionShape3D" parent="Valley/Tree 12/Solid" unique_id=1673851560]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0409286, 0)
+shape = SubResource("BoxShape3D_filq6")
+
+[node name="Tree 13" type="MeshInstance3D" parent="Valley" unique_id=989271957]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.30603522, 0.035663158, -22.578106)
+material_override = ExtResource("breeze")
+mesh = ExtResource("39_et4st")
+
+[node name="Solid" type="StaticBody3D" parent="Valley/Tree 13" unique_id=1883099036]
+
+[node name="Box" type="CollisionShape3D" parent="Valley/Tree 13/Solid" unique_id=428581106]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.99832404, 0)
+shape = SubResource("BoxShape3D_h1r7j")
+
+[node name="Tree 14" type="MeshInstance3D" parent="Valley" unique_id=1505350815]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8378735, 0.09516496, -22.528534)
+material_override = ExtResource("breeze")
+mesh = ExtResource("40_dm76s")
+
+[node name="Solid" type="StaticBody3D" parent="Valley/Tree 14" unique_id=1282110632]
+
+[node name="Box" type="CollisionShape3D" parent="Valley/Tree 14/Solid" unique_id=414966231]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0908782, 0)
+shape = SubResource("BoxShape3D_87nfg")
+
+[node name="Tree 15" type="MeshInstance3D" parent="Valley" unique_id=1293533740]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.415178, 0.20989488, -22.564072)
+material_override = ExtResource("breeze")
+mesh = ExtResource("41_bnvfr")
+
+[node name="Solid" type="StaticBody3D" parent="Valley/Tree 15" unique_id=2089474040]
+
+[node name="Box" type="CollisionShape3D" parent="Valley/Tree 15/Solid" unique_id=2097417269]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0617164, 0)
+shape = SubResource("BoxShape3D_mnnar")
+
+[node name="Tree 16" type="MeshInstance3D" parent="Valley" unique_id=1122041970]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1, -0.005541203, 18.2)
+material_override = ExtResource("breeze")
+mesh = ExtResource("42_1xs7d")
+
+[node name="Solid" type="StaticBody3D" parent="Valley/Tree 16" unique_id=1849045569]
+
+[node name="Box" type="CollisionShape3D" parent="Valley/Tree 16/Solid" unique_id=1799238932]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.494, 0)
+shape = SubResource("BoxShape3D_k35h4")
+
+[node name="Tree 17" type="MeshInstance3D" parent="Valley" unique_id=965388132]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, -0.0059503266, 17.8)
+material_override = ExtResource("breeze")
+mesh = ExtResource("43_scj0u")
+
+[node name="Solid" type="StaticBody3D" parent="Valley/Tree 17" unique_id=398014662]
+
+[node name="Box" type="CollisionShape3D" parent="Valley/Tree 17/Solid" unique_id=1216424862]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.29, 0)
+shape = SubResource("BoxShape3D_k02kt")
+
+[node name="Tree 18" type="MeshInstance3D" parent="Valley" unique_id=15111198]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 0.07338294, 4)
+material_override = ExtResource("breeze")
+mesh = ExtResource("44_audbl")
+
+[node name="Solid" type="StaticBody3D" parent="Valley/Tree 18" unique_id=682242959]
+
+[node name="Box" type="CollisionShape3D" parent="Valley/Tree 18/Solid" unique_id=1181302797]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4380001, 0)
+shape = SubResource("BoxShape3D_e3atb")
+
+[node name="Tree 19" type="MeshInstance3D" parent="Valley" unique_id=595528580]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.68, 0.10531794, -6.85)
+material_override = ExtResource("breeze")
+mesh = ExtResource("45_wenvi")
+
+[node name="Solid" type="StaticBody3D" parent="Valley/Tree 19" unique_id=95983449]
+
+[node name="Box" type="CollisionShape3D" parent="Valley/Tree 19/Solid" unique_id=122038316]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.564, 0)
+shape = SubResource("BoxShape3D_6ybq8")
+
+[node name="West gate" type="MeshInstance3D" parent="Valley" unique_id=1694315612]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, -7)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("46_qvhtu")
+
+[node name="Solid" type="StaticBody3D" parent="Valley/West gate" unique_id=2105303585]
+
+[node name="Box" type="CollisionShape3D" parent="Valley/West gate/Solid" unique_id=1336380034]
+transform = Transform3D(-1.1920929e-07, 0, 1.0000001, 0, 1, 0, -1.0000001, 0, -1.1920929e-07, 0.8000002, 0.7, 0)
+shape = SubResource("BoxShape3D_6jgrb")
+
+[node name="Wind in the grass" type="MeshInstance3D" parent="Valley" unique_id=77454475]
+material_override = ExtResource("2_j16sn")
+cast_shadow = 0
+mesh = ExtResource("47_5nyys")
+
+[node name="Garden" type="Node3D" parent="." unique_id=307655210]
+
+[node name="Barn fittings" type="MeshInstance3D" parent="Garden" unique_id=1910231000]
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("48_vx7mq")
+
+[node name="Brush crock" type="MeshInstance3D" parent="Garden" unique_id=1587772032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.23, 0.102999985, 5.6400003)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("49_rw7l8")
+
+[node name="Solid" type="StaticBody3D" parent="Garden/Brush crock" unique_id=1243233402]
+
+[node name="Box" type="CollisionShape3D" parent="Garden/Brush crock/Solid" unique_id=1968854118]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21700001, 0)
+shape = SubResource("BoxShape3D_r24nn")
+
+[node name="North border" type="MeshInstance3D" parent="Garden" unique_id=1041970759]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1849995, 0, 1.1199999)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("50_6jgyr")
+
+[node name="Solid" type="StaticBody3D" parent="Garden/North border" unique_id=1171779830]
+
+[node name="Box" type="CollisionShape3D" parent="Garden/North border/Solid" unique_id=737769037]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.026, 0)
+shape = SubResource("BoxShape3D_iwyub")
+
+[node name="North border damp earth" type="MeshInstance3D" parent="Garden/North border" unique_id=1865082665]
+visible = false
+material_override = ExtResource("2_j16sn")
+cast_shadow = 0
+mesh = ExtResource("51_aaur8")
+
+[node name="Unfinished study" type="MeshInstance3D" parent="Garden" unique_id=1406914449]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.219999, 0.103, 4.7799997)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("52_yv3oa")
+
+[node name="Solid" type="StaticBody3D" parent="Garden/Unfinished study" unique_id=375672415]
+
+[node name="Box" type="CollisionShape3D" parent="Garden/Unfinished study/Solid" unique_id=1834556638]
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, 0.13199997, 0.8, 0)
+shape = SubResource("BoxShape3D_sabdh")
+
+[node name="West border" type="MeshInstance3D" parent="Garden" unique_id=72417790]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 0, 3.1000004)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("53_er0pw")
+
+[node name="Solid" type="StaticBody3D" parent="Garden/West border" unique_id=1638163760]
+
+[node name="Box" type="CollisionShape3D" parent="Garden/West border/Solid" unique_id=1131050813]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.026, 0)
+shape = SubResource("BoxShape3D_66u4u")
+
+[node name="West border damp earth" type="MeshInstance3D" parent="Garden/West border" unique_id=1132199393]
+visible = false
+material_override = ExtResource("2_j16sn")
+cast_shadow = 0
+mesh = ExtResource("54_toyok")
+
+[node name="West border south" type="MeshInstance3D" parent="Garden" unique_id=427867024]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 0, 6.549999)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("55_k04yp")
+
+[node name="Solid" type="StaticBody3D" parent="Garden/West border south" unique_id=466894823]
+
+[node name="Box" type="CollisionShape3D" parent="Garden/West border south/Solid" unique_id=1923937753]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.026, 0)
+shape = SubResource("BoxShape3D_3o7pv")
+
+[node name="West border south damp earth" type="MeshInstance3D" parent="Garden/West border south" unique_id=1739752055]
+visible = false
+material_override = ExtResource("2_j16sn")
+cast_shadow = 0
+mesh = ExtResource("56_4hw4r")
+
+[node name="Details" type="Node3D" parent="." unique_id=650568372]
+
+[node name="Cartwheel and coil of hemp" type="MeshInstance3D" parent="Details" unique_id=105414323]
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("57_gfd8k")
+
+[node name="Solid" type="StaticBody3D" parent="Details/Cartwheel and coil of hemp" unique_id=1058748751]
+
+[node name="Box" type="CollisionShape3D" parent="Details/Cartwheel and coil of hemp/Solid" unique_id=1398302915]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.83, 0.57, -1.8400002)
+shape = SubResource("BoxShape3D_r5u0k")
+
+[node name="Cooling tank" type="MeshInstance3D" parent="Details" unique_id=479726165]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.25, 0, 6.25)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("58_0c60o")
+
+[node name="Solid" type="StaticBody3D" parent="Details/Cooling tank" unique_id=936894284]
+
+[node name="Box" type="CollisionShape3D" parent="Details/Cooling tank/Solid" unique_id=1244930574]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0.94, 0)
+shape = SubResource("BoxShape3D_u61xm")
+
+[node name="Box2" type="CollisionShape3D" parent="Details/Cooling tank/Solid" unique_id=939479596]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 1.1900005, 0.38, -0.3800001)
+shape = SubResource("BoxShape3D_hg06c")
+
+[node name="Box3" type="CollisionShape3D" parent="Details/Cooling tank/Solid" unique_id=1156296050]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 1.46, 0.323, -0.97000027)
+shape = SubResource("BoxShape3D_mtrro")
+
+[node name="Hand pump and stone basin" type="MeshInstance3D" parent="Details" unique_id=240278387]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7, 0, 5.8)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("59_y0pgo")
+
+[node name="Solid" type="StaticBody3D" parent="Details/Hand pump and stone basin" unique_id=917326349]
+
+[node name="Box" type="CollisionShape3D" parent="Details/Hand pump and stone basin/Solid" unique_id=875644924]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0.72, 0)
+shape = SubResource("BoxShape3D_oiy5h")
+
+[node name="Loose oat stems" type="MeshInstance3D" parent="Details" unique_id=1260686476]
+material_override = ExtResource("2_j16sn")
+cast_shadow = 0
+mesh = ExtResource("60_dpmjp")
+
+[node name="Water trough" type="MeshInstance3D" parent="Details" unique_id=2093171841]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.05, 0, 6.05)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("61_boigi")
+
+[node name="Solid" type="StaticBody3D" parent="Details/Water trough" unique_id=1809477459]
+
+[node name="Box" type="CollisionShape3D" parent="Details/Water trough/Solid" unique_id=1541784488]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+shape = SubResource("BoxShape3D_f1fqv")
+
+[node name="Herd" type="Node3D" parent="." unique_id=1388248100]
+script = ExtResource("62_4v0kg")
+
+[node name="Heifer1" type="Node3D" parent="Herd" unique_id=708096882]
+transform = Transform3D(0.924, 0, 0, 0, 0.924, 0, 0, 0, 0.924, -8.39, 0.428, -5.9)
+
+[node name="Rig" type="Skeleton3D" parent="Herd/Heifer1" unique_id=120620767]
+bones/0/name = "Barrel"
+bones/0/parent = -1
+bones/0/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+bones/0/enabled = true
+bones/0/position = Vector3(0, 1.03, 0)
+bones/0/rotation = Quaternion(0, 0, 0, 1)
+bones/0/scale = Vector3(1, 1, 1)
+bones/0/skin_scale = Vector3(1, 1, 1)
+bones/1/name = "Ribs"
+bones/1/parent = 0
+bones/1/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0.029999971, 0)
+bones/1/enabled = true
+bones/1/position = Vector3(-0.08, 0.029999971, 0)
+bones/1/rotation = Quaternion(0, 0, 0, 1)
+bones/1/scale = Vector3(1, 1, 1)
+bones/1/skin_scale = Vector3(1, 1, 1)
+bones/2/name = "Neck"
+bones/2/parent = 0
+bones/2/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.13999999, 0)
+bones/2/enabled = true
+bones/2/position = Vector3(0.62, 0.13999999, 0)
+bones/2/rotation = Quaternion(0, 0, 0, 1)
+bones/2/scale = Vector3(1, 1, 1)
+bones/2/skin_scale = Vector3(1, 1, 1)
+bones/3/name = "Head"
+bones/3/parent = 2
+bones/3/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44500005, 0.17500007, 0)
+bones/3/enabled = true
+bones/3/position = Vector3(0.44500005, 0.17500007, 0)
+bones/3/rotation = Quaternion(0, 0, 0, 1)
+bones/3/scale = Vector3(1, 1, 1)
+bones/3/skin_scale = Vector3(1, 1, 1)
+bones/4/name = "Jaw"
+bones/4/parent = 3
+bones/4/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.10699999, -0.09899998, 0)
+bones/4/enabled = true
+bones/4/position = Vector3(0.10699999, -0.09899998, 0)
+bones/4/rotation = Quaternion(0, 0, 0, 1)
+bones/4/scale = Vector3(1, 1, 1)
+bones/4/skin_scale = Vector3(1, 1, 1)
+bones/5/name = "Bell"
+bones/5/parent = 2
+bones/5/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36900002, -0.21699995, 0)
+bones/5/enabled = true
+bones/5/position = Vector3(0.36900002, -0.21699995, 0)
+bones/5/rotation = Quaternion(0, 0, 0, 1)
+bones/5/scale = Vector3(1, 1, 1)
+bones/5/skin_scale = Vector3(1, 1, 1)
+bones/6/name = "Tail"
+bones/6/parent = 0
+bones/6/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.888, 0.38400006, 0)
+bones/6/enabled = true
+bones/6/position = Vector3(-0.888, 0.38400006, 0)
+bones/6/rotation = Quaternion(0, 0, 0, 1)
+bones/6/scale = Vector3(1, 1, 1)
+bones/6/skin_scale = Vector3(1, 1, 1)
+bones/7/name = "Switch"
+bones/7/parent = 6
+bones/7/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12600005, -0.555, 0)
+bones/7/enabled = true
+bones/7/position = Vector3(-0.12600005, -0.555, 0)
+bones/7/rotation = Quaternion(0, 0, 0, 1)
+bones/7/scale = Vector3(1, 1, 1)
+bones/7/skin_scale = Vector3(1, 1, 1)
+bones/8/name = "EarR"
+bones/8/parent = 3
+bones/8/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.051, 0.13300002, 0.153)
+bones/8/enabled = true
+bones/8/position = Vector3(0.051, 0.13300002, 0.153)
+bones/8/rotation = Quaternion(0, 0, 0, 1)
+bones/8/scale = Vector3(1, 1, 1)
+bones/8/skin_scale = Vector3(1, 1, 1)
+bones/9/name = "EyeR"
+bones/9/parent = 3
+bones/9/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25199997, 0.03999996, 0.169)
+bones/9/enabled = true
+bones/9/position = Vector3(0.25199997, 0.03999996, 0.169)
+bones/9/rotation = Quaternion(0, 0, 0, 1)
+bones/9/scale = Vector3(1, 1, 1)
+bones/9/skin_scale = Vector3(1, 1, 1)
+bones/10/name = "ForeR"
+bones/10/parent = 0
+bones/10/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.557, -0.08499998, 0.229)
+bones/10/enabled = true
+bones/10/position = Vector3(0.557, -0.08499998, 0.229)
+bones/10/rotation = Quaternion(0, 0, 0, 1)
+bones/10/scale = Vector3(1, 1, 1)
+bones/10/skin_scale = Vector3(1, 1, 1)
+bones/11/name = "ForeRShin"
+bones/11/parent = 10
+bones/11/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.015000045, -0.452, 0)
+bones/11/enabled = true
+bones/11/position = Vector3(0.015000045, -0.452, 0)
+bones/11/rotation = Quaternion(0, 0, 0, 1)
+bones/11/scale = Vector3(1, 1, 1)
+bones/11/skin_scale = Vector3(1, 1, 1)
+bones/12/name = "ForeRFoot"
+bones/12/parent = 11
+bones/12/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03400004, -0.339, 0)
+bones/12/enabled = true
+bones/12/position = Vector3(-0.03400004, -0.339, 0)
+bones/12/rotation = Quaternion(0, 0, 0, 1)
+bones/12/scale = Vector3(1, 1, 1)
+bones/12/skin_scale = Vector3(1, 1, 1)
+bones/13/name = "HindR"
+bones/13/parent = 0
+bones/13/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.704, -0.08499998, 0.229)
+bones/13/enabled = true
+bones/13/position = Vector3(-0.704, -0.08499998, 0.229)
+bones/13/rotation = Quaternion(0, 0, 0, 1)
+bones/13/scale = Vector3(1, 1, 1)
+bones/13/skin_scale = Vector3(1, 1, 1)
+bones/14/name = "HindRShin"
+bones/14/parent = 13
+bones/14/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06700003, -0.452, 0)
+bones/14/enabled = true
+bones/14/position = Vector3(-0.06700003, -0.452, 0)
+bones/14/rotation = Quaternion(0, 0, 0, 1)
+bones/14/scale = Vector3(1, 1, 1)
+bones/14/skin_scale = Vector3(1, 1, 1)
+bones/15/name = "HindRFoot"
+bones/15/parent = 14
+bones/15/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.048000038, -0.339, 0)
+bones/15/enabled = true
+bones/15/position = Vector3(0.048000038, -0.339, 0)
+bones/15/rotation = Quaternion(0, 0, 0, 1)
+bones/15/scale = Vector3(1, 1, 1)
+bones/15/skin_scale = Vector3(1, 1, 1)
+bones/16/name = "EarL"
+bones/16/parent = 3
+bones/16/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.051, 0.13300002, -0.153)
+bones/16/enabled = true
+bones/16/position = Vector3(0.051, 0.13300002, -0.153)
+bones/16/rotation = Quaternion(0, 0, 0, 1)
+bones/16/scale = Vector3(1, 1, 1)
+bones/16/skin_scale = Vector3(1, 1, 1)
+bones/17/name = "EyeL"
+bones/17/parent = 3
+bones/17/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25199997, 0.03999996, -0.169)
+bones/17/enabled = true
+bones/17/position = Vector3(0.25199997, 0.03999996, -0.169)
+bones/17/rotation = Quaternion(0, 0, 0, 1)
+bones/17/scale = Vector3(1, 1, 1)
+bones/17/skin_scale = Vector3(1, 1, 1)
+bones/18/name = "ForeL"
+bones/18/parent = 0
+bones/18/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.557, -0.08499998, -0.229)
+bones/18/enabled = true
+bones/18/position = Vector3(0.557, -0.08499998, -0.229)
+bones/18/rotation = Quaternion(0, 0, 0, 1)
+bones/18/scale = Vector3(1, 1, 1)
+bones/18/skin_scale = Vector3(1, 1, 1)
+bones/19/name = "ForeLShin"
+bones/19/parent = 18
+bones/19/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.015000045, -0.452, 0)
+bones/19/enabled = true
+bones/19/position = Vector3(0.015000045, -0.452, 0)
+bones/19/rotation = Quaternion(0, 0, 0, 1)
+bones/19/scale = Vector3(1, 1, 1)
+bones/19/skin_scale = Vector3(1, 1, 1)
+bones/20/name = "ForeLFoot"
+bones/20/parent = 19
+bones/20/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03400004, -0.339, 0)
+bones/20/enabled = true
+bones/20/position = Vector3(-0.03400004, -0.339, 0)
+bones/20/rotation = Quaternion(0, 0, 0, 1)
+bones/20/scale = Vector3(1, 1, 1)
+bones/20/skin_scale = Vector3(1, 1, 1)
+bones/21/name = "HindL"
+bones/21/parent = 0
+bones/21/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.704, -0.08499998, -0.229)
+bones/21/enabled = true
+bones/21/position = Vector3(-0.704, -0.08499998, -0.229)
+bones/21/rotation = Quaternion(0, 0, 0, 1)
+bones/21/scale = Vector3(1, 1, 1)
+bones/21/skin_scale = Vector3(1, 1, 1)
+bones/22/name = "HindLShin"
+bones/22/parent = 21
+bones/22/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06700003, -0.452, 0)
+bones/22/enabled = true
+bones/22/position = Vector3(-0.06700003, -0.452, 0)
+bones/22/rotation = Quaternion(0, 0, 0, 1)
+bones/22/scale = Vector3(1, 1, 1)
+bones/22/skin_scale = Vector3(1, 1, 1)
+bones/23/name = "HindLFoot"
+bones/23/parent = 22
+bones/23/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.048000038, -0.339, 0)
+bones/23/enabled = true
+bones/23/position = Vector3(0.048000038, -0.339, 0)
+bones/23/rotation = Quaternion(0, 0, 0, 1)
+bones/23/scale = Vector3(1, 1, 1)
+bones/23/skin_scale = Vector3(1, 1, 1)
+
+[node name="Hide" type="MeshInstance3D" parent="Herd/Heifer1/Rig" unique_id=1675398944]
+material_override = SubResource("ShaderMaterial_5ma3p")
+extra_cull_margin = 1.0
+mesh = ExtResource("66_kynkr")
+skin = SubResource("Skin_a8vki")
+skeleton = NodePath("..")
+
+[node name="Heifer2" type="Node3D" parent="Herd" unique_id=1786968314]
+transform = Transform3D(0.928, 0, 0, 0, 0.928, 0, 0, 0, 0.928, -11.67, 0, -6.2)
+
+[node name="Rig" type="Skeleton3D" parent="Herd/Heifer2" unique_id=1931036996]
+bones/0/name = "Barrel"
+bones/0/parent = -1
+bones/0/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+bones/0/enabled = true
+bones/0/position = Vector3(0, 1.03, 0)
+bones/0/rotation = Quaternion(0, 0, 0, 1)
+bones/0/scale = Vector3(1, 1, 1)
+bones/0/skin_scale = Vector3(1, 1, 1)
+bones/1/name = "Ribs"
+bones/1/parent = 0
+bones/1/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0.029999971, 0)
+bones/1/enabled = true
+bones/1/position = Vector3(-0.08, 0.029999971, 0)
+bones/1/rotation = Quaternion(0, 0, 0, 1)
+bones/1/scale = Vector3(1, 1, 1)
+bones/1/skin_scale = Vector3(1, 1, 1)
+bones/2/name = "Neck"
+bones/2/parent = 0
+bones/2/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.13999999, 0)
+bones/2/enabled = true
+bones/2/position = Vector3(0.62, 0.13999999, 0)
+bones/2/rotation = Quaternion(0, 0, 0, 1)
+bones/2/scale = Vector3(1, 1, 1)
+bones/2/skin_scale = Vector3(1, 1, 1)
+bones/3/name = "Head"
+bones/3/parent = 2
+bones/3/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44500005, 0.17500007, 0)
+bones/3/enabled = true
+bones/3/position = Vector3(0.44500005, 0.17500007, 0)
+bones/3/rotation = Quaternion(0, 0, 0, 1)
+bones/3/scale = Vector3(1, 1, 1)
+bones/3/skin_scale = Vector3(1, 1, 1)
+bones/4/name = "Jaw"
+bones/4/parent = 3
+bones/4/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.10699999, -0.09899998, 0)
+bones/4/enabled = true
+bones/4/position = Vector3(0.10699999, -0.09899998, 0)
+bones/4/rotation = Quaternion(0, 0, 0, 1)
+bones/4/scale = Vector3(1, 1, 1)
+bones/4/skin_scale = Vector3(1, 1, 1)
+bones/5/name = "Bell"
+bones/5/parent = 2
+bones/5/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36900002, -0.21699995, 0)
+bones/5/enabled = true
+bones/5/position = Vector3(0.36900002, -0.21699995, 0)
+bones/5/rotation = Quaternion(0, 0, 0, 1)
+bones/5/scale = Vector3(1, 1, 1)
+bones/5/skin_scale = Vector3(1, 1, 1)
+bones/6/name = "Tail"
+bones/6/parent = 0
+bones/6/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.888, 0.38400006, 0)
+bones/6/enabled = true
+bones/6/position = Vector3(-0.888, 0.38400006, 0)
+bones/6/rotation = Quaternion(0, 0, 0, 1)
+bones/6/scale = Vector3(1, 1, 1)
+bones/6/skin_scale = Vector3(1, 1, 1)
+bones/7/name = "Switch"
+bones/7/parent = 6
+bones/7/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12600005, -0.555, 0)
+bones/7/enabled = true
+bones/7/position = Vector3(-0.12600005, -0.555, 0)
+bones/7/rotation = Quaternion(0, 0, 0, 1)
+bones/7/scale = Vector3(1, 1, 1)
+bones/7/skin_scale = Vector3(1, 1, 1)
+bones/8/name = "EarR"
+bones/8/parent = 3
+bones/8/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.051, 0.13300002, 0.153)
+bones/8/enabled = true
+bones/8/position = Vector3(0.051, 0.13300002, 0.153)
+bones/8/rotation = Quaternion(0, 0, 0, 1)
+bones/8/scale = Vector3(1, 1, 1)
+bones/8/skin_scale = Vector3(1, 1, 1)
+bones/9/name = "EyeR"
+bones/9/parent = 3
+bones/9/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25199997, 0.03999996, 0.169)
+bones/9/enabled = true
+bones/9/position = Vector3(0.25199997, 0.03999996, 0.169)
+bones/9/rotation = Quaternion(0, 0, 0, 1)
+bones/9/scale = Vector3(1, 1, 1)
+bones/9/skin_scale = Vector3(1, 1, 1)
+bones/10/name = "ForeR"
+bones/10/parent = 0
+bones/10/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.557, -0.08499998, 0.229)
+bones/10/enabled = true
+bones/10/position = Vector3(0.557, -0.08499998, 0.229)
+bones/10/rotation = Quaternion(0, 0, 0, 1)
+bones/10/scale = Vector3(1, 1, 1)
+bones/10/skin_scale = Vector3(1, 1, 1)
+bones/11/name = "ForeRShin"
+bones/11/parent = 10
+bones/11/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.015000045, -0.452, 0)
+bones/11/enabled = true
+bones/11/position = Vector3(0.015000045, -0.452, 0)
+bones/11/rotation = Quaternion(0, 0, 0, 1)
+bones/11/scale = Vector3(1, 1, 1)
+bones/11/skin_scale = Vector3(1, 1, 1)
+bones/12/name = "ForeRFoot"
+bones/12/parent = 11
+bones/12/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03400004, -0.339, 0)
+bones/12/enabled = true
+bones/12/position = Vector3(-0.03400004, -0.339, 0)
+bones/12/rotation = Quaternion(0, 0, 0, 1)
+bones/12/scale = Vector3(1, 1, 1)
+bones/12/skin_scale = Vector3(1, 1, 1)
+bones/13/name = "HindR"
+bones/13/parent = 0
+bones/13/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.704, -0.08499998, 0.229)
+bones/13/enabled = true
+bones/13/position = Vector3(-0.704, -0.08499998, 0.229)
+bones/13/rotation = Quaternion(0, 0, 0, 1)
+bones/13/scale = Vector3(1, 1, 1)
+bones/13/skin_scale = Vector3(1, 1, 1)
+bones/14/name = "HindRShin"
+bones/14/parent = 13
+bones/14/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06700003, -0.452, 0)
+bones/14/enabled = true
+bones/14/position = Vector3(-0.06700003, -0.452, 0)
+bones/14/rotation = Quaternion(0, 0, 0, 1)
+bones/14/scale = Vector3(1, 1, 1)
+bones/14/skin_scale = Vector3(1, 1, 1)
+bones/15/name = "HindRFoot"
+bones/15/parent = 14
+bones/15/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.048000038, -0.339, 0)
+bones/15/enabled = true
+bones/15/position = Vector3(0.048000038, -0.339, 0)
+bones/15/rotation = Quaternion(0, 0, 0, 1)
+bones/15/scale = Vector3(1, 1, 1)
+bones/15/skin_scale = Vector3(1, 1, 1)
+bones/16/name = "EarL"
+bones/16/parent = 3
+bones/16/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.051, 0.13300002, -0.153)
+bones/16/enabled = true
+bones/16/position = Vector3(0.051, 0.13300002, -0.153)
+bones/16/rotation = Quaternion(0, 0, 0, 1)
+bones/16/scale = Vector3(1, 1, 1)
+bones/16/skin_scale = Vector3(1, 1, 1)
+bones/17/name = "EyeL"
+bones/17/parent = 3
+bones/17/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25199997, 0.03999996, -0.169)
+bones/17/enabled = true
+bones/17/position = Vector3(0.25199997, 0.03999996, -0.169)
+bones/17/rotation = Quaternion(0, 0, 0, 1)
+bones/17/scale = Vector3(1, 1, 1)
+bones/17/skin_scale = Vector3(1, 1, 1)
+bones/18/name = "ForeL"
+bones/18/parent = 0
+bones/18/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.557, -0.08499998, -0.229)
+bones/18/enabled = true
+bones/18/position = Vector3(0.557, -0.08499998, -0.229)
+bones/18/rotation = Quaternion(0, 0, 0, 1)
+bones/18/scale = Vector3(1, 1, 1)
+bones/18/skin_scale = Vector3(1, 1, 1)
+bones/19/name = "ForeLShin"
+bones/19/parent = 18
+bones/19/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.015000045, -0.452, 0)
+bones/19/enabled = true
+bones/19/position = Vector3(0.015000045, -0.452, 0)
+bones/19/rotation = Quaternion(0, 0, 0, 1)
+bones/19/scale = Vector3(1, 1, 1)
+bones/19/skin_scale = Vector3(1, 1, 1)
+bones/20/name = "ForeLFoot"
+bones/20/parent = 19
+bones/20/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03400004, -0.339, 0)
+bones/20/enabled = true
+bones/20/position = Vector3(-0.03400004, -0.339, 0)
+bones/20/rotation = Quaternion(0, 0, 0, 1)
+bones/20/scale = Vector3(1, 1, 1)
+bones/20/skin_scale = Vector3(1, 1, 1)
+bones/21/name = "HindL"
+bones/21/parent = 0
+bones/21/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.704, -0.08499998, -0.229)
+bones/21/enabled = true
+bones/21/position = Vector3(-0.704, -0.08499998, -0.229)
+bones/21/rotation = Quaternion(0, 0, 0, 1)
+bones/21/scale = Vector3(1, 1, 1)
+bones/21/skin_scale = Vector3(1, 1, 1)
+bones/22/name = "HindLShin"
+bones/22/parent = 21
+bones/22/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06700003, -0.452, 0)
+bones/22/enabled = true
+bones/22/position = Vector3(-0.06700003, -0.452, 0)
+bones/22/rotation = Quaternion(0, 0, 0, 1)
+bones/22/scale = Vector3(1, 1, 1)
+bones/22/skin_scale = Vector3(1, 1, 1)
+bones/23/name = "HindLFoot"
+bones/23/parent = 22
+bones/23/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.048000038, -0.339, 0)
+bones/23/enabled = true
+bones/23/position = Vector3(0.048000038, -0.339, 0)
+bones/23/rotation = Quaternion(0, 0, 0, 1)
+bones/23/scale = Vector3(1, 1, 1)
+bones/23/skin_scale = Vector3(1, 1, 1)
+
+[node name="Hide" type="MeshInstance3D" parent="Herd/Heifer2/Rig" unique_id=1519452617]
+material_override = SubResource("ShaderMaterial_7huxl")
+extra_cull_margin = 1.0
+mesh = ExtResource("66_kynkr")
+skin = SubResource("Skin_4xiek")
+skeleton = NodePath("..")
+
+[node name="Heifer3" type="Node3D" parent="Herd" unique_id=352829541]
+transform = Transform3D(0.932, 0, 0, 0, 0.932, 0, 0, 0, 0.932, -14.95, 0, -6.2)
+
+[node name="Rig" type="Skeleton3D" parent="Herd/Heifer3" unique_id=2050652966]
+bones/0/name = "Barrel"
+bones/0/parent = -1
+bones/0/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+bones/0/enabled = true
+bones/0/position = Vector3(0, 1.03, 0)
+bones/0/rotation = Quaternion(0, 0, 0, 1)
+bones/0/scale = Vector3(1, 1, 1)
+bones/0/skin_scale = Vector3(1, 1, 1)
+bones/1/name = "Ribs"
+bones/1/parent = 0
+bones/1/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0.029999971, 0)
+bones/1/enabled = true
+bones/1/position = Vector3(-0.08, 0.029999971, 0)
+bones/1/rotation = Quaternion(0, 0, 0, 1)
+bones/1/scale = Vector3(1, 1, 1)
+bones/1/skin_scale = Vector3(1, 1, 1)
+bones/2/name = "Neck"
+bones/2/parent = 0
+bones/2/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.13999999, 0)
+bones/2/enabled = true
+bones/2/position = Vector3(0.62, 0.13999999, 0)
+bones/2/rotation = Quaternion(0, 0, 0, 1)
+bones/2/scale = Vector3(1, 1, 1)
+bones/2/skin_scale = Vector3(1, 1, 1)
+bones/3/name = "Head"
+bones/3/parent = 2
+bones/3/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44500005, 0.17500007, 0)
+bones/3/enabled = true
+bones/3/position = Vector3(0.44500005, 0.17500007, 0)
+bones/3/rotation = Quaternion(0, 0, 0, 1)
+bones/3/scale = Vector3(1, 1, 1)
+bones/3/skin_scale = Vector3(1, 1, 1)
+bones/4/name = "Jaw"
+bones/4/parent = 3
+bones/4/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.10699999, -0.09899998, 0)
+bones/4/enabled = true
+bones/4/position = Vector3(0.10699999, -0.09899998, 0)
+bones/4/rotation = Quaternion(0, 0, 0, 1)
+bones/4/scale = Vector3(1, 1, 1)
+bones/4/skin_scale = Vector3(1, 1, 1)
+bones/5/name = "Bell"
+bones/5/parent = 2
+bones/5/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36900002, -0.21699995, 0)
+bones/5/enabled = true
+bones/5/position = Vector3(0.36900002, -0.21699995, 0)
+bones/5/rotation = Quaternion(0, 0, 0, 1)
+bones/5/scale = Vector3(1, 1, 1)
+bones/5/skin_scale = Vector3(1, 1, 1)
+bones/6/name = "Tail"
+bones/6/parent = 0
+bones/6/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.888, 0.38400006, 0)
+bones/6/enabled = true
+bones/6/position = Vector3(-0.888, 0.38400006, 0)
+bones/6/rotation = Quaternion(0, 0, 0, 1)
+bones/6/scale = Vector3(1, 1, 1)
+bones/6/skin_scale = Vector3(1, 1, 1)
+bones/7/name = "Switch"
+bones/7/parent = 6
+bones/7/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12600005, -0.555, 0)
+bones/7/enabled = true
+bones/7/position = Vector3(-0.12600005, -0.555, 0)
+bones/7/rotation = Quaternion(0, 0, 0, 1)
+bones/7/scale = Vector3(1, 1, 1)
+bones/7/skin_scale = Vector3(1, 1, 1)
+bones/8/name = "EarR"
+bones/8/parent = 3
+bones/8/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.051, 0.13300002, 0.153)
+bones/8/enabled = true
+bones/8/position = Vector3(0.051, 0.13300002, 0.153)
+bones/8/rotation = Quaternion(0, 0, 0, 1)
+bones/8/scale = Vector3(1, 1, 1)
+bones/8/skin_scale = Vector3(1, 1, 1)
+bones/9/name = "EyeR"
+bones/9/parent = 3
+bones/9/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25199997, 0.03999996, 0.169)
+bones/9/enabled = true
+bones/9/position = Vector3(0.25199997, 0.03999996, 0.169)
+bones/9/rotation = Quaternion(0, 0, 0, 1)
+bones/9/scale = Vector3(1, 1, 1)
+bones/9/skin_scale = Vector3(1, 1, 1)
+bones/10/name = "ForeR"
+bones/10/parent = 0
+bones/10/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.557, -0.08499998, 0.229)
+bones/10/enabled = true
+bones/10/position = Vector3(0.557, -0.08499998, 0.229)
+bones/10/rotation = Quaternion(0, 0, 0, 1)
+bones/10/scale = Vector3(1, 1, 1)
+bones/10/skin_scale = Vector3(1, 1, 1)
+bones/11/name = "ForeRShin"
+bones/11/parent = 10
+bones/11/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.015000045, -0.452, 0)
+bones/11/enabled = true
+bones/11/position = Vector3(0.015000045, -0.452, 0)
+bones/11/rotation = Quaternion(0, 0, 0, 1)
+bones/11/scale = Vector3(1, 1, 1)
+bones/11/skin_scale = Vector3(1, 1, 1)
+bones/12/name = "ForeRFoot"
+bones/12/parent = 11
+bones/12/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03400004, -0.339, 0)
+bones/12/enabled = true
+bones/12/position = Vector3(-0.03400004, -0.339, 0)
+bones/12/rotation = Quaternion(0, 0, 0, 1)
+bones/12/scale = Vector3(1, 1, 1)
+bones/12/skin_scale = Vector3(1, 1, 1)
+bones/13/name = "HindR"
+bones/13/parent = 0
+bones/13/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.704, -0.08499998, 0.229)
+bones/13/enabled = true
+bones/13/position = Vector3(-0.704, -0.08499998, 0.229)
+bones/13/rotation = Quaternion(0, 0, 0, 1)
+bones/13/scale = Vector3(1, 1, 1)
+bones/13/skin_scale = Vector3(1, 1, 1)
+bones/14/name = "HindRShin"
+bones/14/parent = 13
+bones/14/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06700003, -0.452, 0)
+bones/14/enabled = true
+bones/14/position = Vector3(-0.06700003, -0.452, 0)
+bones/14/rotation = Quaternion(0, 0, 0, 1)
+bones/14/scale = Vector3(1, 1, 1)
+bones/14/skin_scale = Vector3(1, 1, 1)
+bones/15/name = "HindRFoot"
+bones/15/parent = 14
+bones/15/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.048000038, -0.339, 0)
+bones/15/enabled = true
+bones/15/position = Vector3(0.048000038, -0.339, 0)
+bones/15/rotation = Quaternion(0, 0, 0, 1)
+bones/15/scale = Vector3(1, 1, 1)
+bones/15/skin_scale = Vector3(1, 1, 1)
+bones/16/name = "EarL"
+bones/16/parent = 3
+bones/16/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.051, 0.13300002, -0.153)
+bones/16/enabled = true
+bones/16/position = Vector3(0.051, 0.13300002, -0.153)
+bones/16/rotation = Quaternion(0, 0, 0, 1)
+bones/16/scale = Vector3(1, 1, 1)
+bones/16/skin_scale = Vector3(1, 1, 1)
+bones/17/name = "EyeL"
+bones/17/parent = 3
+bones/17/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25199997, 0.03999996, -0.169)
+bones/17/enabled = true
+bones/17/position = Vector3(0.25199997, 0.03999996, -0.169)
+bones/17/rotation = Quaternion(0, 0, 0, 1)
+bones/17/scale = Vector3(1, 1, 1)
+bones/17/skin_scale = Vector3(1, 1, 1)
+bones/18/name = "ForeL"
+bones/18/parent = 0
+bones/18/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.557, -0.08499998, -0.229)
+bones/18/enabled = true
+bones/18/position = Vector3(0.557, -0.08499998, -0.229)
+bones/18/rotation = Quaternion(0, 0, 0, 1)
+bones/18/scale = Vector3(1, 1, 1)
+bones/18/skin_scale = Vector3(1, 1, 1)
+bones/19/name = "ForeLShin"
+bones/19/parent = 18
+bones/19/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.015000045, -0.452, 0)
+bones/19/enabled = true
+bones/19/position = Vector3(0.015000045, -0.452, 0)
+bones/19/rotation = Quaternion(0, 0, 0, 1)
+bones/19/scale = Vector3(1, 1, 1)
+bones/19/skin_scale = Vector3(1, 1, 1)
+bones/20/name = "ForeLFoot"
+bones/20/parent = 19
+bones/20/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03400004, -0.339, 0)
+bones/20/enabled = true
+bones/20/position = Vector3(-0.03400004, -0.339, 0)
+bones/20/rotation = Quaternion(0, 0, 0, 1)
+bones/20/scale = Vector3(1, 1, 1)
+bones/20/skin_scale = Vector3(1, 1, 1)
+bones/21/name = "HindL"
+bones/21/parent = 0
+bones/21/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.704, -0.08499998, -0.229)
+bones/21/enabled = true
+bones/21/position = Vector3(-0.704, -0.08499998, -0.229)
+bones/21/rotation = Quaternion(0, 0, 0, 1)
+bones/21/scale = Vector3(1, 1, 1)
+bones/21/skin_scale = Vector3(1, 1, 1)
+bones/22/name = "HindLShin"
+bones/22/parent = 21
+bones/22/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06700003, -0.452, 0)
+bones/22/enabled = true
+bones/22/position = Vector3(-0.06700003, -0.452, 0)
+bones/22/rotation = Quaternion(0, 0, 0, 1)
+bones/22/scale = Vector3(1, 1, 1)
+bones/22/skin_scale = Vector3(1, 1, 1)
+bones/23/name = "HindLFoot"
+bones/23/parent = 22
+bones/23/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.048000038, -0.339, 0)
+bones/23/enabled = true
+bones/23/position = Vector3(0.048000038, -0.339, 0)
+bones/23/rotation = Quaternion(0, 0, 0, 1)
+bones/23/scale = Vector3(1, 1, 1)
+bones/23/skin_scale = Vector3(1, 1, 1)
+
+[node name="Hide" type="MeshInstance3D" parent="Herd/Heifer3/Rig" unique_id=984070754]
+material_override = SubResource("ShaderMaterial_cqn6f")
+extra_cull_margin = 1.0
+mesh = ExtResource("66_kynkr")
+skin = SubResource("Skin_h2bwk")
+skeleton = NodePath("..")
+
+[node name="Heifer4" type="Node3D" parent="Herd" unique_id=678851404]
+transform = Transform3D(0.936, 0, 0, 0, 0.936, 0, 0, 0, 0.936, -18.23, 0, -6.2)
+
+[node name="Rig" type="Skeleton3D" parent="Herd/Heifer4" unique_id=1651980781]
+bones/0/name = "Barrel"
+bones/0/parent = -1
+bones/0/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+bones/0/enabled = true
+bones/0/position = Vector3(0, 1.03, 0)
+bones/0/rotation = Quaternion(0, 0, 0, 1)
+bones/0/scale = Vector3(1, 1, 1)
+bones/0/skin_scale = Vector3(1, 1, 1)
+bones/1/name = "Ribs"
+bones/1/parent = 0
+bones/1/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0.029999971, 0)
+bones/1/enabled = true
+bones/1/position = Vector3(-0.08, 0.029999971, 0)
+bones/1/rotation = Quaternion(0, 0, 0, 1)
+bones/1/scale = Vector3(1, 1, 1)
+bones/1/skin_scale = Vector3(1, 1, 1)
+bones/2/name = "Neck"
+bones/2/parent = 0
+bones/2/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.13999999, 0)
+bones/2/enabled = true
+bones/2/position = Vector3(0.62, 0.13999999, 0)
+bones/2/rotation = Quaternion(0, 0, 0, 1)
+bones/2/scale = Vector3(1, 1, 1)
+bones/2/skin_scale = Vector3(1, 1, 1)
+bones/3/name = "Head"
+bones/3/parent = 2
+bones/3/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44500005, 0.17500007, 0)
+bones/3/enabled = true
+bones/3/position = Vector3(0.44500005, 0.17500007, 0)
+bones/3/rotation = Quaternion(0, 0, 0, 1)
+bones/3/scale = Vector3(1, 1, 1)
+bones/3/skin_scale = Vector3(1, 1, 1)
+bones/4/name = "Jaw"
+bones/4/parent = 3
+bones/4/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.10699999, -0.09899998, 0)
+bones/4/enabled = true
+bones/4/position = Vector3(0.10699999, -0.09899998, 0)
+bones/4/rotation = Quaternion(0, 0, 0, 1)
+bones/4/scale = Vector3(1, 1, 1)
+bones/4/skin_scale = Vector3(1, 1, 1)
+bones/5/name = "Bell"
+bones/5/parent = 2
+bones/5/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36900002, -0.21699995, 0)
+bones/5/enabled = true
+bones/5/position = Vector3(0.36900002, -0.21699995, 0)
+bones/5/rotation = Quaternion(0, 0, 0, 1)
+bones/5/scale = Vector3(1, 1, 1)
+bones/5/skin_scale = Vector3(1, 1, 1)
+bones/6/name = "Tail"
+bones/6/parent = 0
+bones/6/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.888, 0.38400006, 0)
+bones/6/enabled = true
+bones/6/position = Vector3(-0.888, 0.38400006, 0)
+bones/6/rotation = Quaternion(0, 0, 0, 1)
+bones/6/scale = Vector3(1, 1, 1)
+bones/6/skin_scale = Vector3(1, 1, 1)
+bones/7/name = "Switch"
+bones/7/parent = 6
+bones/7/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12600005, -0.555, 0)
+bones/7/enabled = true
+bones/7/position = Vector3(-0.12600005, -0.555, 0)
+bones/7/rotation = Quaternion(0, 0, 0, 1)
+bones/7/scale = Vector3(1, 1, 1)
+bones/7/skin_scale = Vector3(1, 1, 1)
+bones/8/name = "EarR"
+bones/8/parent = 3
+bones/8/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.051, 0.13300002, 0.153)
+bones/8/enabled = true
+bones/8/position = Vector3(0.051, 0.13300002, 0.153)
+bones/8/rotation = Quaternion(0, 0, 0, 1)
+bones/8/scale = Vector3(1, 1, 1)
+bones/8/skin_scale = Vector3(1, 1, 1)
+bones/9/name = "EyeR"
+bones/9/parent = 3
+bones/9/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25199997, 0.03999996, 0.169)
+bones/9/enabled = true
+bones/9/position = Vector3(0.25199997, 0.03999996, 0.169)
+bones/9/rotation = Quaternion(0, 0, 0, 1)
+bones/9/scale = Vector3(1, 1, 1)
+bones/9/skin_scale = Vector3(1, 1, 1)
+bones/10/name = "ForeR"
+bones/10/parent = 0
+bones/10/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.557, -0.08499998, 0.229)
+bones/10/enabled = true
+bones/10/position = Vector3(0.557, -0.08499998, 0.229)
+bones/10/rotation = Quaternion(0, 0, 0, 1)
+bones/10/scale = Vector3(1, 1, 1)
+bones/10/skin_scale = Vector3(1, 1, 1)
+bones/11/name = "ForeRShin"
+bones/11/parent = 10
+bones/11/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.015000045, -0.452, 0)
+bones/11/enabled = true
+bones/11/position = Vector3(0.015000045, -0.452, 0)
+bones/11/rotation = Quaternion(0, 0, 0, 1)
+bones/11/scale = Vector3(1, 1, 1)
+bones/11/skin_scale = Vector3(1, 1, 1)
+bones/12/name = "ForeRFoot"
+bones/12/parent = 11
+bones/12/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03400004, -0.339, 0)
+bones/12/enabled = true
+bones/12/position = Vector3(-0.03400004, -0.339, 0)
+bones/12/rotation = Quaternion(0, 0, 0, 1)
+bones/12/scale = Vector3(1, 1, 1)
+bones/12/skin_scale = Vector3(1, 1, 1)
+bones/13/name = "HindR"
+bones/13/parent = 0
+bones/13/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.704, -0.08499998, 0.229)
+bones/13/enabled = true
+bones/13/position = Vector3(-0.704, -0.08499998, 0.229)
+bones/13/rotation = Quaternion(0, 0, 0, 1)
+bones/13/scale = Vector3(1, 1, 1)
+bones/13/skin_scale = Vector3(1, 1, 1)
+bones/14/name = "HindRShin"
+bones/14/parent = 13
+bones/14/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06700003, -0.452, 0)
+bones/14/enabled = true
+bones/14/position = Vector3(-0.06700003, -0.452, 0)
+bones/14/rotation = Quaternion(0, 0, 0, 1)
+bones/14/scale = Vector3(1, 1, 1)
+bones/14/skin_scale = Vector3(1, 1, 1)
+bones/15/name = "HindRFoot"
+bones/15/parent = 14
+bones/15/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.048000038, -0.339, 0)
+bones/15/enabled = true
+bones/15/position = Vector3(0.048000038, -0.339, 0)
+bones/15/rotation = Quaternion(0, 0, 0, 1)
+bones/15/scale = Vector3(1, 1, 1)
+bones/15/skin_scale = Vector3(1, 1, 1)
+bones/16/name = "EarL"
+bones/16/parent = 3
+bones/16/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.051, 0.13300002, -0.153)
+bones/16/enabled = true
+bones/16/position = Vector3(0.051, 0.13300002, -0.153)
+bones/16/rotation = Quaternion(0, 0, 0, 1)
+bones/16/scale = Vector3(1, 1, 1)
+bones/16/skin_scale = Vector3(1, 1, 1)
+bones/17/name = "EyeL"
+bones/17/parent = 3
+bones/17/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25199997, 0.03999996, -0.169)
+bones/17/enabled = true
+bones/17/position = Vector3(0.25199997, 0.03999996, -0.169)
+bones/17/rotation = Quaternion(0, 0, 0, 1)
+bones/17/scale = Vector3(1, 1, 1)
+bones/17/skin_scale = Vector3(1, 1, 1)
+bones/18/name = "ForeL"
+bones/18/parent = 0
+bones/18/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.557, -0.08499998, -0.229)
+bones/18/enabled = true
+bones/18/position = Vector3(0.557, -0.08499998, -0.229)
+bones/18/rotation = Quaternion(0, 0, 0, 1)
+bones/18/scale = Vector3(1, 1, 1)
+bones/18/skin_scale = Vector3(1, 1, 1)
+bones/19/name = "ForeLShin"
+bones/19/parent = 18
+bones/19/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.015000045, -0.452, 0)
+bones/19/enabled = true
+bones/19/position = Vector3(0.015000045, -0.452, 0)
+bones/19/rotation = Quaternion(0, 0, 0, 1)
+bones/19/scale = Vector3(1, 1, 1)
+bones/19/skin_scale = Vector3(1, 1, 1)
+bones/20/name = "ForeLFoot"
+bones/20/parent = 19
+bones/20/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03400004, -0.339, 0)
+bones/20/enabled = true
+bones/20/position = Vector3(-0.03400004, -0.339, 0)
+bones/20/rotation = Quaternion(0, 0, 0, 1)
+bones/20/scale = Vector3(1, 1, 1)
+bones/20/skin_scale = Vector3(1, 1, 1)
+bones/21/name = "HindL"
+bones/21/parent = 0
+bones/21/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.704, -0.08499998, -0.229)
+bones/21/enabled = true
+bones/21/position = Vector3(-0.704, -0.08499998, -0.229)
+bones/21/rotation = Quaternion(0, 0, 0, 1)
+bones/21/scale = Vector3(1, 1, 1)
+bones/21/skin_scale = Vector3(1, 1, 1)
+bones/22/name = "HindLShin"
+bones/22/parent = 21
+bones/22/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06700003, -0.452, 0)
+bones/22/enabled = true
+bones/22/position = Vector3(-0.06700003, -0.452, 0)
+bones/22/rotation = Quaternion(0, 0, 0, 1)
+bones/22/scale = Vector3(1, 1, 1)
+bones/22/skin_scale = Vector3(1, 1, 1)
+bones/23/name = "HindLFoot"
+bones/23/parent = 22
+bones/23/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.048000038, -0.339, 0)
+bones/23/enabled = true
+bones/23/position = Vector3(0.048000038, -0.339, 0)
+bones/23/rotation = Quaternion(0, 0, 0, 1)
+bones/23/scale = Vector3(1, 1, 1)
+bones/23/skin_scale = Vector3(1, 1, 1)
+
+[node name="Hide" type="MeshInstance3D" parent="Herd/Heifer4/Rig" unique_id=1418211054]
+material_override = SubResource("ShaderMaterial_7bbc2")
+extra_cull_margin = 1.0
+mesh = ExtResource("66_kynkr")
+skin = SubResource("Skin_pp6qh")
+skeleton = NodePath("..")
+
+[node name="Heifer5" type="Node3D" parent="Herd" unique_id=1700453141]
+transform = Transform3D(0.94, 0, 0, 0, 0.94, 0, 0, 0, 0.94, -21.51, 0, -6.2)
+
+[node name="Rig" type="Skeleton3D" parent="Herd/Heifer5" unique_id=1989232495]
+bones/0/name = "Barrel"
+bones/0/parent = -1
+bones/0/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+bones/0/enabled = true
+bones/0/position = Vector3(0, 1.03, 0)
+bones/0/rotation = Quaternion(0, 0, 0, 1)
+bones/0/scale = Vector3(1, 1, 1)
+bones/0/skin_scale = Vector3(1, 1, 1)
+bones/1/name = "Ribs"
+bones/1/parent = 0
+bones/1/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0.029999971, 0)
+bones/1/enabled = true
+bones/1/position = Vector3(-0.08, 0.029999971, 0)
+bones/1/rotation = Quaternion(0, 0, 0, 1)
+bones/1/scale = Vector3(1, 1, 1)
+bones/1/skin_scale = Vector3(1, 1, 1)
+bones/2/name = "Neck"
+bones/2/parent = 0
+bones/2/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.13999999, 0)
+bones/2/enabled = true
+bones/2/position = Vector3(0.62, 0.13999999, 0)
+bones/2/rotation = Quaternion(0, 0, 0, 1)
+bones/2/scale = Vector3(1, 1, 1)
+bones/2/skin_scale = Vector3(1, 1, 1)
+bones/3/name = "Head"
+bones/3/parent = 2
+bones/3/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44500005, 0.17500007, 0)
+bones/3/enabled = true
+bones/3/position = Vector3(0.44500005, 0.17500007, 0)
+bones/3/rotation = Quaternion(0, 0, 0, 1)
+bones/3/scale = Vector3(1, 1, 1)
+bones/3/skin_scale = Vector3(1, 1, 1)
+bones/4/name = "Jaw"
+bones/4/parent = 3
+bones/4/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.10699999, -0.09899998, 0)
+bones/4/enabled = true
+bones/4/position = Vector3(0.10699999, -0.09899998, 0)
+bones/4/rotation = Quaternion(0, 0, 0, 1)
+bones/4/scale = Vector3(1, 1, 1)
+bones/4/skin_scale = Vector3(1, 1, 1)
+bones/5/name = "Bell"
+bones/5/parent = 2
+bones/5/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36900002, -0.21699995, 0)
+bones/5/enabled = true
+bones/5/position = Vector3(0.36900002, -0.21699995, 0)
+bones/5/rotation = Quaternion(0, 0, 0, 1)
+bones/5/scale = Vector3(1, 1, 1)
+bones/5/skin_scale = Vector3(1, 1, 1)
+bones/6/name = "Tail"
+bones/6/parent = 0
+bones/6/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.888, 0.38400006, 0)
+bones/6/enabled = true
+bones/6/position = Vector3(-0.888, 0.38400006, 0)
+bones/6/rotation = Quaternion(0, 0, 0, 1)
+bones/6/scale = Vector3(1, 1, 1)
+bones/6/skin_scale = Vector3(1, 1, 1)
+bones/7/name = "Switch"
+bones/7/parent = 6
+bones/7/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12600005, -0.555, 0)
+bones/7/enabled = true
+bones/7/position = Vector3(-0.12600005, -0.555, 0)
+bones/7/rotation = Quaternion(0, 0, 0, 1)
+bones/7/scale = Vector3(1, 1, 1)
+bones/7/skin_scale = Vector3(1, 1, 1)
+bones/8/name = "EarR"
+bones/8/parent = 3
+bones/8/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.051, 0.13300002, 0.153)
+bones/8/enabled = true
+bones/8/position = Vector3(0.051, 0.13300002, 0.153)
+bones/8/rotation = Quaternion(0, 0, 0, 1)
+bones/8/scale = Vector3(1, 1, 1)
+bones/8/skin_scale = Vector3(1, 1, 1)
+bones/9/name = "EyeR"
+bones/9/parent = 3
+bones/9/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25199997, 0.03999996, 0.169)
+bones/9/enabled = true
+bones/9/position = Vector3(0.25199997, 0.03999996, 0.169)
+bones/9/rotation = Quaternion(0, 0, 0, 1)
+bones/9/scale = Vector3(1, 1, 1)
+bones/9/skin_scale = Vector3(1, 1, 1)
+bones/10/name = "ForeR"
+bones/10/parent = 0
+bones/10/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.557, -0.08499998, 0.229)
+bones/10/enabled = true
+bones/10/position = Vector3(0.557, -0.08499998, 0.229)
+bones/10/rotation = Quaternion(0, 0, 0, 1)
+bones/10/scale = Vector3(1, 1, 1)
+bones/10/skin_scale = Vector3(1, 1, 1)
+bones/11/name = "ForeRShin"
+bones/11/parent = 10
+bones/11/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.015000045, -0.452, 0)
+bones/11/enabled = true
+bones/11/position = Vector3(0.015000045, -0.452, 0)
+bones/11/rotation = Quaternion(0, 0, 0, 1)
+bones/11/scale = Vector3(1, 1, 1)
+bones/11/skin_scale = Vector3(1, 1, 1)
+bones/12/name = "ForeRFoot"
+bones/12/parent = 11
+bones/12/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03400004, -0.339, 0)
+bones/12/enabled = true
+bones/12/position = Vector3(-0.03400004, -0.339, 0)
+bones/12/rotation = Quaternion(0, 0, 0, 1)
+bones/12/scale = Vector3(1, 1, 1)
+bones/12/skin_scale = Vector3(1, 1, 1)
+bones/13/name = "HindR"
+bones/13/parent = 0
+bones/13/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.704, -0.08499998, 0.229)
+bones/13/enabled = true
+bones/13/position = Vector3(-0.704, -0.08499998, 0.229)
+bones/13/rotation = Quaternion(0, 0, 0, 1)
+bones/13/scale = Vector3(1, 1, 1)
+bones/13/skin_scale = Vector3(1, 1, 1)
+bones/14/name = "HindRShin"
+bones/14/parent = 13
+bones/14/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06700003, -0.452, 0)
+bones/14/enabled = true
+bones/14/position = Vector3(-0.06700003, -0.452, 0)
+bones/14/rotation = Quaternion(0, 0, 0, 1)
+bones/14/scale = Vector3(1, 1, 1)
+bones/14/skin_scale = Vector3(1, 1, 1)
+bones/15/name = "HindRFoot"
+bones/15/parent = 14
+bones/15/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.048000038, -0.339, 0)
+bones/15/enabled = true
+bones/15/position = Vector3(0.048000038, -0.339, 0)
+bones/15/rotation = Quaternion(0, 0, 0, 1)
+bones/15/scale = Vector3(1, 1, 1)
+bones/15/skin_scale = Vector3(1, 1, 1)
+bones/16/name = "EarL"
+bones/16/parent = 3
+bones/16/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.051, 0.13300002, -0.153)
+bones/16/enabled = true
+bones/16/position = Vector3(0.051, 0.13300002, -0.153)
+bones/16/rotation = Quaternion(0, 0, 0, 1)
+bones/16/scale = Vector3(1, 1, 1)
+bones/16/skin_scale = Vector3(1, 1, 1)
+bones/17/name = "EyeL"
+bones/17/parent = 3
+bones/17/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25199997, 0.03999996, -0.169)
+bones/17/enabled = true
+bones/17/position = Vector3(0.25199997, 0.03999996, -0.169)
+bones/17/rotation = Quaternion(0, 0, 0, 1)
+bones/17/scale = Vector3(1, 1, 1)
+bones/17/skin_scale = Vector3(1, 1, 1)
+bones/18/name = "ForeL"
+bones/18/parent = 0
+bones/18/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.557, -0.08499998, -0.229)
+bones/18/enabled = true
+bones/18/position = Vector3(0.557, -0.08499998, -0.229)
+bones/18/rotation = Quaternion(0, 0, 0, 1)
+bones/18/scale = Vector3(1, 1, 1)
+bones/18/skin_scale = Vector3(1, 1, 1)
+bones/19/name = "ForeLShin"
+bones/19/parent = 18
+bones/19/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.015000045, -0.452, 0)
+bones/19/enabled = true
+bones/19/position = Vector3(0.015000045, -0.452, 0)
+bones/19/rotation = Quaternion(0, 0, 0, 1)
+bones/19/scale = Vector3(1, 1, 1)
+bones/19/skin_scale = Vector3(1, 1, 1)
+bones/20/name = "ForeLFoot"
+bones/20/parent = 19
+bones/20/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03400004, -0.339, 0)
+bones/20/enabled = true
+bones/20/position = Vector3(-0.03400004, -0.339, 0)
+bones/20/rotation = Quaternion(0, 0, 0, 1)
+bones/20/scale = Vector3(1, 1, 1)
+bones/20/skin_scale = Vector3(1, 1, 1)
+bones/21/name = "HindL"
+bones/21/parent = 0
+bones/21/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.704, -0.08499998, -0.229)
+bones/21/enabled = true
+bones/21/position = Vector3(-0.704, -0.08499998, -0.229)
+bones/21/rotation = Quaternion(0, 0, 0, 1)
+bones/21/scale = Vector3(1, 1, 1)
+bones/21/skin_scale = Vector3(1, 1, 1)
+bones/22/name = "HindLShin"
+bones/22/parent = 21
+bones/22/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06700003, -0.452, 0)
+bones/22/enabled = true
+bones/22/position = Vector3(-0.06700003, -0.452, 0)
+bones/22/rotation = Quaternion(0, 0, 0, 1)
+bones/22/scale = Vector3(1, 1, 1)
+bones/22/skin_scale = Vector3(1, 1, 1)
+bones/23/name = "HindLFoot"
+bones/23/parent = 22
+bones/23/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.048000038, -0.339, 0)
+bones/23/enabled = true
+bones/23/position = Vector3(0.048000038, -0.339, 0)
+bones/23/rotation = Quaternion(0, 0, 0, 1)
+bones/23/scale = Vector3(1, 1, 1)
+bones/23/skin_scale = Vector3(1, 1, 1)
+
+[node name="Hide" type="MeshInstance3D" parent="Herd/Heifer5/Rig" unique_id=302321617]
+material_override = SubResource("ShaderMaterial_3tbpp")
+extra_cull_margin = 1.0
+mesh = ExtResource("66_kynkr")
+skin = SubResource("Skin_ekpq6")
+skeleton = NodePath("..")
+
+[node name="Heifer6" type="Node3D" parent="Herd" unique_id=497296061]
+transform = Transform3D(0.944, 0, 0, 0, 0.944, 0, 0, 0, 0.944, -24.79, 0, -6.2)
+
+[node name="Rig" type="Skeleton3D" parent="Herd/Heifer6" unique_id=2127913673]
+bones/0/name = "Barrel"
+bones/0/parent = -1
+bones/0/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+bones/0/enabled = true
+bones/0/position = Vector3(0, 1.03, 0)
+bones/0/rotation = Quaternion(0, 0, 0, 1)
+bones/0/scale = Vector3(1, 1, 1)
+bones/0/skin_scale = Vector3(1, 1, 1)
+bones/1/name = "Ribs"
+bones/1/parent = 0
+bones/1/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0.029999971, 0)
+bones/1/enabled = true
+bones/1/position = Vector3(-0.08, 0.029999971, 0)
+bones/1/rotation = Quaternion(0, 0, 0, 1)
+bones/1/scale = Vector3(1, 1, 1)
+bones/1/skin_scale = Vector3(1, 1, 1)
+bones/2/name = "Neck"
+bones/2/parent = 0
+bones/2/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.13999999, 0)
+bones/2/enabled = true
+bones/2/position = Vector3(0.62, 0.13999999, 0)
+bones/2/rotation = Quaternion(0, 0, 0, 1)
+bones/2/scale = Vector3(1, 1, 1)
+bones/2/skin_scale = Vector3(1, 1, 1)
+bones/3/name = "Head"
+bones/3/parent = 2
+bones/3/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44500005, 0.17500007, 0)
+bones/3/enabled = true
+bones/3/position = Vector3(0.44500005, 0.17500007, 0)
+bones/3/rotation = Quaternion(0, 0, 0, 1)
+bones/3/scale = Vector3(1, 1, 1)
+bones/3/skin_scale = Vector3(1, 1, 1)
+bones/4/name = "Jaw"
+bones/4/parent = 3
+bones/4/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.10699999, -0.09899998, 0)
+bones/4/enabled = true
+bones/4/position = Vector3(0.10699999, -0.09899998, 0)
+bones/4/rotation = Quaternion(0, 0, 0, 1)
+bones/4/scale = Vector3(1, 1, 1)
+bones/4/skin_scale = Vector3(1, 1, 1)
+bones/5/name = "Bell"
+bones/5/parent = 2
+bones/5/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36900002, -0.21699995, 0)
+bones/5/enabled = true
+bones/5/position = Vector3(0.36900002, -0.21699995, 0)
+bones/5/rotation = Quaternion(0, 0, 0, 1)
+bones/5/scale = Vector3(1, 1, 1)
+bones/5/skin_scale = Vector3(1, 1, 1)
+bones/6/name = "Tail"
+bones/6/parent = 0
+bones/6/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.888, 0.38400006, 0)
+bones/6/enabled = true
+bones/6/position = Vector3(-0.888, 0.38400006, 0)
+bones/6/rotation = Quaternion(0, 0, 0, 1)
+bones/6/scale = Vector3(1, 1, 1)
+bones/6/skin_scale = Vector3(1, 1, 1)
+bones/7/name = "Switch"
+bones/7/parent = 6
+bones/7/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12600005, -0.555, 0)
+bones/7/enabled = true
+bones/7/position = Vector3(-0.12600005, -0.555, 0)
+bones/7/rotation = Quaternion(0, 0, 0, 1)
+bones/7/scale = Vector3(1, 1, 1)
+bones/7/skin_scale = Vector3(1, 1, 1)
+bones/8/name = "EarR"
+bones/8/parent = 3
+bones/8/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.051, 0.13300002, 0.153)
+bones/8/enabled = true
+bones/8/position = Vector3(0.051, 0.13300002, 0.153)
+bones/8/rotation = Quaternion(0, 0, 0, 1)
+bones/8/scale = Vector3(1, 1, 1)
+bones/8/skin_scale = Vector3(1, 1, 1)
+bones/9/name = "EyeR"
+bones/9/parent = 3
+bones/9/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25199997, 0.03999996, 0.169)
+bones/9/enabled = true
+bones/9/position = Vector3(0.25199997, 0.03999996, 0.169)
+bones/9/rotation = Quaternion(0, 0, 0, 1)
+bones/9/scale = Vector3(1, 1, 1)
+bones/9/skin_scale = Vector3(1, 1, 1)
+bones/10/name = "ForeR"
+bones/10/parent = 0
+bones/10/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.557, -0.08499998, 0.229)
+bones/10/enabled = true
+bones/10/position = Vector3(0.557, -0.08499998, 0.229)
+bones/10/rotation = Quaternion(0, 0, 0, 1)
+bones/10/scale = Vector3(1, 1, 1)
+bones/10/skin_scale = Vector3(1, 1, 1)
+bones/11/name = "ForeRShin"
+bones/11/parent = 10
+bones/11/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.015000045, -0.452, 0)
+bones/11/enabled = true
+bones/11/position = Vector3(0.015000045, -0.452, 0)
+bones/11/rotation = Quaternion(0, 0, 0, 1)
+bones/11/scale = Vector3(1, 1, 1)
+bones/11/skin_scale = Vector3(1, 1, 1)
+bones/12/name = "ForeRFoot"
+bones/12/parent = 11
+bones/12/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03400004, -0.339, 0)
+bones/12/enabled = true
+bones/12/position = Vector3(-0.03400004, -0.339, 0)
+bones/12/rotation = Quaternion(0, 0, 0, 1)
+bones/12/scale = Vector3(1, 1, 1)
+bones/12/skin_scale = Vector3(1, 1, 1)
+bones/13/name = "HindR"
+bones/13/parent = 0
+bones/13/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.704, -0.08499998, 0.229)
+bones/13/enabled = true
+bones/13/position = Vector3(-0.704, -0.08499998, 0.229)
+bones/13/rotation = Quaternion(0, 0, 0, 1)
+bones/13/scale = Vector3(1, 1, 1)
+bones/13/skin_scale = Vector3(1, 1, 1)
+bones/14/name = "HindRShin"
+bones/14/parent = 13
+bones/14/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06700003, -0.452, 0)
+bones/14/enabled = true
+bones/14/position = Vector3(-0.06700003, -0.452, 0)
+bones/14/rotation = Quaternion(0, 0, 0, 1)
+bones/14/scale = Vector3(1, 1, 1)
+bones/14/skin_scale = Vector3(1, 1, 1)
+bones/15/name = "HindRFoot"
+bones/15/parent = 14
+bones/15/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.048000038, -0.339, 0)
+bones/15/enabled = true
+bones/15/position = Vector3(0.048000038, -0.339, 0)
+bones/15/rotation = Quaternion(0, 0, 0, 1)
+bones/15/scale = Vector3(1, 1, 1)
+bones/15/skin_scale = Vector3(1, 1, 1)
+bones/16/name = "EarL"
+bones/16/parent = 3
+bones/16/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.051, 0.13300002, -0.153)
+bones/16/enabled = true
+bones/16/position = Vector3(0.051, 0.13300002, -0.153)
+bones/16/rotation = Quaternion(0, 0, 0, 1)
+bones/16/scale = Vector3(1, 1, 1)
+bones/16/skin_scale = Vector3(1, 1, 1)
+bones/17/name = "EyeL"
+bones/17/parent = 3
+bones/17/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25199997, 0.03999996, -0.169)
+bones/17/enabled = true
+bones/17/position = Vector3(0.25199997, 0.03999996, -0.169)
+bones/17/rotation = Quaternion(0, 0, 0, 1)
+bones/17/scale = Vector3(1, 1, 1)
+bones/17/skin_scale = Vector3(1, 1, 1)
+bones/18/name = "ForeL"
+bones/18/parent = 0
+bones/18/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.557, -0.08499998, -0.229)
+bones/18/enabled = true
+bones/18/position = Vector3(0.557, -0.08499998, -0.229)
+bones/18/rotation = Quaternion(0, 0, 0, 1)
+bones/18/scale = Vector3(1, 1, 1)
+bones/18/skin_scale = Vector3(1, 1, 1)
+bones/19/name = "ForeLShin"
+bones/19/parent = 18
+bones/19/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.015000045, -0.452, 0)
+bones/19/enabled = true
+bones/19/position = Vector3(0.015000045, -0.452, 0)
+bones/19/rotation = Quaternion(0, 0, 0, 1)
+bones/19/scale = Vector3(1, 1, 1)
+bones/19/skin_scale = Vector3(1, 1, 1)
+bones/20/name = "ForeLFoot"
+bones/20/parent = 19
+bones/20/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03400004, -0.339, 0)
+bones/20/enabled = true
+bones/20/position = Vector3(-0.03400004, -0.339, 0)
+bones/20/rotation = Quaternion(0, 0, 0, 1)
+bones/20/scale = Vector3(1, 1, 1)
+bones/20/skin_scale = Vector3(1, 1, 1)
+bones/21/name = "HindL"
+bones/21/parent = 0
+bones/21/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.704, -0.08499998, -0.229)
+bones/21/enabled = true
+bones/21/position = Vector3(-0.704, -0.08499998, -0.229)
+bones/21/rotation = Quaternion(0, 0, 0, 1)
+bones/21/scale = Vector3(1, 1, 1)
+bones/21/skin_scale = Vector3(1, 1, 1)
+bones/22/name = "HindLShin"
+bones/22/parent = 21
+bones/22/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06700003, -0.452, 0)
+bones/22/enabled = true
+bones/22/position = Vector3(-0.06700003, -0.452, 0)
+bones/22/rotation = Quaternion(0, 0, 0, 1)
+bones/22/scale = Vector3(1, 1, 1)
+bones/22/skin_scale = Vector3(1, 1, 1)
+bones/23/name = "HindLFoot"
+bones/23/parent = 22
+bones/23/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.048000038, -0.339, 0)
+bones/23/enabled = true
+bones/23/position = Vector3(0.048000038, -0.339, 0)
+bones/23/rotation = Quaternion(0, 0, 0, 1)
+bones/23/scale = Vector3(1, 1, 1)
+bones/23/skin_scale = Vector3(1, 1, 1)
+
+[node name="Hide" type="MeshInstance3D" parent="Herd/Heifer6/Rig" unique_id=516902674]
+material_override = SubResource("ShaderMaterial_3e06k")
+extra_cull_margin = 1.0
+mesh = ExtResource("66_kynkr")
+skin = SubResource("Skin_8l0uq")
+skeleton = NodePath("..")
+
+[node name="Heifer7" type="Node3D" parent="Herd" unique_id=1961664926]
+transform = Transform3D(0.948, 0, 0, 0, 0.948, 0, 0, 0, 0.948, -28.07, 0, -6.2)
+
+[node name="Rig" type="Skeleton3D" parent="Herd/Heifer7" unique_id=1147917321]
+bones/0/name = "Barrel"
+bones/0/parent = -1
+bones/0/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+bones/0/enabled = true
+bones/0/position = Vector3(0, 1.03, 0)
+bones/0/rotation = Quaternion(0, 0, 0, 1)
+bones/0/scale = Vector3(1, 1, 1)
+bones/0/skin_scale = Vector3(1, 1, 1)
+bones/1/name = "Ribs"
+bones/1/parent = 0
+bones/1/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0.029999971, 0)
+bones/1/enabled = true
+bones/1/position = Vector3(-0.08, 0.029999971, 0)
+bones/1/rotation = Quaternion(0, 0, 0, 1)
+bones/1/scale = Vector3(1, 1, 1)
+bones/1/skin_scale = Vector3(1, 1, 1)
+bones/2/name = "Neck"
+bones/2/parent = 0
+bones/2/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.13999999, 0)
+bones/2/enabled = true
+bones/2/position = Vector3(0.62, 0.13999999, 0)
+bones/2/rotation = Quaternion(0, 0, 0, 1)
+bones/2/scale = Vector3(1, 1, 1)
+bones/2/skin_scale = Vector3(1, 1, 1)
+bones/3/name = "Head"
+bones/3/parent = 2
+bones/3/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44500005, 0.17500007, 0)
+bones/3/enabled = true
+bones/3/position = Vector3(0.44500005, 0.17500007, 0)
+bones/3/rotation = Quaternion(0, 0, 0, 1)
+bones/3/scale = Vector3(1, 1, 1)
+bones/3/skin_scale = Vector3(1, 1, 1)
+bones/4/name = "Jaw"
+bones/4/parent = 3
+bones/4/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.10699999, -0.09899998, 0)
+bones/4/enabled = true
+bones/4/position = Vector3(0.10699999, -0.09899998, 0)
+bones/4/rotation = Quaternion(0, 0, 0, 1)
+bones/4/scale = Vector3(1, 1, 1)
+bones/4/skin_scale = Vector3(1, 1, 1)
+bones/5/name = "Bell"
+bones/5/parent = 2
+bones/5/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36900002, -0.21699995, 0)
+bones/5/enabled = true
+bones/5/position = Vector3(0.36900002, -0.21699995, 0)
+bones/5/rotation = Quaternion(0, 0, 0, 1)
+bones/5/scale = Vector3(1, 1, 1)
+bones/5/skin_scale = Vector3(1, 1, 1)
+bones/6/name = "Tail"
+bones/6/parent = 0
+bones/6/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.888, 0.38400006, 0)
+bones/6/enabled = true
+bones/6/position = Vector3(-0.888, 0.38400006, 0)
+bones/6/rotation = Quaternion(0, 0, 0, 1)
+bones/6/scale = Vector3(1, 1, 1)
+bones/6/skin_scale = Vector3(1, 1, 1)
+bones/7/name = "Switch"
+bones/7/parent = 6
+bones/7/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12600005, -0.555, 0)
+bones/7/enabled = true
+bones/7/position = Vector3(-0.12600005, -0.555, 0)
+bones/7/rotation = Quaternion(0, 0, 0, 1)
+bones/7/scale = Vector3(1, 1, 1)
+bones/7/skin_scale = Vector3(1, 1, 1)
+bones/8/name = "EarR"
+bones/8/parent = 3
+bones/8/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.051, 0.13300002, 0.153)
+bones/8/enabled = true
+bones/8/position = Vector3(0.051, 0.13300002, 0.153)
+bones/8/rotation = Quaternion(0, 0, 0, 1)
+bones/8/scale = Vector3(1, 1, 1)
+bones/8/skin_scale = Vector3(1, 1, 1)
+bones/9/name = "EyeR"
+bones/9/parent = 3
+bones/9/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25199997, 0.03999996, 0.169)
+bones/9/enabled = true
+bones/9/position = Vector3(0.25199997, 0.03999996, 0.169)
+bones/9/rotation = Quaternion(0, 0, 0, 1)
+bones/9/scale = Vector3(1, 1, 1)
+bones/9/skin_scale = Vector3(1, 1, 1)
+bones/10/name = "ForeR"
+bones/10/parent = 0
+bones/10/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.557, -0.08499998, 0.229)
+bones/10/enabled = true
+bones/10/position = Vector3(0.557, -0.08499998, 0.229)
+bones/10/rotation = Quaternion(0, 0, 0, 1)
+bones/10/scale = Vector3(1, 1, 1)
+bones/10/skin_scale = Vector3(1, 1, 1)
+bones/11/name = "ForeRShin"
+bones/11/parent = 10
+bones/11/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.015000045, -0.452, 0)
+bones/11/enabled = true
+bones/11/position = Vector3(0.015000045, -0.452, 0)
+bones/11/rotation = Quaternion(0, 0, 0, 1)
+bones/11/scale = Vector3(1, 1, 1)
+bones/11/skin_scale = Vector3(1, 1, 1)
+bones/12/name = "ForeRFoot"
+bones/12/parent = 11
+bones/12/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03400004, -0.339, 0)
+bones/12/enabled = true
+bones/12/position = Vector3(-0.03400004, -0.339, 0)
+bones/12/rotation = Quaternion(0, 0, 0, 1)
+bones/12/scale = Vector3(1, 1, 1)
+bones/12/skin_scale = Vector3(1, 1, 1)
+bones/13/name = "HindR"
+bones/13/parent = 0
+bones/13/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.704, -0.08499998, 0.229)
+bones/13/enabled = true
+bones/13/position = Vector3(-0.704, -0.08499998, 0.229)
+bones/13/rotation = Quaternion(0, 0, 0, 1)
+bones/13/scale = Vector3(1, 1, 1)
+bones/13/skin_scale = Vector3(1, 1, 1)
+bones/14/name = "HindRShin"
+bones/14/parent = 13
+bones/14/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06700003, -0.452, 0)
+bones/14/enabled = true
+bones/14/position = Vector3(-0.06700003, -0.452, 0)
+bones/14/rotation = Quaternion(0, 0, 0, 1)
+bones/14/scale = Vector3(1, 1, 1)
+bones/14/skin_scale = Vector3(1, 1, 1)
+bones/15/name = "HindRFoot"
+bones/15/parent = 14
+bones/15/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.048000038, -0.339, 0)
+bones/15/enabled = true
+bones/15/position = Vector3(0.048000038, -0.339, 0)
+bones/15/rotation = Quaternion(0, 0, 0, 1)
+bones/15/scale = Vector3(1, 1, 1)
+bones/15/skin_scale = Vector3(1, 1, 1)
+bones/16/name = "EarL"
+bones/16/parent = 3
+bones/16/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.051, 0.13300002, -0.153)
+bones/16/enabled = true
+bones/16/position = Vector3(0.051, 0.13300002, -0.153)
+bones/16/rotation = Quaternion(0, 0, 0, 1)
+bones/16/scale = Vector3(1, 1, 1)
+bones/16/skin_scale = Vector3(1, 1, 1)
+bones/17/name = "EyeL"
+bones/17/parent = 3
+bones/17/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25199997, 0.03999996, -0.169)
+bones/17/enabled = true
+bones/17/position = Vector3(0.25199997, 0.03999996, -0.169)
+bones/17/rotation = Quaternion(0, 0, 0, 1)
+bones/17/scale = Vector3(1, 1, 1)
+bones/17/skin_scale = Vector3(1, 1, 1)
+bones/18/name = "ForeL"
+bones/18/parent = 0
+bones/18/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.557, -0.08499998, -0.229)
+bones/18/enabled = true
+bones/18/position = Vector3(0.557, -0.08499998, -0.229)
+bones/18/rotation = Quaternion(0, 0, 0, 1)
+bones/18/scale = Vector3(1, 1, 1)
+bones/18/skin_scale = Vector3(1, 1, 1)
+bones/19/name = "ForeLShin"
+bones/19/parent = 18
+bones/19/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.015000045, -0.452, 0)
+bones/19/enabled = true
+bones/19/position = Vector3(0.015000045, -0.452, 0)
+bones/19/rotation = Quaternion(0, 0, 0, 1)
+bones/19/scale = Vector3(1, 1, 1)
+bones/19/skin_scale = Vector3(1, 1, 1)
+bones/20/name = "ForeLFoot"
+bones/20/parent = 19
+bones/20/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03400004, -0.339, 0)
+bones/20/enabled = true
+bones/20/position = Vector3(-0.03400004, -0.339, 0)
+bones/20/rotation = Quaternion(0, 0, 0, 1)
+bones/20/scale = Vector3(1, 1, 1)
+bones/20/skin_scale = Vector3(1, 1, 1)
+bones/21/name = "HindL"
+bones/21/parent = 0
+bones/21/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.704, -0.08499998, -0.229)
+bones/21/enabled = true
+bones/21/position = Vector3(-0.704, -0.08499998, -0.229)
+bones/21/rotation = Quaternion(0, 0, 0, 1)
+bones/21/scale = Vector3(1, 1, 1)
+bones/21/skin_scale = Vector3(1, 1, 1)
+bones/22/name = "HindLShin"
+bones/22/parent = 21
+bones/22/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06700003, -0.452, 0)
+bones/22/enabled = true
+bones/22/position = Vector3(-0.06700003, -0.452, 0)
+bones/22/rotation = Quaternion(0, 0, 0, 1)
+bones/22/scale = Vector3(1, 1, 1)
+bones/22/skin_scale = Vector3(1, 1, 1)
+bones/23/name = "HindLFoot"
+bones/23/parent = 22
+bones/23/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.048000038, -0.339, 0)
+bones/23/enabled = true
+bones/23/position = Vector3(0.048000038, -0.339, 0)
+bones/23/rotation = Quaternion(0, 0, 0, 1)
+bones/23/scale = Vector3(1, 1, 1)
+bones/23/skin_scale = Vector3(1, 1, 1)
+
+[node name="Hide" type="MeshInstance3D" parent="Herd/Heifer7/Rig" unique_id=1742108843]
+material_override = SubResource("ShaderMaterial_xhy06")
+extra_cull_margin = 1.0
+mesh = ExtResource("66_kynkr")
+skin = SubResource("Skin_rpnic")
+skeleton = NodePath("..")
+
+[node name="Summer" type="WorldEnvironment" parent="." unique_id=1000044264]
+environment = SubResource("Environment_i2v60")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1546776095]
+transform = Transform3D(0.60604316, 0.6235469, -0.49386328, 0, 0.62087446, 0.78391, 0.79543173, -0.4750833, 0.37627676, 0, 0, 0)
+light_angular_distance = 1.1
+shadow_enabled = true
+shadow_bias = 0.043
+shadow_normal_bias = 0.74
+directional_shadow_max_distance = 58.0
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=446736681]
+transform = Transform3D(0.9612617, 0, -0.27563736, 0, 1, 0, 0.27563736, 0, 0.9612617, -9.33, 0.034, -2.07)
+script = ExtResource("69_u2q2b")
+
+[node name="Capsule" type="CollisionShape3D" parent="Player" unique_id=573414303]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
+shape = SubResource("CapsuleShape3D_aq4b7")
+
+[node name="Eyes" type="Camera3D" parent="Player" unique_id=229121135]
+transform = Transform3D(1, 0, 0, 0, 0.9986295, 0.05233596, 0, -0.05233596, 0.9986295, 0, 1.61, 0)
+current = true
+fov = 57.0
+near = 0.04
+far = 650.0
+attributes = SubResource("ValleyFocus")
+
+[node name="Courtyard" parent="." instance=ExtResource("yard")]
+
+[node name="Alpine meadow" parent="." unique_id=1982344547 instance=ExtResource("mountains")]
+
+[node name="Canvas" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Paper grain" type="ColorRect" parent="Canvas"]
+material = SubResource("paintfinish")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/meadow.gdshader" id="1_o0cug"]
+[ext_resource type="Texture2D" path="res://art/Gouache.png" id="2_ue2up"]
+[ext_resource type="Texture2D" path="res://art/Leaves.png" id="3_bt3c6"]
+
+[ext_resource type="Texture2D" path="res://art/OrchardBark.res" id="relief"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_o0cug")
+shader_parameter/bristle = ExtResource("2_ue2up")
+shader_parameter/leaf = ExtResource("3_bt3c6")
+shader_parameter/plant = 1
+shader_parameter/bark = ExtResource("relief")
+shader_parameter/bark_strength = 1.0

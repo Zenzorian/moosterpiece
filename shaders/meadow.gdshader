@@ -1,0 +1,147 @@
+shader_type spatial;
+render_mode cull_disabled, ambient_light_disabled, specular_disabled;
+uniform sampler2D bristle : filter_linear_mipmap, repeat_enable;
+uniform sampler2D leaf : filter_linear_mipmap, repeat_disable;
+// 1 orchard and forest, 2 meadow instances, 3 courtyard tree (split into several meshes).
+uniform int plant=0;
+uniform sampler2D bark : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float bark_strength : hint_range(0.,1.) = 0.;
+uniform sampler2D ground_shade : filter_linear_mipmap, repeat_disable, hint_default_black;
+varying vec3 wp;
+varying vec3 wn;
+varying float mist;
+varying float glaze;
+void vertex(){
+    wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+    wn=normalize(MODEL_NORMAL_MATRIX*NORMAL);
+    float wave=UV2.y;
+    if((plant>0 && plant<4) || wave>0.){
+        vec3 base=MODEL_MATRIX[3].xyz;
+        float d=distance(CAMERA_POSITION_WORLD,wp);
+        float front=dot(wp.xz,vec2(.735,-.337))-TIME*1.91;
+        float swell=.63+.37*sin(front*.38+sin(.46*TIME));
+        float flutter=sin(front+sin(TIME*1.3+wp.z))+.32*cos(front*2.74-wp.z);
+        vec3 delta=vec3(0.);
+        if(plant==1 || plant==3){
+            if(plant==3)base=vec3(-3.99,0.,2.67);
+            float h=max(0.,wp.y-base.y);
+            float angle=dot(base.xz,vec2(.412,-.231))-TIME*1.29;
+            float sway=sin(angle)+.36*sin(angle*1.83);
+            float bend=h*smoothstep(.36,3.9,h);
+            delta=vec3(.023*sway,-.0017*abs(sway),.012*sin(angle+.75))*bend;
+            // Coherent branch motion includes stems and fruit. Only the leaves flutter.
+            delta+=vec3(.034,.009,-.021)*smoothstep(1.22,3.06,h)*sin(front*.69+wp.y*.63);
+            float lod=1.-smoothstep(18.,75.,d);
+            delta+=vec3(.76,.24,-.38)*wave*flutter*swell*lod;
+            if(plant==1 && abs(UV2.x-3.)<.4){
+                // Individual leaf sprays settle into the underlying crown with distance.
+                float retreat=smoothstep(18.,65.,d);
+                delta-=wn*(.091*length(MODEL_MATRIX[0].xyz)*retreat);
+            }
+        } else {
+            if(plant==2){
+                float rank=fract(sin(dot(base.xz,vec2(21.41,27.13)))*1541.781);
+                float end=47.+41.*rank;
+                float loss=smoothstep(end-21.,end,distance(CAMERA_POSITION_WORLD,base));
+                delta=(base-wp)*loss;
+                wave=max(.0,VERTEX.y)*.175*(1.-loss);
+            }
+            delta+=vec3(1.,-.18*abs(flutter),-.42)*flutter*wave*swell;
+        }
+        VERTEX+=inverse(mat3(MODEL_MATRIX))*delta;
+    }
+}
+vec3 lin(vec3 c){return pow(max(c,vec3(0.)),vec3(2.2));}
+void fragment(){
+    vec3 n=normalize(wn);
+    NORMAL=mat3(VIEW_MATRIX)*n;
+    float d=length(CAMERA_POSITION_WORLD-wp);
+    vec2 uv=vec2(wp.x-.62*wp.z,wp.y-.72*wp.z-.23*wp.x);
+    float mode=UV2.x;
+    float brush=texture(bristle,uv*.54).r-.5;
+    float broad=texture(bristle,uv*.11).r-.5;
+    float fine=texture(bristle,uv*2.1).r-.5;
+    vec3 paint=COLOR.rgb;
+    if(plant==4){
+        float contact=texture(ground_shade,(wp.xz*7.+768.5)/1536.).r;
+        paint*=vec3(1.)-vec3(.59,.493,.29)*contact;
+    }
+    if(abs(mode-3.)<.4){
+        vec4 sprig=texture(leaf,UV);
+        if(sprig.a<.46){discard;}
+        paint*=.63+sprig.r*.48;
+    }
+    if(abs(mode-1.)<.4||abs(mode-6.)<.4){
+        brush=(texture(bristle,UV).g-.5)*1.25+.26*brush;
+    }
+    if(bark_strength>0. && abs(mode-1.)<.4){
+        // The local UVs are bound to the wood before wind deformation.
+        vec2 st=vec2(UV.y,UV.x*1.86)+fract(MODEL_MATRIX[3].xz*vec2(.718,.318));
+        vec4 grooves=texture(bark,st);
+        vec4 scales=texture(bark,st*vec2(2.,2.42)+vec2(.237,.54));
+        float relief=(grooves.r-.5)*.87+(scales.r-.5)*.33;
+        float amount=bark_strength*(1.-smoothstep(9.,24.,d)*.75);
+        vec3 amber=mix(vec3(.237,.12,.097),vec3(.739,.465,.282),smoothstep(-.39,.371,relief));
+        amber+=vec3(.086,.057,.033)*grooves.g;
+        float moss=(.19+.74*(1.-smoothstep(.0,1.36,wp.y)))*grooves.a;
+        amber=mix(amber,vec3(.555,.596,.31)*(.74+.53*scales.r),moss);
+        paint=mix(paint,amber*(.81+.42*COLOR.r),amount);
+        // Derive the tangent frame from the cylindrical mapping, including tilted limbs.
+        vec3 dx=dFdx(wp), dy=dFdy(wp);
+        vec2 ds=dFdx(st), dt=dFdy(st);
+        float orientation=sign(ds.x*dt.y-ds.y*dt.x);
+        vec3 u=normalize((dx*dt.y-dy*ds.y)*orientation);
+        vec3 v=normalize((dy*ds.x-dx*dt.x)*orientation);
+        vec2 slope=(grooves.gb-.5)*1.43+(scales.gb-.5)*.43;
+        n=normalize(n+amount*(slope.x*u+slope.y*v));
+        NORMAL=mat3(VIEW_MATRIX)*n;
+        brush=.39*brush+.46*relief;
+    }
+    float stroke=.54*brush+.15*fine+.34*broad;
+    if(abs(mode-6.)<.4)stroke*=.41;
+    if(mode>6.5)stroke*=.58;
+    float rim=pow(1.-clamp(dot(n,normalize(CAMERA_POSITION_WORLD-wp)),0.,1.),4.);
+    paint*=1.+stroke;
+    vec3 shade=vec3(.52,.593,.701)+n.y*vec3(.097,.094,.082);
+    if(abs(mode-6.)<.4)shade+=vec3(.12,.11,.08);
+    float lightpool=smoothstep(.33,.61,texture(bristle,wp.xz*.038+vec2(TIME*.0018,0.)).b);
+    float green=step(paint.r*.94,paint.g)*step(paint.b*1.22,paint.g);
+    paint*=mix(1.,.84+.19*lightpool,green);
+    vec3 ambient=paint*shade;
+    if(abs(mode-4.)<.4)ambient+=rim*vec3(.16,.14,.08)+.073*n.y;
+    if(abs(mode-5.)<.4)ambient=COLOR.rgb*1.23;
+    vec3 q=wp-vec3(7.5,2.72,-5.75);
+    q.x-=2.32*clamp(round(q.x/2.32),-1.,1.);
+    ambient+=(paint+.18)*vec3(.375,.21,.073)*pow(max(0.,1.-dot(q.xz,q.xz)*.128),2.)*clamp(-q.y*2.,0.,1.);
+    float far_distance=max(d-58.,0.);
+    mist=1.-exp(-far_distance*.0087);
+    // Retain a little of the blue tint in the foothills.
+    mist+=.086*smoothstep(14.,58.,d)*(1.-mist);
+    vec3 air=mix(vec3(.56,.71,.82),vec3(.78,.833,.883),smoothstep(40.,155.,d));
+    vec3 lit=paint*(1.064+.06*n.y)*vec3(1.025,.972,.843)+vec3(.044,.032,.02);
+    if(abs(mode-5.)<.4)lit=ambient;
+    if(mode>7.5){
+        float veil=.043+.032*(mode-8.)+.11*clamp(1.-wp.y/35.,0.,1.);
+        vec3 mountain=mix(paint,vec3(.69,.787,.924),veil);
+        ambient=mountain;
+        lit=mountain*1.035;
+        mist*=.81;
+    }
+    // Project soft gaps in the apple canopy along the sun direction.
+    if(wp.y<2.7 && abs(wp.x+2.55)<4. && abs(wp.z-1.5)<4.){
+        vec2 canopy=wp.xz+vec2(-.63,.48)*(3.55-wp.y);
+        float under_tree=1.-smoothstep(1.22,2.68,distance(canopy,vec2(-4.,2.67)));
+        vec2 flicker=.013*vec2(sin(TIME*.93+wp.x),cos(TIME*1.38+wp.z));
+        float flecks=texture(bristle,canopy*.28+flicker).b;
+        float glow=smoothstep(.54,.816,flecks+.16*brush);
+        ambient=mix(ambient,lit*vec3(1.08,1.015,.92),glow*under_tree*.72);
+    }
+    EMISSION=lin(mix(ambient,air,mist));
+    ALBEDO=max(vec3(0.),lin(mix(lit,air,mist))-EMISSION);
+    glaze=brush*.36+fine*.12;
+}
+void light(){
+    float l=clamp(dot(NORMAL,LIGHT)*.73+.29+glaze,0.,1.);
+    float stroke=.43*l+.28*smoothstep(.15,.29,l)+.29*smoothstep(.57,.76,l);
+    DIFFUSE_LIGHT+=vec3(stroke*ATTENUATION);
+}
