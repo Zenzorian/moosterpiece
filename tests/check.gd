@@ -43,7 +43,7 @@ func check_all():
     farm.interact(true)
     check(farm.carried,"Pick up bucket")
     player.toggle_seat()
-    check(herd.seated,"Sit")
+    check(player.seated,"Sit")
     player.toggle_seat()
     await physics_frame
     await walk(-5.,.35)
@@ -55,8 +55,8 @@ func check_all():
     check(farm.contents==1,"Fresh water")
     await walk(-7.84,-3.91)
     player.toggle_seat()
-    farm.interact(true)
-    check(farm.contents==2,"Rinse cloth")
+    for i in 3:farm.interact(true)
+    check(farm.contents==2 and farm.milking.cloth==1.,"Dip cloth until the water is muddy")
     player.toggle_seat()
     await physics_frame
     await walk(-3.6,-.62)
@@ -87,7 +87,7 @@ func check_all():
     var before=player.position
     player.toggle_seat()
     await physics_frame
-    check(player.resting and not herd.seated and not player.seated,"Bench is independent of milking")
+    check(player.resting and not player.seated,"Bench is independent of milking")
     check(absf(player.eyes.global_position.y-1.18)<.02,"Bench eye level")
     player.toggle_seat()
     await physics_frame
@@ -107,15 +107,13 @@ func check_all():
     await walk(-12.12,-6.12)
     check(player.position.y<.04,"Ramp toward gate")
     print("Both ramps, gate and full aisle complete")
-    herd.seated=true
     for i in 250:herd.advance(.05,false)
     check(herd.at_stool==0,"Hold first cow")
     herd.advance(.05,true)
     for i in 150:herd.advance(.05,false)
     check(herd.at_stool==1,"Call next cow")
-    herd.seated=false
     for k in 2700:
-        herd.advance(.05,false)
+        herd.advance(.05,herd.at_stool>=0)
         if k%5==0:herd.pose(k*.05)
     herd.pose(145.)
     for i in 7:

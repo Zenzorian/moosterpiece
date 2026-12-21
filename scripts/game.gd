@@ -1,14 +1,25 @@
 extends Node3D
 
 enum Fill {EMPTY,FRESH,MUDDY}
+const PRICE=3.
+const MUD=Color(.529,.326,.212)
 @onready var player=$Player
 @onready var herd=$Herd
 @onready var pail=$"Platform/Wash pail"
 @onready var rack=pail.position
 @onready var pump=$"Details/Hand pump and stone basin"
 @onready var trough=$"Details/Water trough"
+@onready var tank=$"Details/Cooling tank"
 @onready var beds=[$"Garden/West border",$"Garden/North border",$"Garden/West border south"]
-var carried=false
+@onready var fresh=pail.get_node("Fresh water").mesh
+var spot=Vector3(-8.92,.428,-5.92)
+var carried=null
+var milk_pail:MeshInstance3D
+var milking
+var money=0
+var murk=0.
+var drop_mat:StandardMaterial3D
+var purse:Label
 var show_hints=true
 var contents=Fill.MUDDY
 var tilt=0.
@@ -23,7 +34,7 @@ func _ready():
     add_child(ui)
     ui.add_child(hints)
     hints.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-    hints.offset_top=-86
+    hints.offset_top=-120
     hints.offset_bottom=-42
     hints.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
     hints.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
@@ -31,15 +42,34 @@ func _ready():
     hints.add_theme_color_override("font_color",Color("fff9dc"))
     hints.add_theme_color_override("font_outline_color",Color("452e24df"))
     hints.add_theme_constant_override("outline_size",6)
+    purse=hints.duplicate()
+    ui.add_child(purse)
+    purse.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+    purse.offset_left=-260
+    purse.offset_right=-28
+    purse.offset_top=20
+    purse.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+    milk_pail=pail.duplicate()
+    milk_pail.name="Milk pail"
+    # Steel instead of turquoise, without the wash cloth (cream and red) on the rim.
+    milk_pail.mesh=tinted(pail.mesh,func(c):return null if c.to_html(false) in ["fff0c8","b44637"] else (Color(.6,.65,.7).lerp(Color(.93,.94,.95),c.v) if c.g-c.r>.15 else c))
+    milk_pail.get_node("Fresh water").mesh=tinted(fresh,func(c):return Color("fbf6ea"))
+    milk_pail.get_node("Muddy water").queue_free()
+    milk_pail.get_node("Solid").queue_free()
+    milk_pail.scale=Vector3.ONE*.9
+    milk_pail.position=spot
+    $Platform.add_child(milk_pail)
+    milking=preload("res://scripts/milking.gd").new()
+    milking.name="Milking"
+    add_child(milking)
     var drop=SphereMesh.new()
     drop.radius=.022
     drop.height=.059
     drop.radial_segments=6
     drop.rings=3
-    var mat=StandardMaterial3D.new()
-    mat.albedo_color=Color("bb8951")
-    mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
-    drop.material=mat
+    drop_mat=StandardMaterial3D.new()
+    drop_mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+    drop.material=drop_mat
     for i in 18:
         var m=MeshInstance3D.new()
         m.mesh=drop
@@ -48,28 +78,85 @@ func _ready():
         m.hide()
     set_level(Fill.MUDDY)
 
+# Copy a painted mesh with new vertex colors; paint returns null to drop a vertex and its triangles.
+func tinted(mesh,paint):
+    var arrays=mesh.surface_get_arrays(0)
+    var colors=arrays[Mesh.ARRAY_COLOR]
+    var gone={}
+    for i in colors.size():
+        var c=paint.call(colors[i])
+        if c==null:gone[i]=true
+        else:colors[i]=c
+    arrays[Mesh.ARRAY_COLOR]=colors
+    var index=arrays[Mesh.ARRAY_INDEX]
+    var kept=PackedInt32Array()
+    for t in range(0,index.size(),3):
+        if not (gone.has(index[t]) or gone.has(index[t+1]) or gone.has(index[t+2])):kept.append_array([index[t],index[t+1],index[t+2]])
+    arrays[Mesh.ARRAY_INDEX]=kept
+    var out=ArrayMesh.new()
+    out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+    return out
+
 func set_level(value):
     contents=value
+    murk=0.
+    pail.get_node("Fresh water").mesh=fresh
     pail.get_node("Fresh water").visible=value==Fill.FRESH
     pail.get_node("Muddy water").visible=value==Fill.MUDDY
 
-func carry(take):
-    carried=take
-    pail.get_node("Solid/Box").set_deferred("disabled",take)
-    pail.reparent(player.eyes if take else $Platform,false)
-    pail.transform=Transform3D.IDENTITY
-    pail.scale=Vector3.ONE*(.83 if take else 1.)
-    pail.position=Vector3(.366,-.528,-.659) if take else rack
+# Pass a pail to pick it up, null to put the held one back in its place.
+func carry(item):
+    var held=item if item else carried
+    carried=item
+    if held==pail:pail.get_node("Solid/Box").set_deferred("disabled",item!=null)
+    held.reparent(player.eyes if item else $Platform,false)
+    held.transform=Transform3D.IDENTITY
+    held.scale=Vector3.ONE*(.83 if item else (1. if held==pail else .9))
+    held.position=Vector3(.366,-.528,-.659) if item else (rack if held==pail else spot)
+
+# Each dip of the cloth clouds the wash water a little more.
+func dip():
+    milking.dip()
+    murk+=.34
+    if murk>=1.:set_level(Fill.MUDDY)
+    else:pail.get_node("Fresh water").mesh=tinted(fresh,func(c):return c.lerp(MUD,murk*.75))
+
+func pour(point,color):
+    tilt=.86
+    target=point
+    drop_mat.albedo_color=color
 
 func near(point,r=1.65):
     return Vector2(point.x,point.z).distance_to(Vector2(player.position.x,player.position.z))<=r
 
 func interact(use):
+    var j=herd.at_stool
+    if player.seated and j>=0 and milking.dirt[j]>0 and contents==Fill.FRESH and carried!=milk_pail:
+        if use:dip()
+        return "R   Смочить тряпку"
     if not carried:
+        if player.seated:return ""
+        var flat=Vector2(player.position.x,player.position.z)
+        if near(spot) and (not near(rack) or flat.distance_to(Vector2(spot.x,spot.z))<flat.distance_to(Vector2(rack.x,rack.z))):
+            if use:carry(milk_pail)
+            return "R   Взять ведро для молока"
         if near(rack):
-            if use:carry(true)
+            if use:carry(pail)
             return "R   Взять ведро"
         return ""
+    if carried==milk_pail:
+        var top=tank.to_global(tank.mesh.get_aabb().get_center()+Vector3(0,.97,0))
+        if milking.pail>0 and near(top,2.):
+            var value=roundi(milking.pail*PRICE)
+            if use:
+                money+=value
+                milking.pail=0.
+                pour(top,Color("fffaf0"))
+            return "R   Вылить молоко в резервуар   +%d"%value
+        if near(spot):
+            if use:carry(null)
+            return "R   Поставить ведро под корову"
+        return "Молоко %.1f л · к резервуару"%milking.pail if milking.pail>0 else "Пустое ведро · под корову"
     if contents==Fill.MUDDY:
         var best=1.33
         var which=-1
@@ -90,19 +177,15 @@ func interact(use):
         if which>=0:
             if use:
                 wet[which]=32.
-                tilt=.86
-                target=pour_point
-                target.y=.035
+                pour_point.y=.035
+                pour(pour_point,Color("bb8951"))
                 set_level(Fill.EMPTY)
             return "R   Полить цветы"
     if contents==Fill.EMPTY and (near(pump.position) or near(trough.position)):
         if use:set_level(Fill.FRESH)
         return "R   Набрать воду"
     if near(rack):
-        if player.seated and contents==Fill.FRESH and herd.at_stool>=0:
-            if use:set_level(Fill.MUDDY)
-            return "R   Промыть тряпку"
-        if use:carry(false)
+        if use:carry(null)
         return "R   Поставить ведро"
     return ["Пустое ведро · к колонке или лотку","Чистая вода · к табурету","Грязная вода · к клумбе"][contents]
 
@@ -114,16 +197,22 @@ func _process(dt):
     if show_hints and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
         if player.resting:text="E   Встать"
         elif player.can_rest():text="E   Присесть под яблоней"
-        elif player.seated:text="E   Встать     "+("F   Следующая корова     " if herd.at_stool>=0 else "")+text
+        elif player.seated:text=milking.hint()+"\n"+"E   Встать     "+("F   Следующая корова     " if herd.at_stool>=0 else "")+text
         elif player.position.distance_to(player.seat.position)<1.6:text="E   Сесть     "+text
     hints.text=text
+    purse.text="Деньги  %d"%money
+    var fill=milking.pail/milking.CAPACITY
+    var surface=milk_pail.get_node("Fresh water")
+    surface.visible=fill>0
+    surface.position.y=-.2*(1.-fill)
+    surface.scale=Vector3(lerpf(.8,1.,fill),1.,lerpf(.8,1.,fill))
     tilt=maxf(0.,tilt-dt)
     if carried:
         var angle=sin(tilt*PI/.86)
-        pail.position=Vector3(.366,-.528+.16*angle,-.659)
-        pail.rotation.z=deg_to_rad(81.)*angle
+        carried.position=Vector3(.366,-.528+(.16 if carried==pail else .72)*angle,-.659)
+        carried.rotation.z=deg_to_rad(81.)*angle
     for i in drops.size():
         var t=(.7-tilt-i*.022)/.29
-        drops[i].visible=carried and tilt>0. and t>=0. and t<=1.
+        drops[i].visible=carried!=null and tilt>0. and t>=0. and t<=1.
         if drops[i].visible:
-            drops[i].position=pail.to_global(Vector3(-.17,.33,0.)).lerp(target,t)+Vector3(sin(i*2.1)*t*.127,.94*t*(1-t),cos(i*3.8)*t*.127)
+            drops[i].position=carried.to_global(Vector3(-.17,.33,0.)).lerp(target,t)+Vector3(sin(i*2.1)*t*.127,.94*t*(1-t),cos(i*3.8)*t*.127)

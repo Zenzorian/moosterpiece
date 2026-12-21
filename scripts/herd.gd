@@ -14,8 +14,6 @@ var attention=[]
 var rigs=[]
 var stalls=[]
 var at_stool=0
-var wait=10.
-var seated=false
 var clock=0.
 @onready var deck:Vector3=$"../Platform/Larch planks".position
 @onready var station:Vector3=$"../Platform/1 · Hand milking".position
@@ -48,9 +46,8 @@ func sample_path(j,s):
     return Vector3(stalls[j].x+PULL*(1.-sin(k*PI*.5)),.036*k,lerpf(AISLE,stalls[j].z,k))
 
 func advance(dt,call_next):
-    if at_stool>=0:
-        if not seated:wait-=dt
-        if call_next or wait<=0:at_stool=-1
+    # The cow at the hand slot waits for the button.
+    if call_next:at_stool=-1
     for j in COUNT:
         var old=distance[j]
         var limit=turn(j)+REVERSE
@@ -60,7 +57,6 @@ func advance(dt,call_next):
             if old<0 and distance[j]>=0:
                 distance[j]=0.
                 at_stool=j
-                wait=4.
         walk[j]=move_toward(walk[j],1. if distance[j]>old else 0.,dt*4.)
         attention[j]=move_toward(attention[j],1. if at_stool==j else 0.,dt*1.18)
 

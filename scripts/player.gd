@@ -33,7 +33,6 @@ func toggle_seat():
     if not seated and global_position.distance_to(seat.global_position)>1.6:return
     if not seated:standing=global_position
     seated=not seated
-    herd.seated=seated
     $Capsule.set_deferred("disabled",seated)
     velocity=Vector3.ZERO
     global_position=seat.global_position if seated else standing
@@ -48,7 +47,9 @@ func _input(event):
     if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
         Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
     if Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED:return
-    if event is InputEventMouseMotion:
+    if event is InputEventMouseMotion and seated and event.button_mask&(MOUSE_BUTTON_MASK_LEFT|MOUSE_BUTTON_MASK_RIGHT):
+        get_parent().milking.work(0 if event.button_mask&MOUSE_BUTTON_MASK_LEFT else 1,event.relative)
+    elif event is InputEventMouseMotion:
         rotate_y(-event.relative.x*.0023)
         eyes.rotation.x=clampf(eyes.rotation.x-event.relative.y*.0023,-1.45,1.45)
     if event is InputEventKey and event.pressed and not event.echo:
