@@ -47,7 +47,7 @@ var steps=[]
 var done=[]
 var went=[]
 var clock=0.
-# Stops on slots 1..4; stage 4 opens slots 2..4. held[k] is the cow waiting on slot k.
+# Stops on slots 1..4; milking machines open slots 2..4. held[k] is the cow waiting on slot k.
 var halt=[true,false,false,false]
 var held=[-1,-1,-1,-1]
 var at_stool:
@@ -62,6 +62,8 @@ var day_over=false
 var pace=1.
 var warm=false
 var music=false
+# The autowasher's brush is under the cow on slot 1, so the milk pail waits at the side.
+var brushed=false
 @onready var deck:Vector3=$"../Platform/Larch planks".position
 @onready var station:Vector3=$"../Platform/1 · Hand milking".position
 
@@ -155,10 +157,30 @@ func begin():
         done[j]=false
         went[j]=false
 
-func release(k):
+func release(k,served=true):
     if k==0 and held[k]>=0 and tray>0.:departing=held[k]
-    if held[k]>=0:done[held[k]]=true
+    if held[k]>=0:done[held[k]]=served
     held[k]=-1
+
+# The hand slot closes for good; a cow waiting there walks on to the machines.
+func retire():
+    halt[0]=false
+    release(0,false)
+
+# Whether cow j stops at slot k. Cows cannot pass each other on the deck, so the far slots fill first:
+# she walks on while a free slot ahead is left for her after the unserved cows in front.
+func stops(j,k):
+    if not halt[k] or done[j] or held[k]>=0:return false
+    var free=0
+    var end=SLOTS[3]+.01
+    for m in range(k+1,4):
+        if held[m]>=0:
+            end=SLOTS[m]
+            break
+        if halt[m]:free+=1
+    for i in get_child_count():
+        if phase[i]==IN and not done[i] and not held.has(i) and distance[i]>distance[j] and distance[i]<end:free-=1
+    return free<=0
 
 func depart(j):
     var g=grazing(j)
@@ -214,7 +236,7 @@ func advance(dt,call_next=false):
     clock+=dt
     # Slide the pail in after the final stride, out before the first step.
     var old_tray=tray
-    var arrived=at_stool>=0 and walk[at_stool]<=.001
+    var arrived=at_stool>=0 and walk[at_stool]<=.001 and not brushed
     tray=move_toward(tray,1. if arrived else 0.,dt/.32)
     if old_tray!=tray:tray_moved.emit(smoothstep(0.,1.,tray))
     if tray==0.:departing=-1
@@ -249,7 +271,7 @@ func advance(dt,call_next=false):
                 if j!=departing and not held.has(j) and old<limit:
                     distance[j]=minf(limit,old+SPEED*pace*dt)
                     for k in 4:
-                        if halt[k] and not done[j] and held[k]<0 and old<SLOTS[k] and distance[j]>=SLOTS[k]:
+                        if old<SLOTS[k] and distance[j]>=SLOTS[k] and stops(j,k):
                             distance[j]=SLOTS[k]
                             held[k]=j
                 moved=(distance[j]-old)*(-1. if old>turn(j) else 1.)
@@ -270,7 +292,7 @@ func advance(dt,call_next=false):
                     returned.emit(j)
                     finish()
         steps[j]+=moved
-        attention[j]=move_toward(attention[j],1. if at_stool==j else 0.,dt*1.18)
+        attention[j]=move_toward(attention[j],1. if held.has(j) else 0.,dt*1.18)
 
 # The round ends when every cow is back on the meadow; after the last one the day is over.
 func finish():

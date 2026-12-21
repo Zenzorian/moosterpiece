@@ -1,5 +1,5 @@
 extends Node
-# Hand milking at the first slot: udder dirt, four quarters, the wash cloth and the milk stream.
+# Udder dirt and milk of every cow, hand milking at the first slot, the wash cloth and the milk stream.
 
 const QUARTER=2.
 const SQUIRT=.25
@@ -52,8 +52,18 @@ func refresh(j):
     dirt[j]=randf_range(.55,1.)
     milk[j]=[QUARTER,QUARTER,QUARTER,QUARTER]
 
+# The slot the player works at: a machine slot when standing in front of it, otherwise the hand slot.
+func slot():
+    if not game.player.seated:
+        for k in range(1,4):if herd.halt[k] and game.near(Vector3(herd.station.x+herd.SLOTS[k]-.46,0.,-4.7),1.2):return k
+    return 0
+
 func cow():
-    return herd.at_stool
+    return herd.held[slot()]
+
+# At the machine slots a dirty udder is still rubbed by hand until there is an autowasher.
+func scrubbing():
+    return slot()>0 and cow()>=0 and dirt[cow()]>0 and cloth>0
 
 func left(j):
     return milk[j][0]+milk[j][1]+milk[j][2]+milk[j][3]
@@ -75,6 +85,7 @@ func work(hand,motion):
         dirt[j]=maxf(0.,dirt[j]-motion.length()*cloth*.0011*rub)
         cloth=maxf(0.,cloth-motion.length()*.0009/rub)
         return
+    if slot()>0:return
     var q=quarter(j,hand)
     drag[hand]=clampf(drag[hand]+motion.y,0.,STROKE)
     var done=drag[hand]>=STROKE
@@ -98,15 +109,18 @@ func squeeze(j,q):
     squirts.append([q,0.])
     return amount
 
+func full():
+    return ["Ведро полное · отнесите к резервуару","Лоток полный · слейте в резервуар","Молоко уходит в резервуар"][game.machines.collect] if game.carried!=game.milk_pail else "Поставьте ведро для молока под корову"
+
 func hint():
     var j=cow()
     if j<0:return ""
     if dirt[j]>0:
+        if game.machines.wash:return game.machines.state(0)[1]
         return "ЛКМ + мышь   Мыть вымя"+("" if cloth>0 else "     Тряпка сухая · R смочить в ведре")
     if left(j)<.001:return "Корова подоена · F следующая"
-    if game.carried==game.milk_pail:return "Поставьте ведро для молока под корову"
-    if pail>=capacity-.001:return "Ведро полное · отнесите к резервуару"
-    return ("Зажать ЛКМ / ПКМ" if grip>1 else "ЛКМ / ПКМ, тянуть вниз")+"   Доить     Ведро %.1f / %d л"%[pail,capacity]
+    if not ready_pail():return full()
+    return ("Зажать ЛКМ / ПКМ" if grip>1 else "ЛКМ / ПКМ, тянуть вниз")+"   Доить     %s %.1f / %d л"%[["Ведро","Лоток","Бак"][game.machines.collect],pail,capacity]
 
 func _process(dt):
     if game.player.seated and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:

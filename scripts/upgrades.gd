@@ -4,10 +4,21 @@ extends Node
 # Price by stage and level. Level 1 of the hand stage is owned from the start.
 const COST=[[0,40,90],[300,500,800],[1500,2500,4000]]
 const BRANCHES=[
-    {key="wash",name="Мытьё вымени",stages=["Руками","Автомойка, воду меняете сами","Автоматическое устройство"],hand=["Тряпка и ведро","Грязь сходит в 1,5 раза быстрее","Грязь сходит в 2 раза быстрее"]},
-    {key="milk",name="Дойка",stages=["Руками","Аппарат, стаканы надеваете сами","Аппарат надевается сам"],hand=["По одному соску за движение","Движение доит оба соска пары","Удержание кнопки доит без движения"]},
-    {key="collect",name="Сбор молока",stages=["Ведро в резервуар","Лоток автосбора","Аппарат сам доит и собирает"],hand=["Ведро на 12 л","Ведро на 16 л","Ведро на 24 л"]},
-    {key="swap",name="Смена коровы",stages=["Кнопка","Датчик, корова меняется сама"],hand=["Корова идёт шагом","Коровы идут в 1,5 раза быстрее","Коровы идут в 2 раза быстрее"]},
+    {key="wash",name="Мытьё вымени",stages=["Руками","Автомойка, воду меняете сами","Автоматическое устройство"],steps=[
+        ["Тряпка и ведро","Грязь сходит в 1,5 раза быстрее","Грязь сходит в 2 раза быстрее"],
+        ["Моет за 6 с, ведра хватает на 4 коровы","Моет за 4,5 с, ведра хватает на 6 коров","Моет за 3 с, ведра хватает на 8 коров"],
+        ["Своя вода, моет за 2,5 с","Моет за 1,75 с","Моет за 1 с"]]},
+    {key="milk",name="Дойка",stages=["Руками","Аппарат, стаканы надеваете сами","Аппарат надевается сам"],steps=[
+        ["По одному соску за движение","Движение доит оба соска пары","Удержание кнопки доит без движения"],
+        ["Доит корову за 16 с","Доит корову за 12 с","Доит корову за 8 с"],
+        ["Доит корову за 7 с","Доит корову за 5,5 с","Доит корову за 4 с"]]},
+    {key="collect",name="Сбор молока",stages=["Ведро в резервуар","Лоток автосбора","Аппарат сам доит и собирает"],steps=[
+        ["Ведро на 12 л","Ведро на 16 л","Ведро на 24 л"],
+        ["Лоток на 40 л","Лоток на 60 л","Лоток на 80 л"],
+        ["Сам сливает 1 л в секунду","Сам сливает 2 л в секунду","Сам сливает 4 л в секунду"]]},
+    {key="swap",name="Смена коровы",stages=["Кнопка","Датчик, корова меняется сама"],steps=[
+        ["Корова идёт шагом","Коровы идут в 1,5 раза быстрее","Коровы идут в 2 раза быстрее"],
+        ["Отпускает через 3 с","Отпускает через 1,5 с","Отпускает сразу"]]},
 ]
 const BONUSES=[
     {key="hands",name="Тёплые руки",cost=150,text="+10% к цене молока · корова не переминается"},
@@ -18,14 +29,21 @@ const BONUS=.1
 const RUB=[1.,1.5,2.]
 const PAIL=[12.,16.,24.]
 const PACE=[1.,1.5,2.]
-# Machines (stages 2 and 3) are listed but closed until plan stage 4 gives them effects.
-const OPEN=1
+# Machine effects for stages 2 and 3, levels 1..3: seconds per udder, cows per pail of water, seconds per cow,
+# tray litres, litres per second into the tank, seconds before the sensor lets the cow go.
+const WASH=[[6.,4.5,3.],[2.5,1.75,1.]]
+const WATER=[4,6,8]
+const SUCK=[[16.,12.,8.],[7.,5.5,4.]]
+const TRAY=[40.,60.,80.]
+const FLOW=[1.,2.,4.]
+const SENSE=[3.,1.5,0.]
 
 @onready var game=get_parent()
 var level={}
 var menu:CenterContainer
 var title:Label
 var rows:GridContainer
+var slots:Label
 
 func _ready():
     for b in BRANCHES:level[b.key]=1
@@ -51,6 +69,8 @@ func _ready():
     title=Label.new()
     title.add_theme_font_size_override("font_size",22)
     list.add_child(title)
+    slots=Label.new()
+    list.add_child(slots)
     rows=GridContainer.new()
     rows.columns=4
     rows.add_theme_constant_override("h_separation",28)
@@ -69,8 +89,27 @@ func price(key):
     for b in BRANCHES:if b.key==key and n<b.stages.size()*3:return COST[n/3][n%3]
     return -1
 
+# Stage 0..2 of a branch and the level 0..2 within it.
+func stage(key):
+    return (level[key]-1)/3
+
+func step(key):
+    return (level[key]-1)%3
+
+# Slots 2..4 open once all hand labour is at level 3.
+func slots_open():
+    return BRANCHES.all(func(b):return level[b.key]>=3)
+
+# Milking machines stand on slots 2..4, so they wait for the slots.
+func locked(key):
+    return key=="milk" and level[key]>=3 and not slots_open()
+
+# Every branch has reached its last stage: no hand work is left.
+func automatic():
+    return BRANCHES.all(func(b):return level[b.key]>(b.stages.size()-1)*3)
+
 func can_buy(key):
-    return price(key)>=0 and level[key]/3<OPEN and game.money>=price(key)
+    return price(key)>=0 and not locked(key) and game.money>=price(key)
 
 func buy(key):
     if not can_buy(key):return false
@@ -86,19 +125,35 @@ func bonus():
 func apply():
     game.milking.rub=RUB[hand("wash")]
     game.milking.grip=hand("milk")
-    game.milking.capacity=PAIL[hand("collect")]
+    var m=game.machines
+    m.wash=stage("wash")
+    m.milk=stage("milk")
+    m.collect=stage("collect")
+    m.sensor=stage("swap")>0
+    m.open=slots_open()
+    if m.wash:m.wash_time=WASH[m.wash-1][step("wash")]
+    m.water=WATER[step("wash")]
+    if m.milk:m.milk_time=SUCK[m.milk-1][step("milk")]
+    m.flow=FLOW[step("collect")]
+    m.delay=SENSE[step("swap")]
+    # The pail stays under the cow once there is a tray: the pipe drains it.
+    if m.collect and game.carried==game.milk_pail:game.carry(null)
+    game.milking.capacity=[PAIL[hand("collect")],TRAY[step("collect")],TRAY[2]][m.collect]
+    for k in range(1,4):game.herd.halt[k]=m.milk>0
+    m.build()
     game.herd.pace=PACE[hand("swap")]
     game.herd.warm=level.hands>0
     game.herd.music=level.classic>0
 
 func refresh():
     title.text="Прокачка        Деньги  %d        Tab  закрыть"%game.money
+    slots.text="Слоты 2–4 открыты" if slots_open() else "Слоты 2–4 откроются, когда весь ручной труд будет на уровне 3"
     for c in rows.get_children():
         rows.remove_child(c)
         c.queue_free()
     for b in BRANCHES:
         var n=level[b.key]
-        var next="Всё куплено" if n>=b.stages.size()*3 else (b.hand[n] if n<3 else "Новый этап · "+b.stages[n/3] if n%3==0 else "%s · ур. %d"%[b.stages[n/3],n%3+1])
+        var next="Всё куплено" if n>=b.stages.size()*3 else ("Новый этап · "+b.stages[n/3] if n%3==0 else b.steps[n/3][n%3])
         row([b.name,"%s · ур. %d"%[b.stages[(n-1)/3],(n-1)%3+1],next],b.key)
     for b in BONUSES:row([b.name,"есть" if level[b.key] else "нет",b.text],b.key)
 
@@ -109,7 +164,7 @@ func row(texts,key):
         rows.add_child(label)
     var button=Button.new()
     var cost=price(key)
-    button.text="Куплено" if cost<0 else ("Скоро · %d" if level[key]/3>=OPEN else "Купить · %d")%cost
+    button.text="Куплено" if cost<0 else ("Нужны слоты 2–4 · %d" if locked(key) else "Купить · %d")%cost
     button.disabled=not can_buy(key)
     button.focus_mode=Control.FOCUS_NONE
     button.pressed.connect(buy.bind(key))
@@ -122,6 +177,6 @@ func toggle():
     if menu.visible:refresh()
 
 func _input(event):
-    if event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode==KEY_TAB or menu.visible and event.physical_keycode==KEY_ESCAPE):
+    if game.scene==null and event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode==KEY_TAB or menu.visible and event.physical_keycode==KEY_ESCAPE):
         toggle()
         get_viewport().set_input_as_handled()

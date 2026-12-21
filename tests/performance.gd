@@ -4,6 +4,10 @@ func _initialize():
 func run():
     var scene=load("res://farm.tscn").instantiate()
     root.add_child(scene)
+    # "-- machines" measures the farm with the whole upgrade tree bought.
+    if "machines" in OS.get_cmdline_user_args():
+        scene.money=100000
+        for i in 9:for b in scene.upgrades.BRANCHES:scene.upgrades.buy(b.key)
     scene.get_node("Player").set_physics_process(false)
     Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
     var cam=scene.get_node("Player/Eyes")

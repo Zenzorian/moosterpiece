@@ -30,7 +30,7 @@ func toggle_seat():
         eyes.position.y=1.18 if resting else 1.61
         eyes.rotation.x=deg_to_rad(-3 if resting else -7)
         return
-    if not seated and global_position.distance_to(seat.global_position)>1.6:return
+    if not seated and (get_parent().retired or global_position.distance_to(seat.global_position)>1.6):return
     if not seated:standing=global_position
     seated=not seated
     $Capsule.set_deferred("disabled",seated)
@@ -47,7 +47,7 @@ func _input(event):
     if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
         Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
     if Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED:return
-    if event is InputEventMouseMotion and seated and event.button_mask&(MOUSE_BUTTON_MASK_LEFT|MOUSE_BUTTON_MASK_RIGHT):
+    if event is InputEventMouseMotion and (seated or get_parent().milking.scrubbing()) and event.button_mask&(MOUSE_BUTTON_MASK_LEFT|MOUSE_BUTTON_MASK_RIGHT):
         get_parent().milking.work(0 if event.button_mask&MOUSE_BUTTON_MASK_LEFT else 1,event.relative)
     elif event is InputEventMouseMotion:
         rotate_y(-event.relative.x*.0023)
@@ -57,6 +57,7 @@ func _input(event):
             KEY_E:toggle_seat()
             KEY_F:
                 if seated:herd.advance(0.,true)
+                elif get_parent().milking.slot()>0:herd.release(get_parent().milking.slot())
             KEY_R:get_parent().interact(true)
             KEY_H:get_parent().show_hints=not get_parent().show_hints
 

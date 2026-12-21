@@ -22,8 +22,13 @@ var spot=PARKED
 var carried=null
 var milk_pail:MeshInstance3D
 var milking
+var machines
 var upgrades
 var money=0
+var due=0.
+# The hand slot is closed, and the scene that closes it while it plays.
+var retired=false
+var scene=null
 var murk=0.
 var drop_mat:StandardMaterial3D
 var purse:Label
@@ -70,6 +75,9 @@ func _ready():
     milking=preload("res://scripts/milking.gd").new()
     milking.name="Milking"
     add_child(milking)
+    machines=preload("res://scripts/machines.gd").new()
+    machines.name="Machines"
+    add_child(machines)
     upgrades=preload("res://scripts/upgrades.gd").new()
     upgrades.name="Upgrades"
     add_child(upgrades)
@@ -132,8 +140,11 @@ func carry(item):
 # Each dip of the cloth clouds the wash water a little more.
 func dip():
     milking.dip()
-    murk+=.34/milking.rub
-    if murk>=1.:set_level(Fill.MUDDY)
+    cloud(.34/milking.rub)
+
+func cloud(amount):
+    murk+=amount
+    if murk>=.999:set_level(Fill.MUDDY)
     else:pail.get_node("Fresh water").mesh=tinted(fresh,func(c):return c.lerp(MUD,murk*.75))
 
 # Time of day from day progress 0..1: a low morning sun in the east, the tuned afternoon light at midday,
@@ -149,6 +160,17 @@ func daylight(t):
 func price():
     return PRICE*(1.+upgrades.bonus())
 
+# Milk reaches the tank and is paid at once; the fraction of a coin is kept for later.
+func earn(litres):
+    due+=litres*price()
+    var whole=int(due+.000001)
+    money+=whole
+    due-=whole
+
+func sell():
+    money+=roundi(milking.pail*price())
+    milking.pail=0.
+
 func pour(point,color):
     tilt=.86
     target=point
@@ -157,28 +179,42 @@ func pour(point,color):
 func near(point,r=1.65):
     return Vector2(point.x,point.z).distance_to(Vector2(player.position.x,player.position.z))<=r
 
+# Every machine works without hands, so nothing is left to do at the stool.
+func hands_free():
+    return upgrades.automatic() and not retired
+
+func stow():
+    scene=preload("res://scripts/stool.gd").new()
+    add_child(scene)
+
 func interact(use):
-    var j=herd.at_stool
-    if player.seated and j>=0 and milking.dirt[j]>0 and contents==Fill.FRESH and carried!=milk_pail:
+    if scene:return ""
+    var j=milking.cow()
+    var at=milking.slot()
+    if (player.seated or at>0 and carried==pail) and j>=0 and milking.dirt[j]>0 and contents==Fill.FRESH and carried!=milk_pail and not machines.wash:
         if use:dip()
         return "R   Смочить тряпку"
     if not carried:
         if player.seated:return ""
+        var cup=machines.attach(at,use)
+        if cup:return cup
+        # The nearest thing in reach: [point, hint, action].
+        var things=[[rack,"R   Взять ведро",carry.bind(pail)]]
+        if machines.collect==0:things.append([spot,"R   Взять ведро для молока",carry.bind(milk_pail)])
+        if machines.collect==1 and milking.pail>0:things.append([machines.VAT,"R   Слить лоток в резервуар   +%d"%roundi(milking.pail*price()),sell])
+        if hands_free():things.append([player.seat.position,"R   Убрать табурет в угол",stow])
         var flat=Vector2(player.position.x,player.position.z)
-        if near(spot) and (not near(rack) or flat.distance_to(Vector2(spot.x,spot.z))<flat.distance_to(Vector2(rack.x,rack.z))):
-            if use:carry(milk_pail)
-            return "R   Взять ведро для молока"
-        if near(rack):
-            if use:carry(pail)
-            return "R   Взять ведро"
-        return ""
+        things=things.filter(func(a):return near(a[0]))
+        things.sort_custom(func(a,b):return flat.distance_to(Vector2(a[0].x,a[0].z))<flat.distance_to(Vector2(b[0].x,b[0].z)))
+        if things.is_empty():return ""
+        if use:things[0][2].call()
+        return things[0][1]
     if carried==milk_pail:
         var top=tank.to_global(tank.mesh.get_aabb().get_center()+Vector3(0,.97,0))
         if milking.pail>0 and near(top,2.):
             var value=roundi(milking.pail*price())
             if use:
-                money+=value
-                milking.pail=0.
+                sell()
                 pour(top,Color("fffaf0"))
             return "R   Вылить молоко в резервуар   +%d"%value
         if near(spot):
@@ -227,7 +263,10 @@ func _process(dt):
         if player.resting:text="E   Встать"
         elif player.can_rest():text="E   Присесть под яблоней"
         elif player.seated:text=milking.hint()+"\n"+"E   Встать     "+("F   Следующая корова     " if herd.at_stool>=0 else "")+text
-        elif player.position.distance_to(player.seat.position)<1.6:text="E   Сесть     "+text
+        elif not retired and player.position.distance_to(player.seat.position)<1.6:text="E   Сесть     "+text
+        elif milking.slot()>0:text=machines.state(milking.slot())[1]+"\n"+text
+        if scene:text=""
+        elif hands_free() and not player.seated and not text:text="Всё делают аппараты. Табурет у помоста больше не нужен"
     hints.text=text
     purse.text="Деньги  %d"%money+("\nTab   Прокачка" if show_hints else "")
     var fill=milking.pail/milking.capacity

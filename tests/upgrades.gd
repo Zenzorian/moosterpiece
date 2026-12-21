@@ -51,7 +51,7 @@ func run():
     check(is_equal_approx(1.-milking.dirt[0],base*1.5),"Washing level 2 rubs 1.5 times faster")
     check(dips(farm)==5,"Level 2 wash water lasts five dips")
     check(up.buy("wash") and dips(farm)==6 and milking.rub==2.,"Washing level 3: twice as fast, six dips")
-    check(up.price("wash")==300 and not up.can_buy("wash"),"Autowasher listed at 300 but closed")
+    check(up.price("wash")==300 and up.can_buy("wash"),"Autowasher opens at 300 after washing level 3")
     milking.dirt[0]=0.
     milking.work(0,Vector2(0,80))
     check(milking.milk[0][0]==1.75 and milking.milk[0][1]==2. and milking.pail==.25,"Level 1: one teat per stroke")
@@ -69,7 +69,7 @@ func run():
     milking.dirt[0]=0.
     for i in 72:milking.hold(0,1./60.)
     check(milking.pail==1.25 and milking.milk[0][0]==1.25,"Level 3: a held button milks without motion, %.2f l"%milking.pail)
-    check(not up.can_buy("milk") and up.price("milk")==300,"Milking machine closed")
+    check(not up.can_buy("milk") and up.price("milk")==300,"Milking machine waits for slots 2..4")
     check(milking.capacity==12.,"Base pail 12 l")
     up.buy("collect")
     check(milking.capacity==16.,"Collect level 2: 16 l pail")
@@ -90,7 +90,7 @@ func run():
         herd.advance(.05,false)
         fast+=1
     check(herd.at_stool==2 and fast<slow*.55,"Swap level 3: next cow comes twice as fast, %d vs %d steps"%[fast,slow])
-    check(not up.can_buy("swap") and up.price("swap")==300,"Cow sensor closed")
+    check(up.can_buy("swap") and up.price("swap")==300 and up.can_buy("milk"),"All hand labour done: cow sensor and milking machine open")
     for i in 40:herd.advance(.05,false)
     var rig=herd.rigs[2]
     check(shuffle(herd,rig)>.02,"Cold hands: the cow at the stool shifts her hind legs")
@@ -99,7 +99,7 @@ func run():
     var head=rig.get_bone_pose_rotation(rig.find_bone("Head"))
     up.toggle()
     check(up.menu.visible and not player.enabled and up.rows.get_child_count()==24,"Tab menu: four branches and two bonuses")
-    check(up.rows.get_child(3).text=="Скоро · 300" and up.rows.get_child(3).disabled,"Autowasher shown closed in the menu")
+    check(up.rows.get_child(3).text=="Купить · 300" and not up.rows.get_child(3).disabled,"Autowasher on sale in the menu")
     check(up.rows.get_child(1).text=="Руками · ур. 3" and up.rows.get_child(2).text=="Новый этап · Автомойка, воду меняете сами","Washing row shows level and next stage")
     up.rows.get_child(19).pressed.emit()
     check(up.level.hands==1 and up.rows.get_child(19).text=="Куплено" and farm.money==330,"Buy warm hands from the menu")
