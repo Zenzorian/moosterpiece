@@ -33,6 +33,9 @@ func run():
     player.set_physics_process(false)
     herd.set_process(false)
     await process_frame
+    # Cows start on the meadow: bring the first one to the stool and let the queue fill behind her.
+    while herd.at_stool<0:herd.advance(.05,false)
+    for i in 1200:herd.advance(.05,false)
     check(up.level.milk==1 and up.level.hands==0 and up.price("wash")==40 and farm.price()==3.,"Hand stage level 1 owned, nothing bought")
     check(not up.buy("wash") and up.level.wash==1,"No money, no upgrade")
     check(dips(farm)==3,"Base wash water turns muddy on the third dip")

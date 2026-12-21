@@ -36,6 +36,8 @@ func check_all():
     farm.set_process(false)
     await physics_frame
     await physics_frame
+    # Cows start on the meadow: the walk below washes at the stool, so bring the first cow there.
+    while herd.at_stool<0:herd.advance(.05,false)
     var end=farm.get_node("Platform/Barn ramp").position.x+herd.RAMP
     check(absf(end-2.5)<.002,"Ramp at doorway")
     check(herd.get_child_count()==7 and herd.rigs[0].get_bone_count()==24,"Herd rig")
@@ -107,18 +109,26 @@ func check_all():
     await walk(-12.12,-6.12)
     check(player.position.y<.04,"Ramp toward gate")
     print("Both ramps, gate and full aisle complete")
-    for i in 250:herd.advance(.05,false)
+    # The first cow waits at the stool while the rest come down the chute one by one and queue behind her.
+    for i in 4000:herd.advance(.05,false)
     check(herd.at_stool==0,"Hold first cow")
+    herd.pose(60.)
+    var first=herd.get_child(0).position
+    check(herd.at_stool==0 and first.distance_to(Vector3(-8.39,first.y,-5.9))<.01,"First cow still waits at slot 1: %s"%first)
+    for j in range(1,7):
+        var gap=herd.get_child(j-1).position.x-herd.get_child(j).position.x
+        check(herd.phase[j]==herd.IN and absf(gap-herd.SPACE)<.01,"Cow %d queues %.2f m behind cow %d"%[j,gap,j-1])
     herd.advance(.05,true)
     for i in 150:herd.advance(.05,false)
     check(herd.at_stool==1,"Call next cow")
-    for k in 2700:
-        herd.advance(.05,herd.at_stool>=0)
-        if k%5==0:herd.pose(k*.05)
-    herd.pose(145.)
-    for i in 7:
-        var cow=herd.get_child(i)
-        check(herd.parked(i) and cow.position.distance_to(herd.stalls[i])<.002,"Stall "+str(i))
-        check(cow.basis.x.normalized().dot(Vector3.BACK*signf(herd.AISLE-cow.position.z))>.996,"Aisle orientation "+str(i))
-    print("Checked seven cows. Failures: ",failures.size())
+    # Stage 4 parameter: with slot 1 open and a stop on slot 2, the next cow walks past the stool and waits on slot 2,
+    # the one behind comes up to slot 1.
+    herd.halt=[false,true,false,false]
+    herd.advance(.05,true)
+    for i in 250:herd.advance(.05,false)
+    check(herd.held[1]==2 and absf(herd.distance[2]-herd.SLOTS[1])<.001 and absf(herd.distance[3])<.001 and herd.at_stool<0,"Slot 2 holds cow 2, cow 3 waits on slot 1")
+    herd.release(1)
+    for i in 100:herd.advance(.05,false)
+    check(herd.held[1]<0 and herd.distance[2]>herd.SLOTS[1]+1.,"Released from slot 2, cow 2 walks on")
+    print("Checked the walk and the queue. Failures: ",failures.size())
     quit(0 if failures.is_empty() else 1)

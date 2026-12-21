@@ -6,6 +6,8 @@ uniform float toning : hint_range(0.,1.) = .86;
 uniform float surface : hint_range(0.,1.) = .64;
 uniform float detail : hint_range(0.,1.) = .33;
 uniform float vignette : hint_range(0.,.3) = .102;
+// Time of day tint, set by game.gd.
+uniform vec3 grade = vec3(1.);
 const vec3 LUMA=vec3(.24,.66,.10);
 
 vec3 palette(vec3 c){
@@ -49,7 +51,7 @@ void fragment(){
     float isolated=smoothstep(.32,.86,spike)*smoothstep(.036,.19,abs(local));
     c=mix(c,.25*(a+b+e+f),.29*isolated);
     c+=detail*clamp(local,-.061,.061)*(1.-smoothstep(.18,.56,edge))*(1.-isolated);
-    c=palette(clamp(c,0.,1.));
+    c=palette(clamp(c,0.,1.))*grade;
     float y=dot(c,LUMA);
     vec2 r=(p-.5)*vec2(1.95,1.72);
     float corners=smoothstep(.15,1.83,dot(r,r));

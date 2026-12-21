@@ -22,6 +22,12 @@ func render():
     var cam=farm.get_node("Player/Eyes")
     var milking=farm.milking
     await process_frame
+    # Cows start on the meadow: bring the first one to the stool.
+    var herd=farm.get_node("Herd")
+    farm.set_process(false)
+    farm.daylight(.5)
+    while herd.at_stool<0:herd.advance(.05,false)
+    herd.pose(0.)
     var eye=Vector3(-8.73,1.14,-4.62)
     var aim=Vector3(-8.83,.75,-5.88)
     milking.dirt[0]=1.

@@ -17,6 +17,9 @@ func run():
     player.set_physics_process(false)
     herd.set_process(false)
     await process_frame
+    # Cows start on the meadow: bring the first one to the stool and let the queue fill behind her.
+    while herd.at_stool<0:herd.advance(.05,false)
+    for i in 1200:herd.advance(.05,false)
     check(herd.at_stool==0 and milking.dirt[0]>0 and milking.left(0)==8.,"Dirty full cow at the stool")
     player.position=Vector3(-8.7,.03,-4.)
     player.toggle_seat()

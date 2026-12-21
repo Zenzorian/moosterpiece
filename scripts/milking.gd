@@ -26,9 +26,11 @@ var squirts=[]
 var drops=[]
 
 func _ready():
-    for j in herd.COUNT:
-        dirt.append(randf_range(.55,1.))
-        milk.append([QUARTER,QUARTER,QUARTER,QUARTER])
+    for j in herd.get_child_count():
+        dirt.append(0.)
+        milk.append([])
+        refresh(j)
+    herd.returned.connect(refresh)
     var drop=SphereMesh.new()
     drop.radius=.009
     drop.height=.026
@@ -44,6 +46,11 @@ func _ready():
         m.hide()
         add_child(m)
         drops.append(m)
+
+# Back on the meadow: a full udder, dirty again from the grass.
+func refresh(j):
+    dirt[j]=randf_range(.55,1.)
+    milk[j]=[QUARTER,QUARTER,QUARTER,QUARTER]
 
 func cow():
     return herd.at_stool
@@ -104,7 +111,7 @@ func hint():
 func _process(dt):
     if game.player.seated and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
         for hand in 2:if Input.is_mouse_button_pressed([MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT][hand]):hold(hand,dt)
-    for j in herd.COUNT:
+    for j in herd.get_child_count():
         var mat=herd.get_child(j).get_node("Rig/Hide").material_override
         var m=milk[j]
         mat.set_shader_parameter("dirt",dirt[j])

@@ -12,6 +12,8 @@ const MUD=Color(.529,.326,.212)
 @onready var tank=$"Details/Cooling tank"
 @onready var beds=[$"Garden/West border",$"Garden/North border",$"Garden/West border south"]
 @onready var fresh=pail.get_node("Fresh water").mesh
+@onready var sun=$Sun
+@onready var grade=$"Canvas/Paper grain".material
 var spot=Vector3(-8.92,.428,-5.92)
 var carried=null
 var milk_pail:MeshInstance3D
@@ -125,6 +127,15 @@ func dip():
     if murk>=1.:set_level(Fill.MUDDY)
     else:pail.get_node("Fresh water").mesh=tinted(fresh,func(c):return c.lerp(MUD,murk*.75))
 
+# Time of day from day progress 0..1: a low morning sun in the east, the tuned afternoon light at midday,
+# a low sun in the west in the evening. The painted shaders ignore light colour, so the warmth goes into the frame grade.
+func daylight(t):
+    var k=smoothstep(0.,.5,t) if t<.5 else smoothstep(.5,1.,t)
+    var a=deg_to_rad(lerpf(20.,142.7,k) if t<.5 else lerpf(142.7,172.,k))
+    var e=deg_to_rad(lerpf(15.,51.6,k) if t<.5 else lerpf(51.6,9.,k))
+    sun.basis=Basis.looking_at(-Vector3(cos(a)*cos(e),sin(e),sin(a)*cos(e)))
+    grade.set_shader_parameter("grade",Vector3(.95,.985,1.06).lerp(Vector3.ONE,smoothstep(0.,.35,t)).lerp(Vector3(1.03,.79,.6),smoothstep(.6,1.,t)))
+
 # Milk price with the care bonuses.
 func price():
     return PRICE*(1.+upgrades.bonus())
@@ -198,6 +209,7 @@ func interact(use):
     return ["Пустое ведро · к колонке или лотку","Чистая вода · к табурету","Грязная вода · к клумбе"][contents]
 
 func _process(dt):
+    daylight(herd.progress())
     for i in beds.size():
         wet[i]=maxf(0.,wet[i]-dt)
         beds[i].get_child(1).visible=wet[i]>0
