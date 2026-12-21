@@ -4,7 +4,8 @@ extends Node
 const QUARTER=2.
 const SQUIRT=.25
 const STROKE=80.
-const CAPACITY=12.
+# Strokes per second of a held button at hand milking level 3.
+const HOLD=1.5
 # Teat tips in cow space, by quarter: near-rear, near-front, far-rear, far-front.
 const TEATS=[Vector3(-.597,.37,.106),Vector3(-.416,.37,.106),Vector3(-.597,.37,-.106),Vector3(-.416,.37,-.106)]
 
@@ -16,6 +17,10 @@ var pull=[0.,0.,0.,0.]
 var drag=[0.,0.]
 var cloth=0.
 var pail=0.
+# Set by upgrades: washing speed, hand milking level 0..2, pail volume.
+var rub=1.
+var grip=0
+var capacity=12.
 var spilled=false
 var squirts=[]
 var drops=[]
@@ -50,7 +55,7 @@ func quarter(j,hand):
     return hand+(0 if milk[j][0]+milk[j][1]>.001 else 2)
 
 func ready_pail():
-    return game.carried!=game.milk_pail and pail<CAPACITY-.001
+    return game.carried!=game.milk_pail and pail<capacity-.001
 
 func dip():
     cloth=1.
@@ -60,21 +65,27 @@ func work(hand,motion):
     var j=cow()
     if j<0:return
     if dirt[j]>0:
-        dirt[j]=maxf(0.,dirt[j]-motion.length()*cloth*.0011)
-        cloth=maxf(0.,cloth-motion.length()*.0009)
+        dirt[j]=maxf(0.,dirt[j]-motion.length()*cloth*.0011*rub)
+        cloth=maxf(0.,cloth-motion.length()*.0009/rub)
         return
     var q=quarter(j,hand)
     drag[hand]=clampf(drag[hand]+motion.y,0.,STROKE)
-    pull[q]=drag[hand]/STROKE
-    if drag[hand]>=STROKE:
-        drag[hand]=0.
-        pull[q]=0.
-        squeeze(j,q)
+    var done=drag[hand]>=STROKE
+    if done:drag[hand]=0.
+    # From level 2 one stroke works both teats of the pair.
+    for t in ([q,q^1] if grip else [q]):
+        pull[t]=drag[hand]/STROKE
+        if done:squeeze(j,t)
+
+# Level 3: a held button keeps stroking without mouse motion. It milks, it does not wash.
+func hold(hand,dt):
+    var j=cow()
+    if j>=0 and grip>1 and dirt[j]==0:work(hand,Vector2(0,STROKE*HOLD*dt))
 
 func squeeze(j,q):
     var amount=minf(SQUIRT,milk[j][q])
     if amount<=0 or not ready_pail():return 0.
-    amount=minf(amount,CAPACITY-pail)
+    amount=minf(amount,capacity-pail)
     milk[j][q]-=amount
     pail+=amount
     squirts.append([q,0.])
@@ -87,10 +98,12 @@ func hint():
         return "ЛКМ + мышь   Мыть вымя"+("" if cloth>0 else "     Тряпка сухая · R смочить в ведре")
     if left(j)<.001:return "Корова подоена · F следующая"
     if game.carried==game.milk_pail:return "Поставьте ведро для молока под корову"
-    if pail>=CAPACITY-.001:return "Ведро полное · отнесите к резервуару"
-    return "ЛКМ / ПКМ, тянуть вниз   Доить     Ведро %.1f / %d л"%[pail,CAPACITY]
+    if pail>=capacity-.001:return "Ведро полное · отнесите к резервуару"
+    return ("Зажать ЛКМ / ПКМ" if grip>1 else "ЛКМ / ПКМ, тянуть вниз")+"   Доить     Ведро %.1f / %d л"%[pail,capacity]
 
 func _process(dt):
+    if game.player.seated and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
+        for hand in 2:if Input.is_mouse_button_pressed([MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT][hand]):hold(hand,dt)
     for j in herd.COUNT:
         var mat=herd.get_child(j).get_node("Rig/Hide").material_override
         var m=milk[j]
@@ -106,5 +119,5 @@ func _process(dt):
         if not drops[i].visible:continue
         var t=clampf((s[1]-(i%8)*.03)/.2,0.,1.)
         var tip=herd.get_child(cow()).to_global(TEATS[s[0]])
-        drops[i].position=tip.lerp(game.milk_pail.to_global(Vector3(0,.24*pail/CAPACITY,0)),t)
+        drops[i].position=tip.lerp(game.milk_pail.to_global(Vector3(0,.24*pail/capacity,0)),t)
         drops[i].visible=t>0. and t<1.

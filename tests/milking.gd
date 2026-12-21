@@ -61,7 +61,7 @@ func run():
     player.position=Vector3(-9.4,.03,-5.)
     farm.interact(true)
     check(farm.carried==null and farm.milk_pail.position==farm.spot,"Pail back under the cow")
-    milking.pail=milking.CAPACITY
+    milking.pail=milking.capacity
     check(milking.squeeze(1,0)==0.,"Full pail stops milking")
     milking.pail=0.
     player.position=Vector3(-8.7,.03,-4.)

@@ -16,6 +16,7 @@ var spot=Vector3(-8.92,.428,-5.92)
 var carried=null
 var milk_pail:MeshInstance3D
 var milking
+var upgrades
 var money=0
 var murk=0.
 var drop_mat:StandardMaterial3D
@@ -62,6 +63,9 @@ func _ready():
     milking=preload("res://scripts/milking.gd").new()
     milking.name="Milking"
     add_child(milking)
+    upgrades=preload("res://scripts/upgrades.gd").new()
+    upgrades.name="Upgrades"
+    add_child(upgrades)
     var drop=SphereMesh.new()
     drop.radius=.022
     drop.height=.059
@@ -117,9 +121,13 @@ func carry(item):
 # Each dip of the cloth clouds the wash water a little more.
 func dip():
     milking.dip()
-    murk+=.34
+    murk+=.34/milking.rub
     if murk>=1.:set_level(Fill.MUDDY)
     else:pail.get_node("Fresh water").mesh=tinted(fresh,func(c):return c.lerp(MUD,murk*.75))
+
+# Milk price with the care bonuses.
+func price():
+    return PRICE*(1.+upgrades.bonus())
 
 func pour(point,color):
     tilt=.86
@@ -147,7 +155,7 @@ func interact(use):
     if carried==milk_pail:
         var top=tank.to_global(tank.mesh.get_aabb().get_center()+Vector3(0,.97,0))
         if milking.pail>0 and near(top,2.):
-            var value=roundi(milking.pail*PRICE)
+            var value=roundi(milking.pail*price())
             if use:
                 money+=value
                 milking.pail=0.
@@ -200,8 +208,8 @@ func _process(dt):
         elif player.seated:text=milking.hint()+"\n"+"E   Встать     "+("F   Следующая корова     " if herd.at_stool>=0 else "")+text
         elif player.position.distance_to(player.seat.position)<1.6:text="E   Сесть     "+text
     hints.text=text
-    purse.text="Деньги  %d"%money
-    var fill=milking.pail/milking.CAPACITY
+    purse.text="Деньги  %d"%money+("\nTab   Прокачка" if show_hints else "")
+    var fill=milking.pail/milking.capacity
     var surface=milk_pail.get_node("Fresh water")
     surface.visible=fill>0
     surface.position.y=-.2*(1.-fill)

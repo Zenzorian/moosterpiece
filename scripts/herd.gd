@@ -15,6 +15,10 @@ var rigs=[]
 var stalls=[]
 var at_stool=0
 var clock=0.
+# Set by upgrades: walking speed factor, warm hands, classical music in the barn.
+var pace=1.
+var warm=false
+var music=false
 @onready var deck:Vector3=$"../Platform/Larch planks".position
 @onready var station:Vector3=$"../Platform/1 · Hand milking".position
 
@@ -53,7 +57,7 @@ func advance(dt,call_next):
         var limit=turn(j)+REVERSE
         if j and not parked(j-1):limit=minf(limit,distance[j-1]-SPACE)
         if j!=at_stool and old<limit:
-            distance[j]=minf(limit,old+SPEED*dt)
+            distance[j]=minf(limit,old+SPEED*pace*dt)
             if old<0 and distance[j]>=0:
                 distance[j]=0.
                 at_stool=j
@@ -72,13 +76,17 @@ func swish(u):
 func animate(j,t,gait,back,pitch):
     var s=rigs[j]
     var w=walk[j]
+    # Under the music the whole herd sways its heads to one beat.
+    var sway=9.*sin(1.7*t) if music else 0.
     t+=j*3.54
+    # Cold hands: the cow at the stool shifts from one hind leg to the other.
+    var fidget=0. if warm else attention[j]
     var breath=sin(1.69*t)
     s.set_bone_pose_scale(1,Vector3(1,1+.011*breath,1+.023*breath))
     var nod=lerpf(-3+1.5*breath+w*3*sin(2*gait),-17+4*sin(t*1.12),back)
-    var glance=23*smoothstep(0.,1.,attention[j])+5*sin(.73*t)+2*sin(.37*t)
+    var glance=23*smoothstep(0.,1.,attention[j])+5*sin(.73*t)+2*sin(.37*t)+sway
     rotate_joint(s,"Neck",0,glance*.32,nod*.55)
-    rotate_joint(s,"Head",2*sin(t),glance*.68,nod*.45+1.6*sin(1.4*t)-5.2)
+    rotate_joint(s,"Head",2*sin(t)+sway*.7,glance*.68,nod*.45+1.6*sin(1.4*t)-5.2)
     var chew=(.5+.5*cos(5.6*t))*clampf(1+2*sin(.78*t),0,1)
     rotate_joint(s,"Jaw",0,1.2*chew,-3.2*chew)
     rotate_joint(s,"Bell",3*sin(t)+w*8*cos(gait),0,-.5*nod+w*12*sin(2*gait-.8)-rad_to_deg(pitch)*.72)
@@ -96,6 +104,7 @@ func animate(j,t,gait,back,pitch):
         var phase=gait+(k%2)*PI+(1.96 if k>1 else 0.)
         var reach=17*w*sin(phase)
         var lift=maxf(0,cos(phase))*w
+        if k>1:lift+=.75*fidget*pow(maxf(0.,sin(.8*t)*(5-2*k)),8)
         var flex=(-29 if k<2 else 26)*lift
         rotate_joint(s,key,0,0,reach-.38*flex)
         rotate_joint(s,key+"Shin",0,0,flex)
