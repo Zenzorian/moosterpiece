@@ -12,9 +12,11 @@ const REVERSE=2.38
 const AISLE=-5.75
 const LANE=-5.9
 const SPEED=.64
-# Stubs until the scene has openings: the west end of the chute and the barn's north wall at the far end.
+# Eastern gable and orchard lane, between the two nearest rows of apple trees.
 const ENTRY=Vector3(-29.,0.,-6.2)
-const EXIT=Vector3(11.6,0.,-9.)
+const EXIT=Vector3(12.5,0.,AISLE)
+const ORCHARD=-14.86
+const EAST=15.
 const LAPS=3
 # Seconds of grazing between rounds, and of eating in the stall.
 const PAUSE=60.
@@ -23,10 +25,12 @@ const STAND=20.
 const GRAZE=.09
 # Slots 1..4 along the deck, metres from the hand slot.
 const SLOTS=[0.,2.5,5.,7.5]
-# Ground heights on a half-metre grid over the meadow, yard and orchard, from the soil collider.
-const LAND=Rect2(-36.,-18.,52.,18.)
+const Soil=preload("res://scripts/terrain_height.gd")
+var terrain:PackedVector3Array
+signal tray_moved(amount)
+var tray=0.
+var departing=-1
 enum {MEADOW,IN,STALL,OUT}
-static var relief=PackedFloat32Array()
 var phase=[]
 # Inbound: metres along the way to the stall, 0 at the hand slot. Outbound: metres along the way back.
 var distance=[]
@@ -62,7 +66,7 @@ var music=false
 @onready var station:Vector3=$"../Platform/1 · Hand milking".position
 
 func _ready():
-    survey()
+    terrain=$"../Valley/Pastures and bridle paths".mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
     for j in get_child_count():
         phase.append(MEADOW)
         for a in [distance,walk,attention,timer,steps]:a.append(0.)
@@ -71,39 +75,17 @@ func _ready():
         went.append(false)
         rigs.append(get_child(j).get_node("Rig"))
         # shortcut: seven stalls fit the barn, bought cows will need a rule for the rest.
-        stalls.append(Vector3(9.8-1.88*floor(j*.5),.036,AISLE+(-2.01 if j%2==0 else 2.01)))
+        stalls.append(Vector3(9.8-1.88*floor(j*.5),.036,AISLE+(-1.856 if j%2==0 else 1.856)))
         spot.append(j)
         wander.append(j*2.1)
         ahead.append(-1)
     begin()
     pose(0.)
 
-func survey():
-    if relief.size():return
-    var cols=int(LAND.size.x*2.)+1
-    var sum=PackedFloat32Array()
-    var count=PackedFloat32Array()
-    sum.resize(cols*(int(LAND.size.y*2.)+1))
-    count.resize(sum.size())
-    var faces=$"../Valley/Pastures and bridle paths/Soil/Terrain".shape.get_faces()
-    # The soil is finely tessellated, so the first corner of each triangle is enough.
-    for i in range(0,faces.size(),3):
-        var v=faces[i]
-        var c=roundi((v.x-LAND.position.x)*2.)
-        var r=roundi((v.z-LAND.position.y)*2.)
-        if c>=0 and r>=0 and c<cols and r*cols<sum.size():
-            sum[r*cols+c]+=v.y
-            count[r*cols+c]+=1.
-    for i in sum.size():sum[i]=sum[i]/count[i] if count[i] else 0.
-    relief=sum
-
 func ground(p):
-    var cols=int(LAND.size.x*2.)+1
-    var u=clampf((p.x-LAND.position.x)*2.,0.,cols-1.001)
-    var v=clampf((p.z-LAND.position.y)*2.,0.,relief.size()/cols-1.001)
-    var i=int(u)+int(v)*cols
-    var y=lerpf(lerpf(relief[i],relief[i+1],u-int(u)),lerpf(relief[i+cols],relief[i+cols+1],u-int(u)),v-int(v))
-    if p.z>-6.6 and p.z<-5.2:y=maxf(y,height(p.x))
+    var y=Soil.height(terrain,p.x,p.z)
+    if absf(p.z-LANE)<.7 and absf(p.x-deck.x)<5.+RAMP:
+        y=maxf(y,height(p.x))
     return y
 
 # Deck and ramp height along the lane.
@@ -118,7 +100,7 @@ func parked(j):
 
 # Grazing spots in zigzag rows on the meadow north of the chute, westmost first; another band every seven cows.
 func pasture(k):
-    return Vector3(-27.5+2.2*(k%7),0.,-9.3-2.3*(k%2)-4.8*(k/7))
+    return Vector3(-31.95+2.14*(k%7),0.,-12.69+3.55*(k%2)-5.8*(k/7))
 
 # Each grazing cow walks a small loop around her spot: position and heading.
 func grazing(j,a=wander[j]):
@@ -174,12 +156,13 @@ func begin():
         went[j]=false
 
 func release(k):
+    if k==0 and held[k]>=0 and tray>0.:departing=held[k]
     if held[k]>=0:done[held[k]]=true
     held[k]=-1
 
 func depart(j):
     var g=grazing(j)
-    route[j]=way([[g[0],g[1],.4],[Vector3(-31.2,0.,-7.6),Vector3.BACK,.9],[Vector3(-29.9,0.,-6.2),Vector3.RIGHT,.75],[ENTRY,Vector3.RIGHT,.3]])
+    route[j]=way([[g[0],g[1],.4],[Vector3(-34.,0.,-8.15),Vector3.BACK,1.05],[Vector3(-32.05,0.,-6.2),Vector3.RIGHT,1.07],[ENTRY,Vector3.RIGHT,.3]])
     distance[j]=ENTRY.x-station.x-route[j].get_baked_length()
     phase[j]=IN
     went[j]=true
@@ -196,8 +179,13 @@ func leave(j):
     wander[j]=a
     var g=grazing(j,a)
     var points=[[Vector3(s.x,0.,s.z),Vector3(0.,0.,signf(AISLE-s.z)),.8],[Vector3(s.x+1.,0.,AISLE),Vector3.RIGHT,.6]]
-    if s.x+1.<EXIT.x-2.:points.append([Vector3(EXIT.x-1.3,0.,AISLE),Vector3.RIGHT,.6])
-    points+=[[Vector3(EXIT.x,0.,AISLE-1.4),Vector3.FORWARD,.6],[EXIT,Vector3.FORWARD,.5],[Vector3(EXIT.x-1.,0.,-10.5),Vector3.LEFT,.55],[Vector3(-12.5,0.,-10.5),Vector3.LEFT,2.],[g[0],g[1],1.2]]
+    points+=[[EXIT,Vector3.RIGHT,.64],
+        [Vector3(EAST,0.,-8.25),Vector3.FORWARD,1.32],
+        [Vector3(EAST,0.,ORCHARD+2.52),Vector3.FORWARD,1.33],
+        [Vector3(12.48,0.,ORCHARD),Vector3.LEFT,1.33],
+        [Vector3(-11.5,0.,ORCHARD),Vector3.LEFT,1.8]]
+    if g[0].x< -17.:points.append([Vector3(g[0].x+3.3,0.,ORCHARD),Vector3.LEFT,1.])
+    points.append([g[0],g[1],1.16])
     route[j]=way(points)
     distance[j]=0.
     phase[j]=OUT
@@ -224,6 +212,12 @@ func progress():
 func advance(dt,call_next=false):
     if call_next:release(0)
     clock+=dt
+    # Slide the pail in after the final stride, out before the first step.
+    var old_tray=tray
+    var arrived=at_stool>=0 and walk[at_stool]<=.001
+    tray=move_toward(tray,1. if arrived else 0.,dt/.32)
+    if old_tray!=tray:tray_moved.emit(smoothstep(0.,1.,tray))
+    if tray==0.:departing=-1
     if rest>0.:
         rest-=dt
         if rest<=0.:begin()
@@ -245,9 +239,14 @@ func advance(dt,call_next=false):
                 var limit=turn(j)+REVERSE
                 var a=ahead[j]
                 # Queue gap behind a walking cow; behind one held on a deck slot, up to the slot before it.
-                if a>=0 and phase[a]==IN:limit=minf(limit,distance[a]-SPACE if held.find(a)<1 else SLOTS[held.find(a)-1])
+                if a>=0 and phase[a]==IN:
+                    # Backing into a stall increases route distance but doesn't
+                    # advance the nose along the aisle. Hold the queue until parked.
+                    var slot=held.find(a)
+                    var lead=minf(distance[a],turn(a))
+                    limit=minf(limit,lead-SPACE if slot<1 else SLOTS[slot-1])
                 if old<=door() and range(get_child_count()).any(func(i):return phase[i]==OUT and inside(i)):limit=minf(limit,door())
-                if not held.has(j) and old<limit:
+                if j!=departing and not held.has(j) and old<limit:
                     distance[j]=minf(limit,old+SPEED*pace*dt)
                     for k in 4:
                         if halt[k] and not done[j] and held[k]<0 and old<SLOTS[k] and distance[j]>=SLOTS[k]:
@@ -305,8 +304,8 @@ func animate(j,t,gait,back,pitch,low):
     s.set_bone_pose_scale(1,Vector3(1,1+.011*breath,1+.023*breath))
     var nod=lerpf(-3+1.5*breath+w*3*sin(2*gait),-17+4*sin(t*1.12),maxf(back,low))
     var glance=23*smoothstep(0.,1.,attention[j])+5*sin(.73*t)+2*sin(.37*t)+sway
-    rotate_joint(s,"Neck",0,glance*.32,nod*.55-22.*low)
-    rotate_joint(s,"Head",2*sin(t)+sway*.7,glance*.68,nod*.45+1.6*sin(1.4*t)-5.2-12.*low)
+    rotate_joint(s,"Neck",0,glance*.32,nod*.55-22.*low-12.*back)
+    rotate_joint(s,"Head",2*sin(t)+sway*.7,glance*.68,nod*.45+1.6*sin(1.4*t)-5.2-12.*low-10.*back)
     var chew=(.5+.5*cos(5.6*t))*clampf(1+2*sin(.78*t),0,1)
     rotate_joint(s,"Jaw",0,1.2*chew,-3.2*chew)
     rotate_joint(s,"Bell",3*sin(t)+w*8*cos(gait),0,-.5*nod+w*12*sin(2*gait-.8)-rad_to_deg(pitch)*.72)
@@ -315,9 +314,11 @@ func animate(j,t,gait,back,pitch,low):
         s.set_bone_pose_scale(s.find_bone(eye),Vector3(1,.07+.93*smoothstep(0.,.125,blink),1))
     rotate_joint(s,"EarL",4*sin(t)+flick(t),3*sin(t*.76),0)
     rotate_joint(s,"EarR",-3*cos(t)+flick(t-1.32),4*sin(t),0)
-    rotate_joint(s,"Tail",swish(t),0,-3-2*cos(t))
-    rotate_joint(s,"Switch",swish(t-.25)*1.4,0,4*sin(t*3.37))
     var body=get_child(j)
+    var on_deck=1.-smoothstep(5.9,7.3,absf(body.position.x-deck.x))
+    var freedom=1.-maxf(on_deck*.55,back*.69)
+    rotate_joint(s,"Tail",swish(t)*freedom,0,lerpf(-3.-2.*cos(t),3.,back))
+    rotate_joint(s,"Switch",swish(t-.25)*1.4*freedom,0,4*sin(t*3.37))
     var ahead_dir=Vector3(body.basis.x.x,0.,body.basis.x.z).normalized()
     for k in 4:
         var key=["ForeL","ForeR","HindL","HindR"][k]
@@ -330,15 +331,27 @@ func animate(j,t,gait,back,pitch,low):
         rotate_joint(s,key,0,0,reach-.38*flex)
         rotate_joint(s,key+"Shin",0,0,flex)
         var pos=s.get_bone_rest(leg).origin
-        pos.y+=.056*lift-.83*(1.-cos(deg_to_rad(reach)))
-        var delta=0.
-        if back==0.:
-            var stride=(.59 if k<2 else -.68)+.89*sin(deg_to_rad(reach))
-            var hoof=body.position+ahead_dir*stride*body.scale.x
-            pos.y+=(ground(hoof)-body.position.y)/body.scale.x-stride*sin(pitch)
-            delta=rad_to_deg(atan2(ground(hoof+ahead_dir*.1)-ground(hoof-ahead_dir*.1),.2)-pitch)
+        var foot=s.find_bone(key+"Foot")
         s.set_bone_pose_position(leg,pos)
-        rotate_joint(s,key+"Foot",0,0,-reach-.62*flex-12*lift+delta)
+        rotate_joint(s,key+"Foot",0,0,-reach-.62*flex-12*lift)
+        # Trace the real ankle, including each leg's lateral offset on cross-slopes.
+        var ankle=body.global_transform*s.get_bone_global_pose(foot)
+        var sole=ankle*Vector3(.041,-.151,0.)
+        var toe=ground(sole+ahead_dir*.078)
+        var heel=ground(sole-ahead_dir*.078)
+        var grade=atan2(toe-heel,.156)
+        rotate_joint(s,key+"Foot",0,0,-reach-.62*flex-12*lift+rad_to_deg(grade-pitch))
+        ankle=body.global_transform*s.get_bone_global_pose(foot)
+        sole=ankle*Vector3(.041,-.151,0.)
+        # Take the highest contact under the sole. Shift vertically in world space
+        # so compensation on a hillside cannot move a foot sideways into the hill.
+        var across=body.basis.z.normalized()*.061
+        var support=ground(sole)-sole.y
+        for dx in [-.087,.0,.087]:
+            var point=sole+ankle.basis.x*dx
+            support=maxf(support,maxf(ground(point+across),ground(point-across))-point.y)
+        pos+=body.basis.inverse()*Vector3.UP*(support+.036*back+.058*lift+.001)
+        s.set_bone_pose_position(leg,pos)
 
 func pose(time):
     for j in get_child_count():

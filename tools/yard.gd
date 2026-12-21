@@ -13,8 +13,8 @@ const TEAL=Color("32867e")
 const FOLIAGE=Color("577d36")
 const CLAY=Color("c96744")
 const TREE=Vector3(-3.99,0,2.67)
-const PUMP=Vector3(-6.7,0,5.8)
-const PORCH=Vector3(0,0,4.65)
+const PUMP=Vector3(-6.7,0,11.5)
+const PORCH=Vector3(0,0,9.65)
 var yard=Node3D.new()
 var mat=load("res://shaders/brush.tres")
 var item
@@ -391,7 +391,7 @@ func bench():
     rod(cup+U*.116,cup+U*.118,.046,.046,BARK,14)
     finish()
     start("Windfalls",p)
-    basket(p+Vector3(-.453,.453,.018),.83)
+    basket(p+Vector3(-.403,.459,.059),.74)
     for a in [Vector3(.83,.057,.06),Vector3(.9,.049,.217),Vector3(-.63,.065,-.44),Vector3(.61,.068,-1.1),Vector3(-1.11,.058,.071)]:
         apple(p+a,.063)
     finish()
@@ -431,10 +431,17 @@ func garden():
         else:rosette(p,r(.16,.407),FOLIAGE)
     finish()
     start("Sun border",PUMP)
-    for p in [Vector3(-8.38,0,6.93),Vector3(-3.59,0,6.95),Vector3(-11.96,0,3.42),Vector3(-12.38,0,-1.87),Vector3(-.06,0,7.08)]:
+    for p in [Vector3(-13.38,0,11.37),Vector3(-3.71,0,11.51),Vector3(-16.21,0,3.42),Vector3(-16.24,0,-1.87),Vector3(-.06,0,11.37)]:
+        var first=vertices.size()
         sunflowers(p,5)
         for j in 7:
             posy(p+radial(j)*.518,r(.24,.55),[CREAM,Color("ba87d8"),Color("ef6753")].pick_random(),4)
+        # The narrow planting gap between the trough and the rear wheel.
+        if p.x> -4. and p.x< -3.:
+            for i in range(first,vertices.size()):
+                var offset=vertices[i]+origin-p
+                vertices[i]=p-origin+offset*Vector3(.538,1.,.81)
+                normals[i]=(normals[i]/Vector3(.538,1.,.81)).normalized()
     finish()
 
 func flag(p,w,l,a,high):
@@ -488,8 +495,11 @@ func paths():
         var p=Vector3(x+(1 if randf()>.5 else -1)*r(.42,.67),0,z)
         if i%6:flag(p,r(.012,.063),r(.016,.046),r(0,PI),r(.006,.021))
         else:rosette(p,r(.046,.116),Color("8caa36"))
+    for i in 10:
+        var z=5.064+i*.49
+        var x=lerpf(-1.04,-.97,(z-5.064)/4.41)+.428*sin((z-5.)*.7)
+        flag(Vector3(x,0,z),r(.217,.312),.203,r(-.26,.26),r(.022,.034))
     finish(false)
-
 
 func rambler(path,density):
     cable(path,.014,Color("624831"),6)
@@ -558,8 +568,71 @@ func porch():
         leaf(a,p+U*.011+radial(j*TAU/9.)*.212,.037,Color("eaa951"),U,0.)
     finish(false)
 
+func mudguard(center,front,mint):
+    # Looking from the yard toward +Z, +X points left. Positive angles turn clockwise.
+    var angle=(.47 if front else .799)+deg_to_rad(34. if front else -34.)
+    # Rolled shoulders outside a 336 mm tyre. Keep the entire profile clear of the rubber.
+    var profile=[Vector2(-.036,.345),Vector2(-.034,.356),Vector2(-.023,.363),Vector2(0.,.366),
+        Vector2(.023,.363),Vector2(.034,.356),Vector2(.036,.345),Vector2(.032,.345),
+        Vector2(.029,.353),Vector2(.019,.358),Vector2(0.,.36),Vector2(-.019,.358),
+        Vector2(-.029,.353),Vector2(-.032,.345)]
+    var last=[]
+    for i in 43:
+        var t=angle+2.352*i/42.
+        var out=X*cos(t)+U*sin(t)
+        var row=[]
+        for point in profile:row.append(center+out*point.y+Z*point.x)
+        if i>0:
+            for j in row.size():
+                var k=(j+1)%row.size()
+                var n=(row[j]-last[j]).cross(last[k]-last[j]).normalized()
+                var color=mint if j<6 else mint*.71
+                plane(last[j],row[j],row[k],last[k],n,color,4.)
+        if i==0 or i==42:
+            var end=(U*cos(t)-X*sin(t))*(1. if i else -1.)
+            for j in 6:
+                plane(row[j],row[j+1],row[12-j],row[13-j],end,mint*.85,4.)
+        last=row
+    # A stay runs from each end of the axle to the trailing lip.
+    var stay=angle+(2.247 if front else .105)
+    var tip=center+(X*cos(stay)+U*sin(stay))*.352
+    for side in [-1,1]:
+        var mount=tip+Z*side*.035
+        rod(center+Z*side*.065,mount,.0045,.004,TIN,7,4.)
+        oval(mount,Vector3.ONE*.009,BRASS,7,4,0.,4.)
+
+# Sweep a single connected set of rings along a cubic curve. Transport the
+# ring orientation between samples so the tube never twists or breaks at a bend.
+func frame_tube(a,b,c,d,radius,color,segments=30):
+    var axis=Z if absf(a.direction_to(b).dot(Z))<.94 else U
+    const SIDES=14
+    for i in segments+1:
+        var t=float(i)/segments
+        var center=a.bezier_interpolate(b,c,d,t)
+        var tangent=a.bezier_derivative(b,c,d,t).normalized()
+        axis=axis.slide(tangent).normalized()
+        var across=tangent.cross(axis)
+        var offset=vertices.size()
+        for j in SIDES:
+            var angle=TAU*j/SIDES
+            var n=axis*cos(angle)+across*sin(angle)
+            vert(center+radius*n,n,color,4.,t,float(j)/SIDES)
+        if i:
+            for j in SIDES:
+                var u=offset+j
+                var v=offset+(j+1)%SIDES
+                quad(u-SIDES,u,v,v-SIDES)
+        if i==0 or i==segments:
+            var cap=vertices.size()
+            vert(center,tangent*(1. if i else -1.),color,4.)
+            for j in SIDES:
+                var u=offset+j
+                var v=offset+(j+1)%SIDES
+                if i:tri(cap,v,u)
+                else:tri(cap,u,v)
+
 func bicycle():
-    var p=Vector3(-2.16,0,7.087)
+    var p=Vector3(-2.16,0,12.087)
     start("Post bicycle",p)
     var mint=Color("36b8a7")
     var leather=Color("a84d25")
@@ -579,31 +652,39 @@ func bicycle():
             var a=TAU*j/26.
             rod(q+Z*(.025 if j%2 else -.025),q+(.273*cos(a)*X+.273*sin(a)*U),.0021,.0021,steel,4,0.,false)
         rod(q-Z*.092,q+Z*.092,.029,.029,BRASS,9,4.)
-        var arc=[]
-        for i in 22:
-            var t=i*.112+(.47 if q==front else .799)
-            arc.append(q+(X*cos(t)+U*sin(t))*.353)
-        cable(arc,.024,mint,8)
+        mudguard(q,q==front,mint)
         for side in [-1,1]:
             var hub=q+Z*side*.069
             if q==rear:
-                rod(hub,crank,.014,.014,mint)
-                rod(hub,saddle-U*.122,.013,.013,mint)
+                rod(hub,crank+Z*side*.053,.014,.014,mint)
+                var lug=crank.lerp(saddle,.82)
+                frame_tube(hub,hub.lerp(lug,.5)+Z*side*.034,hub.lerp(lug,.937)+Z*side*.077,lug,.013,mint,18)
                 rod(hub,hub-X*.125+U*.39,.008,.008,TIN)
             else:
-                cable([hub,hub-X*.068+U*.121,stem+X*.051-U*.175],.017,mint)
-    rod(crank,saddle,.023,.018,mint)
-    rod(saddle-U*.114,saddle,.019,.019,steel)
+                var crown=stem+X*.051-U*.175
+                var shoulder=crown-U*.012+Z*side*.058
+                frame_tube(hub,hub-X*.095+U*.097,shoulder+X*.022-U*.121,shoulder,.017,mint,20)
+                rod(shoulder,crown,.019,.021,mint,12,4.)
+    rod(crank-Z*.084,crank+Z*.084,.024,.024,TIN)
+    var seat_lug=crank.lerp(saddle,.82)
+    rod(crank,seat_lug,.023,.019,mint,16,4.)
+    rod(seat_lug,seat_lug.lerp(saddle,.13),.024,.024,BRASS,16,4.)
+    rod(seat_lug,saddle,.016,.016,steel,16,4.)
     oval(saddle-X*.019,Vector3(.121,.041,.089),leather,14,8)
     oval(saddle+X*.081,Vector3(.083,.029,.039),leather)
-    rod(stem-U*.18+X*.056,stem+U*.052,.032,.023,mint)
-    for h in [0.,.089]:
-        cable([crank+U*h-X*h*.31,crank+X*.21+U*(h+.084),stem+U*(h-.175)+X*(.054-h*.28)],.02,mint)
+    var lower=stem-U*.18+X*.056
+    var upper=stem+U*.052
+    rod(lower,upper,.032,.026,mint,18,4.)
+    for h in [0.,.11]:
+        var socket=lower.lerp(upper,(.012+h)/.232)
+        frame_tube(crank.lerp(saddle,h/.61),p+X*(.195-.3*h)+U*(.30+h),
+            p+X*(.093-.3*h)+U*(.59+h),socket,.021 if h==0. else .016,mint)
+    rod(upper-U*.014,upper+U*.003,.028,.028,BRASS,16,4.)
     var bar=stem+U*.129
-    rod(stem,bar,.016,.016,steel)
+    rod(upper,bar,.016,.016,steel,14,4.)
     for side in [-1,1]:
         var grip=bar+Z*side*.264+U*.064-X*.127
-        cable([bar,bar+Z*side*.149,grip],.013,steel)
+        frame_tube(bar,bar+Z*side*.174,grip+X*.099,grip,.013,steel,16)
         rod(grip,grip-X*.124,.022,.022,leather)
         var pedal=crank+Z*.092*side+Vector3(.107,.113,0)*side
         rod(crank+Z*.09*side,pedal,.012,.012,steel)
@@ -641,7 +722,7 @@ func crate(p,a):
                 oval(h0,Vector3.ONE*.009,TIN,6,4)
     plank(p-x*.31+U*.024,p+x*.31+U*.024,.422,.03,OAK)
 func barn_tools():
-    var p=Vector3(2.132,0,-3.308)
+    var p=Vector3(1.828,0,-3.308)
     start("Fork and feed crates",p)
     crate(p,PI*.5)
     crate(p+U*.319,1.72)
@@ -669,7 +750,7 @@ func barn_tools():
     finish()
     start("Barn hollyhocks",p)
     for j in 9:
-        var q=Vector3(r(2.62,3.33),0,r(-2.11,-1.78))
+        var q=Vector3(r(2.62,3.14),0,r(-2.015,-1.716))
         var tip=q+U*r(.69,1.88)-X*r(.01,.149)
         rod(q,tip,.012,.007,FOLIAGE,5)
         rosette(q,.27,FOLIAGE)
@@ -682,7 +763,7 @@ func barn_tools():
     finish()
 
 func dairy():
-    var p=Vector3(-11.25,0,6.25)
+    var p=Vector3(-16.25,0,11.25)
     start("Dairy fittings",p)
     for h in [.384,1.334]:
         rod(p+U*(h-.041),p+U*(h+.041),.914,.914,TEAL,44,4.,false)
@@ -703,7 +784,7 @@ func dairy():
 
 func borders():
     start("Meadow pockets")
-    for data in [[-11.84,.19,.49,2.72],[-9.66,.93,1.36,.81],[-9.07,-2.416,.76,.33],[-7.55,2.89,.61,.72],[-3.27,.32,.97,.388],[-2.16,2.52,.421,.99],[-6.53,6.956,1.01,.29],[-.577,-2.79,.82,.32],[1.43,-1.96,.433,.44],[-10.74,4.5,.51,.23],[-2.15,7.22,.77,.17]]:
+    for data in [[-16.84,.19,.49,2.72],[-9.66,.93,1.36,.81],[-9.07,-2.416,.76,.33],[-7.55,2.89,.61,.72],[-3.27,.32,.97,.388],[-2.16,2.52,.421,.99],[-8.61,11.965,1.01,.29],[-.577,-2.79,.82,.32],[1.43,-1.96,.433,.44],[-15.74,9.5,.51,.23],[-.79,12.18,.32,.14]]:
         var center=Vector3(data[0],0,data[1])
         for j in 19:
             var p=center+radial(j*2.4)*sqrt(randf())*Vector3(data[2],0,data[3])
@@ -719,14 +800,14 @@ func borders():
     finish(false)
     start("Fence stones")
     for j in 22:
-        var p=Vector3(r(-12.41,-12.02),.028,r(-3.5,4.28))
+        var p=Vector3(r(-17.41,-17.02),.028,r(-3.5,4.28))
         oval(p,Vector3(.301,.213,.312)*r(.48,1.36),Color("a0947d")*r(.74,1.23),8,5,.38)
         rosette(p+X*.184,.226,Color("769437"))
     finish()
 
 
 func butterflies():
-    var spots=[Vector3(-3.04,.74,.56),Vector3(-9.5,.78,.84),Vector3(-2.81,.978,6.536),Vector3(5.8,.96,1.087),Vector3(1.101,1.113,3.09)]
+    var spots=[Vector3(-3.04,.74,.56),Vector3(-9.5,.78,.84),Vector3(-2.81,.978,11.536),Vector3(5.8,.96,6.087),Vector3(1.101,1.113,8.09)]
     for j in spots.size():
         var insect=Node3D.new()
         insect.set_script(load("res://scripts/butterfly.gd"))

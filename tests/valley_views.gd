@@ -17,6 +17,6 @@ func render():
     await view(cam,"Profile",Vector3(-8.4,1.32,-2.33),Vector3(-8.06,1.35,-5.9),35)
     await view(cam,"Face",Vector3(-5.58,1.69,-5.06),Vector3(-7.196,1.718,-5.65),38)
     await view(cam,"Crown",Vector3(-5.88,1.52,1.28),Vector3(-4.3,2.87,2.49),68)
-    await view(cam,"Border",Vector3(1.28,1.52,-.42),Vector3(4.87,.61,1.29),57)
-    await view(cam,"Roses",Vector3(7.12,1.47,-.73),Vector3(7.89,.48,1.42),54)
+    await view(cam,"Border",Vector3(1.28,1.52,4.58),Vector3(4.87,.61,6.29),57)
+    await view(cam,"Roses",Vector3(7.12,1.47,4.27),Vector3(7.89,.48,6.42),54)
     quit()

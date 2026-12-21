@@ -27,6 +27,7 @@ func render():
     farm.set_process(false)
     farm.daylight(.5)
     while herd.at_stool<0:herd.advance(.05,false)
+    for i in 15:herd.advance(.05,false)
     herd.pose(0.)
     var eye=Vector3(-8.73,1.14,-4.62)
     var aim=Vector3(-8.83,.75,-5.88)

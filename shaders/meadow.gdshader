@@ -7,9 +7,10 @@ uniform int plant=0;
 uniform sampler2D bark : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float bark_strength : hint_range(0.,1.) = 0.;
 uniform sampler2D ground_shade : filter_linear_mipmap, repeat_disable, hint_default_black;
+uniform sampler2D trails : filter_linear_mipmap_anisotropic, repeat_disable, hint_default_black;
 varying vec3 wp;
 varying vec3 wn;
-varying float mist;
+
 varying float glaze;
 void vertex(){
     wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
@@ -63,6 +64,12 @@ void fragment(){
     float fine=texture(bristle,uv*2.1).r-.5;
     vec3 paint=COLOR.rgb;
     if(plant==4){
+        vec2 track=texture(trails,(wp.xz*12.+1344.5)/2688.).rg*3.-.6;
+        float edge=max(track.r,track.g)+.135*brush+.071*fine;
+        float rut=abs(track.g-1.44+brush*.051);
+        vec3 clay=mix(vec3(.834,.626,.419),vec3(.956,.799,.553),.34+.74*broad);
+        clay=mix(clay,vec3(.647,.45,.307),.47*(1.-smoothstep(.03,.27,rut)));
+        paint=mix(paint,clay,smoothstep(-.166,.134,edge));
         float contact=texture(ground_shade,(wp.xz*7.+768.5)/1536.).r;
         paint*=vec3(1.)-vec3(.59,.493,.29)*contact;
     }
@@ -113,11 +120,6 @@ void fragment(){
     vec3 q=wp-vec3(7.5,2.72,-5.75);
     q.x-=2.32*clamp(round(q.x/2.32),-1.,1.);
     ambient+=(paint+.18)*vec3(.375,.21,.073)*pow(max(0.,1.-dot(q.xz,q.xz)*.128),2.)*clamp(-q.y*2.,0.,1.);
-    float far_distance=max(d-58.,0.);
-    mist=1.-exp(-far_distance*.0087);
-    // Retain a little of the blue tint in the foothills.
-    mist+=.086*smoothstep(14.,58.,d)*(1.-mist);
-    vec3 air=mix(vec3(.56,.71,.82),vec3(.78,.833,.883),smoothstep(40.,155.,d));
     vec3 lit=paint*(1.064+.06*n.y)*vec3(1.025,.972,.843)+vec3(.044,.032,.02);
     if(abs(mode-5.)<.4)lit=ambient;
     if(mode>7.5){
@@ -125,7 +127,6 @@ void fragment(){
         vec3 mountain=mix(paint,vec3(.69,.787,.924),veil);
         ambient=mountain;
         lit=mountain*1.035;
-        mist*=.81;
     }
     // Project soft gaps in the apple canopy along the sun direction.
     if(wp.y<2.7 && abs(wp.x+2.55)<4. && abs(wp.z-1.5)<4.){
@@ -136,8 +137,8 @@ void fragment(){
         float glow=smoothstep(.54,.816,flecks+.16*brush);
         ambient=mix(ambient,lit*vec3(1.08,1.015,.92),glow*under_tree*.72);
     }
-    EMISSION=lin(mix(ambient,air,mist));
-    ALBEDO=max(vec3(0.),lin(mix(lit,air,mist))-EMISSION);
+    EMISSION=lin(ambient);
+    ALBEDO=max(vec3(0.),lin(lit)-EMISSION);
     glaze=brush*.36+fine*.12;
 }
 void light(){

@@ -114,7 +114,7 @@ func run():
     milking.pail=8.
     player.position=Vector3(-9.4,.03,-5.)
     farm.interact(true)
-    player.position=Vector3(-9.3,.03,6.)
+    player.position=Vector3(-14.3,.03,11.)
     farm.interact(true)
     check(farm.money==159,"8 l paid at 3.6: %d"%farm.money)
     print("Upgrade checks. Failures: ",failures.size())

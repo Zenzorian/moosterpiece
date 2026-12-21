@@ -24,7 +24,7 @@ func _initialize():
         var arrays=obj.mesh.surface_get_arrays(0)
         ground_check(obj.transform,arrays[0])
         var p=obj.position
-        var nearest=Vector2(clampf(p.x,-12.5,12.5),clampf(p.z,-9.,7.5))
+        var nearest=Vector2(clampf(p.x,-17.5,17.5),clampf(p.z,-9.,12.5))
         var close=nearest.distance_to(Vector2(p.x,p.z))<=5.
         var bark=obj.material_override.get_shader_parameter("bark")
         verify(close==(bark!=null),"Bark radius "+obj.name)
@@ -52,7 +52,7 @@ func _initialize():
                 var tr=obj.transform*mm.get_instance_transform(i)
                 ground_check(tr,roots)
                 var here=Vector2(tr.origin.x,tr.origin.z)
-                verify(here.distance_to(here.clamp(Vector2(-12.5,-9.),Vector2(12.5,7.5)))>5.,"Extra tree inside bark zone")
+                verify(here.distance_to(here.clamp(Vector2(-17.5,-9.),Vector2(17.5,12.5)))>5.,"Extra tree inside bark zone")
         if obj.name.begins_with("Drift") and obj.name.right(1) in ["6","7"]:
             for i in mm.instance_count:
                 var p=mm.get_instance_transform(i).origin
@@ -66,8 +66,17 @@ func _initialize():
         print("Grass clumps/m², ",10*i,"–",10*(i+1)," m: ",snappedf(density,.001))
         if i>=4:verify(density<last and density>0. if i<8 else density<=last,"Density band "+str(i))
         last=density
-    var focus=farm.get_node("Player/Eyes").attributes
-    verify(focus.dof_blur_far_enabled and focus.dof_blur_far_distance==58. and focus.dof_blur_far_transition>90.,"Far focus")
+    var focus=farm.get_node("Player/Eyes/Valley air").mesh.material
+    var start=focus.get_shader_parameter("focus_distance")
+    verify(start>=50. and start<=60. and focus.get_shader_parameter("falloff")>45.,"Progressive far focus")
+    verify(focus.get_shader_parameter("blur_radius")>0. and focus.get_shader_parameter("haze")>0. and focus.get_shader_parameter("ground_fog")>0.,"Atmosphere")
+    trails=valley.get_node("Pastures and bridle paths").material_override.get_shader_parameter("trails").get_image()
+    for i in 100:
+        var t=PI*.5*i/99.
+        verify(road(12.48+2.52*sin(t),-12.34-2.52*cos(t)),"Missing orchard turn")
+        verify(road(14.+7.31*sin(t),10.1+6.22*cos(t)),"Missing road turn")
+    verify(road(-6.7,10.9) and road(-5.05,10.9),"Paths to pump and trough")
+    verify(not road(-7.7,2.) and not road(16.,13.),"Verge outside paths")
     for key in ["West border","West border south","North border"]:
         var bed=farm.get_node("Garden/"+key)
         var box=bed.get_node("Solid/Box")

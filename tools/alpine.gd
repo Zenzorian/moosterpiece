@@ -2,7 +2,7 @@ extends SceneTree
 # Build the valley as native meshes and instanced flower patches. Run with -s res://tools/alpine.gd
 var land=Node3D.new()
 var terrain:PackedVector3Array
-var soil:PackedColorArray
+var trails:Image
 var contacts=Image.create(1536,1536,false,Image.FORMAT_R8)
 var wood=load("res://shaders/tree.tres")
 var blades=load("res://shaders/grass.tres")
@@ -62,25 +62,12 @@ func add(obj,label,shadows=false):
     return obj
 func radius(t):
     return Vector3(cos(t),0,sin(t))
-func coord(x):
-    var a=absf(x)
-    # Invert the quadratic spacing of the ground outside the farm.
-    var i=a*6. if a<22.5 else 135.+(sqrt(.1296+.0729*(a-22.5))-.36)/.03645
-    return clampf(214.+signf(x)*i,0,427.99)
 func height(x,z):
-    var a=coord(x)
-    var b=coord(-z)
-    var k=int(b)*429+int(a)
-    # Use the same diagonal as the actual terrain index buffer, including on steep slopes.
-    var u=a-int(a)
-    var v=b-int(b)
-    var hi=terrain[k+430].y
-    var lo=terrain[k].y
-    if v>u:return lo*(1.-v)+terrain[k+429].y*(v-u)+hi*u
-    return lo*(1.-u)+terrain[k+1].y*(u-v)+hi*v
+    return preload("res://scripts/terrain_height.gd").height(terrain,x,z)
 func road(x,z):
-    var c=soil[roundi(coord(-z))*429+roundi(coord(x))]
-    return c.r>c.g*1.04
+    var mid=trails.get_width()/2
+    var c=trails.get_pixel(mid+roundi(x*mid/112.),mid+roundi(z*mid/112.))
+    return maxf(c.r,c.g)>.18
 func ranges(layer):
     var count=960
     var rows=53
@@ -296,6 +283,10 @@ func shade_root(p,radius_m):
             contacts.set_pixel(x0+x,z0+z,Color(maxf(old,shade),0,0))
 
 func plant_tree(group,p,h):
+    var point=Vector2(p.x,p.z)
+    if point.distance_to(point.clamp(Vector2(-17.5,-9.),Vector2(17.5,12.5)))<5.22:return
+    if p.x< -12. and p.x> -35. and p.z> -16.4 and p.z< -4.2:return
+    if absf(p.z+14.86)<1.8 and absf(p.x)<17.:return
     for step in 7:
         var off=radius(step*TAU/7.)*.68
         if road(p.x+off.x,p.z+off.z):return
@@ -362,10 +353,10 @@ func seed_field():
                 var z=(iz+randf())*14.
                 var dist=Vector2(x,z).length()
                 if dist>99.:continue
-                if abs(x-16.32)<2.37 and z<9. or abs(z-11.32)<2.5 and x<15.:continue
                 if x< -11. and abs(z+6.2)<1.23:continue
-                if x> -12.8 and x<12.8 and z> -9. and z<7.8:continue
-                if x>12. and z>7.5 and Vector2(x-12.5,z-7.5).length()<6.:continue
+                if x> -17.68 and x<17.68 and z> -9.16 and z<12.68:continue
+                if z< -8.6 and z> -13.2 and abs(x-15.)<1.26:continue
+                if x> -20. and x<13. and absf(z+14.86)<1.14:continue
                 if road(x,z):continue
                 var bed=n(.18*x,.29*z)*.68+.31*n(.71*x,.64*z)
                 var zone=dist+n(.088*x,.094*z)*8.+bed*3.
@@ -374,9 +365,7 @@ func seed_field():
                 var coarse=randf()<smoothstep(24.,54.,zone)
                 var patch=-1
                 if j<1764:
-                    var edge=maxf(-x-12.,maxf(x-22.,absf(z)-20.))
-                    if randf()<smoothstep(-3.,1.,edge+bed*2.):
-                        patch=7 if coarse else 6
+                    patch=7 if coarse else 6
                 elif bed>-.225 and randf()<.685+bed:
                     var a=n(.127*x+41,.23*z)+randf_range(-.167,.167)
                     patch=0 if a<-.38 else 3 if a<-.16 else 4 if a<-.048 else 1 if a<.24 else 2 if a<.45 else 5
@@ -401,7 +390,7 @@ func _initialize():
     noise.fractal_octaves=3
     var ground=load("res://meshes/pastures_and_bridle_paths.res")
     terrain=ground.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-    soil=ground.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+    trails=load("res://meshes/trails.res").get_image()
     for j in 3:ranges(j)
     seed_field()
     # Include authored orchard trees and the courtyard apple without modifying the ground mesh.

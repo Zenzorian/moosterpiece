@@ -14,7 +14,11 @@ const MUD=Color(.529,.326,.212)
 @onready var fresh=pail.get_node("Fresh water").mesh
 @onready var sun=$Sun
 @onready var grade=$"Canvas/Paper grain".material
-var spot=Vector3(-8.92,.428,-5.92)
+# Keep the rim below the udder and outside the hoof lane between cows.
+const PAIL_SCALE=Vector3(.655,.702,.655)
+const PARKED=Vector3(-8.766,.433,-5.442)
+const UNDER=Vector3(-8.766,.433,-5.9)
+var spot=PARKED
 var carried=null
 var milk_pail:MeshInstance3D
 var milking
@@ -59,7 +63,8 @@ func _ready():
     milk_pail.get_node("Fresh water").mesh=tinted(fresh,func(c):return Color("fbf6ea"))
     milk_pail.get_node("Muddy water").queue_free()
     milk_pail.get_node("Solid").queue_free()
-    milk_pail.scale=Vector3.ONE*.9
+    milk_pail.scale=PAIL_SCALE
+    herd.tray_moved.connect(move_tray)
     milk_pail.position=spot
     $Platform.add_child(milk_pail)
     milking=preload("res://scripts/milking.gd").new()
@@ -110,6 +115,10 @@ func set_level(value):
     pail.get_node("Fresh water").visible=value==Fill.FRESH
     pail.get_node("Muddy water").visible=value==Fill.MUDDY
 
+func move_tray(amount):
+    spot=PARKED.lerp(UNDER,amount)
+    if carried!=milk_pail:milk_pail.position=spot
+
 # Pass a pail to pick it up, null to put the held one back in its place.
 func carry(item):
     var held=item if item else carried
@@ -117,7 +126,7 @@ func carry(item):
     if held==pail:pail.get_node("Solid/Box").set_deferred("disabled",item!=null)
     held.reparent(player.eyes if item else $Platform,false)
     held.transform=Transform3D.IDENTITY
-    held.scale=Vector3.ONE*(.83 if item else (1. if held==pail else .9))
+    held.scale=Vector3.ONE*.83 if item else (Vector3.ONE if held==pail else PAIL_SCALE)
     held.position=Vector3(.366,-.528,-.659) if item else (rack if held==pail else spot)
 
 # Each dip of the cloth clouds the wash water a little more.

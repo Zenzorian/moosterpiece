@@ -6,6 +6,8 @@
 
 [ext_resource type="Texture2D" path="res://meshes/root_shade.res" id="root_map"]
 
+[ext_resource type="Texture2D" path="res://meshes/trails.res" id="paths"]
+
 [resource]
 render_priority = 0
 shader = ExtResource("1_o0cug")
@@ -13,3 +15,4 @@ shader_parameter/bristle = ExtResource("2_ue2up")
 shader_parameter/leaf = ExtResource("3_bt3c6")
 shader_parameter/plant = 4
 shader_parameter/ground_shade = ExtResource("root_map")
+shader_parameter/trails = ExtResource("paths")

@@ -57,7 +57,7 @@ func run():
     check(farm.interact(false)=="R   Взять ведро для молока","Milk pail is nearer than the wash pail")
     farm.interact(true)
     check(farm.carried==farm.milk_pail,"Carry milk pail")
-    player.position=Vector3(-9.3,.03,6.)
+    player.position=Vector3(-14.3,.03,11.)
     check(farm.interact(false).begins_with("R   Вылить молоко"),"Tank in reach")
     farm.interact(true)
     check(farm.money==24 and milking.pail==0.,"Paid on pouring: %d"%farm.money)
