@@ -63,7 +63,7 @@ func check_all():
     check(farm.contents==1,"Fresh water")
     await walk(-7.84,-3.91)
     player.toggle_seat()
-    for i in 3:farm.interact(true)
+    for i in 6:farm.interact(true)
     check(farm.contents==2 and farm.milking.cloth==1.,"Dip cloth until the water is muddy")
     player.toggle_seat()
     await physics_frame

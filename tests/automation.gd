@@ -43,7 +43,7 @@ func dirty(j):
 
 func full(j):
     milking.dirt[j]=0.
-    milking.milk[j]=[2.,2.,2.,2.]
+    milking.milk[j]=[milking.quota,milking.quota,milking.quota,milking.quota]
 
 func run():
     await stages()
@@ -105,10 +105,10 @@ func stages():
     check(milking.slot()==1 and farm.interact(false).begins_with("R   Надеть стакан"),"Cups on offer in front of slot 2")
     seconds(func():return m.claw[1]==1.)
     m.advance(1.)
-    check(milking.left(3)==8.,"No cups, no milk")
+    check(milking.left(3)==5.,"No cups, no milk")
     farm.interact(true)
     m.advance(1.)
-    check(milking.milk[3][0]<2. and milking.milk[3][1]==2.,"One cup milks one quarter")
+    check(milking.milk[3][0]<1.25 and milking.milk[3][1]==1.25,"One cup milks one quarter")
     for i in 3:farm.interact(true)
     check(m.cups[1].size()==4 and m.bare(1)==-1,"Four cups on")
     milking.pail=0.
@@ -119,14 +119,14 @@ func stages():
         m.cups[1]=[0,1,2,3]
         m.claw[1]=1.
         var t=seconds(func():return m.served(3))
-        check(absf(t-up.SUCK[0][level])<.11 and is_equal_approx(milking.pail,8.),"Milking machine level %d: %.2f s"%[level+1,t])
+        check(absf(t-up.SUCK[0][level])<.11 and is_equal_approx(milking.pail,5.),"Milking machine level %d: %.2f s"%[level+1,t])
     check(m.state(1)==[2,"Корова подоена · F отпустить"],"Without the sensor the cow waits for F")
     full(2)
     full(3)
     milking.pail=milking.capacity
     m.cups[1]=[0,1,2,3]
     m.advance(1.)
-    check(milking.left(3)==8. and m.state(1)==[2,milking.full()],"Machines wait for a full pail")
+    check(milking.left(3)==5. and m.state(1)==[2,milking.full()],"Machines wait for a full pail")
     for level in 3:
         buy("milk")
         full(3)
@@ -135,6 +135,12 @@ func stages():
         m.claw[1]=1.
         var t=seconds(func():return m.served(3))
         check(absf(t-up.SUCK[1][level])<.11,"Machine puts the cups on itself, level %d: %.2f s"%[level+1,t])
+    buy("yields",2)
+    full(3)
+    milking.pail=0.
+    m.claw[1]=1.
+    var rich=seconds(func():return m.served(3))
+    check(absf(rich-up.SUCK[1][2])<.11 and is_equal_approx(milking.pail,12.),"The machine empties a 12 l cow in the same time: %.2f s"%rich)
     # Collecting.
     var purse=farm.money
     for level in 3:
@@ -143,15 +149,15 @@ func stages():
         check(milking.capacity==up.TRAY[level],"Tray level %d holds %d l"%[level+1,milking.capacity])
     milking.pail=70.
     player.position=Vector3(-10.,.03,-3.6)
-    check(farm.interact(false)=="R   Слить лоток в резервуар   +210","Tray in reach: "+farm.interact(false))
+    check(farm.interact(false)=="R   Слить лоток в резервуар   +350","Tray in reach: "+farm.interact(false))
     farm.interact(true)
-    check(farm.money==purse+210 and milking.pail==0.,"The tray empties into the tank and pays at once")
+    check(farm.money==purse+350 and milking.pail==0.,"The tray empties into the tank and pays at once")
     for level in 3:
         purse=farm.money-up.price("collect")
         buy("collect")
         milking.pail=8.
         var t=seconds(func():return milking.pail==0.)
-        check(absf(t-8./up.FLOW[level])<.11 and absi(farm.money-purse-24)<=1,"Milk drains by itself, level %d: %.2f s, +%d"%[level+1,t,farm.money-purse])
+        check(absf(t-8./up.FLOW[level])<.11 and absi(farm.money-purse-40)<=1,"Milk drains by itself, level %d: %.2f s, +%d"%[level+1,t,farm.money-purse])
     # Sensor.
     for level in 3:
         buy("swap")
@@ -183,16 +189,16 @@ func cloth_at_bay():
         if milking.cloth==0.:
             farm.set_level(farm.Fill.FRESH)
             farm.interact(true)
-        milking.work(0,Vector2(20,0))
+        milking.work(Vector2(20,0))
     check(milking.dirt[j]==0.,"Udder washed at slot 4")
-    milking.work(0,Vector2(0,80))
-    check(milking.left(j)==8.,"No hand milking at a machine slot")
+    for i in 60:milking.hold(1./60.)
+    check(milking.left(j)==5.,"No hand milking at a machine slot")
     farm.carry(null)
     herd.release(3)
     check(herd.held[3]<0 and herd.done[j],"F lets the cow go from the machine slot")
 
 # A slow player on half automatic machines: changes the water, puts on the cups once every slot is taken or after a long wait,
-# empties the tray, milks the hand slot with held buttons and lets the cows go with F.
+# empties the tray, milks the hand slot with the held button and lets the cows go with F.
 var sales=0
 func tend(waited):
     if farm.contents!=farm.Fill.FRESH:farm.set_level(farm.Fill.FRESH)
@@ -202,7 +208,7 @@ func tend(waited):
     if waited>25. or herd.held.all(func(j):return j>=0):
         for k in range(1,4):
             while m.bare(k)>=0:m.attach(k,true)
-        for hand in 2:milking.hold(hand,.05)
+        milking.hold(.05)
     for k in 4:
         if herd.held[k]>=0 and m.standing(herd.held[k]) and m.served(herd.held[k]) and m.claw[k]==0.:herd.release(k)
 
@@ -269,7 +275,7 @@ func day():
     check(visits.all(func(v):return v==3),"Every cow served once a lap: %s"%[visits])
     check(unserved==0,"No cow leaves unserved: %d"%unserved)
     check(used[0]==by_hand,"Nobody stops at slot 1 after the stool is gone")
-    check(absf(farm.money-n*3*24)<=1.+sales*.5,"All milk of the day is paid: %d of %d"%[farm.money,n*3*24])
+    check(absf(farm.money-n*3*25)<=1.+sales*.5,"All milk of the day is paid: %d of %d"%[farm.money,n*3*25])
     check(worst>.6,"Cows never overlap: %.2f m"%worst)
 
 func retire():

@@ -1,7 +1,7 @@
 extends Node3D
 
 enum Fill {EMPTY,FRESH,MUDDY}
-const PRICE=3.
+const PRICE=5.
 const MUD=Color(.529,.326,.212)
 @onready var player=$Player
 @onready var herd=$Herd
@@ -140,7 +140,7 @@ func carry(item):
 # Each dip of the cloth clouds the wash water a little more.
 func dip():
     milking.dip()
-    cloud(.34/milking.rub)
+    cloud(1./milking.dips)
 
 func cloud(amount):
     murk+=amount

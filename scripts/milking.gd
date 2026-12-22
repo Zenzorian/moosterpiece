@@ -1,10 +1,11 @@
 extends Node
 # Udder dirt and milk of every cow, hand milking at the first slot, the wash cloth and the milk stream.
 
-const QUARTER=2.
 const SQUIRT=.25
-const STROKE=80.
-# Strokes per second of a held button at hand milking level 3.
+# Dirt one wet cloth takes off at washing level 1: three dips for any cow, as two take .68 and every cow brings DIRT or more.
+const WIPE=.34
+const DIRT=.8
+# Strokes per second while the button is held.
 const HOLD=1.5
 # Teat tips in cow space, by quarter: near-rear, near-front, far-rear, far-front.
 const TEATS=[Vector3(-.597,.37,.106),Vector3(-.416,.37,.106),Vector3(-.597,.37,-.106),Vector3(-.416,.37,-.106)]
@@ -14,13 +15,16 @@ const TEATS=[Vector3(-.597,.37,.106),Vector3(-.416,.37,.106),Vector3(-.597,.37,-
 var dirt=[]
 var milk=[]
 var pull=[0.,0.,0.,0.]
-var drag=[0.,0.]
+# Progress of the current stroke 0..1, stays at 1 until the button is released.
+var stroke=0.
 var cloth=0.
 var pail=0.
-# Set by upgrades: washing speed, hand milking level 0..2, pail volume.
+# Set by upgrades: washing speed, dips per pail of water, hand milking level 0..2, pail volume, litres in a full quarter.
 var rub=1.
+var dips=6
 var grip=0
-var capacity=12.
+var capacity=10.
+var quota=1.25
 var spilled=false
 var squirts=[]
 var drops=[]
@@ -49,8 +53,13 @@ func _ready():
 
 # Back on the meadow: a full udder, dirty again from the grass.
 func refresh(j):
-    dirt[j]=randf_range(.55,1.)
-    milk[j]=[QUARTER,QUARTER,QUARTER,QUARTER]
+    dirt[j]=randf_range(DIRT,1.)
+    milk[j]=[quota,quota,quota,quota]
+
+# A better yield fills every udder at once, each keeps the share of milk it had.
+func enrich(litres):
+    for m in milk:for q in 4:m[q]*=litres/4./quota
+    quota=litres/4.
 
 # The slot the player works at: a machine slot when standing in front of it, otherwise the hand slot.
 func slot():
@@ -68,8 +77,10 @@ func scrubbing():
 func left(j):
     return milk[j][0]+milk[j][1]+milk[j][2]+milk[j][3]
 
-func quarter(j,hand):
-    return hand+(0 if milk[j][0]+milk[j][1]>.001 else 2)
+# The fuller teat of the near pair, then of the far pair.
+func quarter(j):
+    var q=0 if milk[j][0]+milk[j][1]>.001 else 2
+    return q if milk[j][q]>=milk[j][q+1] else q+1
 
 func ready_pail():
     return game.carried!=game.milk_pail and pail<capacity-.001
@@ -77,28 +88,38 @@ func ready_pail():
 func dip():
     cloth=1.
 
-# Hand motion while a mouse button is held at the stool: rub a dirty udder, otherwise pull a teat down.
-func work(hand,motion):
+# Hand motion while the left button is held: rub a dirty udder.
+func work(motion):
     var j=cow()
-    if j<0:return
-    if dirt[j]>0:
-        dirt[j]=maxf(0.,dirt[j]-motion.length()*cloth*.0011*rub)
-        cloth=maxf(0.,cloth-motion.length()*.0009/rub)
+    if j<0 or dirt[j]==0:return
+    # A wetter cloth rubs better; the squares keep the total per dip the same for any mouse speed.
+    var dry=maxf(0.,cloth-motion.length()*.0009/rub)
+    dirt[j]=maxf(0.,dirt[j]-WIPE*rub*rub*(cloth*cloth-dry*dry))
+    # The cloth is spent on a clean udder, the next cow starts with a new dip.
+    cloth=dry if dirt[j]>0 else 0.
+
+# A held left button pulls a teat from top to bottom once, the next stroke needs a new press.
+func hold(dt):
+    var j=cow()
+    if j<0 or slot()>0 or dirt[j]>0:
+        # A button still held from washing or from the last cow does not start a stroke.
+        release()
+        stroke=1.
         return
-    if slot()>0:return
-    var q=quarter(j,hand)
-    drag[hand]=clampf(drag[hand]+motion.y,0.,STROKE)
-    var done=drag[hand]>=STROKE
-    if done:drag[hand]=0.
+    if stroke>=1.:
+        # Level 3 strokes again without a new press.
+        if grip<2:return
+        release()
+    stroke=minf(1.,stroke+HOLD*dt)
+    var q=quarter(j)
     # From level 2 one stroke works both teats of the pair.
     for t in ([q,q^1] if grip else [q]):
-        pull[t]=drag[hand]/STROKE
-        if done:squeeze(j,t)
+        pull[t]=stroke
+        if stroke>=1.:squeeze(j,t)
 
-# Level 3: a held button keeps stroking without mouse motion. It milks, it does not wash.
-func hold(hand,dt):
-    var j=cow()
-    if j>=0 and grip>1 and dirt[j]==0:work(hand,Vector2(0,STROKE*HOLD*dt))
+func release():
+    stroke=0.
+    pull.fill(0.)
 
 func squeeze(j,q):
     var amount=minf(SQUIRT,milk[j][q])
@@ -120,16 +141,16 @@ func hint():
         return "ЛКМ + мышь   Мыть вымя"+("" if cloth>0 else "     Тряпка сухая · R смочить в ведре")
     if left(j)<.001:return "Корова подоена · F следующая"
     if not ready_pail():return full()
-    return ("Зажать ЛКМ / ПКМ" if grip>1 else "ЛКМ / ПКМ, тянуть вниз")+"   Доить     %s %.1f / %d л"%[["Ведро","Лоток","Бак"][game.machines.collect],pail,capacity]
+    return ("Держать ЛКМ" if grip>1 else "Зажать ЛКМ, потом отпустить")+"   Доить     %s %.1f / %d л"%[["Ведро","Лоток","Бак"][game.machines.collect],pail,capacity]
 
 func _process(dt):
-    if game.player.seated and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
-        for hand in 2:if Input.is_mouse_button_pressed([MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT][hand]):hold(hand,dt)
+    if game.player.seated and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):hold(dt)
+    elif stroke>0:release()
     for j in herd.get_child_count():
         var mat=herd.get_child(j).get_node("Rig/Hide").material_override
         var m=milk[j]
         mat.set_shader_parameter("dirt",dirt[j])
-        mat.set_shader_parameter("milk",Vector4(m[0],m[1],m[2],m[3])/QUARTER)
+        mat.set_shader_parameter("milk",Vector4(m[0],m[1],m[2],m[3])/quota)
         mat.set_shader_parameter("sheer",herd.attention[j])
         mat.set_shader_parameter("pull",Vector4(pull[0],pull[1],pull[2],pull[3]) if j==cow() else Vector4.ZERO)
     for s in squirts:s[1]+=dt

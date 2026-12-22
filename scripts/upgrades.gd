@@ -5,30 +5,35 @@ extends Node
 const COST=[[0,40,90],[300,500,800],[1500,2500,4000]]
 const BRANCHES=[
     {key="wash",name="Мытьё вымени",stages=["Руками","Автомойка, воду меняете сами","Автоматическое устройство"],steps=[
-        ["Тряпка и ведро","Грязь сходит в 1,5 раза быстрее","Грязь сходит в 2 раза быстрее"],
+        ["3 смачивания на корову, ведра хватает на 2 коровы","2 смачивания на корову, ведра хватает на 3 коровы","1 смачивание на корову, ведра хватает на 4 коровы"],
         ["Моет за 6 с, ведра хватает на 4 коровы","Моет за 4,5 с, ведра хватает на 6 коров","Моет за 3 с, ведра хватает на 8 коров"],
         ["Своя вода, моет за 2,5 с","Моет за 1,75 с","Моет за 1 с"]]},
     {key="milk",name="Дойка",stages=["Руками","Аппарат, стаканы надеваете сами","Аппарат надевается сам"],steps=[
-        ["По одному соску за движение","Движение доит оба соска пары","Удержание кнопки доит без движения"],
+        ["По одному соску за нажатие","Нажатие доит оба соска пары","Удержание кнопки доит без остановки"],
         ["Доит корову за 16 с","Доит корову за 12 с","Доит корову за 8 с"],
         ["Доит корову за 7 с","Доит корову за 5,5 с","Доит корову за 4 с"]]},
     {key="collect",name="Сбор молока",stages=["Ведро в резервуар","Лоток автосбора","Аппарат сам доит и собирает"],steps=[
-        ["Ведро на 12 л","Ведро на 16 л","Ведро на 24 л"],
+        ["Ведро на 10 л","Ведро на 16 л","Ведро на 24 л"],
         ["Лоток на 40 л","Лоток на 60 л","Лоток на 80 л"],
         ["Сам сливает 1 л в секунду","Сам сливает 2 л в секунду","Сам сливает 4 л в секунду"]]},
     {key="swap",name="Смена коровы",stages=["Кнопка","Датчик, корова меняется сама"],steps=[
         ["Корова идёт шагом","Коровы идут в 1,5 раза быстрее","Коровы идут в 2 раза быстрее"],
         ["Отпускает через 3 с","Отпускает через 1,5 с","Отпускает сразу"]]},
 ]
+# Purchases outside the stages: a price for each level, the state at each level and what the next one gives.
 const BONUSES=[
-    {key="hands",name="Тёплые руки",cost=150,text="+10% к цене молока · корова не переминается"},
-    {key="classic",name="Классика в коровнике",cost=200,text="+10% к цене молока · коровы качают головой"},
+    {key="hands",name="Тёплые руки",cost=[150],now=["нет","есть"],text=["+10% к цене молока · корова не переминается"]},
+    {key="classic",name="Классика в коровнике",cost=[200],now=["нет","есть"],text=["+10% к цене молока · коровы качают головой"]},
+    {key="yields",name="Надой",cost=[150,400],now=["5 л с коровы","8 л с коровы","12 л с коровы"],text=["Корова даёт 8 л","Корова даёт 12 л"]},
 ]
 const BONUS=.1
 # Hand stage effects for levels 1..3.
 const RUB=[1.,1.5,2.]
-const PAIL=[12.,16.,24.]
+# Dips of the cloth per pail of water: two, three and four cows.
+const DIPS=[6,6,4]
+const PAIL=[10.,16.,24.]
 const PACE=[1.,1.5,2.]
+const YIELD=[5.,8.,12.]
 # Machine effects for stages 2 and 3, levels 1..3: seconds per udder, cows per pail of water, seconds per cow,
 # tray litres, litres per second into the tank, seconds before the sensor lets the cow go.
 const WASH=[[6.,4.5,3.],[2.5,1.75,1.]]
@@ -85,7 +90,7 @@ func hand(key):
 
 func price(key):
     var n=level[key]
-    for b in BONUSES:if b.key==key:return b.cost if n==0 else -1
+    for b in BONUSES:if b.key==key:return b.cost[n] if n<b.cost.size() else -1
     for b in BRANCHES:if b.key==key and n<b.stages.size()*3:return COST[n/3][n%3]
     return -1
 
@@ -124,6 +129,8 @@ func bonus():
 
 func apply():
     game.milking.rub=RUB[hand("wash")]
+    game.milking.dips=DIPS[hand("wash")]
+    game.milking.enrich(YIELD[level.yields])
     game.milking.grip=hand("milk")
     var m=game.machines
     m.wash=stage("wash")
@@ -155,7 +162,7 @@ func refresh():
         var n=level[b.key]
         var next="Всё куплено" if n>=b.stages.size()*3 else ("Новый этап · "+b.stages[n/3] if n%3==0 else b.steps[n/3][n%3])
         row([b.name,"%s · ур. %d"%[b.stages[(n-1)/3],(n-1)%3+1],next],b.key)
-    for b in BONUSES:row([b.name,"есть" if level[b.key] else "нет",b.text],b.key)
+    for b in BONUSES:row([b.name,b.now[level[b.key]],b.text[mini(level[b.key],b.text.size()-1)]],b.key)
 
 func row(texts,key):
     for t in texts:

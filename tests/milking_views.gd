@@ -36,9 +36,9 @@ func render():
     milking.dirt[0]=.45
     await shot(cam,"MilkingWashing",eye,aim,40)
     milking.dirt[0]=0.
-    milking.milk[0]=[.4,1.6,2.,2.]
+    milking.milk[0]=[.25,1.,1.25,1.25]
     milking.pull[0]=1.
-    milking.pail=6.
+    milking.pail=3.
     await shot(cam,"MilkingHalf",eye,aim,40)
     milking.pull[0]=0.
     milking.milk[0]=[0.,0.,0.,0.]
