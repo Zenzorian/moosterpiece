@@ -16,7 +16,7 @@
 [ext_resource type="ArrayMesh" path="res://meshes/barn_·_overlapping_slate.res" id="4_lay7k"]
 [ext_resource type="ArrayMesh" path="res://meshes/barn_·_timberwork.res" id="5_q5tu5"]
 [ext_resource type="ArrayMesh" path="res://meshes/moo_deck.res" id="12_l3vl2"]
-[ext_resource type="ArrayMesh" path="res://meshes/stool_and_pails.res" id="13_k7nnq"]
+[ext_resource type="ArrayMesh" path="res://meshes/stool.res" id="13_k7nnq"]
 [ext_resource type="ArrayMesh" path="res://meshes/wash_pail.res" id="14_w5ah8"]
 [ext_resource type="ArrayMesh" path="res://meshes/fresh_water.res" id="15_hvle5"]
 [ext_resource type="ArrayMesh" path="res://meshes/muddy_water.res" id="16_16y7c"]
@@ -194,9 +194,6 @@ size = Vector3(10, 0.56, 1.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_175ce"]
 size = Vector3(0.414, 0.428, 0.414)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_u008g"]
-size = Vector3(0.32, 0.34, 0.32)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_7ujkf"]
 size = Vector3(0.32, 0.34, 0.32)
@@ -1192,23 +1189,19 @@ mesh = ExtResource("12_l3vl2")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
 shape = SubResource("BoxShape3D_feyv1")
 
-[node name="Stool and pails" type="MeshInstance3D" parent="Platform" unique_id=449474054]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.7300005, 0, -4.62)
+[node name="Stool" type="MeshInstance3D" parent="Platform" unique_id=449474054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.34, 0, -4.88)
 material_override = ExtResource("2_j16sn")
 mesh = ExtResource("13_k7nnq")
 
-[node name="Solid" type="StaticBody3D" parent="Platform/Stool and pails" unique_id=653814313]
+[node name="Solid" type="StaticBody3D" parent="Platform/Stool" unique_id=653814313]
 
-[node name="Box" type="CollisionShape3D" parent="Platform/Stool and pails/Solid" unique_id=2057858252]
+[node name="Box" type="CollisionShape3D" parent="Platform/Stool/Solid" unique_id=2057858252]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.214, 0)
 shape = SubResource("BoxShape3D_175ce")
 
-[node name="Box2" type="CollisionShape3D" parent="Platform/Stool and pails/Solid" unique_id=357465371]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17000008, 0.17, -0.47000027)
-shape = SubResource("BoxShape3D_u008g")
-
 [node name="Wash pail" type="MeshInstance3D" parent="Platform" unique_id=1722108485]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.08, 0, -4.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8, 0, -4.88)
 material_override = ExtResource("2_j16sn")
 mesh = ExtResource("14_w5ah8")
 

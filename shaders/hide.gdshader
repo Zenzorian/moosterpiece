@@ -8,6 +8,9 @@ uniform int tag;
 // Udder state: dirt 0..1, milk per quarter 0..1 and teat stretch in the order near-rear, near-front, far-rear, far-front,
 // how far the wall of the near and of the far pair has cleared, and the tilt of the milk.
 uniform float dirt=0.;
+// Mud left round the udder and the second when the wet cloth last passed there, as in scripts/milking.gd.
+uniform sampler2D grime : filter_linear, repeat_enable;
+uniform float now=100.;
 uniform vec4 milk=vec4(1.);
 uniform vec4 pull=vec4(0.);
 uniform vec2 clear=vec2(0.);
@@ -233,8 +236,12 @@ void fragment(){
         }
         col=mix(skin,col,coat);
         float blot=texture(bristle,p.xz*1.7+p.y*vec2(.9,-.6)).b-.45;
-        float mud=smoothstep(-.05,.05,dirt*.9-.55+(.55-p.y)*1.2+blot*2.5+fine*.4);
-        col=mix(col,vec3(.42,.31,.2)*(1.+fine*.5),mud*.8*smoothstep(0.,.15,dirt)*(1.-edge_coat));
+        vec2 trace=texture(grime,vec2(atan(rest.z,rest.x+.507)/TAU+.5,clamp((p.y-.34)/.62,.01,.99))).rg;
+        float soil=dirt*trace.r;
+        float mud=smoothstep(-.05,.05,soil*.9-.55+(.55-p.y)*1.2+blot*2.5+fine*.4)*smoothstep(0.,.15,soil);
+        wet=.55*(1.-smoothstep(0.,9.,now-trace.g))*(1.-coat);
+        col*=1.-.12*wet;
+        col=mix(col,vec3(.42,.31,.2)*(1.+fine*.5),mud*.8*(1.-edge_coat));
     }
     if(abs(kind-3.)<.4){
         // A brown iris with a level pupil, dark towards the rim, and a sliver of white in the corners.

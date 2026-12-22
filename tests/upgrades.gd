@@ -16,6 +16,20 @@ func dips(farm):
         farm.dip()
         n+=1
     return n
+# Mud that a stroke of the wet cloth takes off a dirty udder.
+func rubbed(milking):
+    milking.refresh(0)
+    milking.dirt[0]=1.
+    milking.cloth=1.
+    milking.soak=0.
+    milking.swab=Vector3.ZERO
+    # The cloth touches the cow where she is drawn.
+    milking.herd.pose(0.)
+    # Short enough to leave some mud under the cloth.
+    milking.work(0,Vector2(6,0))
+    var gone=0.
+    for i in range(0,milking.soil[0].size(),2):gone+=1.-milking.soil[0][i]
+    return gone
 # How far a hind hoof moves while the herd is posed over ten seconds.
 func shuffle(herd,rig):
     var ys=[]
@@ -39,20 +53,16 @@ func run():
     check(up.level.milk==1 and up.level.hands==0 and up.price("wash")==40 and farm.price()==3.,"Hand stage level 1 owned, nothing bought")
     check(not up.buy("wash") and up.level.wash==1,"No money, no upgrade")
     check(dips(farm)==3,"Base wash water turns muddy on the third dip")
-    milking.dirt[0]=1.
-    milking.cloth=1.
-    milking.work(0,Vector2(100,0))
-    var base=1.-milking.dirt[0]
+    var base=rubbed(milking)
     farm.money=1000
     check(up.buy("wash") and farm.money==960 and up.level.wash==2,"Buy washing level 2")
-    milking.dirt[0]=1.
-    milking.cloth=1.
-    milking.work(0,Vector2(100,0))
-    check(is_equal_approx(1.-milking.dirt[0],base*1.5),"Washing level 2 rubs 1.5 times faster")
+    check(base>1. and absf(rubbed(milking)/base-1.5)<.01,"Washing level 2 rubs 1.5 times faster")
     check(dips(farm)==5,"Level 2 wash water lasts five dips")
     check(up.buy("wash") and dips(farm)==6 and milking.rub==2.,"Washing level 3: twice as fast, six dips")
     check(up.price("wash")==300 and up.can_buy("wash"),"Autowasher opens at 300 after washing level 3")
     milking.dirt[0]=0.
+    # The pail goes under the clean udder.
+    for i in 15:herd.advance(.05,false)
     milking.work(0,Vector2(0,80))
     check(milking.milk[0][0]==1.75 and milking.milk[0][1]==2. and milking.pail==.25,"Level 1: one teat per stroke")
     up.buy("milk")

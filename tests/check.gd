@@ -47,7 +47,8 @@ func check_all():
     check(herd.get_child_count()==7 and herd.rigs[0].get_bone_count()==24,"Herd rig")
     await walk(-7.86,-3.88)
     farm.interact(true)
-    check(farm.carried,"Pick up bucket")
+    check(farm.carried and farm.contents==farm.Fill.EMPTY,"Pick up bucket, empty at first")
+    farm.set_level(farm.Fill.MUDDY)
     player.toggle_seat()
     check(player.seated,"Sit")
     player.toggle_seat()
@@ -63,7 +64,9 @@ func check_all():
     check(farm.contents==1,"Fresh water")
     await walk(-7.84,-3.91)
     player.toggle_seat()
-    for i in 3:farm.interact(true)
+    for i in 3:
+        farm.interact(true)
+        farm.milking.soak=0.
     check(farm.contents==2 and farm.milking.cloth==1.,"Dip cloth until the water is muddy")
     player.toggle_seat()
     await physics_frame

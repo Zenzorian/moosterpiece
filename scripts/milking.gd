@@ -12,6 +12,18 @@ const SHIFT=.6
 # Speed of the streams and radius they must hit in an empty and in a full pail.
 const JET=2.9
 const BASIN=[.055,.1]
+# Washing: seconds of a dip, how much a pixel of motion takes off, the radius of the cloth, and the share of the mud in sight that no longer counts.
+const SOAK=.8
+const WIPE=.035
+const RAG=.07
+const CLEAN=.07
+# The mud of a cow lies on a map round the upright axis of her udder: angle by height. The height starts at SPAN.x and covers SPAN.y.
+const MAP=Vector2i(96,56)
+const SPAN=Vector2(.34,.62)
+const AXIS=-.507
+# Where the mouse can lead the cloth: a window in the middle plane of the near half of the udder.
+const REACH=Rect2(-.79,.40,.58,.33)
+const MIDDLE=Vector3(-.5,.56,.1)
 # Teat tips in cow space, by quarter: near-rear, near-front, far-rear, far-front.
 const TEATS=[Vector3(-.597,.362,.106),Vector3(-.417,.362,.106),Vector3(-.597,.362,-.106),Vector3(-.417,.362,-.106)]
 
@@ -36,6 +48,27 @@ var tide=Vector2.ZERO
 # Per cow: 0 while the near pair shows its milk, 1 for the far pair.
 var turn=[]
 var cloth=0.
+# Per cow: pairs of mud left 0..1 and the second of the last wipe, the same as a texture, whether that is out of date, and the dirt the shader shows.
+var soil=[]
+var skins=[]
+var film=[]
+var stale=[]
+# Points of the skin seen from the stool: the place, the cell of the map, how readily mud sticks there, and whether the player sees it from viewpoint.
+var points=PackedVector3Array()
+var spots=PackedInt32Array()
+var sight=PackedByteArray()
+var viewpoint=Vector3.INF
+var sticky=PackedFloat32Array()
+# The whole cow and her udder alone, for the cloth to touch.
+var body=TriangleMesh.new()
+var bag=TriangleMesh.new()
+# The cloth is in the hand, seconds until it is out of the pail, where the mouse leads it and where it touches the udder, in cow space.
+var rag=false
+var soak=0.
+var lead=Vector2.ZERO
+var swab=Vector3.ZERO
+var face=Vector3.BACK
+var clock=0.
 var pail=0.
 # Set by upgrades: washing speed, hand milking level 0..2, pail volume.
 var rub=1.
@@ -55,10 +88,15 @@ var surface:ShaderMaterial
 var hands
 
 func _ready():
+    solids()
     for j in herd.get_child_count():
-        dirt.append(0.)
+        for a in [dirt,turn,film]:a.append(0.)
         milk.append([])
-        turn.append(0.)
+        soil.append(PackedFloat32Array())
+        soil[j].resize(MAP.x*MAP.y*2)
+        stale.append(true)
+        skins.append(ImageTexture.create_from_image(Image.create_empty(MAP.x,MAP.y,false,Image.FORMAT_RGF)))
+        herd.get_child(j).get_node("Rig/Hide").material_override.set_shader_parameter("grime",skins[j])
         refresh(j)
     herd.returned.connect(refresh)
     var drop=SphereMesh.new()
@@ -98,8 +136,68 @@ func bead(mesh):
 # Back on the meadow: a full udder, dirty again from the grass.
 func refresh(j):
     dirt[j]=randf_range(.55,1.)
+    stale[j]=true
+    for i in MAP.x*MAP.y:
+        soil[j][i*2]=1.
+        soil[j][i*2+1]=-100.
     milk[j]=[QUARTER,QUARTER,QUARTER,QUARTER]
     turn[j]=0.
+
+# The cow at rest as triangles, and the skin of her udder in sight from the stool.
+func solids():
+    var a=herd.get_child(0).get_node("Rig/Hide").mesh.surface_get_arrays(0)
+    var all=PackedVector3Array()
+    var udder=PackedVector3Array()
+    var bare=[]
+    for i in a[Mesh.ARRAY_INDEX]:all.append(a[Mesh.ARRAY_VERTEX][i])
+    for t in range(0,all.size(),3):
+        # Part 4 is the udder, or the inside of the ears.
+        if not range(t,t+3).all(func(e):return all[e].x<0. and absf(a[Mesh.ARRAY_CUSTOM0][a[Mesh.ARRAY_INDEX][e]*4+3]-4.)<.4):continue
+        udder.append_array(all.slice(t,t+3))
+        var c=a[Mesh.ARRAY_COLOR][a[Mesh.ARRAY_INDEX][t]]
+        bare.append(c.g<c.r*.88)
+    body.create_from_faces(all)
+    bag.create_from_faces(udder)
+    var noise=preload("res://art/Gouache.png").get_image()
+    if noise.is_compressed():noise.decompress()
+    var eye=(game.player.LEAN-herd.station)/herd.get_child(0).scale.x
+    for i in 40*26:
+        var hit=touch(eye,Vector3(-.80+.6*(i%40)/39.,.34+.4*(i/40)/25.,.1)-eye)
+        if not hit or not bare[hit.face_index]:continue
+        var p=hit.position
+        points.append(p)
+        spots.append(place(p).x+place(p).y*MAP.x)
+        # The same mud as in shaders/hide.gdshader, change them together.
+        var uv=(Vector2(p.x,-p.z)*1.7+p.y*Vector2(.9,-.6)).posmod(1.)*Vector2(noise.get_size())
+        sticky.append(-.55+(.55-p.y)*1.2+(noise.get_pixelv(Vector2i(uv).min(noise.get_size()-Vector2i.ONE)).b-.45)*2.5)
+    look(eye)
+
+# A player who stands at a machine slot sees less of the udder: mud out of sight does not count.
+func look(eye):
+    if eye.distance_to(viewpoint)<.1:return
+    viewpoint=eye
+    sight.resize(points.size())
+    for i in points.size():
+        var hit=touch(eye,points[i]-eye)
+        sight[i]=int(not hit.is_empty() and hit.position.distance_to(points[i])<.02)
+
+# How many of the spots in sight still show mud, or did before the wash.
+func muddy(j,fresh=false):
+    var n=0
+    for i in spots.size():
+        if not sight[i]:continue
+        var mud=dirt[j]*(1. if fresh else soil[j][spots[i]*2])
+        if mud>.05 and mud*.9+sticky[i]>0.:n+=1
+    return n
+
+# Where a look from the eye meets the udder; empty if it misses or a leg is in the way.
+func touch(eye,dir):
+    var hit=bag.intersect_ray(eye,dir.normalized())
+    if hit and body.intersect_ray(eye,dir.normalized()).position.distance_to(hit.position)>.004:return {}
+    return hit
+
+func place(p):
+    return Vector2i(posmod(int((atan2(p.z,p.x-AXIS)/TAU+.5)*MAP.x),MAP.x),clampi(int((p.y-SPAN.x)/SPAN.y*MAP.y),0,MAP.y-1))
 
 # The slot the player works at: a machine slot when standing in front of it, otherwise the hand slot.
 func slot():
@@ -133,16 +231,59 @@ func ready_pail():
 
 func dip():
     cloth=1.
+    soak=SOAK
+
+# The cloth follows the mouse over the udder, as seen by the player, and takes the mud off where it passes.
+func wipe(j,motion):
+    var eye=herd.get_child(j).to_local(game.player.eyes.global_position)
+    if not swab:aim(eye)
+    look(eye)
+    var n=ceilf(motion.length()/12.)
+    for i in n:
+        var view=Basis.looking_at(swab-eye)
+        var way=(view.x*motion.x-view.y*motion.y)/n*.002*swab.distance_to(eye)
+        lead=(lead+Vector2(way.x,way.y)).clamp(REACH.position,REACH.end)
+        follow(eye)
+        # A cloth rubs at full strength until it is half dry.
+        scour(j,motion.length()/n*WIPE*rub*minf(1.,cloth*2.))
+    cloth=maxf(0.,cloth-motion.length()*.0009/rub)
+    if muddy(j)<=CLEAN*muddy(j,true):dirt[j]=0.
+
+func aim(eye):
+    lead=Vector2(-.44,.57)
+    swab=Vector3(-.417,.55,.19)
+    follow(eye)
+
+# Lay the cloth where the mouse leads it, or past the rim on the nearest skin towards the middle.
+func follow(eye):
+    for i in 11:
+        var hit=touch(eye,Vector3(lead.x,lead.y,.1).lerp(MIDDLE,i*.1)-eye)
+        if not hit:continue
+        face=hit.normal*-signf(hit.normal.dot(hit.position-eye))
+        swab=hit.position
+        return
+
+func scour(j,amount):
+    var mud=soil[j]
+    var c=place(swab)
+    for y in range(maxi(0,c.y-7),mini(MAP.y,c.y+8)):
+        for x in range(c.x-7,c.x+8):
+            var off=Vector2((x-c.x)*1.07/MAP.x,(y-c.y)*SPAN.y/MAP.y).length()/RAG
+            if off>=1.:continue
+            var i=posmod(x,MAP.x)+y*MAP.x
+            var gone=minf(mud[i*2],amount*(1.-smoothstep(.45,1.,off)))
+            mud[i*2]-=gone
+            if cloth>0.:mud[i*2+1]=clock
+    stale[j]=true
 
 # Hand motion while a mouse button is held at the stool: rub a dirty udder, otherwise pull a teat down.
 func work(hand,motion):
     var j=cow()
     if j<0:return
     if dirt[j]>0:
-        dirt[j]=maxf(0.,dirt[j]-motion.length()*cloth*.0011*rub)
-        cloth=maxf(0.,cloth-motion.length()*.0009/rub)
+        if soak==0. and motion:wipe(j,motion)
         return
-    if slot()>0 or rest[hand]>0.:return
+    if slot()>0 or rest[hand]>0. or herd.tray<1.:return
     var was=drag[hand]
     drag[hand]=clampf(was+motion.y,0.,STROKE)
     close[hand]=drag[hand]/STROKE
@@ -164,6 +305,10 @@ func stretch():
 # The hands open after a stroke and move over once their pair is empty.
 func advance(dt):
     var j=cow()
+    soak=maxf(0.,soak-dt)
+    # The cloth stays in the hand until the udder is clean or the player leaves.
+    rag=j>=0 and dirt[j]>0 and herd.walk[j]<=.001 and not game.machines.wash and (game.player.seated or slot()>0 and game.carried==game.pail) and (rag or cloth>0. or soak>0.)
+    if not rag:swab=Vector3.ZERO
     for hand in 2:
         rest[hand]=maxf(0.,rest[hand]-dt)
         shift[hand]=maxf(0.,shift[hand]-dt)
@@ -201,14 +346,15 @@ func hint():
     if j<0:return ""
     if dirt[j]>0:
         if game.machines.wash:return game.machines.state(0)[1]
-        return "ЛКМ + мышь   Мыть вымя"+("" if cloth>0 else "     Тряпка сухая · R смочить в ведре")
+        if cloth>0:return "ЛКМ + мышь   Мыть вымя"
+        return ["Ведро пустое · наберите воду у колонки или лотка","Тряпка сухая · R смочить в ведре","Вода грязная · вылейте на клумбу и наберите чистую"][game.contents]
     if left(j)<.001:return "Корова подоена · F следующая"
     if not ready_pail():return full()
     return ("Зажать ЛКМ / ПКМ" if grip>1 else "ЛКМ / ПКМ, тянуть вниз")+"   Доить     %s %.1f / %d л"%[["Ведро","Лоток","Бак"][game.machines.collect],pail,capacity]
 
 func _process(dt):
     for hand in 2:
-        down[hand]=game.player.seated and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed([MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT][hand])
+        down[hand]=(game.player.seated or scrubbing()) and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed([MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT][hand])
     for hand in 2:
         if down[hand]:hold(hand,dt)
         else:drag[hand]=0.
@@ -218,6 +364,7 @@ func _process(dt):
     show_state(dt)
 
 func show_state(dt):
+    clock+=dt
     var step=minf(dt,.033)
     var push=Vector2.ZERO
     for q in 4:
@@ -230,7 +377,13 @@ func show_state(dt):
     for j in herd.get_child_count():
         var mat=herd.get_child(j).get_node("Rig/Hide").material_override
         var m=milk[j]
-        mat.set_shader_parameter("dirt",dirt[j])
+        # The last streaks fade when the udder is done.
+        film[j]=maxf(dirt[j],film[j]-dt*2.5)
+        mat.set_shader_parameter("dirt",film[j])
+        mat.set_shader_parameter("now",clock)
+        if stale[j]:
+            stale[j]=false
+            skins[j].update(Image.create_from_data(MAP.x,MAP.y,false,Image.FORMAT_RGF,soil[j].to_byte_array()))
         mat.set_shader_parameter("milk",Vector4(m[0],m[1],m[2],m[3])/QUARTER)
         # The wall clears on the near pair first, on the far one when the near is empty.
         turn[j]=move_toward(turn[j],0. if m[0]+m[1]>.001 else 1.,dt/.9)

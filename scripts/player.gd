@@ -1,13 +1,12 @@
 extends CharacterBody3D
 
 @onready var eyes=$Eyes
-@onready var seat=$"../Platform/Stool and pails"
+@onready var seat=$"../Platform/Stool"
 @onready var herd=$"../Herd"
 @onready var bench=$"../Courtyard/Reading bench"
-# Seated, the player leans over to the right, sees all four teats and looks down into the pail.
-const LEAN=Vector3(-8.31,1.31,-4.80)
+# Eyes of a person sitting on the stool and bending a little to the udder. The stool stands right of it, so all four teats show.
+const LEAN=Vector3(-8.36,1.19,-4.97)
 const UDDER=Vector3(-8.86,.97,-5.9)
-@onready var lens=eyes.fov
 var resting=false
 var standing=Vector3.ZERO
 var seated=false
@@ -45,7 +44,6 @@ func toggle_seat():
     eyes.position=Vector3(0.,1.61,0.)
     if seated:eyes.global_position=LEAN
     eyes.rotation.x=atan2(look.y,Vector2(look.x,look.z).length()) if seated else deg_to_rad(-7)
-    eyes.fov=43. if seated else lens
 
 func _input(event):
     if not enabled:return

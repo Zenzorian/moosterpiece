@@ -66,7 +66,7 @@ func run():
         feet.append(herd.rigs[0].find_bone(label))
     var head=herd.rigs[0].find_bone("Head")
     var muzzle=herd.rigs[0].get_bone_global_rest(head).affine_inverse()*Vector3(1.63,1.15,0.)
-    check(farm.milk_pail.position.is_equal_approx(farm.PARKED),"Milk pail out of lane before first cow")
+    check(farm.milk_pail.position.is_equal_approx(farm.PARKED),"Milk pail left of the stool before the first cow")
     var seen=-1
     var hold=0.
     var worst=[INF,-1,-1,0.]
@@ -84,8 +84,11 @@ func run():
                 waiting_for_tray=true
                 dirty=dirty and milking.dirt[seen]>0 and milking.left(seen)==8.
             hold+=.05
-        if waiting_for_tray and hold>=.75:
-            check(farm.milk_pail.position.is_equal_approx(farm.UNDER),"Pail slides in after cow stops")
+        if waiting_for_tray and hold>=1.5 and milking.dirt[seen]>0.:
+            check(farm.milk_pail.position.is_equal_approx(farm.PARKED),"The pail waits by the stool while the udder is dirty")
+            milking.dirt[seen]=0.
+        if waiting_for_tray and hold>=2.5:
+            check(farm.milk_pail.position.is_equal_approx(farm.UNDER),"The pail goes under the washed udder")
             tray_stops+=1
             waiting_for_tray=false
         var release=hold>3.

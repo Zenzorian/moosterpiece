@@ -234,10 +234,10 @@ func progress():
 func advance(dt,call_next=false):
     if call_next:release(0)
     clock+=dt
-    # Slide the pail in after the final stride, out before the first step.
+    # The pail goes under a washed udder of a standing cow, and out before her first step.
     var old_tray=tray
-    var arrived=at_stool>=0 and walk[at_stool]<=.001 and not brushed
-    tray=move_toward(tray,1. if arrived else 0.,dt/.32)
+    var arrived=at_stool>=0 and walk[at_stool]<=.001 and not brushed and get_parent().milking.dirt[at_stool]==0.
+    tray=move_toward(tray,1. if arrived else 0.,dt/.6)
     if old_tray!=tray:tray_moved.emit(smoothstep(0.,1.,tray))
     if tray==0.:departing=-1
     if rest>0.:

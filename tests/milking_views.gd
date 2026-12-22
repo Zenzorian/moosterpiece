@@ -2,6 +2,7 @@ extends SceneTree
 
 # Seated shots of the udder: dirty, half washed, full, both pairs being milked and empty, and the milk pail.
 var farm
+var herd
 var milking
 func _initialize():
     render.call_deferred()
@@ -13,13 +14,15 @@ func shot(cam,label,eye,aim,fov=57):
     await save(label)
 
 # The left hand is part way through a stroke.
-func seated(label,stroke=0.):
+func seated(label,stroke=0.,washing=false):
     milking.drag=[0.,0.]
     for i in 90:
+        herd.advance(1./60.,false)
         milking.grasp=[1.,1.] if stroke>0. else [0.,0.]
         milking.advance(1./60.)
         if i>=70 and stroke>0.:milking.work(0,Vector2(0.,milking.STROKE*stroke/20.))
         milking.show_state(1./60.)
+        milking.down=[washing,false]
         milking.hands._process(1./60.)
     farm._process(0.)
     await save(label)
@@ -41,7 +44,7 @@ func render():
     milking=farm.milking
     await process_frame
     # Cows start on the meadow: bring the first one to the stool.
-    var herd=farm.get_node("Herd")
+    herd=farm.get_node("Herd")
     farm.set_process(false)
     farm.daylight(.5)
     while herd.at_stool<0:herd.advance(.05,false)
@@ -54,8 +57,17 @@ func render():
     player.toggle_seat()
     milking.dirt[0]=1.
     await seated("MilkingDirty")
-    milking.dirt[0]=.45
-    await seated("MilkingWashing")
+    # The hind quarter is washed from the top half way down.
+    farm.set_level(farm.Fill.FRESH)
+    farm.interact(true)
+    milking.advance(milking.SOAK)
+    milking.work(0,Vector2(.1,0.))
+    milking.lead=Vector2(-.74,.70)
+    for k in 60:
+        milking.down=[true,false]
+        milking.work(0,Vector2(12 if k/10%2==0 else -12,1.4))
+        milking.show_state(1./60.)
+    await seated("MilkingWashing",0.,true)
     milking.dirt[0]=0.
     await seated("MilkingFull")
     milking.milk[0]=[.4,1.6,2.,2.]
