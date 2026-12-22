@@ -151,36 +151,47 @@ def joint(name,parent,p):
     bones.append((name,parent,V(p)))
 joint('Barrel',None,(0,0,1.03))
 joint('Ribs','Barrel',(-.08,0,1.06))
-joint('Neck','Barrel',(.62,0,1.17))
-joint('Head','Neck',(1.065,0,1.345))
+joint('Neck','Barrel',(.70,0,1.12))
+joint('Head','Neck',(1.075,0,1.38))
 joint('Jaw','Head',(1.172,0,1.246))
 joint('Bell','Neck',(.989,0,.953))
 joint('Tail','Barrel',(-.888,0,1.414))
 joint('Switch','Tail',(-1.014,0,.859))
 sides=[(-1,'R'),(1,'L')]
+# A limb hangs from its elbow or stifle. scripts/herd.gd carries that joint round the shoulder blade or the hip,
+# so the skin over the upper arm and the thigh only needs to fade between the limb and the trunk.
+LIMBS={'Fore':[(.505,.80),(.570,.50),(.545,.166)],'Hind':[(-.58,.80),(-.788,.545),(-.742,.166)]}
 for s,side in sides:
     joint('Ear'+side,'Head',(1.116,.153*s,1.478))
     joint('Eye'+side,'Head',(1.317,.169*s,1.385))
-    for back,x in [(False,.557),(True,-.704)]:
-        name=('Hind' if back else 'Fore')+side
-        joint(name,'Barrel',(x,.229*s,.945))
-        joint(name+'Shin',name,(x+(-.067 if back else .015),.229*s,.493))
-        joint(name+'Foot',name+'Shin',(x-.019,.229*s,.154))
+    for limb,at in LIMBS.items():
+        name=limb+side
+        for part,parent,(x,z) in zip(('','Shin','Foot'),('Barrel',name,name+'Shin'),at):joint(name+part,parent,(x,.229*s,z))
 ids={n:i for i,(n,par,p) in enumerate(bones)}
 def skin(p):
-    x,y,z=p
-    if x>.625 and z>.81:
-        t=ease((x-.625)/.36)
-        a=ease((x-1.009)/.195)
-        return {'Barrel':1-t,'Neck':t*(1-a),'Head':a}
-    if abs(x)>.245 and z<1.125:
-        leg=('Fore' if x>0 else 'Hind')+('L' if y>0 else 'R')
-        t=ease((1.12-z)/.42)*ease((abs(x)-.245)/.25)
-        k=ease((.615-z)/.237)
-        a=ease((.224-z)/.119)
-        return {'Barrel':1-t,leg:t*(1-k),leg+'Shin':t*k*(1-a),leg+'Foot':t*a}
-    r=ease((.58-abs(x+.05))/.42)*ease((z-.52)/.21)
-    return {'Barrel':1-r,'Ribs':r}
+    x,y,z=p;side='L' if y>0 else 'R';w=abs(y)
+    # Along the neck: the withers and the brisket stay with the trunk, everything under the collar with the neck.
+    neck=ease(((x-.58)*.96+(z-1.1)*.27+.10)/.52)
+    # The throat gives over a longer way than the poll.
+    drop=min(max(0,1.38-z),.28)
+    head=ease(.5+(x-1.075+.35*drop)/(.16+.40*drop))*ease((z-.92)/.12)
+    if x>0:
+        limb='Fore'
+        own=ease((1.24-z)/.46)*ease((x-.14)/.24)*(1-ease((x-.67)/.25))*ease((w-.01)/.16)
+        shin=ease((.60-z)/.20)
+    else:
+        limb='Hind'
+        # The front edge of the thigh leans back towards the hock.
+        low=min(max(0,.80-z),.15)
+        own=ease((1.14-1.0*max(0,-.70-x)-z)/.36)*(1-ease((x+.56+.35*low)/(.40-.9*low)))*ease((w-.01)/.15)
+        # Skin next to the udder stays with it.
+        own*=1-.6*ease((z-.58)/.16)*(1-ease(depth(bag,vert(x,w,z))[0]/.10))
+        shin=ease((.08-(x+.788)*.28-(z-.545)*.96)/.16)
+    foot=ease((.226-z)/.12);limb+=side
+    ribs=ease((.58-abs(x+.05))/.42)*ease((z-.52)/.21)
+    trunk=(1-neck)*(1-own)
+    return {'Barrel':trunk*(1-ribs),'Ribs':trunk*ribs,'Neck':neck*(1-head),'Head':neck*head,
+        limb:(1-neck)*own*(1-shin),limb+'Shin':(1-neck)*own*shin*(1-foot),limb+'Foot':(1-neck)*own*shin*foot}
 def tail_skin(p):
     t=ease((1.07-p.z)/.37)
     return {'Tail':1-t,'Switch':t}
@@ -613,22 +624,23 @@ def lidded(p):
     # How far a point of the skin follows the blink of the eye.
     d=vert(p.x,abs(p.y),p.z)-eye;u=d.dot(side_)
     return 1-ease(((u/.034)**2+((d.z+.12*u)/.0215)**2)**.5/.85-1.25) if d.length<.07 else 0
-def tail_part(p):return ease((-.932-p.x)/.022) if abs(p.y)<.06 else 0
+def tail_part(p,start=-.932,width=.022):return ease((start-p.x)/width) if abs(p.y)<.06 else 0
 def flesh_skin(p):
-    t=tail_part(p)
+    t=tail_part(p,-.908,.066)
     if t:
         w={k:v*t for k,v in tail_skin(p).items()};w['Barrel']=1-t
         return w
-    w=skin(p);h=w.get('Head',0);k=lidded(p)
+    w=skin(p);h=w['Head'];k=lidded(p)
     if k:return {'Head':1-k,'EyeL' if p.y>0 else 'EyeR':k}
-    j=ease((p.x-1.15)/.14)*ease((lips(p.x,p.y)-.001-p.z)/.022)
+    # The lips part along the mouth, the cheek behind them stretches.
+    j=ease((p.x-1.15)/.14)*ease((lips(p.x,p.y)-.001-p.z)/(.022+.10*(1-ease((p.x-1.22)/.2))))
     if h and j:w['Head']=h*(1-j);w['Jaw']=h*j
     return w
 finish(hide_skin,'Continuous hide',[coat,lambda p:mix('8d5a55','150d0e',(vert(p.x,abs(p.y),p.z)-nose).dot(deep)/.017),'2a1917'],flesh_skin,[0,4,5])
 def udder_bones(p):
     # The rim follows the hide, which the hind legs pull along; the bag itself hangs from the barrel.
-    t=hung(p)*ease((.075-abs(depth(coatside,p)[0]))/.06)
-    w={k:v*t for k,v in skin(p).items()};w['Barrel']=w.get('Barrel',0)+1-t
+    t=max(hung(p),ease((p.z-.62)/.08))*ease((.075-abs(depth(coatside,vert(p.x,abs(p.y),p.z))[0]))/.06)
+    w={k:v*t for k,v in skin(p).items()};w['Barrel']+=1-t
     return w
 finish(udder_skin,'Udder',blush,udder_bones,4)
 # Fitted horn-coloured hoof walls and dewclaws.
@@ -730,7 +742,7 @@ def band(t,dx=0,r=0):
 section=[(-.052,0),(-.047,.013),(-.036,.0145),(.036,.0145),(.047,.013),(.052,0),(.047,-.005),(-.047,-.005)]
 strap=rings('Leather',[[band(2*pi*k/30,dx,r) for dx,r in section] for k in range(30)],0,True)
 for f in strap.data.polygons:f.material_index=int(f.index%8 in (1,3))
-finish(strap,'Leather collar',['fffaed','efb674'],'Neck',[1,5],sharp=38)
+finish(strap,'Leather collar',['fffaed','efb674'],skin,[1,5],sharp=38)
 for s,side in sides:
     for t in [-.81,-.32,.18,.66]:
         m=t if s>0 else pi-t
