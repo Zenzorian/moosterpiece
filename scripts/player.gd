@@ -11,8 +11,11 @@ var resting=false
 var standing=Vector3.ZERO
 var seated=false
 var enabled=true
+var boots=preload("res://scripts/boots.gd").new()
 
 func _ready():
+    boots.name="Boots"
+    add_child(boots)
     floor_snap_length=.245
     floor_max_angle=deg_to_rad(42.)
     if DisplayServer.get_name()!="headless" and not OS.get_cmdline_args().has("--script"):

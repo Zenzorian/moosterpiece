@@ -61,6 +61,10 @@ func advance(dt):
 func hands():
     return Transform3D(Basis(Vector3.UP,eyes.global_rotation.y),eyes.global_transform*HOLD.origin)
 
+# The hands are on the stool.
+func held():
+    return t>.55 and t<DOWN-.1
+
 func finish():
     var view=eyes.global_rotation
     player.rotation.y=view.y

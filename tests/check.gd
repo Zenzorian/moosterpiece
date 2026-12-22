@@ -62,6 +62,9 @@ func check_all():
     await walk(-5.05,10.55)
     farm.interact(true)
     check(farm.contents==1,"Fresh water")
+    var hand=player.eyes.to_local(farm.milking.hands.model(0).global_position)
+    check(hand.x<-.1 and hand.z<-.3,"The free hand floats before the eyes")
+    for boot in player.boots.get_children():check(boot.global_position.distance_to(player.global_position)<.6,"Boots keep up with the player")
     await walk(-7.84,-3.91)
     player.toggle_seat()
     for i in 3:

@@ -1,9 +1,14 @@
-"""Build the milker's right hand with its forearm, sleeve and skeleton; the game mirrors it for the left one.
-Blobs are fused into a sculpt, wrapped in quads and bound to sixteen finger bones and an arm bone.
+"""Build the right hand and right boot of the milker, a girl in her teens: slim fingers, smooth skin; the game mirrors them for the left ones.
+Both float without a body: the wrist and the shin melt into the air, COLOR.a says how solid they are.
+Blobs are fused into a sculpt and wrapped in quads. The hand is bound to a palm and fifteen finger bones.
+Soft folds at the joints, lines of the palm and beds of the nails are carved on a dense copy and baked to art/Hand.png and art/HandRelief.png.
 Blender --background --factory-startup --python-exit-code 1 -P Source/hands.py
-Metres. The palm faces -Z, the fingers point along +Y and are already closed round a pole along X.
+Metres. The palm faces -Z, the fingers point along +Y. The hand is modelled at rest, the way it hangs in the air:
+the index finger almost straight, the others a little more bent one after another, the thumb beside the palm.
+The boot stands on Z=0 with the ankle over the origin and the toes along +Y.
 """
-import bpy, os, sys
+import bpy, bmesh, os, sys
+import numpy as np
 from math import sin, cos, pi, radians
 from mathutils import Vector as V, Matrix, noise
 from mathutils.bvhtree import BVHTree
@@ -42,44 +47,77 @@ def chain(pts,radii,flat=1.):
         for k in range(n+1):
             t=k/n;r=ra+(rb-ra)*t;out.append(blob(a.lerp(b,t),(r,r,r*flat),turn))
     return out
-# Joints in centimetres: knuckle, segment lengths, radii at the joints and the angle of every segment below the palm plane.
-FINGERS=[('Index',(-2.95,8.7,.05),(4.2,2.5,2.05),(.98,.86,.76,.62),(54,113,158)),('Middle',(-.88,9.0,.2),(4.55,2.85,2.15),(1.0,.88,.78,.64),(55,115,160)),
-    ('Ring',(1.17,8.6,.1),(4.25,2.6,2.1),(.95,.83,.74,.61),(52,112,158)),('Little',(3.05,7.75,-.2),(3.45,2.05,1.9),(.84,.72,.65,.55),(42,104,152))]
-THUMB=[V((-2.3,2.3,-1.0)),V((-4.35,4.9,-2.7)),V((-4.45,6.9,-5.1)),V((-3.7,8.75,-6.75))]
-bones=[('Palm',None,V((0,0,0)),V((0,6,0))),('Arm','Palm',V((0,0,0)),V((0,-10,0)))]
-blobs=[];nails=[]
-for name,base,lengths,radii,angles in FINGERS:
-    pts=[V(base)]
-    for l,a in zip(lengths,angles):pts.append(pts[-1]+V((0,cos(radians(a)),-sin(radians(a))))*l)
-    blobs+=chain(pts,radii,.94)
-    # Pads on the palm side of the segments, and the bones of the hand towards the wrist.
+# Joints in centimetres, the crease of the wrist is Y=0 and the hand is 17 long: knuckle, lengths of the segments, radii at the
+# joints, the angle of every segment below the plane of the palm, and how far the finger spreads.
+FINGERS=[('Index',(-2.45,8.0,.10),(3.9,2.3,2.0),(.82,.72,.64,.50),(7,21,29),-8),('Middle',(-.74,8.35,.26),(4.3,2.65,2.1),(.83,.73,.65,.51),(12,32,43),-2),
+    ('Ring',(.94,8.0,.14),(3.95,2.5,2.05),(.79,.69,.62,.49),(18,42,55),5),('Little',(2.42,7.2,-.14),(3.1,1.8,1.8),(.68,.59,.53,.43),(22,47,60),13)]
+THUMB=[V((-1.35,1.6,-.85)),V((-3.25,4.15,-1.85)),V((-4.20,6.60,-2.55)),V((-4.55,8.75,-3.10))]
+THUMB_R=(.95,.86,.74,.52)
+bones=[('Palm',None,V((0,0,0)),V((0,6,0)))]
+SOLID,GONE=-2.6,-8.2 # the wrist is whole above the first height and gone at the second
+blobs=[];nails=[];digits=[]
+for name,base,lengths,radii,angles,spread in FINGERS:
+    aim=lambda a:V((sin(radians(spread))*cos(radians(a)),cos(radians(spread))*cos(radians(a)),-sin(radians(a))))
+    side=V((cos(radians(spread)),-sin(radians(spread)),0));pts=[V(base)]
+    for l,a in zip(lengths,angles):pts.append(pts[-1]+aim(a)*l)
+    blobs+=chain(pts,radii,.95)
+    # Soft pads under the segments, and the bones of the hand towards the wrist.
     for k in range(3):
-        d=(pts[k+1]-pts[k]).normalized();inward=V((0,-sin(radians(angles[k])),-cos(radians(angles[k]))))
-        blobs.append(blob(pts[k].lerp(pts[k+1],.55)+inward*.2*radii[k+1],(radii[k+1]*.92,lengths[k]*.34,radii[k+1]*.9),d.to_track_quat('Y','Z').to_matrix()))
+        d=(pts[k+1]-pts[k]).normalized();inward=d.cross(side).normalized();inward=inward if inward.z<0 else -inward
+        blobs.append(blob(pts[k].lerp(pts[k+1],.52)+inward*.17*radii[k+1],(radii[k+1]*.94,lengths[k]*.36,radii[k+1]*.92),d.to_track_quat('Y','Z').to_matrix()))
         bones.append((name+str(k+1),name+str(k) if k else 'Palm',pts[k],pts[k+1]))
-    blobs.append(blob(pts[1]-inward*0+V((0,.12,.05)),(radii[1]*1.02,)*3))
-    blobs.append(blob(pts[0]+V((0,-.1,.22)),(.92,1.05,.82)))
-    blobs+=chain([V((base[0]*.55,1.2,.35)),pts[0]+V((0,-.6,-.15))],(1.25,1.0),.8)
-    nails.append((name+'3',pts[2],pts[3],-inward,radii[3]))
-blobs+=chain(THUMB,(1.45,1.12,.98,.74),.92)
+    blobs+=chain([V((base[0]*.52,1.3,.12)),pts[0]+V((0,-.5,-.12))],(1.05,.86),.8)
+    nails.append((name+'3',pts[2],pts[3],-inward,radii[3]*1.06));digits.append((pts,radii,side))
+# Webs between the fingers.
+for a,b in zip(FINGERS,FINGERS[1:]):blobs.append(blob((V(a[1])+V(b[1]))/2+V((0,.45,-.30)),(.50,.85,.55)))
+blobs+=chain(THUMB,THUMB_R,.94)
 for k in range(3):bones.append(('Thumb%d'%(k+1),'Thumb%d'%k if k else 'Palm',THUMB[k],THUMB[k+1]))
-d=(THUMB[3]-THUMB[2]).normalized();out=V((-1,-.1,-.35));out=(out-d*out.dot(d)).normalized()
-nails.append(('Thumb3',THUMB[2],THUMB[3],out,.80))
-# Ball of the thumb, edge of the palm, hollow palm, web of the thumb.
-blobs+=[blob((-2.35,3.6,-1.15),(1.45,2.9,1.25),Matrix.Rotation(-.38,3,'Z')),blob((2.55,3.6,-.85),(1.35,3.0,1.15)),blob((0,4.6,-.05),(3.6,4.2,1.2)),blob((0,7.4,-.25),(3.7,1.6,1.1)),
-    blob((-3.35,5.6,-1.2),(1.0,1.7,1.0),Matrix.Rotation(-.5,3,'Z')),blob((0,1.2,-.1),(2.75,1.9,1.65))]
-ARM=[(2.2,2.7,1.5),(1.2,2.72,1.68),(.2,2.6,1.78),(-.9,2.52,1.84),(-2.4,2.54,1.94),(-4.4,2.72,2.14),(-7,3.05,2.5),(-10,3.5,3.0),(-13.5,3.85,3.45),(-18.5,4.1,3.8),(-23,4.05,3.85),(-28,4.1,3.95)]
+d=(THUMB[3]-THUMB[2]).normalized();out=V((-.80,0,.60));out=(out-d*out.dot(d)).normalized()
+blobs.append(blob(THUMB[2].lerp(THUMB[3],.55)-out*.10,(.62,.95,.60),d.to_track_quat('Y','Z').to_matrix()))
+nails.append(('Thumb3',THUMB[2],THUMB[3],out,.60));digits.append((THUMB,THUMB_R,d.cross(out).normalized()))
+# Middle of the palm, the row of the knuckles, the ball of the thumb, the edge of the palm, the skin to the index finger, the wrist.
+blobs+=[blob((0,4.3,-.12),(2.75,4.2,1.02)),blob((-.05,6.9,-.08),(2.95,1.9,.92)),blob((-2.05,3.15,-1.0),(1.08,2.6,.90),Matrix.Rotation(.56,3,'Z')),
+    blob((1.80,3.3,-.72),(1.05,2.9,.92)),blob((0,.7,-.16),(2.30,2.3,1.42)),blob((-1.35,1.5,-.70),(1.10,1.9,.98),Matrix.Rotation(.35,3,'Z')),blob((1.35,1.5,-.45),(1.05,2.1,.98))]
+blobs+=chain([V((-2.75,4.3,-1.35)),V((-2.72,5.3,-1.02)),V((-2.55,6.4,-.55)),V((-2.42,7.3,-.25))],(.80,.62,.62,.70),1.)
+ARM=[(2.0,2.2,1.22),(1.0,2.16,1.40),(0,2.10,1.50),(-1.0,2.03,1.53),(-2.5,2.05,1.58),(-4.5,2.18,1.74),(-7,2.40,1.98),(-10,2.70,2.3)]
 blobs.append(rings('Blob',[[V((w*cos(2*pi*k/28),y,t*sin(2*pi*k/28)))*CM for k in range(28)] for y,w,t in ARM]))
-blobs.append(blob((2.0,-1.1,.95),(.75,.8,.8))) # the wrist bone
-for o in blobs:o.select_set(True)
-bpy.context.view_layer.objects.active=blobs[0];bpy.ops.object.join();hand=bpy.context.object;hand.name='Hand'
-hand.data.remesh_voxel_size=.0013;bpy.ops.object.voxel_remesh()
-m=hand.modifiers.new('s','SMOOTH');m.factor=.6;m.iterations=6;bpy.ops.object.modifier_apply(modifier='s')
-sculpt=BVHTree.FromObject(hand,bpy.context.evaluated_depsgraph_get())
-bpy.ops.object.quadriflow_remesh(mode='FACES',target_faces=2700,use_mesh_symmetry=False,use_preserve_sharp=False,use_preserve_boundary=False)
-for v in hand.data.vertices:v.co=sculpt.find_nearest(v.co)[0]
-assert all(len(f.vertices)==4 for f in hand.data.polygons)
-print('HAND',len(hand.data.polygons),flush=True)
+def join(parts):
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in parts:o.select_set(True)
+    bpy.context.view_layer.objects.active=parts[0];bpy.ops.object.join()
+    return parts[0]
+def wrap(parts,name,voxel,faces):
+    # Fuse the blobs, smooth the seams and lay quads on the result.
+    o=join(parts);o.name=name
+    o.data.remesh_voxel_size=voxel;bpy.ops.object.voxel_remesh()
+    m=o.modifiers.new('s','SMOOTH');m.factor=.6;m.iterations=14;bpy.ops.object.modifier_apply(modifier='s')
+    shape=BVHTree.FromObject(o,bpy.context.evaluated_depsgraph_get())
+    bpy.ops.object.quadriflow_remesh(mode='FACES',target_faces=faces,use_mesh_symmetry=False,use_preserve_sharp=False,use_preserve_boundary=False)
+    for v in o.data.vertices:v.co=shape.find_nearest(v.co)[0]
+    assert all(len(f.vertices)==4 for f in o.data.polygons)
+    # One closed skin without holes: nothing has grown together.
+    assert len(o.data.polygons)<2*faces and len(o.data.vertices)-len(o.data.edges)+len(o.data.polygons)==2,name
+    return o,shape
+def cut(o,at,out):
+    b=bmesh.new();b.from_mesh(o.data)
+    bmesh.ops.bisect_plane(b,geom=b.verts[:]+b.edges[:]+b.faces[:],plane_co=V(at),plane_no=V(out),clear_outer=True)
+    b.to_mesh(o.data);b.free()
+def solid(o,axis,whole,gone):
+    for v,c in zip(o.data.vertices,o.data.color_attributes['Colour'].data):c.color=(*c.color[:3],ease((v.co[axis]/CM-gone)/(whole-gone)))
+def slices(rims,out,colour,group=None):
+    # Domes nested in the melting end, thinner and thinner, or one could look into the hollow model.
+    parts=[]
+    for i,rim in enumerate(rims):
+        mid=sum(rim,V())/len(rim);rise=V(out)*.75*(rim[0]-mid).length
+        rows=[[mid+(p-mid)*.98*cos(t)+rise*sin(t) for p in rim] for t in (0,.35,.7,1.05,1.35,1.56)]
+        if (rim[1]-rim[0]).cross(rim[0]-mid).dot(V(out))<0:rows=rows[::-1]
+        o=dress(rings('Slice',rows,False),colour,group);parts.append(o)
+        for c in o.data.color_attributes['Colour'].data:c.color=(*c.color[:3],1-ease(i/len(rims)))
+    return parts
+def outward(o):
+    pick(o);bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.mesh.normals_make_consistent(inside=False);bpy.ops.object.mode_set(mode='OBJECT')
+hand,sculpt=wrap(blobs,'Hand',.0011,2600)
+dense=hand.copy();dense.data=hand.data.copy();bpy.context.collection.objects.link(dense)
 rig=bpy.data.armatures.new('Hand rig');arm=bpy.data.objects.new('Rig',rig);bpy.context.collection.objects.link(arm)
 pick(arm);bpy.ops.object.mode_set(mode='EDIT')
 for name,parent,a,b in bones:
@@ -88,6 +126,7 @@ for name,parent,a,b in bones:
 bpy.ops.object.mode_set(mode='OBJECT')
 pick(hand);arm.select_set(True);bpy.context.view_layer.objects.active=arm
 bpy.ops.object.parent_set(type='ARMATURE_AUTO')
+cut(hand,(0,GONE*CM,0),(0,-1,0))
 assert all(v.groups for v in hand.data.vertices)
 RAYS=[V((cos(k*2.39996)*(1-h*h)**.5,sin(k*2.39996)*(1-h*h)**.5,h)) for k in range(64) for h in [1-(2*k+1)/64]]
 def light(p,n):
@@ -99,12 +138,12 @@ def light(p,n):
             all_+=w
             if not sculpt.ray_cast(p+n*.0015,d,.035)[0]:lit+=w
     return lit/all_
-tips=[b*CM for name,_,_,b in bones if name.endswith('3')];joints=[a*CM for name,_,a,_ in bones if name[-1] in '23']+[a*CM for name,_,a,_ in bones if name[-1]=='1' and name!='Thumb1']
+tips=[p[3]*CM for p,_,_ in digits];joints=[q*CM for p,_,_ in digits for q in p[1:3]]
 def skin(v):
+    # Even and fair, a little rosier at the finger tips, over the joints and in the palm.
     p,n=v.co,v.normal
-    red=max(ease(1.25-(p-t).length/.011) for t in tips)+.75*max(ease(1.3-(p-j).length/.010)*ease(n.dot((p-j).normalized())) for j in joints)
-    c=rgb('e6ab8b').lerp(rgb('d27f68'),min(1,.62*red+.18*ease((-n.z-.2)/.6)))
-    return c*(.50+.50*light(p,n))*(1+.05*noise.noise(p*90))
+    red=.9*max(ease(1.2-(p-t).length/.014) for t in tips)+.35*max(ease(1.3-(p-j).length/.012) for j in joints)+.35*ease((-n.z-.1)/.8)
+    return rgb('f6cdb4').lerp(rgb('f0a793'),min(1,.62*red))*(.74+.26*light(p,n))
 def dress(o,colour,group=None):
     a=o.data.color_attributes.new(name='Colour',type='FLOAT_COLOR',domain='POINT')
     for v in o.data.vertices:
@@ -112,38 +151,98 @@ def dress(o,colour,group=None):
         if group:(o.vertex_groups.get(group) or o.vertex_groups.new(name=group)).add([v.index],1,'REPLACE')
     for f in o.data.polygons:f.use_smooth=True
     return o
-parts=[dress(hand,skin)]
+dress(hand,skin)
+plates=[];N=7
+bound=BVHTree.FromObject(hand,bpy.context.evaluated_depsgraph_get())
+def follow(o):
+    # Bind the points of a nail like the skin under them, or they part when a finger bends.
+    for v in o.data.vertices:
+        face=hand.data.polygons[bound.find_nearest(v.co)[2]]
+        for i in face.vertices:
+            for g in hand.data.vertices[i].groups:
+                name=hand.vertex_groups[g.group].name
+                (o.vertex_groups.get(name) or o.vertex_groups.new(name=name)).add([v.index],g.weight/4,'ADD')
+    return o
 for bone,a,b,out,r in nails:
     d=(b-a).normalized();side=d.cross(out).normalized();mid=b+d*r*.28+out*r*.60;rows=[]
-    for i in range(5):
-        y=(i/4*2-1)*r*1.02;half=r*.70*(1-.55*max(0,abs(i/2-1)-.45)**1.0)
+    for i in range(N):
+        y=(i/(N-1)*2-1)*r*1.02;half=r*.70*(1-.55*max(0,abs(2*i/(N-1)-1)-.45)**1.0)
         row=[]
-        for j in range(5):
-            x=(j/4*2-1)*half
+        for j in range(N):
+            x=(j/(N-1)*2-1)*half
             row.append((mid+d*y+side*x+out*(r*.40-r*.44*(x/r)**2-r*.10*(y/r)**2))*CM)
         rows.append(row)
-    # A plate that follows the finger tip, sunk a little at its rim.
-    vs=[]
+    # A plate that follows the finger tip, sunk a little at its rim: a pale half moon at the root, a white edge.
+    vs=[];tone=[]
     for i,row in enumerate(rows):
         for j,p in enumerate(row):
-            hit,n,_,_=sculpt.find_nearest(p);rim=i in (0,4) or j in (0,4)
-            vs.append(hit+n*(-.0004 if rim and i!=4 else .0007))
-    parts.append(dress(mesh('Nail',vs,[(5*i+j,5*i+j+1,5*i+j+6,5*i+j+5) for i in range(4) for j in range(4)]),'e2a78f',bone))
-def ring(y,w,t,n=20,wave=0):
-    return [V((w*cos(2*pi*j/n)*(1+wave*noise.noise(V((j*.9,y*.45,3)))),y+wave*2*sin(j*1.9+y),t*sin(2*pi*j/n)*(1+wave*noise.noise(V((j*.9,y*.45,7))))))*CM for j in range(n)]
-sleeve=[(-22.4,4.2,4.0,0),(-21.8,4.5,4.3,0),(-21.9,4.85,4.65,.02),(-23.2,5.0,4.8,.03),(-24.8,5.0,4.8,.03),(-25.7,4.85,4.65,.02),(-25.8,4.65,4.45,0),(-26.6,4.75,4.55,.06),(-29,4.95,4.8,.09),(-32,5.1,5.0,.09),(-36,5.3,5.2,.08),(-41,5.5,5.4,.08),(-47,5.7,5.6,.07),(-55,5.9,5.9,.06),(-66,6.1,6.1,.05),(-80,6.3,6.3,.03),(-120,6.6,6.6,.02)]
-def cloth(v):
-    y=v.co.y/CM;fold=.5+.5*noise.noise(v.co*55)
-    return rgb('5f86a6').lerp(rgb('86a9c1'),fold)*(.80 if -26.2<y<-25.5 else 1.)*(.66 if y>-22.5 and (v.co.xz.length/CM)<4.4 else 1)
-parts.append(dress(rings('Sleeve',[ring(*s[:3],wave=s[3]) for s in sleeve],False),cloth,'Arm'))
-bpy.ops.object.select_all(action='DESELECT')
-for o in parts:o.select_set(True)
-bpy.context.view_layer.objects.active=hand;bpy.ops.object.join()
-bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.mesh.normals_make_consistent(inside=False);bpy.ops.object.mode_set(mode='OBJECT')
-bpy.ops.object.vertex_group_limit_total(limit=4);bpy.ops.object.vertex_group_normalize_all(lock_active=False)
+            hit,n,_,_=sculpt.find_nearest(p);rim=i in (0,N-1) or j in (0,N-1)
+            vs.append(hit+n*(-.0004 if rim and i!=N-1 else .0007))
+            low=i/(N-1)+.35*(2*j/(N-1)-1)**2
+            tone.append(rgb('f0b3a6').lerp(rgb('f8d6c9'),.8*ease((.28-low)/.12)).lerp(rgb('faeee2'),ease((i/(N-1)-.82)/.12)))
+    plates.append(follow(dress(mesh('Nail',vs,[(N*i+j,N*i+j+1,N*i+j+N+1,N*i+j+N) for i in range(N-1) for j in range(N-1)]),lambda v:tone[v.index])))
+SKIN='f5c9b0' # inside the melting ends
+exec(open(root+'/Source/skin.py').read())
+rims=[]
+for k in range(10):
+    mid=V((0,SOLID-.2-k*(SOLID-GONE)/10.5,0))*CM
+    rims.append([sculpt.ray_cast(mid,V((cos(2*pi*j/24),0,sin(2*pi*j/24))))[0] for j in range(24)])
+outward(hand)
+for o in plates:outward(o)
+extra=plates+slices(rims,(0,-1,0),SKIN,'Palm')
+# Nails and layers take the blank corner of the textures.
+for o in extra:
+    uv=o.data.uv_layers.new(name=hand.data.uv_layers[0].name)
+    pick(o);bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.smart_project();bpy.ops.object.mode_set(mode='OBJECT')
+    for l in uv.data:l.uv=(BLANK+.005+l.uv[0]*.99*(1-BLANK-.01),BLANK+.005+l.uv[1]*.99*(1-BLANK-.01))
+solid(hand,1,SOLID,GONE)
+hand=join([hand]+extra)
+pick(hand);bpy.ops.object.vertex_group_limit_total(limit=4);bpy.ops.object.vertex_group_normalize_all(lock_active=False)
 for v in hand.data.vertices:assert v.groups
-print('QUADS',len(hand.data.polygons),flush=True)
-out=sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else root+'/meshes/hand.glb'
-bpy.ops.object.select_all(action='DESELECT');hand.select_set(True);arm.select_set(True)
-bpy.ops.export_scene.gltf(filepath=out,use_selection=True,export_materials='NONE',export_vertex_color='ACTIVE',export_active_vertex_color_when_no_material=True,export_animations=False,export_yup=True)
-bpy.ops.wm.save_as_mainfile(filepath=(os.path.splitext(out)[0] if '--' in sys.argv else root+'/Source/Hand')+'.blend')
+def oval(z,w,front,back,n=28,wave=0,y=0):
+    return [V((w*cos(2*pi*k/n)*(1+wave*cos(pi*k)),y+(front if sin(2*pi*k/n)>0 else back)*sin(2*pi*k/n)*(1+wave*cos(pi*k)),z))*CM for k in range(n)]
+# The boot: a round toe cap, the instep, the heel and a short shaft with a rolled collar.
+boot,last=wrap([blob((0,14.6,4.0),(5.1,6.0,4.0)),blob((0,5.5,3.2),(4.2,8.0,3.2)),blob((0,9,5.2),(4.7,8.5,4.9)),blob((0,3.5,7.6),(4.4,6.4,5.6),Matrix.Rotation(-.55,3,'X')),blob((0,-2.6,5.0),(4.5,5.0,5.2)),
+    rings('Blob',[oval(z,w,f,b) for z,w,f,b in ((3,4.4,5.5,6.0),(6,4.5,5.4,6.0),(9,4.6,5.3,5.8),(12,4.8,5.4,5.8),(16,5.0,5.6,6.0))])],'Boot',.0022,900)
+cut(boot,(0,0,13.2*CM),(0,0,1));cut(boot,(0,0,1.6*CM),(0,0,-1))
+def leather(v):
+    x,y,z=v.co/CM
+    c=rgb('7d4f35').lerp(rgb('9a6743'),.5+.5*noise.noise(v.co*45))
+    toe=ease((y-11.5+.25*x*x*.2)/.8)
+    return c.lerp(rgb('653c28'),.75*toe)*(.72+.28*ease((z-1.5)/4))
+def outline(z,grow):
+    # The welt follows the boot, wide at the ball of the foot and narrow at the arch.
+    row=[]
+    for k in range(36):
+        d=V((cos(2*pi*k/36),1.0*sin(2*pi*k/36),0));hit=last.ray_cast(V((0,(6+9.5*sin(2*pi*k/36))*CM,2.4*CM)),V((cos(2*pi*k/36),.35*sin(2*pi*k/36),0)))[0]
+        p=(hit or V((0,6*CM,0)))+d*grow*CM
+        row.append(V((p.x,p.y,z*CM)))
+    return row
+wear=[dress(boot,leather),dress(rings('Sole',[outline(*r) for r in ((0,.05),(.25,.45),(1.5,.5),(1.9,.3),(2.1,-.4))]),lambda v:rgb('3a2a23') if v.co.z<.017 else rgb('c79a62'))]
+wear.append(dress(rings('Collar',[oval(z,w,f,b) for z,w,f,b in ((12.4,4.7,5.3,5.7),(12.6,5.35,5.95,6.35),(13.3,5.55,6.15,6.55),(13.9,5.3,5.9,6.3),(13.9,4.8,5.4,5.8),(12.9,4.6,5.2,5.6))],False),'5d3826'))
+sock=[(12.8,4.35,4.9,5.2),(14.6,4.5,5.0,5.3),(16.4,4.55,5.05,5.35),(17.0,4.45,4.95,5.25)]
+wear.append(dress(rings('Sock',[oval(*r,48,.022) for r in sock],False),lambda v:rgb('f1e6cb')*(.80+.20*ease((v.co.z/CM-13.6)/1.2))*(.93 if v.index%2 else 1.) if not 15.3<v.co.z/CM<16.6 else rgb('b4553f')))
+shin=lambda z:oval(z,4.15+.02*z,4.55+.02*z,4.85+.02*z,24)
+wear.append(dress(rings('Shin',[shin(z) for z in (15.5,16.5,17.5,18.5,19.5,20.5,21.5,22.5,23.5)],False),SKIN))
+# Laces across the instep, laid on the leather.
+for y in (3.4,5.6,7.8):
+    row=[]
+    for k in range(9):
+        a=(k/8-.5)*1.5
+        hit,n,_,_=last.ray_cast(V((0,(y-1.2)*CM,5*CM)),V((sin(a),.45,cos(a))).normalized())
+        row.append((hit+n*.0012,n))
+    side=[(row[min(k+1,8)][0]-row[max(k-1,0)][0]).normalized() for k in range(9)]
+    wear.append(dress(rings('Lace',[[p+(d.cross(n)*cos(t)*.0042+n*sin(t)*.0026) for t in [2*pi*j/6 for j in range(6)]] for (p,n),d in zip(row,side)]),'e9c987'))
+boot=join(wear);outward(boot)
+solid(boot,2,17.4,23.5)
+boot=join([boot]+slices([shin(17.4+.6*k) for k in range(10)],(0,0,1),SKIN))
+boot.scale=(.9,)*3;pick(boot);bpy.ops.object.transform_apply(location=False,rotation=False)
+print('QUADS',len(hand.data.polygons),'BOOT',len(boot.data.polygons),flush=True)
+def save(name,parts):
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in parts:o.select_set(True)
+    bpy.context.view_layer.objects.active=parts[0]
+    bpy.ops.export_scene.gltf(filepath=root+'/meshes/'+name,use_selection=True,export_materials='NONE',export_vertex_color='ACTIVE',export_active_vertex_color_when_no_material=True,export_animations=False,export_yup=True)
+save('hand.glb',[hand,arm]);save('boot.glb',[boot])
+boot.location.x=.25
+bpy.ops.wm.save_as_mainfile(filepath=root+'/Source/Hand.blend')

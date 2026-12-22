@@ -1,17 +1,29 @@
 extends Node3D
-# The player's hands at the teats. They wait beside the udder, reach in while a mouse button is held,
-# close finger by finger from the index down, pull, open again and move over to the far pair.
+# The player's hands. There are no arms: they float before the body, swing with the steps and fly to what has to be done.
+# At the teats they wait beside the udder, reach in while a mouse button is held, close finger by finger from the
+# index down, pull, open again and move over to the far pair.
 # A dirty udder is washed by one hand with the cloth: it dips in the pail, lies on the skin and follows the mouse.
 
+enum Job {FLOAT,CARRY,LIFT,WASH,MILK}
+# Seconds a hand needs to fly to another job.
+const REACH=.35
+# Where an idle right hand floats, seen from the eyes, and how it is turned.
+const REST=Vector3(.33,-.225,-.58)
+const TURN=Vector3(.45,.2,-.40)
+# The wooden grip of the pail in its own space, the rim of the stool as the player sees it.
+const GRIP=Vector3(0.,.37,.19)
+const RIM=Vector3(.235,.40,-.04)
 # The middle of the fist in the model: the teat runs through it along X, the index finger is on top, the arm goes along +Z.
-const FIST=Vector3(0.,-.025,-.071)
-# Turn of the finger joints in degrees: waiting, round the teat, squeezed.
-const WIDE=20.
-const ROUND=-14.
-const TIGHT=-31.
-# Opening of the three joints of a finger on a flat udder and on a round one.
-const FLAT=[40.,46.,36.]
-const CURVED=[26.,30.,20.]
+const FIST=Vector3(0.,-.030,-.072)
+# Bends of the three joints of a finger in degrees, 0 is straight, then of the thumb: waiting at the teat, round a full teat
+# or a handle 4.4 cm thick, round a squeezed teat of 2.4 cm, on a flat udder and on a round one.
+const WIDE=[14.,34.,16.,22.,4.,4.]
+const ROUND=[34.,88.,10.,42.,21.,-22.]
+const TIGHT=[66.,75.,50.,28.,18.,8.]
+const FLAT=[4.,6.,5.,6.,0.,0.]
+const CURVED=[14.,20.,14.,14.,4.,2.]
+# How much more a finger bends at the knuckle than the index: the longer it is, the more it has to.
+const LONGER=[0.,11.,1.,-21.,0.]
 # The cloth reads the shape of the udder at GRID x GRID points.
 const GRID=9
 const TILT=.6
@@ -20,8 +32,19 @@ const NAMES=["Index","Middle","Ring","Little","Thumb"]
 @onready var milking=get_parent()
 @onready var player=milking.game.player
 var rigs=[]
-# How far each hand is in the picture, 0..1.
-var here=0.
+# The job of each hand and how far it has come to it, 0..1. The pose and the finger joints of now and of the start of the flight.
+var job=[Job.FLOAT,Job.FLOAT]
+var reached=[1.,1.]
+var seen=[Transform3D.IDENTITY,Transform3D.IDENTITY]
+var left=[Transform3D.IDENTITY,Transform3D.IDENTITY]
+var open=[[],[]]
+var turned=[[],[]]
+# The bends the model is made with, and the hinges.
+var natural=[]
+var hinge=[]
+# The idle hands follow the look with a delay.
+var gaze=Quaternion.IDENTITY
+var time=0.
 # The washing hand: how far it is out of the pail, how hard it presses, the point on the udder and the way out of it.
 var out=0.
 var press=0.
@@ -34,12 +57,23 @@ var cloth=MeshInstance3D.new()
 var form=ImageTexture.create_from_image(Image.create_empty(GRID,GRID,false,Image.FORMAT_RF))
 
 func _ready():
+    # After the pail, the stool and the eyes have moved.
+    process_priority=1
     for hand in 2:
         var model=preload("res://meshes/hand.glb").instantiate()
         add_child(model)
         rigs.append(model.find_children("*","Skeleton3D",true,false)[0])
-        for m in model.find_children("*","MeshInstance3D",true,false):m.material_override=preload("res://shaders/brush.tres")
-        model.hide()
+        for m in model.find_children("*","MeshInstance3D",true,false):m.material_override=preload("res://shaders/hand.tres")
+        for list in [open,turned]:
+            list[hand].resize(15)
+            list[hand].fill(0.)
+    for i in 5:
+        var before=Vector3.FORWARD
+        for k in 3:
+            var rest=rigs[0].get_bone_global_rest(rigs[0].find_bone(NAMES[i]+str(k+1))).basis
+            if k==0:hinge.append(rest.y.cross(Vector3.UP).normalized())
+            natural.append(rad_to_deg(rest.y.signed_angle_to(before-hinge[i]*before.dot(hinge[i]),hinge[i])))
+            before=rest.y
     cloth.mesh=PlaneMesh.new()
     cloth.mesh.size=Vector2(.2,.23)
     cloth.mesh.subdivide_width=36
@@ -55,18 +89,61 @@ func model(hand):
     return get_child(hand)
 
 func _process(dt):
+    var game=milking.game
+    var eyes=player.eyes.global_transform
     var j=milking.cow()
     var busy=player.seated and j>=0 and milking.slot()==0 and milking.dirt[j]==0. and milking.left(j)>.001 and milking.herd.walk[j]<=.001
-    out=move_toward(out,1. if milking.rag else 0.,dt/.4)
-    here=move_toward(here,1. if busy and out==0. else 0.,dt/.45)
     # The free hand washes when the other one holds the pail.
-    var side=0 if milking.game.carried else 1
-    for hand in 2:
-        model(hand).visible=here>0. and j>=0 and player.seated or out>0. and hand==side
-        if out==0. and model(hand).visible:place(hand,j)
+    var side=0 if game.carried else 1
+    out=move_toward(out,1. if milking.rag and job[side]==Job.WASH and reached[side]==1. else 0.,dt/.3)
     cloth.visible=out>0.
-    milking.game.pail.mesh=milking.game.bare if out>0. else milking.game.draped
-    if out>0.:wash(side,j,dt)
+    game.pail.mesh=game.bare if out>0. else game.draped
+    time+=dt
+    gaze=gaze.slerp(Quaternion.from_euler(Vector3(player.eyes.rotation.x*.6,player.rotation.y,0.)),1.-exp(-dt*16.))
+    for hand in 2:
+        var now=Job.FLOAT
+        if game.scene:now=Job.LIFT if game.scene.held() else Job.FLOAT
+        elif game.carried and hand==1:now=Job.CARRY
+        elif hand==side and (milking.rag or out>0.):now=Job.WASH
+        elif busy:now=Job.MILK
+        if now!=job[hand]:
+            job[hand]=now
+            reached[hand]=0.
+            left[hand]=seen[hand]
+            open[hand]=turned[hand].duplicate()
+        reached[hand]=move_toward(reached[hand],1.,dt/REACH)
+        match now:
+            Job.FLOAT:drift(hand)
+            Job.CARRY:grab(hand,game.carried.global_transform.orthonormalized(),GRIP*game.carried.scale.x,Basis(Vector3.RIGHT,-.7))
+            Job.LIFT:
+                # On both sides of the round seat, the wrists point away from it.
+                var aside=Vector3(1.,.35,0.).normalized()
+                var stool=Transform3D(Basis(Vector3.UP,player.eyes.global_rotation.y),player.seat.global_position)
+                grab(hand,stool,RIM,Basis(Vector3.BACK,aside.cross(Vector3.BACK),aside))
+            Job.WASH:wash(hand,j,dt)
+            Job.MILK:place(hand,j)
+        if reached[hand]<1.:
+            model(hand).global_transform=(eyes*left[hand]).interpolate_with(model(hand).global_transform,smoothstep(0.,1.,reached[hand]))
+        seen[hand]=eyes.affine_inverse()*model(hand).global_transform
+
+# An idle hand: open, the palm turned in. It swings against the boot of its side.
+func drift(hand):
+    var side=hand*2.-1.
+    var swing=player.to_local(player.boots.get_child(1-hand).global_position).z if not (player.seated or player.resting) else 0.
+    var at=REST+Vector3(0.,.008*sin(time*1.4+hand*2.)+.12*absf(swing),.22*swing)
+    var pose=Transform3D(Basis.from_euler(TURN+Vector3(-.5*swing,0.,.04*sin(time*1.1+hand))),at)
+    model(hand).global_transform=Transform3D(Basis(gaze),player.eyes.global_position)*mirrored(side,pose)
+    # The fingers are never quite still.
+    for i in 5:for k in 3:bend(hand,i,k,natural[i*3+k]+2.5*sin(time*.9+i*.7+hand*2.))
+
+# Close the fist round a pole on a thing. at and pose are those of the right hand.
+func grab(hand,thing,at,pose):
+    model(hand).global_transform=thing*mirrored(hand*2.-1.,Transform3D(pose,at-pose*FIST))
+    for i in 5:for k in 3:bend(hand,i,k,ROUND[k+(3 if i==4 else 0)]+(LONGER[i] if k==0 else 0.))
+
+# The pose of the right hand for either of them: the left one is its mirror image.
+func mirrored(side,pose):
+    return Transform3D(Basis.from_scale(Vector3(side,1.,1.)))*pose
 
 func wash(hand,j,dt):
     var side=hand*2.-1.
@@ -105,9 +182,9 @@ func wash(hand,j,dt):
     mat.set_shader_parameter("wet",milking.cloth)
     mat.set_shader_parameter("stain",1.-milking.cloth)
     model(hand).global_transform=Transform3D(Basis(pose.x*side,pose.y,pose.z),palm+pose.y*.024+pose.z*.062)
-    # The arm that dips hangs from the shoulder beside the player, out of sight.
-    reach(hand,elbow.lerp(palm+pose.z*.4,.45).lerp(eye+view*Vector3(side*.24,-.22,.2),smoothstep(0.,.6,dive)))
-    for i in 5:for k in 3:bend(hand,i,k,lerpf(FLAT[k],CURVED[k],bow)*(.35 if i==4 else 1.))
+    for i in 5:for k in 3:
+        var n=k+(3 if i==4 else 0)
+        bend(hand,i,k,lerpf(FLAT[n],CURVED[n],bow))
 
 # Heights of the cow under the cloth, along the way out of the skin.
 func feel(j,lie):
@@ -139,27 +216,21 @@ func place(hand,j):
     var elbow=player.LEAN+view*Vector3(side*.27,-.54,-.22)
     var back=Vector3(elbow.x-goal.x,0.,elbow.z-goal.z).normalized()
     goal+=Vector3(0.,-.045,0.)*sin(PI*way)+(back*.10+Vector3(0.,-.045,0.)+view.x*side*.06)*(1.-grasp)
-    goal+=(back*.35+Vector3(0.,-.40,0.))*(1.-smoothstep(0.,1.,here))
     var x=Vector3.DOWN
     var pose=Basis(x,side*back.cross(x),back)
     model(hand).transform=Transform3D(pose,goal-pose*FIST)
-    reach(hand,elbow)
     var close=milking.pull[q]
     for i in 5:
         var shut=smoothstep(.13*(i%4),.13*(i%4)+.42,close)
-        var turn=lerpf(WIDE,lerpf(ROUND,TIGHT,shut),grasp)*(-.8 if i==4 else 1.)
-        for k in 3:bend(hand,i,k,turn)
+        for k in 3:
+            var n=k+(3 if i==4 else 0)
+            bend(hand,i,k,lerpf(WIDE[n],lerpf(ROUND[n],TIGHT[n],shut)+(LONGER[i] if k==0 else 0.),grasp))
 
-# Point the forearm to the elbow.
-func reach(hand,elbow):
-    var rig=rigs[hand]
-    var arm=rig.find_bone("Arm")
-    var toward=(model(hand).transform.affine_inverse()*elbow).normalized()
-    rig.set_bone_global_pose(arm,Transform3D(Basis(Quaternion(Vector3.BACK,toward)),Vector3.ZERO)*rig.get_bone_global_rest(arm))
-
-# Turn joint k of finger i from its rest, in degrees: positive opens it.
+# Bend joint k of finger i to an angle in degrees.
 func bend(hand,i,k,angle):
+    angle=lerpf(open[hand][i*3+k],angle,smoothstep(0.,1.,reached[hand]))
+    turned[hand][i*3+k]=angle
     var rig=rigs[hand]
     var b=rig.find_bone(NAMES[i]+str(k+1))
-    var axis=(rig.get_bone_global_rest(b).basis.inverse()*Vector3.RIGHT).normalized()
-    rig.set_bone_pose_rotation(b,rig.get_bone_rest(b).basis.get_rotation_quaternion()*Quaternion(axis,deg_to_rad(angle)))
+    var axis=(rig.get_bone_global_rest(b).basis.inverse()*hinge[i]).normalized()
+    rig.set_bone_pose_rotation(b,rig.get_bone_rest(b).basis.get_rotation_quaternion()*Quaternion(axis,deg_to_rad(natural[i*3+k]-angle)))

@@ -286,7 +286,7 @@ func _process(dt):
     tilt=maxf(0.,tilt-dt)
     if carried:
         var angle=sin(tilt*PI/.86)
-        carried.position=Vector3(.366,-.528+(.16 if carried==pail else .72)*angle,-.659)
+        carried.position=Vector3(.366,-.528+(.26 if carried==pail else .72)*angle,-.659)
         carried.rotation.z=deg_to_rad(81.)*angle
     for i in drops.size():
         var t=(.7-tilt-i*.022)/.29

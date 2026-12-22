@@ -2,6 +2,7 @@ extends "res://tests/views.gd"
 func render():
     var scene=load("res://farm.tscn").instantiate()
     root.add_child(scene)
+    for floating in ["Milking/Hands","Player/Boots"]:scene.get_node(floating).hide()
     var cam=scene.get_node("Player/Eyes")
     scene.get_node("Player").set_physics_process(false)
     scene.get_node("Herd").set_process(false)

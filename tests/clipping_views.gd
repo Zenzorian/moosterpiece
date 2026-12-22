@@ -16,6 +16,7 @@ func render():
     DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://previews/repaired"))
     farm=load("res://farm.tscn").instantiate()
     root.add_child(farm)
+    for floating in ["Milking/Hands","Player/Boots"]:farm.get_node(floating).hide()
     cam=farm.get_node("Player/Eyes")
     farm.player.set_physics_process(false)
     farm.player.set_process_input(false)

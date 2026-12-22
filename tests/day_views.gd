@@ -19,6 +19,7 @@ func until(done):
 func render():
     var farm=load("res://farm.tscn").instantiate()
     root.add_child(farm)
+    for floating in ["Milking/Hands","Player/Boots"]:farm.get_node(floating).hide()
     var cam=farm.get_node("Player/Eyes")
     farm.get_node("Player").set_physics_process(false)
     farm.get_node("Player").set_process_input(false)
