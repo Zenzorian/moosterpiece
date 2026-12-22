@@ -15,9 +15,9 @@ const MUD=Color(.529,.326,.212)
 @onready var sun=$Sun
 @onready var grade=$"Canvas/Paper grain".material
 # Keep the rim below the udder and outside the hoof lane between cows.
-const PAIL_SCALE=Vector3(.655,.702,.655)
-const PARKED=Vector3(-8.766,.433,-5.442)
-const UNDER=Vector3(-8.766,.433,-5.9)
+const PAIL_SCALE=Vector3(.655,.56,.655)
+const PARKED=Vector3(-8.766,.565,-5.442)
+const UNDER=Vector3(-8.858,.565,-5.9)
 var spot=PARKED
 var carried=null
 var milk_pail:MeshInstance3D
@@ -68,6 +68,8 @@ func _ready():
     milk_pail.get_node("Fresh water").mesh=tinted(fresh,func(c):return Color("fbf6ea"))
     milk_pail.get_node("Muddy water").queue_free()
     milk_pail.get_node("Solid").queue_free()
+    # The handle lies on the far side, or it would hide the milk.
+    milk_pail.rotation.y=PI
     milk_pail.scale=PAIL_SCALE
     herd.tray_moved.connect(move_tray)
     milk_pail.position=spot
@@ -124,7 +126,8 @@ func set_level(value):
     pail.get_node("Muddy water").visible=value==Fill.MUDDY
 
 func move_tray(amount):
-    spot=PARKED.lerp(UNDER,amount)
+    # Past the hind hoof first, then under the teats.
+    spot=Vector3(lerpf(PARKED.x,UNDER.x,smoothstep(.6,1.,amount)),UNDER.y,lerpf(PARKED.z,UNDER.z,smoothstep(0.,.8,amount)))
     if carried!=milk_pail:milk_pail.position=spot
 
 # Pass a pail to pick it up, null to put the held one back in its place.
@@ -133,7 +136,7 @@ func carry(item):
     carried=item
     if held==pail:pail.get_node("Solid/Box").set_deferred("disabled",item!=null)
     held.reparent(player.eyes if item else $Platform,false)
-    held.transform=Transform3D.IDENTITY
+    held.transform=Transform3D(Basis(Vector3.UP,PI if held==milk_pail and not item else 0.),Vector3.ZERO)
     held.scale=Vector3.ONE*.83 if item else (Vector3.ONE if held==pail else PAIL_SCALE)
     held.position=Vector3(.366,-.528,-.659) if item else (rack if held==pail else spot)
 
@@ -272,8 +275,9 @@ func _process(dt):
     var fill=milking.pail/milking.capacity
     var surface=milk_pail.get_node("Fresh water")
     surface.visible=fill>0
-    surface.position.y=-.2*(1.-fill)
-    surface.scale=Vector3(lerpf(.8,1.,fill),1.,lerpf(.8,1.,fill))
+    surface.position.y=milking.level()-.24
+    var wide=remap(milking.level(),.04,.33,.8,1.07)
+    surface.scale=Vector3(wide,1.,wide)
     tilt=maxf(0.,tilt-dt)
     if carried:
         var angle=sin(tilt*PI/.86)

@@ -56,6 +56,7 @@ func run():
     milking.work(0,Vector2(0,80))
     check(milking.milk[0][0]==1.75 and milking.milk[0][1]==2. and milking.pail==.25,"Level 1: one teat per stroke")
     up.buy("milk")
+    milking.advance(milking.OPEN)
     milking.work(0,Vector2(0,40))
     check(milking.pull[0]==.5 and milking.pull[1]==.5,"Level 2 pulls both teats of the pair")
     milking.work(0,Vector2(0,40))
@@ -67,8 +68,25 @@ func run():
     milking.hold(0,1.)
     check(milking.dirt[0]==.5 and milking.pail==.75,"Holding does not wash")
     milking.dirt[0]=0.
-    for i in 72:milking.hold(0,1./60.)
-    check(milking.pail==1.25 and milking.milk[0][0]==1.25,"Level 3: a held button milks without motion, %.2f l"%milking.pail)
+    # One stroke and the opening of the hand take 40 frames.
+    milking.advance(milking.OPEN)
+    for i in 40:
+        milking.hold(0,1./60.)
+        milking.advance(1./60.)
+    check(is_equal_approx(milking.pail,1.25) and is_equal_approx(milking.milk[0][0],1.25),"Level 3: a held button milks without motion, %.2f l"%milking.pail)
+    # Both buttons: the hands take turns, each at its own teat.
+    milking.advance(1.)
+    milking.milk[0]=[2.,2.,2.,2.]
+    milking.pail=0.
+    milking.down=[true,true]
+    var turns=0
+    for i in 80:
+        for hand in 2:milking.hold(hand,1./60.)
+        if absf(milking.pull[0]-milking.pull[1])>.5:turns+=1
+        milking.advance(1./60.)
+    check(turns>20 and milking.pail>1.4 and absf(milking.milk[0][0]-milking.milk[0][1])<=.5,"Two held buttons alternate: %d frames apart, %.2f l"%[turns,milking.pail])
+    milking.down=[false,false]
+    milking.advance(1.)
     check(not up.can_buy("milk") and up.price("milk")==300,"Milking machine waits for slots 2..4")
     check(milking.capacity==12.,"Base pail 12 l")
     up.buy("collect")

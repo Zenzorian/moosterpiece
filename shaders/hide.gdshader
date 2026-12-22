@@ -5,27 +5,92 @@ uniform sampler2D fur : filter_linear_mipmap, repeat_enable;
 uniform vec3 patch;
 uniform vec3 leather;
 uniform int tag;
-// Udder state of the hand-milked cow: dirt 0..1, milk per quarter 0..1, translucency and teat stretch.
+// Udder state: dirt 0..1, milk per quarter 0..1 and teat stretch in the order near-rear, near-front, far-rear, far-front,
+// how far the wall of the near and of the far pair has cleared, and the tilt of the milk.
 uniform float dirt=0.;
 uniform vec4 milk=vec4(1.);
-uniform float sheer=0.;
 uniform vec4 pull=vec4(0.);
+uniform vec2 clear=vec2(0.);
+uniform vec2 slosh=vec2(0.);
 varying vec4 rest;
+varying vec3 eye;
+varying float slack;
 varying vec3 wp;
 varying float stroke;
 varying float wet;
 // Rest positions printed by Source/herd.py: the centre of the left eyeball and the left nostril.
 const vec3 EYE=vec3(1.2631, 1.385, 0.1138);
 const vec3 NOSTRIL=vec3(1.6314, 1.1577, 0.0581);
+// The middle of a quarter of the udder, at rest. Weights 0..1 pick the front and the far one.
+vec3 quarter(float front,float far){return vec3(mix(-.607,-.405,front),.580,mix(-.108,.108,far));}
+// Per vertex: a value of the four quarters blended without seams.
+float quarters(vec4 v,vec2 w){return mix(mix(v.x,v.y,w.x),mix(v.z,v.w,w.x),w.y);}
 void vertex(){
     rest=CUSTOM0;
+    slack=0.;
     vec3 p=rest.xyz*vec3(1.,1.,-1.);
-    if(abs(rest.w-4.)<.4 && p.x<0. && p.y<.51){
-        vec2 teat=vec2(p.x<-.507?-.597:-.417,p.z<0.?-.105:.105);
-        float k=pull[(p.z<0.?0:2)+(p.x>-.507?1:0)];
-        VERTEX.y-=k*.06*(1.-smoothstep(.04,.065,length(p.xz-teat)))*clamp((.505-p.y)/.146,0.,1.);
+    if(abs(rest.w-4.)<.4 && p.x<0.){
+        vec2 teat=vec2(p.x<-.507?-.597:-.417,p.z<0.?-.106:.106),w=smoothstep(vec2(-.57,-.05),vec2(-.44,.05),p.xz);
+        float stem=(1.-smoothstep(.026,.055,length(p.xz-teat)))*(1.-smoothstep(.45,.48,p.y)),tug=quarters(pull,w);
+        // An empty quarter draws in towards its middle and takes the teat along.
+        slack=1.-quarters(milk,w);
+        vec3 at=vec3(mix(p.xz,teat,stem),max(p.y,.455)).xzy;
+        float loose=(1.-smoothstep(.57,.72,p.y))*(1.-smoothstep(-.33,-.26,p.x)*smoothstep(.50,.62,p.y));
+        VERTEX+=(quarter(w.x,w.y)-at)*vec3(1.,1.,-1.)*.15*slack*loose;
+        // A pull stretches the teat and drags the bag above it a little.
+        // The hand closes round the teat.
+        VERTEX.xz-=(p.xz-teat)*vec2(1.,-1.)*.5*smoothstep(0.,.4,tug)*stem;
+        VERTEX.y-=tug*(.045*stem*clamp((.455-p.y)/.095,0.,1.)+.012*loose*(1.-smoothstep(.45,.66,p.y)));
     }
     wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+    eye=(CAMERA_POSITION_WORLD-MODEL_MATRIX[3].xyz)*mat3(MODEL_MATRIX)/dot(MODEL_MATRIX[0].xyz,MODEL_MATRIX[0].xyz)*vec3(1.,1.,-1.);
+}
+float blend(float a,float b,float k){
+    float h=max(k-abs(a-b),0.)/k;
+    return min(a,b)-h*h*k*.25;
+}
+// Distance to the hollow of a quarter: a cistern with a narrower roof that runs down into the canal of the teat.
+float hollow(vec3 p,vec3 c,vec3 tip,float small){
+    vec3 q=p-c,a=p-tip,b=c-vec3(0.,.075,0.)-tip;
+    float d=blend(length(q+vec3(0.,.022,0.))-.082*small,length(q-vec3(0.,.056,0.))-.052*small,.07);
+    return blend(d,length(a-b*clamp(dot(a,b)/dot(b,b),0.,1.))-.0075,.035);
+}
+// What a look from o along d meets behind the skin of the near or the far pair. Alpha is how much of it shows.
+vec4 inside(vec3 o,vec3 d,int pair){
+    float far=float(pair),t=0.,start=-1.,deep=1.;
+    vec3 c,x;
+    float full=1.;
+    for(int i=0;i<30;i++){
+        x=o+d*t;
+        float front=step(-.506,x.x),left=front>.5?milk[pair*2+1]:milk[pair*2];
+        vec3 mid=quarter(front,far)+vec3(0.,.012*(1.-left),0.);
+        float gap=hollow(x,mid,vec3(mix(-.597,-.417,front),.384,mix(-.106,.106,far)),1.-.10*(1.-left));
+        if(gap<deep){
+            deep=gap;
+            if(start<0.){c=mid;full=left;}
+        }
+        if(gap<0.&&start<0.)start=t;
+        if(t>.40||start>=0.&&gap>.0)break;
+        t+=max(abs(gap),.005);
+    }
+    float wall=exp(-(start<0.?.05:start)*mix(2.6,.9,far));
+    // The wall itself: flesh round the hollow, seen as a pink band that fades into the skin.
+    vec4 halo=vec4(.83,.47,.42,.78*wall*(1.-smoothstep(.004,.030,deep)));
+    if(start<0.)return halo;
+    // The height of the milk follows from its volume; the canal keeps the last drops.
+    float level=mix(.384,c.y-.105+.232*(.46*sqrt(full)+.42*(1.-sqrt(1.-full))+.12*full),smoothstep(0.,.06,full));
+    vec3 e=o+d*start;
+    float over=e.y-level-dot(slosh,e.xz-c.xz),fall=d.y-dot(slosh,d.xz);
+    vec3 top=e-d*over/fall-c;
+    float lit=.5+.5*dot(normalize(e-c),normalize(vec3(.35,.8,-.45)));
+    vec3 col=mix(vec3(.50,.22,.21),vec3(.69,.36,.32),lit);
+    if(over<0.)col=vec3(.955,.915,.85)*mix(.84,1.,lit);
+    else if(fall<0.&&length(top.xz)<.07&&top.y<.1)col=vec3(.95,.905,.84);
+    col=mix(col,vec3(.98,.95,.90),1.-smoothstep(.0010,.0036,abs(over)));
+    // The hollow shines through softly: no hard rim, less of it the thicker the wall in front.
+    float seen=smoothstep(0.,-.013,deep);
+    col=mix(col,halo.rgb,.5*(1.-smoothstep(.0,.010,-deep))*step(0.,over));
+    return vec4(mix(halo.rgb,col,seen),mix(halo.a,wall*(over<0.?.96:.90),seen));
 }
 float line_dist(vec2 v,vec2 a,vec2 b){
     vec2 u=b-a;
@@ -72,7 +137,12 @@ void fragment(){
     vec2 look=vec2(dot(e.xz,vec2(.907,-.42)),0.);
     look.y=e.y+.12*look.x;
     wet=0.;
-    if(kind<.5){
+    // Skin of the udder: the vertex colour turns from pink to the grey of the hide where the coat begins.
+    bool udder=abs(kind-4.)<.4&&p.x<0.;
+    // Its hair thins out over the hollows when the milk is to be seen.
+    float edge_coat=udder?smoothstep(.83,.93,COLOR.g/COLOR.r+.08*hair):1.;
+    float coat=edge_coat*(udder?1.-.9*max(clear.x,clear.y)*(1.-smoothstep(.085,.135,length(p.xy-vec2(p.x<-.506?-.607:-.405,.585)))):1.);
+    if(kind<.5||udder&&coat>0.){
         // Rounded patches with a few loose spots, white legs and belly, and a blaze down the face.
         // The tail stretches the pattern of its root, or it would come out striped.
         float tail=(1.-smoothstep(-.962,-.942,p.x))*(1.-smoothstep(.052,.060,m.z));
@@ -145,17 +215,26 @@ void fragment(){
         else if(kind<7.5&&(tag==2||tag==5||tag==7))col*=mix(patch,vec3(.84,.79,.76),.19);
         col*=1.+hair*.43+brush*.26;
     }else{col*=1.+fine*.205+brush*.13;}
-    if(abs(kind-4.)<.4 && p.x<0.){
-        // Blend the four quarter levels so the milk line has no seams between quarters.
-        float wx=smoothstep(-.6,-.42,p.x);
-        float level=mix(.36,.82,mix(mix(milk.x,milk.y,wx),mix(milk.z,milk.w,wx),smoothstep(-.04,.04,p.z)));
-        float fill=1.-smoothstep(level-.012,level+.012,p.y);
-        col=mix(col,col*1.08+.05,sheer*.35);
-        col=mix(col,vec3(.99,.98,.95),sheer*.5*fill);
-        col*=1.-sheer*.25*(1.-smoothstep(0.,.008,abs(p.y-level)));
+    float shine=0.;
+    if(udder){
+        // Fine creases that deepen as the quarter empties, short hairs higher up and a few veins.
+        float crease=cloud(vec3(p.x*48.,p.y*13.,p.z*48.))+.3*cloud(p*vec3(120.,50.,120.));
+        relief+=folds*(1.-coat)*(.0006+.0024*slack*(1.-smoothstep(.62,.72,p.y)))*crease;
+        float vein=abs(cloud(p*vec3(13.,9.,13.)+4.)-.5)+.35*abs(cloud(p*31.)-.5);
+        vec3 skin=COLOR.rgb*vec3(.985,.90,.875)*(1.+.10*(cloud(p*9.)-.5)+fine*.08+brush*.10+hair*.20*smoothstep(.47,.60,p.y));
+        skin*=mix(vec3(1.),vec3(.90,.885,.95),(1.-smoothstep(.0,.055,vein))*smoothstep(.47,.54,p.y));
+        skin=mix(skin,skin*vec3(1.02,.90,.88),slack);
+        vec3 d=normalize(p-eye);
+        float open=(1.-coat)*(1.-smoothstep(0.,.35,dirt));
+        for(int pair=1;pair>=0;pair--)if(clear[pair]*open>.01){
+            vec4 c=inside(p,d,pair);
+            skin=mix(skin,c.rgb,c.a*clear[pair]*open);
+            shine=max(shine,c.a*clear[pair]*open);
+        }
+        col=mix(skin,col,coat);
         float blot=texture(bristle,p.xz*1.7+p.y*vec2(.9,-.6)).b-.45;
         float mud=smoothstep(-.05,.05,dirt*.9-.55+(.55-p.y)*1.2+blot*2.5+fine*.4);
-        col=mix(col,vec3(.42,.31,.2)*(1.+fine*.5),mud*.8*smoothstep(0.,.15,dirt));
+        col=mix(col,vec3(.42,.31,.2)*(1.+fine*.5),mud*.8*smoothstep(0.,.15,dirt)*(1.-edge_coat));
     }
     if(abs(kind-3.)<.4){
         // A brown iris with a level pupil, dark towards the rim, and a sliver of white in the corners.
@@ -183,6 +262,8 @@ void fragment(){
     if(abs(kind-3.)<.4)glow+=vec3(.18,.24,.32)*(.55*rim+.38*smoothstep(.28,.53,(mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL)).y));
     glow+=wet*vec3(.105,.115,.13)*(.5*rim+smoothstep(.15,.75,(mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL)).y));
     if(abs(kind-4.)<.4)glow+=vec3(.14,.12,.11)*rim*.45;
+    // Blood under thin skin keeps the udder warm in the shade.
+    if(udder)glow+=(1.-coat)*vec3(.052,.016,0.)+shine*vec3(.055,.035,.018);
     if(abs(kind-6.)<.4)ambient=col;
     float range_m=length(wp-CAMERA_POSITION_WORLD);
     float haze=1.-exp(-max(0.,range_m-58.)*.0087);

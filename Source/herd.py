@@ -110,6 +110,7 @@ def union(obs,voxel,iters):
 
 import bmesh
 from mathutils.bvhtree import BVHTree
+from mathutils.interpolate import poly_3d_calc
 def smooth(pts,radii,n):
     # Catmull-Rom resampling, so a tube gets exactly n rings.
     p=[V((*q,r)) for q,r in zip(pts,radii)]
@@ -230,9 +231,9 @@ carve(torso,[(.036,(-.435,.285,1.45),(.075,.08,.06)),(-.046,(-.27,.25,1.37),(.11
     (-.02,(.81,.14,1.2),(.07,.08,.2)),(.012,(.46,.28,.86),(.1,.1,.08)),(-.012,(.94,.12,1.16),(.12,.06,.05)),
     (.01,(-.05,.03,.64),(.3,.1,.05))])
 RAYS=[vert(cos(k*2.39996)*(1-h*h)**.5,sin(k*2.39996)*(1-h*h)**.5,h) for k in range(96) for h in [1-(2*k+1)/96]]
-def open_sky(p):
+def open_sky(p,surface=None):
     # Ambient light that reaches a point of the finished sculpt past the legs, belly and udder.
-    at,normal,_,_=flesh.find_nearest(p);at=at+normal*.012;lit=all_=0
+    at,normal,_,_=(surface or flesh).find_nearest(p);at=at+normal*.012;lit=all_=0
     for d in RAYS:
         w=normal.dot(d)
         if w>.08:
@@ -247,24 +248,20 @@ def hide(p):
     bare=ease((-.80-x)/.07)*exp(-(y/.045)**2)*ease((1.40-z)/.05)*ease((z-.84)/.1)
     shadow*=(1-.34*bare)*(1-.26*fall(q,(-.90,.088,1.42),(.07,.03,.055)))
     return mix('b9a49e','fffdf7',sat((z-.15)/1.245+.32*abs(y))).lerp(rgb('d9a898'),.7*bare)*(shadow*(.988+.035*noise.noise_vector(p*5)[1]))
-# Sculpt the udder as a blended form with a shallow median groove.
-forms=[egg((-.539,0,.645),(.296,.208,.216),n=26),egg((-.66,0,.76),(.2,.165,.2),n=22)]
+# Sculpt the udder: four quarters on a common root, a deep groove between the halves and a softer one across them.
+forms=[egg((-.51,0,.72),(.26,.15,.21),n=26)]
 for s,side in sides:
-    forms.append(egg((-.524,s*.096,.596),(.196,.126,.154),n=18))
-    for dx in [-.079,.079]:
-        a=-.518+dx
-        forms.append(loft([(a,s*.106,.359,.011,.011),(a,s*.106,.363,.022,.023),(a,s*.106,.407,.026,.024),
-                         (a,s*.1,.455,.033,.031),(a,s*.1,.504,.046,.038)],2,2,12))
-mammary=union(forms,.007,5)
-for v in mammary.data.vertices:
-    x,y,z=v.co
-    v.co.z+=.018*exp(-(y/.031)**2)*ease((.603-z)/.126)
-    v.co.x+=.038*ease((x+.591)/.275)
-mammary.data.update()
+    forms+=[egg((-.400,s*.106,.588),(.128,.104,.146),(0,.12,0),n=22),egg((-.612,s*.112,.590),(.128,.110,.150),(0,-.08,0),n=22),
+        egg((-.507,s*.092,.632),(.215,.074,.146),n=22),egg((-.748,s*.068,.735),(.078,.076,.205),(0,-.20,0),n=20),
+        egg((-.49,s*.105,.745),(.225,.084,.15),n=20)]
+mammary=union(forms,.006,4)
 def blush(p):
-    x,y,z=p
-    c=mix('bd7f6e','f0bfa9',ease((z-.349)/.148))
-    return c*(1-.24*ease((z-.505)/.2)-.095*exp(-(y/.04)**2))
+    # Pink skin that pales and takes on the coat where the udder grows out of the belly.
+    x,y,z=p;q=vert(x,abs(y),z)
+    c=mix('dc9c8e','efc0ac',ease((z-.37)/.09)).lerp(rgb('f7d6c4'),ease((z-.50)/.14))
+    c=c*(1-.20*exp(-(y/.020)**2)*ease((z-.40)/.05)-.26*exp(-((x+.507)/.026)**2)*ease((.70-z)/.12))
+    c=c*(.62+.38*open_sky(p,surface=bag))
+    return c.lerp(hide(p),furred(q))
 # The head is a straight wedge: a flat forehead, a level jaw, deep cheeks. The square muzzle is apart from
 # the narrower lower jaw, so the upper lip hangs over the mouth.
 def lips(x,y):return 1.092-.007*ease(abs(y)/.075)
@@ -514,37 +511,73 @@ cage.loops(nose,[nostril(.045,.034),nostril(.036,.0255,0,.004),nostril(.029,.018
 cage.relax(6,.3)
 hide_skin=cage.mirror('Skin')
 
-teat=Cage(bag)
-LONG,WIDE=17,6
-centre=vert(-.53,0,.665);rows=[]
-def bowl(a,b,lift=1):
-    # Square to disc, disc to the lower half of a ball.
-    u,v=a*(1-b*b/2)**.5,b*(1-a*a/2)**.5
-    r=(u*u+v*v)**.5;t=r*lift*1.62;k=sin(t)/r if r else 0
-    d=vert(u*k,v*k,-cos(t));hit=bag.ray_cast(centre,d,.5)[0]
-    p=hit if hit else centre+d*.2
-    if p.z<.445:p=centre+(p-centre)*((centre.z-.445)/(centre.z-p.z))
+def depth(tree,p):
+    # Signed distance to a sculpt, negative inside, and the way out of it.
+    # The faces of the cage are too large to tell the side by, so ask the dense sculpt behind it.
+    at,normal,_,d=tree.find_nearest(p);by,out,_,_=flesh.find_nearest(p) if tree is coatside else (at,normal,0,0)
+    if (p-by).dot(out)<0:d=-d
+    return d,((p-at)/d if abs(d)>1e-5 else normal)
+coatside=surface(hide_skin)
+def hung(p):
+    # 1 where the udder grows out of the belly or the rump, 0 where it only leans on the thighs.
+    return max(ease((p.x+.56)/.10),ease((-.71-p.x)/.04)*ease((p.z-.72)/.06))
+def furred(p):return ease((.036-depth(coatside,p)[0])/.03)*ease((p.z-.50)/.08)*hung(p)
+class Blend:
+    # The udder with a fillet towards the belly. Against the thighs it just goes on under the skin.
+    def find_nearest(self,p):
+        m=hung(p);k=.012+.075*m
+        for _ in range(12):
+            (a,ga),(b,gb)=depth(coatside,p),depth(bag,p);a+=.06*(1-m)
+            h=max(k-abs(a-b),0)/k;w=.5+.5*max(-1,min(1,(b-a)/k))
+            p=p-(ga*w+gb*(1-w)).normalized()*(min(a,b)-h*h*k/4)
+        return p,
+blend=Blend()
+teat=Cage(blend)
+LONG,WIDE=26,10
+centre=vert(-.507,0,.62);rows=[]
+def bowl(a,b):
+    # Square to disc, disc to the udder below the line where it meets the hide. The columns are closer near the groove.
+    b=b**1.15;u,v=a*(1-b*b/2)**.5,b*(1-a*a/2)**.5
+    r=(u*u+v*v)**.5 or 1;top=.9
+    at=lambda t:bag.ray_cast(centre,vert(u/r*sin(t),v/r*sin(t),-cos(t)),.6)[0]
+    while top<2.6 and depth(coatside,at(top))[0]>0:top+=.01
+    p=blend.find_nearest(at((u*u+v*v)**.5*top))[0]
     if b==0:p.y=0
     return teat.add(p)
 for i in range(LONG+1):rows.append([bowl(2*i/LONG-1,j/WIDE) for j in range(WIDE+1)])
 for i in range(LONG):
     for j in range(WIDE):teat.quad(rows[i][j],rows[i+1][j],rows[i+1][j+1],rows[i][j+1])
 edge=[(0,j) for j in range(WIDE)]+[(i,WIDE) for i in range(LONG)]+[(LONG,j) for j in range(WIDE,-1,-1)]
-rim=[rows[i][j] for i,j in edge]
-for lift in (1.22,1.45,1.68):
-    new=[bowl(2*i/LONG-1,j/WIDE,lift) for i,j in edge]
+inner=[rows[min(max(i,1),LONG-1)][min(j,WIDE-1)] for i,j in edge];rim=[rows[i][j] for i,j in edge]
+# Three more loops run out over the belly, the last one dives under the hide.
+for lap in range(3):
+    run=[]
+    for a,b in zip(inner,rim):
+        q=teat.v[b];run.append(blend.find_nearest(q+(q-teat.v[a]).normalized()*(.014+.017*ease((q.x+.48)/.1)+.012*ease((-.7-q.x)/.05)))[0])
+    for _ in range(6):
+        run=[run[0]]+[blend.find_nearest(p.lerp((a+b)/2,.6*min(1,(.045/(a-b).length)**2)))[0] for a,p,b in zip(run,run[1:],run[2:])]+[run[-1]]
+    if lap==2:
+        run=[(p-out*(d+.005),d) for p in run for d,out in [depth(coatside,p)]];off=max(d for _,d in run);run=[p for p,_ in run]
+    for p in (run[0],run[-1]):p.y=0
+    new=[teat.add(p) for p in run]
     for k in range(len(edge)-1):teat.quad(rim[k],rim[k+1],new[k+1],new[k])
-    rim=new
-teat.relax(30,low=.438)
+    inner,rim=rim,new
+teat.fixed.update(rim);print('RIM off the hide, max',off)
+teat.relax(24)
 for x in (-.597,-.417):
-    c=vert(x,.106,.455)
-    level=lambda r,z,y=.106:(lambda k,h:vert(x+r*k,y+r*.94*h,z))
-    def foot(k,h):
-        p=bag.find_nearest(vert(x+.05*k,.104+.046*h,.47))[0]
-        return p if p.z>.44 else vert(x+.05*k,.104+.046*h,.458)
-    teat.loops(c,[foot,level(.035,.447,.104),level(.028,.425),level(.0255,.395),level(.021,.368),vert(x,.106,.3602)],[0]*5,X,Y)
-teat.relax(6,.3,.438)
+    c=vert(x,.106,.45)
+    level=lambda r,z,x=x:(lambda k,h:vert(x+r*k,.106+r*h,z))
+    foot=lambda k,h,x=x:blend.find_nearest(vert(x+.052*k,.106+.050*h,.46))[0]
+    teat.loops(c,[foot,level(.034,.4455),level(.0268,.433),level(.0245,.413),level(.0238,.391),level(.0208,.3725),level(.0125,.3625),vert(x,.106,.3602)],[0]*7,X,Y,2)
+teat.relax(8,.3)
 udder_skin=teat.mirror('Udder')
+def settle(v):
+    # The rim shades like the hide it lies on, so the seam does not show.
+    at,_,f,_=coatside.find_nearest(v.co);face=hide_skin.data.polygons[f].vertices;at_=[hide_skin.data.vertices[k] for k in face]
+    n=sum((q.normal*w for q,w in zip(at_,poly_3d_calc([q.co for q in at_],at))),V((0,0,0))).normalized()
+    return v.normal.lerp(n,hung(v.co)*ease((.022-abs(depth(coatside,v.co)[0]))/.018)).normalized()
+for f in udder_skin.data.polygons:f.use_smooth=True
+udder_skin.data.normals_split_custom_set_from_vertices([settle(v) for v in udder_skin.data.vertices])
 for o in (sculpt,mammary):bpy.data.objects.remove(o)
 
 # ---- Painting and binding ----
@@ -592,7 +625,12 @@ def flesh_skin(p):
     if h and j:w['Head']=h*(1-j);w['Jaw']=h*j
     return w
 finish(hide_skin,'Continuous hide',[coat,lambda p:mix('8d5a55','150d0e',(vert(p.x,abs(p.y),p.z)-nose).dot(deep)/.017),'2a1917'],flesh_skin,[0,4,5])
-finish(udder_skin,'Udder',blush,'Barrel',4)
+def udder_bones(p):
+    # The rim follows the hide, which the hind legs pull along; the bag itself hangs from the barrel.
+    t=hung(p)*ease((.075-abs(depth(coatside,p)[0]))/.06)
+    w={k:v*t for k,v in skin(p).items()};w['Barrel']=w.get('Barrel',0)+1-t
+    return w
+finish(udder_skin,'Udder',blush,udder_bones,4)
 # Fitted horn-coloured hoof walls and dewclaws.
 for s,side in sides:
     for back,x in [(True,-.703),(False,.567)]:

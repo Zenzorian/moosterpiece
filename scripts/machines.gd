@@ -126,13 +126,13 @@ func model(parts):
     st.index()
     return st.commit()
 
-# Rebuild the models after a purchase. Heights are from the deck, which is .428 above the ground.
+# Rebuild the models after a purchase. Heights are from the deck, which is .56 above the ground.
 func build():
     for k in 4:
         var parts=[]
         var here=open if k else not game.retired
         if here and (k or wash or sensor):
-            parts=[[block(1.5,.1,.62),Vector3(-.1,-.39,-1.06),Color("8d8a86")],[tube(.032,2.36),Vector3(.42,.8,-1.06),DARK],[tube(.1,.03,14),Vector3(.42,2.1,-1.06),NAVY],[tube(.045,.05,12),Vector3(.42,1.95,-1.06),BRASS]]
+            parts=[[block(1.5,.23,.62),Vector3(-.1,-.455,-1.06),Color("8d8a86")],[tube(.032,2.36),Vector3(.42,.8,-1.06),DARK],[tube(.1,.03,14),Vector3(.42,2.1,-1.06),NAVY],[tube(.045,.05,12),Vector3(.42,1.95,-1.06),BRASS]]
             if wash:
                 parts+=[[tube(.21,.86,18),Vector3(-.58,.09,-1.06),Color("9b6236")],[tube(.218,.05,18),Vector3(-.58,-.16,-1.06),DARK],[tube(.218,.05,18),Vector3(-.58,.36,-1.06),DARK],[block(.3,.16,.12),Vector3(-.3,.13,-.86),TEAL],[tube(.022,.4),Vector3(-.4,-.12,-.88),COPPER]]
             if wash>1:
@@ -240,7 +240,7 @@ func show_state(dt):
         for q in 4:
             var cup=cup_meshes[k][q]
             cup.visible=herd.held[k]>=0 and cups[k].has(q)
-            if cup.visible:cup.position=herd.get_child(herd.held[k]).to_global(milking.TEATS[q])
+            if cup.visible:cup.position=milking.tip(herd.held[k],q)
     var fill=milking.pail/milking.capacity
     vat_milk.visible=collect==1 and fill>0.
     vat_milk.position.y=.23+.3*fill

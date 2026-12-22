@@ -4,6 +4,10 @@ extends CharacterBody3D
 @onready var seat=$"../Platform/Stool and pails"
 @onready var herd=$"../Herd"
 @onready var bench=$"../Courtyard/Reading bench"
+# Seated, the player leans over to the right, sees all four teats and looks down into the pail.
+const LEAN=Vector3(-8.31,1.31,-4.80)
+const UDDER=Vector3(-8.86,.97,-5.9)
+@onready var lens=eyes.fov
 var resting=false
 var standing=Vector3.ZERO
 var seated=false
@@ -36,9 +40,12 @@ func toggle_seat():
     $Capsule.set_deferred("disabled",seated)
     velocity=Vector3.ZERO
     global_position=seat.global_position if seated else standing
-    rotation.y=0.
-    eyes.position.y=1.14 if seated else 1.61
-    eyes.rotation.x=deg_to_rad(-11 if seated else -7)
+    var look=UDDER-LEAN
+    rotation.y=atan2(-look.x,-look.z) if seated else 0.
+    eyes.position=Vector3(0.,1.61,0.)
+    if seated:eyes.global_position=LEAN
+    eyes.rotation.x=atan2(look.y,Vector2(look.x,look.z).length()) if seated else deg_to_rad(-7)
+    eyes.fov=43. if seated else lens
 
 func _input(event):
     if not enabled:return

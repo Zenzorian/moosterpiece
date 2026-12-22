@@ -203,6 +203,7 @@ func tend(waited):
         for k in range(1,4):
             while m.bare(k)>=0:m.attach(k,true)
         for hand in 2:milking.hold(hand,.05)
+        milking.advance(.05)
     for k in 4:
         if herd.held[k]>=0 and m.standing(herd.held[k]) and m.served(herd.held[k]) and m.claw[k]==0.:herd.release(k)
 
