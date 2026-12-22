@@ -23,6 +23,14 @@ const PAUSE=60.
 const STAND=20.
 # Speed of the slow grazing walk around each cow's spot.
 const GRAZE=.09
+# A stride at the usual speed, and how far the cow passes over a standing hoof, metres.
+const STRIDE=1.2
+const REACH=.75
+# When each hoof lands, in strides: left fore, right fore, left hind, right hind.
+const BEAT=[.17,.67,0.,.5]
+# A grazing cow stands with one fore leg ahead.
+const GRAZING=[.13,-.09,-.06,.07]
+const HALF_HOOF=.084
 # Slots 1..4 along the deck, metres from the hand slot.
 const SLOTS=[0.,2.5,5.,7.5]
 const Soil=preload("res://scripts/terrain_height.gd")
@@ -43,7 +51,16 @@ var wander=[]
 var route=[]
 var ahead=[]
 var timer=[]
+# The gait: strides made, size of the steps, seconds since the cow stopped, and the four hooves.
 var steps=[]
+var amble=[]
+var still=[]
+var hooves=[]
+# Heading of the last pose, and how much a cow turns in a stride.
+var course=[]
+var veer=[]
+var limbs=[]
+var bone={}
 var done=[]
 var went=[]
 var clock=0.
@@ -67,22 +84,80 @@ var brushed=false
 @onready var deck:Vector3=$"../Platform/Larch planks".position
 @onready var station:Vector3=$"../Platform/1 · Hand milking".position
 
+# A fore or a hind limb at rest in the cow's frame. The hub is the shoulder blade or the hip, top the elbow or the
+# stifle, mid the knee or the hock. The top joint swings round the hub with the hoof and folds as it lifts.
+class Limb:
+    var hub:Vector3
+    var top:Vector3
+    var fetlock:Vector3
+    var sole:Vector3
+    var upper:Vector2
+    var lower:Vector2
+    var bend:float
+    var swing:float
+    var fold:float
+    var centre:float
+    func _init(rig,key,hub_,sole_,bend_,swing_,fold_,centre_):
+        var at=["","Shin","Foot"].map(func(part):return rig.get_bone_global_rest(rig.find_bone(key+part)).origin*Vector3(1.,1.,0.))
+        hub=hub_
+        sole=sole_
+        bend=bend_
+        swing=swing_
+        fold=fold_
+        centre=centre_
+        top=at[0]
+        fetlock=at[2]
+        upper=Vector2(at[1].x-top.x,at[1].y-top.y)
+        lower=Vector2(fetlock.x-at[1].x,fetlock.y-at[1].y)
+
+enum {REST,STANCE,SWING}
+class Hoof:
+    var mode=-1
+    # Where the hoof touched down or took off, and where it is.
+    var from=Vector3.ZERO
+    var at=Vector3.ZERO
+    var start=1.
+    var yaw=0.
+    var grade=0.
+    var roll=0.
+    var tilt=0.
+    var back=false
+
 func _ready():
     terrain=$"../Valley/Pastures and bridle paths".mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
     for j in get_child_count():
         phase.append(MEADOW)
-        for a in [distance,walk,attention,timer,steps]:a.append(0.)
+        for a in [distance,walk,attention,timer,veer]:a.append(0.)
+        course.append(Vector2.ZERO)
+        steps.append(j*.39)
+        amble.append(.25)
+        still.append(9.)
+        hooves.append(range(4).map(func(_k):return Hoof.new()))
         route.append(null)
         done.append(false)
         went.append(false)
         rigs.append(get_child(j).get_node("Rig"))
+        fit(rigs[j])
         # shortcut: seven stalls fit the barn, bought cows will need a rule for the rest.
         stalls.append(Vector3(9.8-1.88*floor(j*.5),.036,AISLE+(-1.856 if j%2==0 else 1.856)))
         spot.append(j)
         wander.append(j*2.1)
         ahead.append(-1)
+    for i in rigs[0].get_bone_count():bone[rigs[0].get_bone_name(i)]=i
+    limbs=[Limb.new(rigs[0],"ForeL",Vector3(.56,1.3,0.),Vector3(.598,.003,0.),1.,.5,.9,-.04),
+        Limb.new(rigs[0],"HindL",Vector3(-.72,1.16,0.),Vector3(-.672,.003,0.),-1.,.5,1.3,.04)]
     begin()
     pose(0.)
+
+# The joints come with the mesh, the scene only names the bones.
+func fit(rig):
+    var hide=rig.get_node("Hide")
+    var joints=hide.mesh.get_meta("joints")
+    for i in joints.size():
+        var parent=rig.get_bone_parent(i)
+        rig.set_bone_rest(i,Transform3D(Basis(),joints[i]-(joints[parent] if parent>=0 else Vector3.ZERO)))
+    rig.reset_bone_poses()
+    hide.skin=rig.create_skin_from_rest_transforms()
 
 func ground(p):
     var y=Soil.height(terrain,p.x,p.z)
@@ -104,17 +179,26 @@ func parked(j):
 func pasture(k):
     return Vector3(-31.95+2.14*(k%7),0.,-12.69+3.55*(k%2)-5.8*(k/7))
 
-# Each grazing cow walks a small loop around her spot: position and heading.
+# Each grazing cow walks a small circle around her spot: position and heading.
 func grazing(j,a=wander[j]):
-    var spin=j*1.3
-    return [pasture(spot[j])+Vector3(.7*cos(a),0.,.35*sin(a)).rotated(Vector3.UP,spin),Vector3(-.7*sin(a),0.,.35*cos(a)).rotated(Vector3.UP,spin).normalized()]
+    return [pasture(spot[j])+Vector3(cos(a),0.,sin(a))*.7,Vector3(-sin(a),0.,cos(a))]
 
-# A smooth way through [position, heading, handle] points.
+# A smooth way through [position, heading, handle, handle before the point if it differs] points.
 func way(points):
     var c=Curve3D.new()
     c.bake_interval=.1
-    for p in points:c.add_point(p[0],-p[1]*p[2],p[1]*p[2])
+    for p in points:c.add_point(p[0],-p[1]*p[-1],p[1]*p[2])
     return c
+
+# How sharply the way of cow j turns, radians per metre.
+func bend(j):
+    var c:Curve3D=route[j]
+    var s=distance[j]
+    if phase[j]==IN:s+=c.get_baked_length()-ENTRY.x+station.x
+    if s>=c.get_baked_length()-.3:return 0.
+    var a=c.sample_baked(maxf(s,0.)+.05)-c.sample_baked(maxf(s-.05,0.))
+    var b=c.sample_baked(s+.35)-c.sample_baked(s+.25)
+    return absf(Vector2(a.x,a.z).angle_to(Vector2(b.x,b.z)))/.3
 
 func sample_path(j,s):
     var x=station.x+s
@@ -122,8 +206,14 @@ func sample_path(j,s):
         var z=lerpf(ENTRY.z,LANE,smoothstep(-13.35,deck.x-5.-RAMP,x))
         z=lerpf(z,AISLE,smoothstep(deck.x+5.,deck.x+5.+RAMP,x))
         return Vector3(x,0.,z)
-    var k=smoothstep(turn(j),turn(j)+REVERSE,s)
-    return Vector3(stalls[j].x+PULL*(1.-sin(k*PI*.5)),0.,lerpf(AISLE,stalls[j].z,k))
+    # Backwards round a quarter of a circle, then straight into the stall.
+    var a=swing(j,s)
+    var straight=maxf(0.,s-turn(j)-PULL*PI*.5)
+    return Vector3(stalls[j].x+PULL*(1.-sin(a)),0.,AISLE+signf(stalls[j].z-AISLE)*minf(PULL*(1.-cos(a))+straight,absf(stalls[j].z-AISLE)))
+
+# How far the cow has turned while backing, 0..PI/2.
+func swing(j,s):
+    return clampf((s-turn(j))/PULL,0.,PI*.5)
 
 # Position, heading and how far the cow is backed into her stall.
 func where(j):
@@ -143,9 +233,9 @@ func where(j):
         var o=s-entry+c.get_baked_length()
         return [c.sample_baked(o),(c.sample_baked(o+.06)-c.sample_baked(maxf(o-.06,0.))).normalized(),0.]
     var back=smoothstep(turn(j),turn(j)+REVERSE,s)
-    var yaw=PI*.5*signf(stalls[j].z-AISLE)*back
+    var yaw=signf(stalls[j].z-AISLE)*swing(j,s)
     var d=sample_path(j,minf(turn(j),s+.06))-sample_path(j,minf(s,turn(j))-.06)
-    return [sample_path(j,s),d.normalized() if back==0 else Vector3(cos(yaw),0.,-sin(yaw)),back]
+    return [sample_path(j,s),d.normalized() if s<=turn(j) else Vector3(cos(yaw),0.,-sin(yaw)),back]
 
 # A new round: cows leave in spot order, westmost first.
 func begin():
@@ -184,7 +274,18 @@ func stops(j,k):
 
 func depart(j):
     var g=grazing(j)
-    route[j]=way([[g[0],g[1],.4],[Vector3(-34.,0.,-8.15),Vector3.BACK,1.05],[Vector3(-32.05,0.,-6.2),Vector3.RIGHT,1.07],[ENTRY,Vector3.RIGHT,.3]])
+    var gate=Vector3(-34.,0.,-8.15)
+    var points=[[g[0],g[1],.1]]
+    # She turns towards the gate a little with every step.
+    for i in 9:
+        var p=points[-1]
+        var off=p[1].signed_angle_to(gate-p[0],Vector3.UP)
+        if absf(off)<.2:break
+        var d=p[1].rotated(Vector3.UP,clampf(off,-.42,.42))
+        points.append([p[0]+(p[1]+d)*.15,d,.1])
+    points[-1].append_array([.1])
+    points[-1][2]=.4
+    route[j]=way(points+[[gate,Vector3.BACK,1.05,2.6],[Vector3(-32.05,0.,-6.2),Vector3.RIGHT,1.07],[ENTRY,Vector3.RIGHT,.3]])
     distance[j]=ENTRY.x-station.x-route[j].get_baked_length()
     phase[j]=IN
     went[j]=true
@@ -196,18 +297,16 @@ func leave(j):
     var s=stalls[j]
     spot[j]=exits
     exits+=1
-    var to=-Vector3.RIGHT.rotated(Vector3.UP,-j*1.3)
-    var a=atan2(-to.x/.7,to.z/.35)
-    wander[j]=a
-    var g=grazing(j,a)
+    wander[j]=PI*.5
+    var g=grazing(j)
     var points=[[Vector3(s.x,0.,s.z),Vector3(0.,0.,signf(AISLE-s.z)),.8],[Vector3(s.x+1.,0.,AISLE),Vector3.RIGHT,.6]]
     points+=[[EXIT,Vector3.RIGHT,.64],
         [Vector3(EAST,0.,-8.25),Vector3.FORWARD,1.32],
         [Vector3(EAST,0.,ORCHARD+2.52),Vector3.FORWARD,1.33],
         [Vector3(12.48,0.,ORCHARD),Vector3.LEFT,1.33],
         [Vector3(-11.5,0.,ORCHARD),Vector3.LEFT,1.8]]
-    if g[0].x< -17.:points.append([Vector3(g[0].x+3.3,0.,ORCHARD),Vector3.LEFT,1.])
-    points.append([g[0],g[1],1.16])
+    if g[0].x< -17.:points.append([Vector3(g[0].x+3.3,0.,ORCHARD),Vector3.LEFT,2.2])
+    points.append([g[0],g[1],1.8])
     route[j]=way(points)
     distance[j]=0.
     phase[j]=OUT
@@ -230,6 +329,15 @@ func progress():
             STALL:f+=.5+.1*minf(timer[j]/STAND,1.)
             OUT:f+=.6+.4*distance[j]/route[j].get_baked_length()
     return clampf((lap+f/get_child_count())/LAPS,0.,1.)
+
+# Share of a stride a hoof stands on the ground. A faster cow takes longer strides, with small steps she stands more.
+func duty(j):
+    return lerpf(.86,REACH/(STRIDE*pow(pace if phase[j]==IN else 1.,.35)),clampf((amble[j]-.35)/.65,0.,1.))
+
+# Speed of a cow with some way left before she stops: she starts and halts within a third of a second and is slower
+# with small steps and in sharp turns.
+func speed(j,top,left):
+    return minf(top*minf(1.,.25+.75*amble[j]),.6/maxf(bend(j),.1))*clampf(minf(.2+.8*walk[j],sqrt(left/(.15*top))),.06,1.)
 
 func advance(dt,call_next=false):
     if call_next:release(0)
@@ -254,7 +362,7 @@ func advance(dt,call_next=false):
             MEADOW:
                 # Graze a while, then take a few slow steps.
                 var stepping=clampf(sin(clock*.21+j*1.7)*3.,0.,1.)
-                wander[j]+=dt*GRAZE*stepping/.55
+                wander[j]+=dt*GRAZE*stepping/.7
                 moved=dt*GRAZE*stepping
                 walk[j]=move_toward(walk[j],.35*stepping,dt*4.)
             IN:
@@ -269,7 +377,12 @@ func advance(dt,call_next=false):
                     limit=minf(limit,lead-SPACE if slot<1 else SLOTS[slot-1])
                 if old<=door() and range(get_child_count()).any(func(i):return phase[i]==OUT and inside(i)):limit=minf(limit,door())
                 if j!=departing and not held.has(j) and old<limit:
-                    distance[j]=minf(limit,old+SPEED*pace*dt)
+                    var halt_at=limit
+                    for k in 4:if old<SLOTS[k] and SLOTS[k]-old<.5 and stops(j,k):halt_at=minf(halt_at,SLOTS[k])
+                    # She also stops for a moment before she backs up.
+                    if old<turn(j):halt_at=minf(halt_at,turn(j))
+                    else:halt_at=minf(halt_at,2.*old-turn(j)+.005)
+                    distance[j]=minf(limit,old+speed(j,SPEED*pace,halt_at-old)*dt)
                     for k in 4:
                         if old<SLOTS[k] and distance[j]>=SLOTS[k] and stops(j,k):
                             distance[j]=SLOTS[k]
@@ -284,14 +397,24 @@ func advance(dt,call_next=false):
                 walk[j]=move_toward(walk[j],0.,dt*4.)
                 if timer[j]>=STAND and not range(get_child_count()).any(func(i):return i!=j and inside(i)):leave(j)
             OUT:
-                distance[j]=minf(old+SPEED*dt,route[j].get_baked_length())
+                distance[j]=minf(old+speed(j,SPEED,route[j].get_baked_length()-old+.01)*dt,route[j].get_baked_length())
                 moved=distance[j]-old
                 walk[j]=move_toward(walk[j],1.,dt*4.)
                 if distance[j]>=route[j].get_baked_length():
                     phase[j]=MEADOW
                     returned.emit(j)
                     finish()
-        steps[j]+=moved
+        # The first steps are short, the stride grows over a metre; backwards and in a bend the steps are short too.
+        still[j]=still[j]+dt if moved==0. else 0.
+        var size=.25 if phase[j]==MEADOW else .5 if moved==0. else .6 if moved<0. else clampf(.75/maxf(bend(j),.1),.5,1.)
+        if phase[j]==OUT:size=minf(size,.25+.35*(route[j].get_baked_length()-distance[j]))
+        amble[j]=move_toward(amble[j],size,dt*2. if moved==0. else absf(moved)*(2. if size<amble[j] else .6))
+        var rate=duty(j)/(REACH*amble[j])
+        # She times her steps to come to the stool with the near hind leg back, out of the way of the pail.
+        if phase[j]==IN and moved>0. and distance[j]<0. and distance[j]>-4. and stops(j,0):
+            var left=-distance[j]*rate
+            rate*=clampf(1.-wrapf(steps[j]+left,-.5,.5)/left,.75,1.25)
+        steps[j]+=moved*rate
         attention[j]=move_toward(attention[j],1. if held.has(j) else 0.,dt*1.18)
 
 # The round ends when every cow is back on the meadow; after the last one the day is over.
@@ -306,7 +429,7 @@ func finish():
     else:rest=PAUSE
 
 func rotate_joint(sk,key,x,y,z):
-    sk.set_bone_pose_rotation(sk.find_bone(key),Quaternion.from_euler(Vector3(-x,-y,z)*PI/180.))
+    sk.set_bone_pose_rotation(bone[key],Quaternion.from_euler(Vector3(-x,-y,z)*PI/180.))
 
 func flick(u):
     return sin(22*u)*pow(maxf(0.,cos(1.8*u)),22)*17
@@ -314,66 +437,154 @@ func flick(u):
 func swish(u):
     return sin(3.37*u)*(7+17*pow(maxf(0.,cos(1.37*u)),4))
 
-func animate(j,t,gait,back,pitch,low):
+func animate(j,t,beat,back,pitch,low):
     var s=rigs[j]
-    var w=walk[j]
+    var w=walk[j]*amble[j]
     # Under the music the whole herd sways its heads to one beat.
     var sway=9.*sin(1.7*t) if music else 0.
     t+=j*3.54
-    # Cold hands: the cow at the stool shifts from one hind leg to the other.
-    var fidget=0. if warm else attention[j]
-    var breath=sin(1.69*t)
+    var breath=sin(2.3*t)
     s.set_bone_pose_scale(1,Vector3(1,1+.011*breath,1+.023*breath))
-    var nod=lerpf(-3+1.5*breath+w*3*sin(2*gait),-17+4*sin(t*1.12),maxf(back,low))
-    var glance=23*smoothstep(0.,1.,attention[j])+5*sin(.73*t)+2*sin(.37*t)+sway
-    rotate_joint(s,"Neck",0,glance*.32,nod*.55-22.*low-12.*back)
-    rotate_joint(s,"Head",2*sin(t)+sway*.7,glance*.68,nod*.45+1.6*sin(1.4*t)-5.2-12.*low-10.*back)
+    # The head dips as each fore leg takes the weight.
+    var nod=lerpf(-3+1.5*breath,-17+4*sin(t*1.12),maxf(back,low))-3.4*w*cos(2*(beat-2.))
+    var glance=23*smoothstep(0.,1.,attention[j])+5*sin(.73*t)+2*sin(.37*t)+sway+2.5*w*sin(beat)
+    rotate_joint(s,"Neck",0,glance*.32,nod*.55-42.*low-12.*back)
+    # The neck reaches forward to the grass, else the dewlap would fold into the chest.
+    s.set_bone_pose_position(bone["Neck"],s.get_bone_rest(bone["Neck"]).origin+Vector3(.08*low,0.,0.))
+    rotate_joint(s,"Head",2*sin(t)+sway*.7,glance*.68,nod*.45+1.6*sin(1.4*t)-5.2-6.*low-10.*back)
     var chew=(.5+.5*cos(5.6*t))*clampf(1+2*sin(.78*t),0,1)
     rotate_joint(s,"Jaw",0,1.2*chew,-3.2*chew)
-    rotate_joint(s,"Bell",3*sin(t)+w*8*cos(gait),0,-.5*nod+w*12*sin(2*gait-.8)-rad_to_deg(pitch)*.72)
+    rotate_joint(s,"Bell",3*sin(t)+w*8*cos(beat),0,-.5*nod+w*12*sin(2*beat-.8)-rad_to_deg(pitch)*.72)
     var blink=absf(fposmod(t+1.1,4.18)-2.09)
     for eye in ["EyeL","EyeR"]:
-        s.set_bone_pose_scale(s.find_bone(eye),Vector3(1,.07+.93*smoothstep(0.,.125,blink),1))
-    rotate_joint(s,"EarL",4*sin(t)+flick(t),3*sin(t*.76),0)
-    rotate_joint(s,"EarR",-3*cos(t)+flick(t-1.32),4*sin(t),0)
+        s.set_bone_pose_scale(bone[eye],Vector3(1,.07+.93*smoothstep(0.,.125,blink),1))
+    var bounce=3.*w*cos(2*(beat-2.4))
+    rotate_joint(s,"EarL",4*sin(t)+flick(t)+bounce,3*sin(t*.76),0)
+    rotate_joint(s,"EarR",-3*cos(t)+flick(t-1.32)-bounce,4*sin(t),0)
     var body=get_child(j)
     var on_deck=1.-smoothstep(5.9,7.3,absf(body.position.x-deck.x))
     var freedom=1.-maxf(on_deck*.55,back*.69)
-    rotate_joint(s,"Tail",swish(t)*freedom,0,lerpf(-3.-2.*cos(t),3.,back))
-    rotate_joint(s,"Switch",swish(t-.25)*1.4*freedom,0,4*sin(t*3.37))
-    var ahead_dir=Vector3(body.basis.x.x,0.,body.basis.x.z).normalized()
+    rotate_joint(s,"Tail",swish(t)*freedom+3.*w*sin(beat),0,lerpf(-3.-2.*cos(t),3.,back))
+    rotate_joint(s,"Switch",swish(t-.25)*1.4*freedom+4.*w*sin(beat-.9),0,4*sin(t*3.37))
+    # Cold hands: the cow at the stool shifts from one hind leg to the other.
+    var fidget=0. if warm else attention[j]
+    var inverse=body.transform.affine_inverse()
     for k in 4:
-        var key=["ForeL","ForeR","HindL","HindR"][k]
-        var leg=s.find_bone(key)
-        var phase_k=gait+(k%2)*PI+(1.96 if k>1 else 0.)
-        var reach=17*w*sin(phase_k)
-        var lift=maxf(0,cos(phase_k))*w
-        if k>1:lift+=.75*fidget*pow(maxf(0.,sin(.8*t)*(5-2*k)),8)
-        var flex=(-29 if k<2 else 26)*lift
-        rotate_joint(s,key,0,0,reach-.38*flex)
-        rotate_joint(s,key+"Shin",0,0,flex)
-        var pos=s.get_bone_rest(leg).origin
-        var foot=s.find_bone(key+"Foot")
-        s.set_bone_pose_position(leg,pos)
-        rotate_joint(s,key+"Foot",0,0,-reach-.62*flex-12*lift)
-        # Trace the real ankle, including each leg's lateral offset on cross-slopes.
-        var ankle=body.global_transform*s.get_bone_global_pose(foot)
-        var sole=ankle*Vector3(.041,-.151,0.)
-        var toe=ground(sole+ahead_dir*.078)
-        var heel=ground(sole-ahead_dir*.078)
-        var grade=atan2(toe-heel,.156)
-        rotate_joint(s,key+"Foot",0,0,-reach-.62*flex-12*lift+rad_to_deg(grade-pitch))
-        ankle=body.global_transform*s.get_bone_global_pose(foot)
-        sole=ankle*Vector3(.041,-.151,0.)
-        # Take the highest contact under the sole. Shift vertically in world space
-        # so compensation on a hillside cannot move a foot sideways into the hill.
-        var across=body.basis.z.normalized()*.061
-        var support=ground(sole)-sole.y
-        for dx in [-.087,.0,.087]:
-            var point=sole+ankle.basis.x*dx
-            support=maxf(support,maxf(ground(point+across),ground(point-across))-point.y)
-        pos+=body.basis.inverse()*Vector3.UP*(support+.036*back+.058*lift+.001)
-        s.set_bone_pose_position(leg,pos)
+        var shift=fidget*pow(maxf(0.,sin(.8*t)*(5-2*k)),8) if k>1 else 0.
+        var sole=inverse*tread(j,k,body,back,low,shift)
+        limb(s,k,sole,hooves[j][k],body.rotation.y,pitch)
+
+# Height of the ground under a hoof, and its slope along the heading.
+func footing(p,heading):
+    var toe=ground(p+heading*.078)
+    var heel=ground(p-heading*.078)
+    return Vector2(maxf(ground(p),(toe+heel)*.5)+.001,atan2(toe-heel,.156))
+
+func apart(a,b):
+    return Vector2(a.x-b.x,a.z-b.z).length()
+
+# The hoof stands on its print while it carries the cow and swings over to the next one. When she stops, the hooves
+# square up one after another. Returns the place of the sole in the world, h.roll is the lean over the toe.
+func tread(j,k,body,back,low,shift):
+    var h=hooves[j][k]
+    var l=limbs[k/2]
+    var yaw=body.rotation.y
+    var heading=Vector3(cos(yaw),0.,-sin(yaw))
+    var home=l.sole+Vector3(low*GRAZING[k],0.,.229 if k%2 else -.229)
+    var floor_=Vector3.UP*.036*back
+    var u=fposmod(steps[j]-BEAT[k],1.)
+    if still[j]>0.:
+        var goal=body.transform*home
+        if h.mode!=REST:
+            h.mode=REST
+            h.from=h.at
+            h.tilt=h.roll
+        elif shift==0. and h.start==0. and apart(goal,h.at)<.0005:return h.at
+        var foot=footing(goal,heading)
+        goal.y=foot.x+floor_.y
+        if apart(goal,h.from)>.8:
+            h.from=goal
+            h.tilt=0.
+        var e=1.
+        if still[j]<1.31:
+            var turn_=0
+            for i in 4:if fposmod(steps[j]-BEAT[i],1.)>u:turn_+=1
+            e=smoothstep(0.,1.,(still[j]-.28*turn_)/.46)
+        h.start=1.-e
+        h.yaw=lerp_angle(h.yaw,yaw,e)
+        h.grade=lerpf(h.grade,foot.y,e)
+        h.roll=h.tilt*(1.-e)+.3*shift
+        h.at=h.from.lerp(goal,e)+Vector3.UP*(sin(PI*e)*minf(.05,.4*apart(h.from,goal))+.085*shift)
+        return h.at
+    var span=REACH*amble[j]/body.scale.x
+    var stand=duty(j)
+    var reverse=phase[j]==IN and distance[j]>turn(j) or phase[j]==STALL
+    var left=(u-stand if reverse else 1.-u)/(1.-stand)
+    # Too late for this swing: a cow that has just set off waits for the next one.
+    if u<stand or h.mode!=SWING and left<.25:
+        var v=minf(u/stand,1.)
+        var due=body.transform*(home+Vector3(l.centre+span*(.5-v),0.,0.)).rotated(Vector3.UP,veer[j]*stand*(.5-v))
+        if h.mode==SWING or apart(due,h.at)>.8:
+            var foot=footing(due,heading)
+            h.from=Vector3(due.x,foot.x,due.z)
+            h.yaw=yaw
+            h.grade=foot.y
+        elif h.mode==REST:h.from=h.at-floor_
+        h.mode=STANCE
+        h.roll=walk[j]*amble[j]*(.5*smoothstep(.7,1.,v)*(.3 if reverse else 1.)-.1*(1.-smoothstep(0.,.1,v)))
+        h.at=h.from+floor_
+        return h.at
+    # A cow that starts to back up takes the hoof the other way from where it is.
+    if h.mode!=SWING or h.back!=reverse:
+        h.mode=SWING
+        h.back=reverse
+        h.from=h.at
+        h.start=maxf(left,.01)
+        h.tilt=h.roll
+    # A change of the stride can put the hoof back a little, but not before its start.
+    var w=clampf(1.-left/h.start,0.,1.)
+    # The print is where the cow will be when the hoof comes down.
+    var travel=(.5+left*(1.-stand)/stand)*(-1. if reverse else 1.)
+    var goal=body.transform*(home+Vector3(l.centre+span*travel,0.,0.)).rotated(Vector3.UP,veer[j]*stand*travel)
+    var foot=footing(goal,heading)
+    goal.y=foot.x+floor_.y
+    if apart(goal,h.from)>2.5:h.from=goal
+    h.yaw=lerp_angle(h.yaw,yaw,w)
+    h.grade=lerpf(h.grade,foot.y,w)
+    h.roll=h.tilt*(1.-smoothstep(.2,.85,w))+amble[j]*(.45*sin(PI*minf(w/.6,1.))*(.3 if reverse else 1.)-.1*smoothstep(.6,1.,w))
+    h.at=h.from.lerp(goal,smoothstep(0.,1.,w))
+    h.at.y=maxf(h.at.y,ground(h.at)+floor_.y)+(.09 if k<2 else .065)*amble[j]*sin(PI*pow(w,.8))
+    return h.at
+
+# Two-bone reach from the elbow or stifle to the fetlock above the sole.
+func limb(s,k,sole,h,yaw,pitch):
+    var l=limbs[k/2]
+    var side=.229 if k%2 else -.229
+    var turned=Quaternion(Vector3.UP,clampf(angle_difference(yaw,h.yaw),-.35,.35))
+    var hoof=turned*Quaternion(Vector3.BACK,h.grade-pitch-h.roll)
+    var edge=Vector3(HALF_HOOF*signf(h.roll),0.,0.)
+    var fetlock=sole+turned*Quaternion(Vector3.BACK,h.grade-pitch)*edge+hoof*(l.fetlock-l.sole-edge)
+    var off=fetlock-l.fetlock-Vector3(0.,0.,side)
+    var top=l.hub+(l.top-l.hub).rotated(Vector3.BACK,l.swing*off.x+l.fold*maxf(0.,off.y))+Vector3(0.,0.,side+.35*off.z)
+    var v=fetlock-top
+    var a=l.upper.length()
+    var b=l.lower.length()
+    var r=v.length()
+    # The shoulder blade and the hip give way before a leg would have to stretch.
+    if r>(a+b)*.9985:
+        top+=v*(1.-(a+b)*.9985/r)
+        v=fetlock-top
+        r=v.length()
+    var lean=Quaternion(Vector3.RIGHT,atan2(-v.z,-v.y))
+    var to=Vector2(v.x,-Vector2(v.y,v.z).length())
+    var upper=to.angle()+l.bend*acos(clampf((a*a+r*r-b*b)/(2.*a*r),-1.,1.))
+    var lower=(to-Vector2.from_angle(upper)*a).angle()-l.lower.angle()
+    upper-=l.upper.angle()
+    var i=bone[["ForeL","ForeR","HindL","HindR"][k]]
+    s.set_bone_pose_position(i,top-Vector3(0.,1.03,0.))
+    s.set_bone_pose_rotation(i,lean*Quaternion(Vector3.BACK,upper))
+    s.set_bone_pose_rotation(i+1,Quaternion(Vector3.BACK,lower-upper))
+    s.set_bone_pose_rotation(i+2,(lean*Quaternion(Vector3.BACK,lower)).inverse()*hoof)
 
 func pose(time):
     for j in get_child_count():
@@ -383,14 +594,23 @@ func pose(time):
         var back=w[2]
         var body=get_child(j)
         var length=body.scale.x
-        var front=ground(p+d*.59*length)
-        var rear=ground(p-d*.68*length)
+        # The trunk sinks while both legs of a pair stand and leans over the pair that carries it.
+        var beat=TAU*steps[j]
+        var sway=walk[j]*amble[j]
+        var front=ground(p+d*.59*length)-.011*sway*cos(2*(beat-1.7))
+        var rear=ground(p-d*.68*length)-.011*sway*cos(2*(beat-.44))
         var pitch=atan2(front-rear,1.27*length)
-        var gait=steps[j]*4.62+j*2.45
-        p.y=lerpf(rear,front,.68/1.27)+.036*back+.007*walk[j]*sin(2*gait)
-        body.position=p
-        body.rotation=Vector3(0,-atan2(d.z,d.x),pitch)
-        animate(j,time,gait,back,pitch,1. if phase[j]==MEADOW else 0.)
+        var over=sway*cos(beat-2.)
+        p.y=lerpf(rear,front,.68/1.27)+.036*back-.014*sway
+        body.position=p-Vector3(-d.z,0.,d.x)*.012*over
+        body.rotation=Vector3(.024*over,-atan2(d.z,d.x),pitch)
+        # A cow in a bend sets her hooves down round it.
+        var made=steps[j]-course[j].y
+        if absf(made)>.004:
+            var bend=angle_difference(course[j].x,body.rotation.y)/made
+            veer[j]=lerpf(veer[j],clampf(bend,-1.6,1.6) if absf(made)<.3 else 0.,.25)
+            course[j]=Vector2(body.rotation.y,steps[j])
+        animate(j,time,beat,back,pitch,1. if phase[j]==MEADOW else 0.)
 
 func _process(dt):
     advance(dt,false)
