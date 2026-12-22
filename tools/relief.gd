@@ -1,14 +1,20 @@
 extends "res://tools/parcel.gd"
-# Blend the farm's own hills with the gentle land of MooTest. Run with --headless -s res://tools/relief.gd,
+# Lay the gentle land of MooTest around the farm's own yard. Run with --headless -s res://tools/relief.gd,
 # then rebuild landscape.scn with tools/alpine.gd. Source/AlpineHeight.exr holds the old heights on the
 # ground grid, Source/MooTestHeight.exr is MooTest's map: 512 x 512 m, one pixel per metre.
 const RIM=163.
 var moo:Image
+var bumps=FastNoiseLite.new()
 
-# Everything within 28 m keeps its height, buildings and orchard stand there. Half and half around the
-# farm, pure MooTest from 130 m, where its far land continues the ground.
+# Everything within 28 m keeps its height, buildings and orchard stand there. The farm's steep hills
+# beyond are cut down to a low swell and give way to MooTest by 48 m, whose far land continues the ground.
 func share(r):
-    return .5*smoothstep(28.,48.,r)+.5*smoothstep(60.,130.,r)
+    return smoothstep(28.,48.,r)
+func swell(y):
+    return y if y<.6 else .6+.6*(1.-exp((.6-y)/.6))
+# Low mounds, up to half a metre, keep the field from lying flat.
+func mound(x,z,r):
+    return .5*smoothstep(-.1,.45,bumps.get_noise_2d(x,z))*smoothstep(28.,42.,r)*(1.-smoothstep(80.,120.,r))
 
 func moo_height(x,z):
     var u=clampf(x+255.5,0.,510.99)
@@ -20,6 +26,8 @@ func moo_height(x,z):
     return lerpf(a,b,v-j)
 
 func _initialize():
+    bumps.seed=17
+    bumps.frequency=.035
     moo=Image.load_from_file(ProjectSettings.globalize_path("res://Source/MooTestHeight.exr"))
     var old=Image.load_from_file(ProjectSettings.globalize_path("res://Source/AlpineHeight.exr"))
     var ar=load(GROUND).surface_get_arrays(0)
@@ -29,7 +37,8 @@ func _initialize():
     tints.resize(v.size())
     for k in v.size():
         var p=v[k]
-        p.y=lerpf(old.get_pixel(k%side,k/side).r,moo_height(p.x,p.z),share(Vector2(p.x,p.z).length()))
+        var away=Vector2(p.x,p.z).length()
+        p.y=lerpf(swell(old.get_pixel(k%side,k/side).r),moo_height(p.x,p.z),share(away))+mound(p.x,p.z,away)
         v[k]=p
         # Blue marks the bare floor under the buildings, see shaders/land.gdshaderinc.
         tints[k]=Color(0.,0.,1. if covered(p.x,p.z) else 0.)

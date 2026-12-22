@@ -148,7 +148,7 @@ func build():
     var parts=[]
     if collect:
         # One pipe along the front of the deck joins every slot to the tray.
-        parts=[[tube(.024,9.7),Vector3(5.2,.33,-.72),COPPER,Vector3(0,0,90)],[tube(.024,.72),Vector3(.35,.33,-.36),COPPER,Vector3(90,0,0)]]
+        parts=[[tube(.024,9.7),Vector3(5.2,.33,-.65),COPPER,Vector3(0,0,90)],[tube(.024,.65),Vector3(.35,.33,-.325),COPPER,Vector3(90,0,0)]]
         for x in [-.46,.46]:
             for z in [-.18,.18]:parts.append([block(.06,.2,.06),Vector3(x,.1,z),DARK])
         parts+=[[block(1.1,.04,.5),Vector3(0.,.2,0.),STEEL],[block(1.1,.36,.03),Vector3(0.,.4,.235),STEEL],[block(1.1,.36,.03),Vector3(0.,.4,-.235),STEEL],[block(.03,.36,.5),Vector3(.535,.4,0.),STEEL],[block(.03,.36,.5),Vector3(-.535,.4,0.),STEEL],[tube(.03,.1),Vector3(-.3,.3,.27),BRASS,Vector3(90,0,0)],[block(.12,.025,.03),Vector3(-.3,.35,.31),Color("c9402f")]]

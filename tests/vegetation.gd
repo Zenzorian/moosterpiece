@@ -33,7 +33,9 @@ func _initialize():
             verify(bark.get_width()==1024 and obj.material_override.get_shader_parameter("bark_strength")>0.,"Bark map")
             if obj.name=="September apple":
                 var v=arrays[Mesh.ARRAY_TEX_UV]
-                verify(v[64].y==1. and arrays[0][0].distance_to(arrays[0][64])<.0001,"Closed trunk seam")
+                var seam=1
+                while v[seam].y<1.:seam+=1
+                verify(arrays[0][0].distance_to(arrays[0][seam])<.0001,"Closed trunk seam")
             else:
                 var st=arrays[Mesh.ARRAY_TEX_UV]
                 var tags=arrays[Mesh.ARRAY_TEX_UV2]
@@ -53,7 +55,13 @@ func _initialize():
                 ground_check(tr,roots)
                 var here=Vector2(tr.origin.x,tr.origin.z)
                 verify(here.distance_to(here.clamp(Vector2(-17.5,-9.),Vector2(17.5,12.5)))>5.,"Extra tree inside bark zone")
-        if obj.name.begins_with("Drift") and obj.name.right(1) in ["6","7"]:
+        if obj.name.begins_with("Drift flat"):
+            verify(mm.mesh.get_faces().size()==12,"Flat flowers "+obj.name)
+            for i in mm.instance_count:
+                var p=mm.get_instance_transform(i).origin
+                var here=Vector2(p.x,p.z)
+                verify(here.distance_to(here.clamp(Vector2(-17.5,-9.),Vector2(17.5,12.5)))>=20.,"Flat flowers by the fence")
+        elif obj.name.begins_with("Drift") and obj.name.right(1) in ["6","7"]:
             for i in mm.instance_count:
                 var p=mm.get_instance_transform(i).origin
                 counts[int(Vector2(p.x,p.z).length()*.1)]+=1

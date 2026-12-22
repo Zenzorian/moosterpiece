@@ -65,7 +65,7 @@ func run():
     for label in ["ForeLFoot","ForeRFoot","HindLFoot","HindRFoot"]:
         feet.append(herd.rigs[0].find_bone(label))
     var head=herd.rigs[0].find_bone("Head")
-    var muzzle=herd.rigs[0].get_bone_global_rest(head).affine_inverse()*Vector3(1.63,1.13,0.)
+    var muzzle=herd.rigs[0].get_bone_global_rest(head).affine_inverse()*Vector3(1.63,1.15,0.)
     check(farm.milk_pail.position.is_equal_approx(farm.PARKED),"Milk pail out of lane before first cow")
     var seen=-1
     var hold=0.

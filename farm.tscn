@@ -15,13 +15,7 @@
 [ext_resource type="ArrayMesh" path="res://meshes/barn_·_joinery.res" id="3_grvhd"]
 [ext_resource type="ArrayMesh" path="res://meshes/barn_·_overlapping_slate.res" id="4_lay7k"]
 [ext_resource type="ArrayMesh" path="res://meshes/barn_·_timberwork.res" id="5_q5tu5"]
-[ext_resource type="ArrayMesh" path="res://meshes/1_·_hand_milking.res" id="6_td20j"]
-[ext_resource type="ArrayMesh" path="res://meshes/2_·_machine_bay.res" id="7_gm4g4"]
-[ext_resource type="ArrayMesh" path="res://meshes/3_·_machine_bay.res" id="8_s703u"]
-[ext_resource type="ArrayMesh" path="res://meshes/4_·_machine_bay.res" id="9_00oye"]
-[ext_resource type="ArrayMesh" path="res://meshes/barn_ramp.res" id="10_e26tt"]
-[ext_resource type="ArrayMesh" path="res://meshes/field_ramp.res" id="11_u182w"]
-[ext_resource type="ArrayMesh" path="res://meshes/larch_planks.res" id="12_l3vl2"]
+[ext_resource type="ArrayMesh" path="res://meshes/moo_deck.res" id="12_l3vl2"]
 [ext_resource type="ArrayMesh" path="res://meshes/stool_and_pails.res" id="13_k7nnq"]
 [ext_resource type="ArrayMesh" path="res://meshes/wash_pail.res" id="14_w5ah8"]
 [ext_resource type="ArrayMesh" path="res://meshes/fresh_water.res" id="15_hvle5"]
@@ -153,9 +147,6 @@ size = Vector3(0.084, 0.106, 1.13)
 [sub_resource type="BoxShape3D" id="BoxShape3D_dltns"]
 size = Vector3(0.115, 0.14, 2.79)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_6106i"]
-size = Vector3(0.157, 0.94, 0.157)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_ayn42"]
 size = Vector3(0.157, 1.873, 0.157)
 
@@ -164,9 +155,6 @@ size = Vector3(0.104, 0.135, 2.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hhjky"]
 size = Vector3(0.104, 0.135, 2.5)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_pxrtd"]
-size = Vector3(0.157, 0.94, 0.157)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_i2oti"]
 size = Vector3(0.157, 1.873, 0.157)
@@ -177,9 +165,6 @@ size = Vector3(0.104, 0.135, 2.5)
 [sub_resource type="BoxShape3D" id="BoxShape3D_bj5x5"]
 size = Vector3(0.104, 0.135, 2.5)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_g6n2c"]
-size = Vector3(0.157, 0.94, 0.157)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_5h14p"]
 size = Vector3(0.157, 1.873, 0.157)
 
@@ -188,9 +173,6 @@ size = Vector3(0.104, 0.135, 2.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_oxaui"]
 size = Vector3(0.104, 0.135, 2.5)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_sjups"]
-size = Vector3(0.157, 0.94, 0.157)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_vudbs"]
 size = Vector3(0.157, 1.873, 0.157)
@@ -365,7 +347,7 @@ render_priority = 0
 shader = ExtResource("63_3recr")
 shader_parameter/bristle = ExtResource("64_4ic2f")
 shader_parameter/fur = ExtResource("65_pibbh")
-shader_parameter/patch = Vector3(0.72156864, 0.36078432, 0.19607843)
+shader_parameter/patch = Vector3(0.6, 0.31, 0.195)
 shader_parameter/leather = Vector3(0.13725491, 0.52156866, 0.5176471)
 shader_parameter/tag = 1
 
@@ -617,7 +599,7 @@ render_priority = 0
 shader = ExtResource("63_3recr")
 shader_parameter/bristle = ExtResource("64_4ic2f")
 shader_parameter/fur = ExtResource("65_pibbh")
-shader_parameter/patch = Vector3(0.8039216, 0.5058824, 0.3019608)
+shader_parameter/patch = Vector3(0.74, 0.5, 0.335)
 shader_parameter/leather = Vector3(0.5019608, 0.3764706, 0.5254902)
 shader_parameter/tag = 4
 
@@ -869,7 +851,7 @@ render_priority = 0
 shader = ExtResource("63_3recr")
 shader_parameter/bristle = ExtResource("64_4ic2f")
 shader_parameter/fur = ExtResource("65_pibbh")
-shader_parameter/patch = Vector3(0.53333336, 0.27058825, 0.14509805)
+shader_parameter/patch = Vector3(0.47, 0.25, 0.155)
 shader_parameter/leather = Vector3(0.6117647, 0.23529412, 0.20392157)
 shader_parameter/tag = 7
 
@@ -1116,14 +1098,8 @@ shape = SubResource("BoxShape3D_dltns")
 
 [node name="1 · Hand milking" type="MeshInstance3D" parent="Platform" unique_id=1843746906]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.39, 0.428, -5.9)
-material_override = ExtResource("2_j16sn")
-mesh = ExtResource("6_td20j")
 
 [node name="Solid" type="StaticBody3D" parent="Platform/1 · Hand milking" unique_id=1857103312]
-
-[node name="Box" type="CollisionShape3D" parent="Platform/1 · Hand milking/Solid" unique_id=1715281568]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.23, 0.041999996, 0.6760001)
-shape = SubResource("BoxShape3D_6106i")
 
 [node name="Box2" type="CollisionShape3D" parent="Platform/1 · Hand milking/Solid" unique_id=351736945]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.23, 0.5085, -0.6300001)
@@ -1139,14 +1115,8 @@ shape = SubResource("BoxShape3D_hhjky")
 
 [node name="2 · Machine bay" type="MeshInstance3D" parent="Platform" unique_id=1398533215]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.89, 0.428, -5.9)
-material_override = ExtResource("2_j16sn")
-mesh = ExtResource("7_gm4g4")
 
 [node name="Solid" type="StaticBody3D" parent="Platform/2 · Machine bay" unique_id=123841979]
-
-[node name="Box" type="CollisionShape3D" parent="Platform/2 · Machine bay/Solid" unique_id=806619048]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.23, 0.041999996, 0.6760001)
-shape = SubResource("BoxShape3D_pxrtd")
 
 [node name="Box2" type="CollisionShape3D" parent="Platform/2 · Machine bay/Solid" unique_id=192781635]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.23, 0.5085, -0.6300001)
@@ -1162,14 +1132,8 @@ shape = SubResource("BoxShape3D_bj5x5")
 
 [node name="3 · Machine bay" type="MeshInstance3D" parent="Platform" unique_id=947224744]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.39, 0.428, -5.9)
-material_override = ExtResource("2_j16sn")
-mesh = ExtResource("8_s703u")
 
 [node name="Solid" type="StaticBody3D" parent="Platform/3 · Machine bay" unique_id=1622665231]
-
-[node name="Box" type="CollisionShape3D" parent="Platform/3 · Machine bay/Solid" unique_id=592934357]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.23, 0.041999996, 0.6760001)
-shape = SubResource("BoxShape3D_g6n2c")
 
 [node name="Box2" type="CollisionShape3D" parent="Platform/3 · Machine bay/Solid" unique_id=2076092015]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.23, 0.5085, -0.6300001)
@@ -1185,14 +1149,8 @@ shape = SubResource("BoxShape3D_oxaui")
 
 [node name="4 · Machine bay" type="MeshInstance3D" parent="Platform" unique_id=323456488]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.89, 0.428, -5.9)
-material_override = ExtResource("2_j16sn")
-mesh = ExtResource("9_00oye")
 
 [node name="Solid" type="StaticBody3D" parent="Platform/4 · Machine bay" unique_id=890408804]
-
-[node name="Box" type="CollisionShape3D" parent="Platform/4 · Machine bay/Solid" unique_id=1700868108]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.23, 0.041999996, 0.6760001)
-shape = SubResource("BoxShape3D_sjups")
 
 [node name="Box2" type="CollisionShape3D" parent="Platform/4 · Machine bay/Solid" unique_id=1036398300]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.23, 0.5085, -0.6300001)
@@ -1208,8 +1166,6 @@ shape = SubResource("BoxShape3D_ak7v5")
 
 [node name="Barn ramp" type="MeshInstance3D" parent="Platform" unique_id=707950286]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, 0.428, -5.9)
-material_override = ExtResource("2_j16sn")
-mesh = ExtResource("10_e26tt")
 
 [node name="Solid" type="StaticBody3D" parent="Platform/Barn ramp" unique_id=52686100]
 
@@ -1219,8 +1175,6 @@ shape = SubResource("BoxShape3D_x4iwt")
 
 [node name="Field ramp" type="MeshInstance3D" parent="Platform" unique_id=830288525]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.64, 0.428, -5.9)
-material_override = ExtResource("2_j16sn")
-mesh = ExtResource("11_u182w")
 
 [node name="Solid" type="StaticBody3D" parent="Platform/Field ramp" unique_id=1777952602]
 
@@ -1230,7 +1184,6 @@ shape = SubResource("BoxShape3D_a8v1x")
 
 [node name="Larch planks" type="MeshInstance3D" parent="Platform" unique_id=1088808786]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.64, 0, -5.9)
-material_override = ExtResource("2_j16sn")
 mesh = ExtResource("12_l3vl2")
 
 [node name="Solid" type="StaticBody3D" parent="Platform/Larch planks" unique_id=926831973]

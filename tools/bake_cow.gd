@@ -1,5 +1,14 @@
 extends SceneTree
 
+# Simplified index buffers for the distance. Godot picks one by its error on screen, also for shadows.
+static func with_lods(data):
+    var source=ImporterMesh.new()
+    source.add_surface(Mesh.PRIMITIVE_TRIANGLES,data,[],{},null,"",Mesh.ARRAY_CUSTOM_RGBA_FLOAT<<Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+    source.generate_lods(25.,60.,[])
+    var mesh=source.get_mesh()
+    mesh.resource_name="Hazel"
+    return mesh
+
 # Rebuild the shared mesh from the original Blender authoring script.
 # Keep the skeleton and the material instances in farm.tscn.
 func _initialize():
@@ -57,9 +66,7 @@ func _initialize():
     data[Mesh.ARRAY_BONES]=bones
     data[Mesh.ARRAY_WEIGHTS]=weights
     assert(file.get_position()==file.get_length() and tag.is_empty())
-    var mesh=ArrayMesh.new()
-    mesh.resource_name="Hazel"
-    mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data,[],{},Mesh.ARRAY_CUSTOM_RGBA_FLOAT<<Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+    var mesh=with_lods(data)
     var path="res://meshes/hazel.res"
     if OS.get_cmdline_user_args().has("--check"):
         path="user://verify-hazel.res"
