@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/lake.gdshader" id="s"]
+[ext_resource type="Texture2D" path="res://art/Strokes.png" id="n"]
+
+[resource]
+shader = ExtResource("s")
+shader_parameter/strokes = ExtResource("n")

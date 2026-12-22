@@ -963,9 +963,9 @@ shader = ExtResource("atmosphere")
 shader_parameter/currents = ExtResource("64_4ic2f")
 shader_parameter/focus_distance = 56.0
 shader_parameter/falloff = 59.0
-shader_parameter/blur_radius = 5.8
-shader_parameter/haze = 0.72
-shader_parameter/ground_fog = 0.52
+shader_parameter/blur_radius = 1.2
+shader_parameter/haze = 0.92
+shader_parameter/ground_fog = 0.1
 
 [sub_resource type="QuadMesh" id="AirQuad"]
 material = SubResource("ValleyFocus")
@@ -3216,11 +3216,11 @@ transform = Transform3D(1, 0, 0, 0, 0.9986295, 0.05233596, 0, -0.05233596, 0.998
 current = true
 fov = 57.0
 near = 0.04
-far = 650.0
+far = 6500.0
 
 [node name="Valley air" type="MeshInstance3D" parent="Player/Eyes"]
 cast_shadow = 0
-extra_cull_margin = 650.0
+extra_cull_margin = 6500.0
 ignore_occlusion_culling = true
 mesh = SubResource("AirQuad")
 

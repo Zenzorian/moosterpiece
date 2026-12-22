@@ -6,9 +6,9 @@ uniform sampler2D depth_map : hint_depth_texture, repeat_disable, filter_nearest
 uniform sampler2D currents : repeat_enable, filter_linear_mipmap;
 uniform float focus_distance = 56.;
 uniform float falloff = 59.;
-uniform float blur_radius = 5.8;
-uniform float haze = .72;
-uniform float ground_fog = .52;
+uniform float blur_radius = 1.2;
+uniform float haze = .92;
+uniform float ground_fog = .1;
 
 void vertex(){
     // Full viewport quad in Godot's reverse-Z clip space.
@@ -27,13 +27,13 @@ void fragment(){
     float radius = blur_radius*far_blur*VIEWPORT_SIZE.y/900.;
     float lod = log2(1.+radius);
     vec3 base = textureLod(scene_color,SCREEN_UV,lod).rgb;
-    // Exponential aerial perspective, with a shallow bank of moving mist
-    // below the first ridge. The high peaks retain their silhouettes.
-    float air = haze*(1.-exp(-.012*max(0.,d-44.)))+.108*smoothstep(22.,55.,d);
+    // Aerial perspective over kilometres, as in MooTest, with a shallow bank of moving mist
+    // in the middle distance. The peaks retain their silhouettes.
+    float air = haze*pow(smoothstep(60.,5200.,d),.75);
     float drift = textureLod(currents,world.xz*.009+TIME*vec2(.0009,-.00037),2.).b;
-    float hollow = 1.-smoothstep(1.,17.,world.y+7.-14.*drift);
-    float bank = ground_fog*hollow*smoothstep(36.,71.,d)*(.41+1.12*drift);
-    vec3 mist = mix(vec3(.42,.576,.751),vec3(.676,.782,.849),bank);
+    float hollow = 1.-smoothstep(-4.,9.,world.y+7.-14.*drift);
+    float bank = ground_fog*hollow*smoothstep(45.,140.,d)*(1.-smoothstep(300.,900.,d))*(.41+1.12*drift);
+    vec3 mist = mix(vec3(.163,.355,.674),vec3(.55,.7,.8),bank);
     ALBEDO = mix(base,mist,1.-(1.-air)*(1.-bank));
     ALPHA = 1.;
 }

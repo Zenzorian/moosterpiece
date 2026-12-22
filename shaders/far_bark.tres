@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/far_leaves.gdshader" id="s"]
+[ext_resource type="Texture2D" path="res://art/FarBark.png" id="t"]
+[ext_resource type="Texture2D" path="res://art/Strokes.png" id="n"]
+
+[resource]
+shader = ExtResource("s")
+shader_parameter/atlas = ExtResource("t")
+shader_parameter/strokes = ExtResource("n")
+shader_parameter/cards = false

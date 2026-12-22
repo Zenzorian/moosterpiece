@@ -3,7 +3,9 @@ render_mode cull_disabled, ambient_light_disabled, specular_disabled;
 uniform sampler2D bristle : filter_linear_mipmap, repeat_enable;
 uniform sampler2D leaf : filter_linear_mipmap, repeat_disable;
 // 1 orchard and forest, 2 meadow instances, 3 courtyard tree (split into several meshes).
+// 4 the ground, painted by land.gdshaderinc.
 uniform int plant=0;
+#include "land.gdshaderinc"
 uniform sampler2D bark : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float bark_strength : hint_range(0.,1.) = 0.;
 uniform sampler2D ground_shade : filter_linear_mipmap, repeat_disable, hint_default_black;
@@ -63,15 +65,14 @@ void fragment(){
     float broad=texture(bristle,uv*.11).r-.5;
     float fine=texture(bristle,uv*2.1).r-.5;
     vec3 paint=COLOR.rgb;
+    float sunlit=1.;
     if(plant==4){
         vec2 track=texture(trails,(wp.xz*12.+1344.5)/2688.).rg*3.-.6;
-        float edge=max(track.r,track.g)+.135*brush+.071*fine;
-        float rut=abs(track.g-1.44+brush*.051);
-        vec3 clay=mix(vec3(.834,.626,.419),vec3(.956,.799,.553),.34+.74*broad);
-        clay=mix(clay,vec3(.647,.45,.307),.47*(1.-smoothstep(.03,.27,rut)));
-        paint=mix(paint,clay,smoothstep(-.166,.134,edge));
+        // MooTest paints for a stronger sun: bring its albedo to this scene's light.
+        paint=pow(land(wp,n.y,COLOR,track,d)*1.75,vec3(1./2.2));
         float contact=texture(ground_shade,(wp.xz*7.+768.5)/1536.).r;
         paint*=vec3(1.)-vec3(.59,.493,.29)*contact;
+        sunlit=cloud_light(wp.xz,TIME);
     }
     if(abs(mode-3.)<.4){
         vec4 sprig=texture(leaf,UV);
@@ -107,6 +108,7 @@ void fragment(){
     float stroke=.54*brush+.15*fine+.34*broad;
     if(abs(mode-6.)<.4)stroke*=.41;
     if(mode>6.5)stroke*=.58;
+    if(plant==4)stroke*=.3;
     float rim=pow(1.-clamp(dot(n,normalize(CAMERA_POSITION_WORLD-wp)),0.,1.),4.);
     paint*=1.+stroke;
     vec3 shade=vec3(.52,.593,.701)+n.y*vec3(.097,.094,.082);
@@ -122,12 +124,6 @@ void fragment(){
     ambient+=(paint+.18)*vec3(.375,.21,.073)*pow(max(0.,1.-dot(q.xz,q.xz)*.128),2.)*clamp(-q.y*2.,0.,1.);
     vec3 lit=paint*(1.064+.06*n.y)*vec3(1.025,.972,.843)+vec3(.044,.032,.02);
     if(abs(mode-5.)<.4)lit=ambient;
-    if(mode>7.5){
-        float veil=.043+.032*(mode-8.)+.11*clamp(1.-wp.y/35.,0.,1.);
-        vec3 mountain=mix(paint,vec3(.69,.787,.924),veil);
-        ambient=mountain;
-        lit=mountain*1.035;
-    }
     // Project soft gaps in the apple canopy along the sun direction.
     if(wp.y<2.7 && abs(wp.x+2.55)<4. && abs(wp.z-1.5)<4.){
         vec2 canopy=wp.xz+vec2(-.63,.48)*(3.55-wp.y);
@@ -138,7 +134,7 @@ void fragment(){
         ambient=mix(ambient,lit*vec3(1.08,1.015,.92),glow*under_tree*.72);
     }
     EMISSION=lin(ambient);
-    ALBEDO=max(vec3(0.),lin(lit)-EMISSION);
+    ALBEDO=max(vec3(0.),lin(lit)-EMISSION)*sunlit;
     glaze=brush*.36+fine*.12;
 }
 void light(){

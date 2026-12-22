@@ -1,0 +1,65 @@
+extends "res://tools/parcel.gd"
+# Blend the farm's own hills with the gentle land of MooTest. Run with --headless -s res://tools/relief.gd,
+# then rebuild landscape.scn with tools/alpine.gd. Source/AlpineHeight.exr holds the old heights on the
+# ground grid, Source/MooTestHeight.exr is MooTest's map: 512 x 512 m, one pixel per metre.
+const RIM=163.
+var moo:Image
+
+# Everything within 28 m keeps its height, buildings and orchard stand there. Half and half around the
+# farm, pure MooTest from 130 m, where its far land continues the ground.
+func share(r):
+    return .5*smoothstep(28.,48.,r)+.5*smoothstep(60.,130.,r)
+
+func moo_height(x,z):
+    var u=clampf(x+255.5,0.,510.99)
+    var v=clampf(z+255.5,0.,510.99)
+    var i=int(u)
+    var j=int(v)
+    var a=lerpf(moo.get_pixel(i,j).r,moo.get_pixel(i+1,j).r,u-i)
+    var b=lerpf(moo.get_pixel(i,j+1).r,moo.get_pixel(i+1,j+1).r,u-i)
+    return lerpf(a,b,v-j)
+
+func _initialize():
+    moo=Image.load_from_file(ProjectSettings.globalize_path("res://Source/MooTestHeight.exr"))
+    var old=Image.load_from_file(ProjectSettings.globalize_path("res://Source/AlpineHeight.exr"))
+    var ar=load(GROUND).surface_get_arrays(0)
+    var v:PackedVector3Array=ar[Mesh.ARRAY_VERTEX]
+    var side=old.get_width()
+    var tints=PackedColorArray()
+    tints.resize(v.size())
+    for k in v.size():
+        var p=v[k]
+        p.y=lerpf(old.get_pixel(k%side,k/side).r,moo_height(p.x,p.z),share(Vector2(p.x,p.z).length()))
+        v[k]=p
+        # Blue marks the bare floor under the buildings, see shaders/land.gdshaderinc.
+        tints[k]=Color(0.,0.,1. if covered(p.x,p.z) else 0.)
+    var norms=PackedVector3Array()
+    norms.resize(v.size())
+    for k in v.size():
+        var c=k%side
+        var r=k/side
+        var across=v[r*side+mini(c+1,side-1)]-v[r*side+maxi(c-1,0)]
+        var along=v[mini(r+1,side-1)*side+c]-v[maxi(r-1,0)*side+c]
+        var norm=across.cross(along).normalized()
+        norms[k]=norm if norm.y>0. else -norm
+    # The round far land takes over beyond the rim, so drop the corners of the square.
+    var kept=PackedInt32Array()
+    var idx=ar[Mesh.ARRAY_INDEX]
+    for i in range(0,idx.size(),3):
+        var a=v[idx[i]]
+        if Vector2(a.x,a.z).length()<RIM:for j in 3:kept.append(idx[i+j])
+    ar[Mesh.ARRAY_VERTEX]=v
+    ar[Mesh.ARRAY_NORMAL]=norms
+    ar[Mesh.ARRAY_COLOR]=tints
+    ar[Mesh.ARRAY_INDEX]=kept
+    var m=ArrayMesh.new()
+    m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,ar)
+    write(m,GROUND)
+    var shape=load("res://meshes/soil.res")
+    shape.set_faces(m.get_faces())
+    write(shape,"res://meshes/soil.res")
+    var low=INF
+    for k in kept:low=minf(low,v[k].y)
+    print("RELIEF ",error_string(status)," triangles ",kept.size()/3," lowest ",low)
+    yard.free()
+    quit(status)

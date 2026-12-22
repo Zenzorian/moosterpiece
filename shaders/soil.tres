@@ -3,10 +3,13 @@
 [ext_resource type="Shader" path="res://shaders/meadow.gdshader" id="1_o0cug"]
 [ext_resource type="Texture2D" path="res://art/Gouache.png" id="2_ue2up"]
 [ext_resource type="Texture2D" path="res://art/Leaves.png" id="3_bt3c6"]
-
 [ext_resource type="Texture2D" path="res://meshes/root_shade.res" id="root_map"]
-
 [ext_resource type="Texture2D" path="res://meshes/trails.res" id="paths"]
+[ext_resource type="Texture2D" path="res://art/Strokes.png" id="strokes"]
+[ext_resource type="Texture2D" path="res://art/MooGrass.png" id="grass"]
+[ext_resource type="Texture2D" path="res://art/MooDirt.png" id="dirt"]
+[ext_resource type="Texture2D" path="res://art/MooForest.png" id="forest"]
+[ext_resource type="Texture2D" path="res://art/MooRock.png" id="rock"]
 
 [resource]
 render_priority = 0
@@ -16,3 +19,8 @@ shader_parameter/leaf = ExtResource("3_bt3c6")
 shader_parameter/plant = 4
 shader_parameter/ground_shade = ExtResource("root_map")
 shader_parameter/trails = ExtResource("paths")
+shader_parameter/strokes = ExtResource("strokes")
+shader_parameter/grass_tex = ExtResource("grass")
+shader_parameter/dirt_tex = ExtResource("dirt")
+shader_parameter/forest_tex = ExtResource("forest")
+shader_parameter/rock_tex = ExtResource("rock")

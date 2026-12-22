@@ -1,19 +1,15 @@
 shader_type sky;
 render_mode disable_fog;
-uniform sampler2D clouds : filter_linear, repeat_enable;
+uniform sampler2D clouds : source_color, filter_linear, repeat_enable;
 uniform sampler2D paper : filter_linear_mipmap, repeat_enable;
 
-// The atlas stores two lighting terms premultiplied by coverage. Each row
-// wraps in longitude and has its own wind speed. Zero is the farthest bank.
-vec3 bank(vec3 sky_color, vec2 uv, float layer, float opacity, float sun, float tooth) {
-    float offset = (1.+layer)*TIME/3600.;
-    vec3 field = textureLod(clouds, vec2(uv.x+offset,(uv.y+layer)/3.),0.).rgb;
-    vec2 light = field.rg/max(.005,field.b);
-    float shade = clamp(light.r*.87+.19*light.g+tooth*.135,0.,1.);
-    vec3 cloud = mix(vec3(.41,.501,.684),vec3(.824,.84,.905),smoothstep(.0,.46,shade));
-    cloud = mix(cloud,vec3(1.021,.951,.821),smoothstep(.34,.81,shade));
-    cloud += vec3(.13,.104,.061)*sun*(light.g+shade*.53);
-    return mix(sky_color,cloud,field.b*opacity);
+// The atlas holds three painted banks one above another: 30, 45 and 90 degrees of elevation.
+// Each wraps in longitude and has its own wind speed. Zero is the farthest bank.
+vec3 bank(vec3 sky_color, float u, float elevation, float layer, float bottom, float top, float opacity, float sun) {
+    float row = bottom-elevation*8192./360.;
+    if(row<top+1.){return sky_color;}
+    vec4 cloud = textureLod(clouds, vec2(u+(1.+layer)*TIME/3600., row/3756.),0.);
+    return mix(sky_color,cloud.rgb*(1.+.12*sun),cloud.a*opacity);
 }
 
 void sky(){
@@ -28,9 +24,11 @@ void sky(){
     sky_color = mix(sky_color,vec3(.123,.332,.647),smoothstep(.24,1.,y));
     sky_color += texture_wash.r*.058 + sun*vec3(.19,.142,.087);
     sky_color += smoothstep(.54,.91,wisp+texture_wash.r*.19)*.035*smoothstep(.24,.78,y);
-    vec2 uv = vec2(atan(ray.z,ray.x)/TAU+.19,clamp(1.-asin(min(1.,y))*2./PI,.001,.999));
-    sky_color = bank(sky_color,uv,0.,.54,sun,texture_wash.r);
-    sky_color = bank(sky_color,uv,1.,.86,sun,texture_wash.r);
-    sky_color = bank(sky_color,uv,2.,.988,sun,texture_wash.r);
-    COLOR = pow(max(vec3(0.),sky_color),vec3(2.2));
+    sky_color = pow(max(vec3(0.),sky_color),vec3(2.2));
+    float u = atan(ray.z,ray.x)/TAU+.19;
+    float elevation = max(.05,degrees(asin(min(1.,y))));
+    sky_color = bank(sky_color,u,elevation,0.,684.,0.,.86,sun);
+    sky_color = bank(sky_color,u,elevation,1.,1708.,684.,.95,sun);
+    sky_color = bank(sky_color,u,elevation,2.,3756.,1708.,1.,sun);
+    COLOR = sky_color;
 }

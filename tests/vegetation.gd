@@ -44,7 +44,7 @@ func _initialize():
     for obj in farm.get_node("Alpine meadow").get_children():
         if not obj is MultiMeshInstance3D:continue
         var mm=obj.multimesh
-        if obj.name.begins_with("Fir ridges") or obj.name.begins_with("Woodland"):
+        if obj.name.begins_with("Fir ridges") or obj.name.begins_with("Woodland") or obj.name.begins_with("Middle"):
             var roots=[]
             for p in mm.mesh.surface_get_arrays(0)[0]:
                 if p.y<0:roots.append(p)
@@ -57,6 +57,16 @@ func _initialize():
             for i in mm.instance_count:
                 var p=mm.get_instance_transform(i).origin
                 counts[int(Vector2(p.x,p.z).length()*.1)]+=1
+    # The near ground covers the rim of the far land without a gap or a visible step.
+    var rim=0
+    for k in 8:
+        for v in farm.get_node("Alpine meadow/Far land %d"%k).mesh.surface_get_arrays(0)[0]:
+            var r=Vector2(v.x,v.z).length()
+            if r<150. or r>160.:continue
+            var step=height(v.x,v.z)-v.y
+            verify(step>-.15 and step<1.3,"Seam %.2f at %s"%[step,v])
+            rim+=1
+    verify(rim>300,"Missing rim")
     verify(bark_count==6,"Five orchard trees and yard apple")
     print("Checked tree bases ",forest_count," detailed bark ",bark_count)
     verify(forest_count>300,"Missing trees")

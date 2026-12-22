@@ -84,27 +84,8 @@ func clear_ground(x,z):
 func covered(x,z):
     return (x>2.37 and x<12.65 and ((z> -9.1 and z< -2.37) or (z>7.38 and z<12.59))) or (x>1.83 and x<12.58 and z>5.35 and z<7.36) or (x>-.36 and x<2.58 and z>7.44 and z<12.55) or (x> -17.16 and x< -14.27 and z>9.99 and z<12.24) or (x> -10.28 and x<.42 and z> -6.78 and z< -4.15) or (x> -7.08 and x< -4.29 and z>11.12 and z<11.91)
 func terrain():
-    var source=load(GROUND)
-    var ar=source.surface_get_arrays(0)
-    ground_points=ar[0]
-    var colors=ar[3]
-    for i in ground_points.size():
-        var p=ground_points[i]
-        var x=p.x
-        var z=p.z
-        var tone=noise.get_noise_2d(x*.44,z*.44)
-        var tiny=noise.get_noise_2d(x*5.3,z*5.3)
-        var green=Color("819e47").lerp(Color("b8bc54"),.38+tone*.66)
-        var radius=Vector2(x,z).length()
-        green=green.lerp(Color("63894a"),smoothstep(15.,32.,radius)*.74)
-        green=green.lerp(Color("427764"),smoothstep(26.,73.,radius))
-        if covered(x,z):green=Color("987147")
-        colors[i]=green*(.995+tiny*.087+.079*tone)
-    ar[3]=colors
-    var m=ArrayMesh.new()
-    m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,ar)
-    m.surface_set_material(0,source.surface_get_material(0))
-    write(m,GROUND)
+    # Heights and masks belong to tools/relief.gd.
+    ground_points=load(GROUND).surface_get_arrays(0)[0]
 
 # Bake the footprints of low geometry once. Use the placed meshes, including the
 # individual paving stones, instead of cutting rectangular holes in the lawn.

@@ -85,6 +85,7 @@ func travel(dir,dt):
                 if rise>.012 and rise<.24:
                     global_position.y+=rise+.003
     move_and_slide()
-    if global_position.y< -3.:
+    # The meadow itself goes down to eight metres below the yard.
+    if global_position.y< -20.:
         global_position=Vector3(-9.33,.1,-2.07)
         velocity=Vector3.ZERO

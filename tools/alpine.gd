@@ -68,54 +68,27 @@ func road(x,z):
     var mid=trails.get_width()/2
     var c=trails.get_pixel(mid+roundi(x*mid/112.),mid+roundi(z*mid/112.))
     return maxf(c.r,c.g)>.18
-func ranges(layer):
-    var count=960
-    var rows=53
-    var base=[56.,90.,133.][layer]
-    var rise=[16.,41.,70.][layer]
-    var slope=[Color("427564"),Color("435d83"),Color("636f9c")][layer]
-    var sun=[Color("a7ae59"),Color("b5a17c"),Color("c4a599")][layer]
-    var points=[]
-    for i in count:
-        var t=TAU*i/count
-        var v=radius(t)
-        var phase=layer*19.
-        var mass=.615+.12*sin(5*t+phase)+.12*cos(10*t-phase)+.083*abs(sin(16*t+phase))
-        var peak=mass+.172*n(v.x*6+phase,v.z*6)+.054*n(v.x*31,v.z*31+phase)+.018*n(v.x*96,v.z*96)
-        for j in rows:
-            var k=float(j)/(rows-1)
-            var u=k+.055*n(12*v.x+phase,12*v.z)
-            var d=base*(.67+u*.97)+4.*n(24*v.x+k*4,24*v.z-k*2)
-            var p=v*d
-            var ridged=1.-abs(n(v.x*27+k*2.2+phase,v.z*27+k*5))
-            var roll=peak*.48+ridged*.29+.105*n(p.x*.23+phase,p.z*.23)+.05*n(p.x*.83,p.z*.83)
-            var crown=lerpf(roll,peak,smoothstep(.43,.74,k))
-            var h=rise*(crown*pow(k/.74,1.34) if k<.74 else peak*(1.-(k-.74)*3.66))
-            p.y=h-1.35
-            points.append(p)
-    for i in count:
-        for j in rows:
-            var id=i*rows+j
-            var v=points[id]
-            var across=points[((i+1)%count)*rows+j]-points[((i-1+count)%count)*rows+j]
-            var up=points[i*rows+min(j+1,rows-1)]-points[i*rows+max(0,j-1)]
-            var norm=across.cross(up).normalized()
-            var light=norm.dot(Vector3(-.65,.54,.53).normalized())
-            var tint=slope.lerp(sun,.09+.65*smoothstep(.37,.78,light))
-            var stria=n(v.x*.255,v.z*.255)
-            if layer>0:
-                tint=tint.lerp(Color("b5c4d6"),.27*smoothstep(.62,1.,v.y/rise))
-                var snow=smoothstep(.745,.851,v.y/rise+stria*.086+norm.y*.046)
-                tint=tint.lerp(Color("fff4dd") if light>.34 else Color("b9bfd5"),snow)
-            else:
-                tint=tint.lerp(Color("286057"),.61*smoothstep(.15,.44,stria+.24))
-            point(v,tint*(1.+.079*stria),norm,8.+layer)
-            if j>0:
-                var nxt=((i+1)%count)*rows+j
-                tri(id-1,id,nxt)
-                tri(id-1,nxt,nxt-1)
-    var m=add(MeshInstance3D.new(),"Range "+str(layer))
-    m.mesh=finish()
+# Land, lake and woods beyond the walkable meadow, taken from MooTest.
+func far_land():
+    for k in 8:
+        var m=add(MeshInstance3D.new(),"Far land %d"%k)
+        m.mesh=load("res://meshes/far_land_%d.res"%k)
+        m.material_override=load("res://shaders/soil.tres")
+    var lake=add(MeshInstance3D.new(),"Far lake")
+    lake.mesh=PlaneMesh.new()
+    lake.mesh.size=Vector2(620.,420.)
+    lake.material_override=load("res://shaders/lake.tres")
+    lake.position=Vector3(-330.,-15.5,-150.)
+    # Cull the woods by eighths of the horizon.
+    for k in 2:
+        var woods=load(["res://meshes/far_conifer.res","res://meshes/far_broadleaf.res"][k])
+        var parts=[[],[],[],[],[],[],[],[]]
+        for i in woods.instance_count:
+            var tr=woods.get_instance_transform(i)
+            parts[posmod(floori(atan2(tr.origin.z,tr.origin.x)/TAU*8.),8)].append(tr)
+        for j in 8:batch(far_tree(k),parts[j],["Far firs","Far woods"][k]+" %d"%j)
+func far_tree(k):
+    return load(["res://meshes/conifer_far.res","res://meshes/tree_far.res"][k])
 func bloom(style):
     var palette=[Color("fff8dc"),Color("ffbe31"),Color("ea442b"),Color("9670c5"),Color("647ced"),Color("ff89a1")]
     var tint=palette[style]
@@ -282,7 +255,10 @@ func shade_root(p,radius_m):
             var old=contacts.get_pixel(x0+x,z0+z).r
             contacts.set_pixel(x0+x,z0+z,Color(maxf(old,shade),0,0))
 
-func plant_tree(group,p,h):
+const NEAR=58.
+var middle=[[],[]]
+var turn=0
+func plant_tree(group,type,p,h):
     var point=Vector2(p.x,p.z)
     if point.distance_to(point.clamp(Vector2(-17.5,-9.),Vector2(17.5,12.5)))<5.22:return
     if p.x< -12. and p.x> -35. and p.z> -16.4 and p.z< -4.2:return
@@ -298,8 +274,17 @@ func plant_tree(group,p,h):
         var q=p+radius(step*TAU/9.)*.087*h
         low=minf(low,height(q.x,q.z))
     tr.origin.y=minf(tr.origin.y,low+h*.133)
-    group.append(tr)
     shade_root(p,h*.375)
+    var dist=Vector2(p.x,p.z).length()
+    if type==2 or dist<NEAR:
+        group.append(tr)
+        return
+    # Past the near groves MooTest's own trees stand in the same places, a third of them, and grow
+    # to their full size by the edge of the far woods.
+    turn+=1
+    if turn%3:return
+    var grown=lerpf(h*.13,1.,smoothstep(NEAR,110.,dist))
+    middle[type].append(Transform3D(tr.basis.orthonormalized().scaled(Vector3.ONE*grown),tr.origin))
 
 func seed_field():
     var blooms=[]
@@ -314,13 +299,13 @@ func seed_field():
         if cover<.034 or (p.x< -24 and abs(p.z)<15 and abs(p.x)<34):continue
         var type=0 if randf()>.18 else 1
         var h=randf_range(2.25,5.93)*(.67+cover*.63)
-        plant_tree(islands[type],p,h)
+        plant_tree(islands[type],type,p,h)
     for i in 82:
         var p=radius(randf()*TAU)*randf_range(19.,45.)
         if abs(p.x-16)<3.7 or abs(p.z-11)<3.7 or abs(p.z+6.2)<2.:continue
         var type=2 if i%3 else 1
         if type==1 and p.x< -15 and abs(p.z)<9.:continue
-        plant_tree(islands[type],p,randf_range(.32,1.4) if type==2 else randf_range(2.3,5.3))
+        plant_tree(islands[type],type,p,randf_range(.32,1.4) if type==2 else randf_range(2.3,5.3))
     # Per-grove bounds let Godot cull whole stands outside the frustum and shadow cascades.
     for k in 3:
         var tiles={}
@@ -331,6 +316,7 @@ func seed_field():
         for cell in tiles:
             var label=["Fir ridges","Woodland","Mossy rocks"][k]+" %d %d"%[cell.x,cell.y]
             batch(trees[k],tiles[cell],label,true)
+    for k in 2:batch(far_tree(k),middle[k],["Middle firs","Middle woods"][k])
     # Scatter in overlapping altitude bands. Switch to lighter clumps over a broad area.
     seed(24802)
     var light=sprig(9)
@@ -391,7 +377,7 @@ func _initialize():
     var ground=load("res://meshes/pastures_and_bridle_paths.res")
     terrain=ground.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
     trails=load("res://meshes/trails.res").get_image()
-    for j in 3:ranges(j)
+    far_land()
     seed_field()
     # Include authored orchard trees and the courtyard apple without modifying the ground mesh.
     var farm=load("res://farm.tscn").instantiate()
