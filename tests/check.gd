@@ -67,7 +67,7 @@ func check_all():
     for boot in player.boots.get_children():check(boot.global_position.distance_to(player.global_position)<.6,"Boots keep up with the player")
     await walk(-7.84,-3.91)
     player.toggle_seat()
-    for i in 3:
+    for i in 6:
         farm.interact(true)
         farm.milking.soak=0.
     check(farm.contents==2 and farm.milking.cloth==1.,"Dip cloth until the water is muddy")

@@ -82,7 +82,7 @@ func run():
                 seen=herd.at_stool
                 arrivals[seen].append(t)
                 waiting_for_tray=true
-                dirty=dirty and milking.dirt[seen]>0 and milking.left(seen)==8.
+                dirty=dirty and milking.dirt[seen]>0 and milking.left(seen)==5.
             hold+=.05
         if waiting_for_tray and hold>=1.5 and milking.dirt[seen]>0.:
             check(farm.milk_pail.position.is_equal_approx(farm.PARKED),"The pail waits by the stool while the udder is dirty")

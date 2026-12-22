@@ -1,7 +1,7 @@
 extends Node3D
 
 enum Fill {EMPTY,FRESH,MUDDY}
-const PRICE=3.
+const PRICE=5.
 const MUD=Color(.529,.326,.212)
 @onready var player=$Player
 @onready var herd=$Herd
@@ -53,7 +53,7 @@ func _ready():
     hints.offset_bottom=-42
     hints.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
     hints.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
-    hints.add_theme_font_size_override("font_size",19)
+    hints.add_theme_font_size_override("font_size",26)
     hints.add_theme_color_override("font_color",Color("fff9dc"))
     hints.add_theme_color_override("font_outline_color",Color("452e24df"))
     hints.add_theme_constant_override("outline_size",6)
@@ -148,7 +148,7 @@ func carry(item):
 # Each dip of the cloth clouds the wash water a little more.
 func dip():
     milking.dip()
-    cloud(.34/milking.rub)
+    cloud(1./milking.dips)
 
 func cloud(amount):
     murk+=amount

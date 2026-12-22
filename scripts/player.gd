@@ -55,8 +55,8 @@ func _input(event):
     if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
         Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
     if Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED:return
-    if event is InputEventMouseMotion and (seated or get_parent().milking.scrubbing()) and event.button_mask&(MOUSE_BUTTON_MASK_LEFT|MOUSE_BUTTON_MASK_RIGHT):
-        get_parent().milking.work(0 if event.button_mask&MOUSE_BUTTON_MASK_LEFT else 1,event.relative)
+    if event is InputEventMouseMotion and (seated or get_parent().milking.scrubbing()) and event.button_mask&MOUSE_BUTTON_MASK_LEFT:
+        get_parent().milking.work(event.relative)
     elif event is InputEventMouseMotion:
         rotate_y(-event.relative.x*.0023)
         eyes.rotation.x=clampf(eyes.rotation.x-event.relative.y*.0023,-1.45,1.45)

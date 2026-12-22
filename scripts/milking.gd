@@ -1,10 +1,8 @@
 extends Node
 # Udder dirt and milk of every cow, hand milking at the first slot, the wash cloth, the streams and the milk in the pail.
 
-const QUARTER=2.
 const SQUIRT=.25
-const STROKE=80.
-# Strokes per second of a held button at hand milking level 3.
+# Strokes per second with the opening of the hand, for a button held at hand milking level 3.
 const HOLD=1.5
 # Seconds a hand needs to open and let the teat refill, and to move over to the other pair.
 const OPEN=.2
@@ -12,11 +10,13 @@ const SHIFT=.6
 # Speed of the streams and radius they must hit in an empty and in a full pail.
 const JET=2.9
 const BASIN=[.055,.1]
-# Washing: seconds of a dip, how much a pixel of motion takes off, the radius of the cloth, and the share of the mud in sight that no longer counts.
+# Washing: seconds of a dip, how much a pixel of motion takes off, the radius of the cloth, the share of the mud in sight that no longer counts,
+# and the share one wet cloth takes off at washing level 1. It grows with the square of rub, so a cow needs three, two and one dips.
 const SOAK=.8
 const WIPE=.035
 const RAG=.07
 const CLEAN=.07
+const SHARE=.34
 # The mud of a cow lies on a map round the upright axis of her udder: angle by height. The height starts at SPAN.x and covers SPAN.y.
 const MAP=Vector2i(96,56)
 const SPAN=Vector2(.34,.62)
@@ -32,9 +32,12 @@ const TEATS=[Vector3(-.597,.362,.106),Vector3(-.417,.362,.106),Vector3(-.597,.36
 var dirt=[]
 var milk=[]
 var pull=[0.,0.,0.,0.]
+# The left button is held, the hand that pulls, and whether this press has had its stroke.
+var down=false
+var active=0
+var spent=false
+# Per hand: its stroke 0..1, how far it is closed, seconds until it can pull again, seconds left on the way to its teat, the teat, and how close it holds on.
 var drag=[0.,0.]
-# Per hand: its button is held, how far it is closed, seconds until it can pull again, seconds left on the way to its teat, the teat, and how close it holds on.
-var down=[false,false]
 var close=[0.,0.]
 var rest=[0.,0.]
 var shift=[0.,0.]
@@ -70,10 +73,12 @@ var swab=Vector3.ZERO
 var face=Vector3.BACK
 var clock=0.
 var pail=0.
-# Set by upgrades: washing speed, hand milking level 0..2, pail volume.
+# Set by upgrades: washing speed, dips per pail of water, hand milking level 0..2, pail volume, litres in a full quarter.
 var rub=1.
+var dips=6
 var grip=0
-var capacity=12.
+var capacity=10.
+var quota=1.25
 var spilled=false
 # Per teat: seconds the stream keeps running, and the distance its end and its tip have fallen.
 var jet=[0.,0.,0.,0.]
@@ -140,8 +145,13 @@ func refresh(j):
     for i in MAP.x*MAP.y:
         soil[j][i*2]=1.
         soil[j][i*2+1]=-100.
-    milk[j]=[QUARTER,QUARTER,QUARTER,QUARTER]
+    milk[j]=[quota,quota,quota,quota]
     turn[j]=0.
+
+# A better yield fills every udder at once, each keeps the share of milk it had.
+func enrich(litres):
+    for m in milk:for q in 4:m[q]*=litres/4./quota
+    quota=litres/4.
 
 # The cow at rest as triangles, and the skin of her udder in sight from the stool.
 func solids():
@@ -220,7 +230,7 @@ func quarter(j,hand):
 
 # Where the opening of a teat is now: an empty quarter draws it up, a pull stretches it. Same numbers as in shaders/hide.gdshader.
 func tip(j,q):
-    return herd.get_child(j).to_global(TEATS[q]+Vector3(0.,.0188*(1.-milk[j][q]/QUARTER)-(.057*sway[q] if j==cow() else 0.),0.))
+    return herd.get_child(j).to_global(TEATS[q]+Vector3(0.,.0188*(1.-milk[j][q]/quota)-(.057*sway[q] if j==cow() else 0.),0.))
 
 # Height of the milk in the pail model. It rises fast at first, so the player on the stool sees it over the rim.
 func level():
@@ -239,15 +249,24 @@ func wipe(j,motion):
     if not swab:aim(eye)
     look(eye)
     var n=ceilf(motion.length()/12.)
+    var all=muddy(j,true)
+    var mud=muddy(j)
     for i in n:
         var view=Basis.looking_at(swab-eye)
         var way=(view.x*motion.x-view.y*motion.y)/n*.002*swab.distance_to(eye)
         lead=(lead+Vector2(way.x,way.y)).clamp(REACH.position,REACH.end)
         follow(eye)
-        # A cloth rubs at full strength until it is half dry.
-        scour(j,motion.length()/n*WIPE*rub*minf(1.,cloth*2.))
-    cloth=maxf(0.,cloth-motion.length()*.0009/rub)
-    if muddy(j)<=CLEAN*muddy(j,true):dirt[j]=0.
+        if cloth==0.:continue
+        # A cloth rubs at full strength until it is half dry. The mud it takes off dries it, not the way it goes.
+        scour(j,motion.length()/n*WIPE*rub*clampf(cloth*2.,.3,1.))
+        var was=mud
+        mud=muddy(j)
+        cloth=maxf(0.,cloth-float(was-mud)/maxi(all,1)/(SHARE*rub*rub))
+        if mud>CLEAN*all:continue
+        # The cloth is spent on a clean udder, the next cow starts with a new dip.
+        dirt[j]=0.
+        cloth=0.
+        return
 
 func aim(eye):
     lead=Vector2(-.44,.57)
@@ -276,27 +295,14 @@ func scour(j,amount):
             if cloth>0.:mud[i*2+1]=clock
     stale[j]=true
 
-# Hand motion while a mouse button is held at the stool: rub a dirty udder, otherwise pull a teat down.
-func work(hand,motion):
+# Hand motion while the left button is held: rub a dirty udder.
+func work(motion):
     var j=cow()
-    if j<0:return
-    if dirt[j]>0:
-        if soak==0. and motion:wipe(j,motion)
-        return
-    if slot()>0 or rest[hand]>0. or herd.tray<1.:return
-    var was=drag[hand]
-    drag[hand]=clampf(was+motion.y,0.,STROKE)
-    close[hand]=drag[hand]/STROKE
-    # Milk runs for as long as the hand moves down.
-    if drag[hand]>was:for t in teats(hand):squeeze(j,t,SQUIRT*(drag[hand]-was)/STROKE*(2. if grip and down[0] and down[1] else 1.))
-    if drag[hand]>=STROKE:
-        drag[hand]=0.
-        rest[hand]=OPEN
-    stretch()
+    if j>=0 and dirt[j]>0 and soak==0. and motion:wipe(j,motion)
 
-# From level 2 one stroke works both teats of the pair. With both buttons held each hand keeps to its own teat for the same milk.
+# From level 2 one stroke works both teats of the pair.
 func teats(hand):
-    return [at[hand],at[hand]^1] if grip and not (down[0] and down[1]) else [at[hand]]
+    return [at[hand],at[hand]^1] if grip else [at[hand]]
 
 func stretch():
     pull=[0.,0.,0.,0.]
@@ -312,21 +318,41 @@ func advance(dt):
     for hand in 2:
         rest[hand]=maxf(0.,rest[hand]-dt)
         shift[hand]=maxf(0.,shift[hand]-dt)
-        close[hand]=maxf(drag[hand]/STROKE,move_toward(close[hand],0.,dt/OPEN))
+        close[hand]=maxf(drag[hand],move_toward(close[hand],0.,dt/OPEN))
         if j>=0 and quarter(j,hand)!=at[hand]:
             at[hand]=quarter(j,hand)
+            # A stroke cut short by an empty pair counts, the far pair needs a new press.
+            if drag[hand]>0.:spent=true
             drag[hand]=0.
             rest[hand]=SHIFT
             shift[hand]=SHIFT
     stretch()
 
-# Level 3: a held button keeps stroking without mouse motion. It milks, it does not wash.
-func hold(hand,dt):
+# A held left button pulls a teat from top to bottom once, the next stroke needs a new press. Level 3 goes on without one.
+func hold(dt):
     var j=cow()
-    if j<0 or grip<2 or dirt[j]>0:return
-    # With both buttons held the hands take turns.
-    if drag[hand]==0. and drag[1-hand]>0. and drag[1-hand]<STROKE*.7:return
-    work(hand,Vector2(0,STROKE*dt/(1./HOLD-OPEN)))
+    if j<0 or slot()>0 or dirt[j]>0:
+        # A button still held from washing or from the last cow does not start a stroke.
+        spent=true
+        return
+    if spent and grip<2 or herd.tray<1.:return
+    # At level 1 the hands take turns: the next stroke goes to the fuller teat of the pair.
+    if drag[0]+drag[1]==0.:active=int(grip==0 and milk[j][at[1]]>milk[j][at[0]])
+    if rest[active]>0.:return
+    var was=drag[active]
+    drag[active]=minf(1.,was+dt/(1./HOLD-OPEN))
+    close[active]=drag[active]
+    # Milk runs for as long as the hand moves down.
+    for t in teats(active):squeeze(j,t,SQUIRT*(drag[active]-was))
+    if drag[active]>=1.:
+        drag[active]=0.
+        rest[active]=OPEN
+        spent=true
+    stretch()
+
+func release():
+    drag=[0.,0.]
+    spent=false
 
 func squeeze(j,q,amount=SQUIRT):
     # The last drops leave with the stroke that reaches them.
@@ -350,16 +376,14 @@ func hint():
         return ["Ведро пустое · наберите воду у колонки или лотка","Тряпка сухая · R смочить в ведре","Вода грязная · вылейте на клумбу и наберите чистую"][game.contents]
     if left(j)<.001:return "Корова подоена · F следующая"
     if not ready_pail():return full()
-    return ("Зажать ЛКМ / ПКМ" if grip>1 else "ЛКМ / ПКМ, тянуть вниз")+"   Доить     %s %.1f / %d л"%[["Ведро","Лоток","Бак"][game.machines.collect],pail,capacity]
+    return ("Держать ЛКМ" if grip>1 else "Зажать ЛКМ, потом отпустить")+"   Доить     %s %.1f / %d л"%[["Ведро","Лоток","Бак"][game.machines.collect],pail,capacity]
 
 func _process(dt):
-    for hand in 2:
-        down[hand]=(game.player.seated or scrubbing()) and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed([MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT][hand])
-    for hand in 2:
-        if down[hand]:hold(hand,dt)
-        else:drag[hand]=0.
-        # From level 2 either button works both hands.
-        grasp[hand]=move_toward(grasp[hand],1. if down[hand] or grip and close[1-hand]>0. else 0.,dt/.14)
+    down=(game.player.seated or scrubbing()) and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+    if down:hold(dt)
+    else:release()
+    # From level 2 both hands work together.
+    for hand in 2:grasp[hand]=move_toward(grasp[hand],1. if down and (grip or hand==active) else 0.,dt/.14)
     advance(dt)
     show_state(dt)
 
@@ -384,7 +408,7 @@ func show_state(dt):
         if stale[j]:
             stale[j]=false
             skins[j].update(Image.create_from_data(MAP.x,MAP.y,false,Image.FORMAT_RGF,soil[j].to_byte_array()))
-        mat.set_shader_parameter("milk",Vector4(m[0],m[1],m[2],m[3])/QUARTER)
+        mat.set_shader_parameter("milk",Vector4(m[0],m[1],m[2],m[3])/quota)
         # The wall clears on the near pair first, on the far one when the near is empty.
         turn[j]=move_toward(turn[j],0. if m[0]+m[1]>.001 else 1.,dt/.9)
         mat.set_shader_parameter("clear",Vector2(1.-turn[j],turn[j])*herd.attention[j])

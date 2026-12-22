@@ -1,6 +1,6 @@
 extends Node3D
 # The player's hands. There are no arms: they float before the body, swing with the steps and fly to what has to be done.
-# At the teats they wait beside the udder, reach in while a mouse button is held, close finger by finger from the
+# At the teats they wait beside the udder, reach in while the left button is held, close finger by finger from the
 # index down, pull, open again and move over to the far pair.
 # A dirty udder is washed by one hand with the cloth: it dips in the pail, lies on the skin and follows the mouse.
 
@@ -161,7 +161,7 @@ func wash(hand,j,dt):
         up=up.slerp(toward.slerp(normal,minf(1.,TILT/maxf(toward.angle_to(normal),.01))),1.-exp(-dt*12.)).normalized()
         var drift=cloth.global_basis.inverse()*(at-was)/dt
         trail=trail.lerp(Vector2(drift.x,drift.z).limit_length(.6)*.035,1.-exp(-dt*14.))
-    press=move_toward(press,1. if milking.rag and milking.soak==0. and (milking.down[0] or milking.down[1]) else 0.,dt/.12)
+    press=move_toward(press,1. if milking.rag and milking.soak==0. and milking.down else 0.,dt/.12)
     var view=Basis.looking_at(Vector3(at.x-eye.x,0.,at.z-eye.z))
     var elbow=eye+view*Vector3(side*.26,-.62,-.16)
     var along=elbow-at

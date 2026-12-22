@@ -13,16 +13,18 @@ func shot(cam,label,eye,aim,fov=57):
     cam.fov=fov
     await save(label)
 
-# The left hand is part way through a stroke.
+# The hand of the fuller teat is part way through a stroke.
 func seated(label,stroke=0.,washing=false):
-    milking.drag=[0.,0.]
+    milking.release()
+    milking.hold(0.)
     for i in 90:
         herd.advance(1./60.,false)
-        milking.grasp=[1.,1.] if stroke>0. else [0.,0.]
+        milking.grasp=[0.,0.]
+        if stroke>0.:milking.grasp[milking.active]=1.
         milking.advance(1./60.)
-        if i>=70 and stroke>0.:milking.work(0,Vector2(0.,milking.STROKE*stroke/20.))
+        if i>=90-roundi(stroke*28.):milking.hold(1./60.)
         milking.show_state(1./60.)
-        milking.down=[washing,false]
+        milking.down=washing
         milking.hands._process(1./60.)
     farm._process(0.)
     await save(label)
@@ -61,19 +63,19 @@ func render():
     farm.set_level(farm.Fill.FRESH)
     farm.interact(true)
     milking.advance(milking.SOAK)
-    milking.work(0,Vector2(.1,0.))
+    milking.work(Vector2(.1,0.))
     milking.lead=Vector2(-.74,.70)
     for k in 60:
-        milking.down=[true,false]
-        milking.work(0,Vector2(12 if k/10%2==0 else -12,1.4))
+        milking.down=true
+        milking.work(Vector2(12 if k/10%2==0 else -12,1.4))
         milking.show_state(1./60.)
     await seated("MilkingWashing",0.,true)
     milking.dirt[0]=0.
     await seated("MilkingFull")
-    milking.milk[0]=[.4,1.6,2.,2.]
-    milking.pail=6.
+    milking.milk[0]=[.25,1.,1.25,1.25]
+    milking.pail=3.
     await seated("MilkingHalf",.7)
-    milking.milk[0]=[0.,0.,1.2,1.8]
+    milking.milk[0]=[0.,0.,.75,1.1]
     await seated("MilkingFar",.7)
     milking.milk[0]=[0.,0.,0.,0.]
     await seated("MilkingEmpty")

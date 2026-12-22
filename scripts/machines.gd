@@ -213,7 +213,7 @@ func advance(dt):
             if milk>1:cups[k]=[0,1,2,3]
             for q in cups[k]:
                 if not milking.ready_pail():break
-                var amount=minf(milking.milk[j][q],minf(milking.QUARTER*dt/milk_time,milking.capacity-milking.pail))
+                var amount=minf(milking.milk[j][q],minf(milking.quota*dt/milk_time,milking.capacity-milking.pail))
                 milking.milk[j][q]-=amount
                 milking.pail+=amount
         if here and served(j):
