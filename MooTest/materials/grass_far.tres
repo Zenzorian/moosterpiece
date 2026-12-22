@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://shaders/grass.gdshader" id="s"]
+
+[resource]
+shader = ExtResource("s")
+shader_parameter/fade_in = 15.0
+shader_parameter/fade_out = 85.0
+shader_parameter/blade_height = 0.68
+shader_parameter/widen = 2.6

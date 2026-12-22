@@ -26,6 +26,8 @@ sh tools/launcher.sh                                         # пересобр�
 
 Скрипты в `tools/` и `Source/*.py` **перезаписывают** ресурсы в `meshes/`, `art/`, `courtyard.scn`, `landscape.scn`. Без прямой просьбы их не запускайте. Полный список с порядком запуска есть в README, раздел «Повторная генерация».
 
+Папка `MooTest/` — отдельный проект Godot, исходная вторая локация для сравнения (`"$GODOT" --path MooTest`). Код основной игры её не использует.
+
 ## Архитектура
 
 Одна сцена `farm.tscn` (корень `Moosterpiece`, скрипт `scripts/game.gd`). Скрипты находят узлы по жёстко заданным путям, а в именах узлов встречается `·`: `Platform/1 · Hand milking`, `Platform/2 · Machine bay`…`4 · Machine bay`, `Platform/Stool and pails`, `Platform/Wash pail`, `Details/Cooling tank`, `Details/Hand pump and stone basin`, `Details/Water trough`, `Garden/*`, `Herd/Heifer1..7`, `Player/Eyes`. Если переименовать узел в сцене, сломается скрипт.
