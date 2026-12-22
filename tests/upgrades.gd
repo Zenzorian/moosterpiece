@@ -133,6 +133,8 @@ func run():
     check(up.menu.visible and not player.enabled and up.rows.get_child_count()==28,"Tab menu: four branches, two bonuses and the yield")
     check(up.rows.get_child(3).text=="Купить · 300" and not up.rows.get_child(3).disabled,"Autowasher on sale in the menu")
     check(up.rows.get_child(1).text=="Руками · ур. 3" and up.rows.get_child(2).text=="Новый этап · Автомойка, воду меняете сами","Washing row shows level and next stage")
+    var font=up.title.get_theme_font("font")
+    check(font.get_font_name()=="Marck Script" and up.rows.get_children().all(func(c):return Array(c.text.split("")).all(func(x):return font.has_char(x.unicode_at(0)))),"The menu is set in Marck Script and no letter is missing")
     up.rows.get_child(19).pressed.emit()
     check(up.level.hands==1 and up.rows.get_child(19).text=="Куплено" and farm.money==330,"Buy warm hands from the menu")
     check(herd.warm and is_equal_approx(farm.price(),5.5),"Warm hands: +10% milk price")

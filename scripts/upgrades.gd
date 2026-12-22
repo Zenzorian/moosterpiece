@@ -22,8 +22,8 @@ const BRANCHES=[
 ]
 # Purchases outside the stages: a price for each level, the state at each level and what the next one gives.
 const BONUSES=[
-    {key="hands",name="Тёплые руки",cost=[150],now=["нет","есть"],text=["+10% к цене молока · корова не переминается"]},
-    {key="classic",name="Классика в коровнике",cost=[200],now=["нет","есть"],text=["+10% к цене молока · коровы качают головой"]},
+    {key="hands",name="Тёплые руки",cost=[150],now=["нет","есть"],text=["Молоко дороже на 10%, корова не переминается"]},
+    {key="classic",name="Классика в коровнике",cost=[200],now=["нет","есть"],text=["Молоко дороже на 10%, коровы качают головой"]},
     {key="yields",name="Надой",cost=[150,400],now=["5 л с коровы","8 л с коровы","12 л с коровы"],text=["Корова даёт 8 л","Корова даёт 12 л"]},
 ]
 const BONUS=.1
@@ -59,7 +59,7 @@ func _ready():
     ui.add_child(menu)
     menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     menu.theme=Theme.new()
-    menu.theme.default_font_size=18
+    menu.theme.default_font_size=22
     menu.theme.set_color("font_color","Label",Color("fff9dc"))
     var panel=PanelContainer.new()
     var box=StyleBoxFlat.new()
@@ -72,13 +72,13 @@ func _ready():
     list.add_theme_constant_override("separation",18)
     panel.add_child(list)
     title=Label.new()
-    title.add_theme_font_size_override("font_size",22)
+    title.add_theme_font_size_override("font_size",34)
     list.add_child(title)
     slots=Label.new()
     list.add_child(slots)
     rows=GridContainer.new()
     rows.columns=4
-    rows.add_theme_constant_override("h_separation",28)
+    rows.add_theme_constant_override("h_separation",24)
     rows.add_theme_constant_override("v_separation",10)
     list.add_child(rows)
     menu.hide()
@@ -165,11 +165,14 @@ func refresh():
     for b in BONUSES:row([b.name,b.now[level[b.key]],b.text[mini(level[b.key],b.text.size()-1)]],b.key)
 
 func row(texts,key):
-    for t in texts:
+    for i in 3:
         var label=Label.new()
-        label.text=t
+        label.text=texts[i]
+        if i:
+            label.custom_minimum_size.x=[0,280,440][i]
+            label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
         rows.add_child(label)
-    var button=Button.new()
+    var button=preload("res://scripts/paper_button.gd").new()
     var cost=price(key)
     button.text="Куплено" if cost<0 else ("Нужны слоты 2–4 · %d" if locked(key) else "Купить · %d")%cost
     button.disabled=not can_buy(key)
