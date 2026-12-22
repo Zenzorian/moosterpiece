@@ -6,6 +6,7 @@ var trails:Image
 var contacts=Image.create(1536,1536,false,Image.FORMAT_R8)
 var wood=load("res://shaders/tree.tres")
 var blades=load("res://shaders/grass.tres")
+var flat_blooms=load("res://shaders/flowers.tres")
 var paint:Material=load("res://shaders/brush.tres")
 var noise=FastNoiseLite.new()
 var vertices=PackedVector3Array()
@@ -132,6 +133,21 @@ func bloom(style):
             var disk=bud+norm*.009
             face(disk-u,disk-w,disk+u,disk+w,Color("562739") if style==2 else Color("ffab1c"),norm,2,.017)
     return finish()
+# Two crossed cards with MooTest's painted flowers, 4 triangles instead of 44 to 176. All kinds share
+# this mesh: the size of a kind is in the transform, its cell of the atlas in the instance data.
+const TALL=[.52,.52,.58,.98,.64,.68]
+const CELL=[Vector2(0,0),Vector2(0,1),Vector2(1,0),Vector2(2,0),Vector2(3,0),Vector2(1,1)]
+func card():
+    for k in 2:
+        var side=radius(k*PI*.5)*.5
+        var i=vertices.size()
+        for uv in [Vector2(0,1),Vector2(1,1),Vector2(1,0),Vector2(0,0)]:
+            # Darker at the roots, like the standing blooms.
+            point(side*(uv.x*2.-1.)+Vector3.UP*(1.-uv.y),Color.WHITE*lerpf(1.05,.65,uv.y),Vector3.UP,8)
+            uvs[-1]=uv/Vector2(4,2)
+        tri(i,i+1,i+2)
+        tri(i,i+2,i+3)
+    return finish()
 func sprig(count=22):
     for k in count:
         var p=radius(k*2.4)*randf_range(.02,.29)-Vector3.UP*.044
@@ -224,19 +240,21 @@ func forest(style):
             var c=Color("387347").lerp(Color("aac348"),randf_range(.05,.88))
             tuft(center,Vector3(.288,.276,.262),c,9,true)
     return finish()
-func batch(m,places,label,shadows=false):
+func batch(m,places,label,shadows=false,cells=[]):
     if places.is_empty():return
     var meshes=MultiMesh.new()
     meshes.transform_format=MultiMesh.TRANSFORM_3D
+    meshes.use_custom_data=not cells.is_empty()
     meshes.mesh=m
     meshes.instance_count=places.size()
     for i in places.size():
         meshes.set_instance_transform(i,places[i])
+        if cells:meshes.set_instance_custom_data(i,Color(cells[i].x,cells[i].y,0.,0.))
     var obj=add(MultiMeshInstance3D.new(),label,shadows)
     obj.multimesh=meshes
     obj.extra_cull_margin=.36
     if label.begins_with("Drift"):
-        obj.material_override=blades
+        obj.material_override=flat_blooms if label.begins_with("Drift flat") else blades
         obj.visibility_range_end=103.
     elif label.begins_with("Fir ridges") or label.begins_with("Woodland"):
         obj.material_override=wood
@@ -256,6 +274,8 @@ func shade_root(p,radius_m):
             contacts.set_pixel(x0+x,z0+z,Color(maxf(old,shade),0,0))
 
 const NEAR=58.
+# Flowers turn into flat cards this far from the paddock fence.
+const FLAT=20.
 var middle=[[],[]]
 var turn=0
 func plant_tree(group,type,p,h):
@@ -329,9 +349,12 @@ func seed_field():
         face(q-w*.11-Vector3.UP*.056,q+w*.11-Vector3.UP*.056,tip+w*.08,tip-w*.08,Color("829c43"),Vector3.UP,2,.035)
         face(tip-w,tip-f,tip+w+Vector3.UP*.042,tip+f,palette[l%6],Vector3.UP,2,.041)
     var wash=finish()
+    var flat=card()
     for ix in range(-7,7):
         for iz in range(-7,7):
-            var patches=[[],[],[],[],[],[],[],[],[]]
+            var patches=[]
+            for k in 10:patches.append([])
+            var cells=[]
             var base=Vector2(ix+.5,iz+.5)*14.
             if base.length()>108.:continue
             for j in 2910:
@@ -350,13 +373,20 @@ func seed_field():
                 if randf()>fade*fade:continue
                 var coarse=randf()<smoothstep(24.,54.,zone)
                 var patch=-1
+                var size=1.
                 if j<1764:
                     patch=7 if coarse else 6
                 elif bed>-.225 and randf()<.685+bed:
                     var a=n(.127*x+41,.23*z)+randf_range(-.167,.167)
                     patch=0 if a<-.38 else 3 if a<-.16 else 4 if a<-.048 else 1 if a<.24 else 2 if a<.45 else 5
                     if randf()<.24:patch=0
+                    var style=patch
                     if coarse:patch=8 if randf()<.53 else -1
+                    var here=Vector2(x,z)
+                    if patch>=0 and here.distance_to(here.clamp(Vector2(-17.5,-9.),Vector2(17.5,12.5)))>FLAT:
+                        patch=9
+                        size=TALL[style]
+                        cells.append(CELL[style]/Vector2(4,2))
                 if patch<0:continue
                 var tr=place(x,z,randf_range(.67,1.34)*(.79+.21*fade))
                 # Follow the local slope at each tuft, leaving the stems upright.
@@ -364,10 +394,11 @@ func seed_field():
                 var dz=(height(x,z+.19)-height(x,z-.19))/.38
                 tr.basis.x.y=tr.basis.x.x*dx+tr.basis.x.z*dz
                 tr.basis.z.y=tr.basis.z.x*dx+tr.basis.z.z*dz
-                patches[patch].append(tr)
+                patches[patch].append(tr.scaled_local(Vector3.ONE*size))
             for k in 9:
                 var m=grass if k==6 else light if k==7 else wash if k==8 else blooms[k]
                 batch(m,patches[k],"Drift %d %d %d"%[ix,iz,k])
+            batch(flat,patches[9],"Drift flat %d %d"%[ix,iz],false,cells)
 func _initialize():
     land.name="Alpine meadow"
     seed(736)

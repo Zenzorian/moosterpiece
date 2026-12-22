@@ -177,6 +177,8 @@ func cloth_at_bay():
     buy("milk")
     while herd.held[3]<0:step()
     step(40)
+    # The cloth touches the cow where she is drawn.
+    herd.pose(0.)
     var j=herd.held[3]
     dirty(j)
     farm.set_level(farm.Fill.FRESH)
@@ -184,12 +186,15 @@ func cloth_at_bay():
     check(not milking.scrubbing(),"Dry cloth")
     farm.carry(farm.pail)
     check(farm.interact(true)=="R   Смочить тряпку" and milking.scrubbing(),"Dip the cloth in the carried pail")
-    for i in 60:
+    milking.advance(milking.SOAK)
+    for i in 400:
         if milking.dirt[j]==0.:break
         if milking.cloth==0.:
             farm.set_level(farm.Fill.FRESH)
             farm.interact(true)
-        milking.work(Vector2(20,0))
+            milking.advance(milking.SOAK)
+        # Rows from end to end, up and down.
+        milking.work(Vector2(20 if i/20%2==0 else -20,-3 if i/80%2 else 3))
     check(milking.dirt[j]==0.,"Udder washed at slot 4")
     for i in 60:milking.hold(1./60.)
     check(milking.left(j)==5.,"No hand milking at a machine slot")
@@ -209,6 +214,7 @@ func tend(waited):
         for k in range(1,4):
             while m.bare(k)>=0:m.attach(k,true)
         milking.hold(.05)
+        milking.advance(.05)
     for k in 4:
         if herd.held[k]>=0 and m.standing(herd.held[k]) and m.served(herd.held[k]) and m.claw[k]==0.:herd.release(k)
 
@@ -293,11 +299,11 @@ func retire():
     var lifted=0.
     for i in 200:
         if farm.scene==null:break
-        if scene.t<scene.DARK:lifted=maxf(lifted,scene.held.global_position.y)
+        if scene.t<scene.DARK:lifted=maxf(lifted,stool.global_position.y)
         scene.advance(.05)
     check(lifted>.4,"Stool lifted in the hands: %.2f m"%lifted)
     check(farm.scene==null and player.enabled,"The scene ends and gives control back")
-    check(stool.global_position.distance_to(Vector3(3.15,0.,-3.25))<.01 and stool.mesh.get_aabb().size.z>.8,"Stool and its pail in the barn corner")
+    check(stool.global_position.distance_to(Vector3(3.15,0.,-3.25))<.01 and scene.CORNER.is_equal_approx(stool.global_transform),"Stool in the barn corner")
     check(player.global_position.distance_to(scene.STAND)<.01 and absf(player.eyes.rotation.z)<.001,"Player stands in the barn")
     player.global_position=stool.global_position+Vector3(.9,.03,0.)
     player.toggle_seat()

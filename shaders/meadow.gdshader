@@ -43,6 +43,8 @@ void vertex(){
             }
         } else {
             if(plant==2){
+                // Flat flowers pick their cell of the atlas, zero for the others.
+                UV+=INSTANCE_CUSTOM.xy;
                 float rank=fract(sin(dot(base.xz,vec2(21.41,27.13)))*1541.781);
                 float end=47.+41.*rank;
                 float loss=smoothstep(end-21.,end,distance(CAMERA_POSITION_WORLD,base));
@@ -73,6 +75,12 @@ void fragment(){
         float contact=texture(ground_shade,(wp.xz*7.+768.5)/1536.).r;
         paint*=vec3(1.)-vec3(.59,.493,.29)*contact;
         sunlit=cloud_light(wp.xz,TIME);
+    }
+    if(abs(mode-8.)<.4){
+        // Flat flowers of the far meadow. The mip term keeps them full in the distance.
+        vec4 card=texture(leaf,UV);
+        if(card.a*(1.+max(textureQueryLod(leaf,UV).x,0.)*.28)<.42){discard;}
+        paint*=card.rgb;
     }
     if(abs(mode-3.)<.4){
         vec4 sprig=texture(leaf,UV);

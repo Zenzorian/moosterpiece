@@ -41,7 +41,7 @@ func render():
     await view(cam,"Pump",Vector3(-7.57,1.61,8.2),Vector3(-5.97,.89,11.38),62)
     await view(cam,"Orchard",Vector3(-3.14,1.61,-7.55),Vector3(-4.32,2.7,-20.),61)
     await view(cam,"House",Vector3(5.91,1.7,9.7),Vector3(1.,1.47,9.68),69)
-    await view(cam,"Seated",Vector3(-8.73,1.14,-4.62),Vector3(-8.73,.894,-5.88),57)
+    await view(cam,"Seated",scene.get_node("Player").LEAN,scene.get_node("Player").UDDER,57)
     await view(cam,"Deck",Vector3(-7.7,2.58,1.29),Vector3(-4.55,1.13,-5.82),47)
     if herd.has_method("advance"):
         for i in 38:herd.advance(.05,i==0)

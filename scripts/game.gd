@@ -14,13 +14,16 @@ const MUD=Color(.529,.326,.212)
 @onready var fresh=pail.get_node("Fresh water").mesh
 @onready var sun=$Sun
 @onready var grade=$"Canvas/Paper grain".material
-# Keep the rim below the udder and outside the hoof lane between cows.
-const PAIL_SCALE=Vector3(.655,.702,.655)
-const PARKED=Vector3(-8.766,.433,-5.442)
-const UNDER=Vector3(-8.766,.433,-5.9)
+# The milk pail waits on the ground left of the stool. The rim has to fit below the udder.
+const PAIL_SCALE=Vector3(.655,.56,.655)
+const PARKED=Vector3(-8.82,0.,-4.92)
+const UNDER=Vector3(-8.858,.565,-5.9)
 var spot=PARKED
 var carried=null
 var milk_pail:MeshInstance3D
+# The wash pail with the cloth over its rim, and without it while the cloth is in the hand.
+@onready var draped=pail.mesh
+var bare:ArrayMesh
 var milking
 var machines
 var upgrades
@@ -33,7 +36,7 @@ var murk=0.
 var drop_mat:StandardMaterial3D
 var purse:Label
 var show_hints=true
-var contents=Fill.MUDDY
+var contents=Fill.EMPTY
 var tilt=0.
 var target=Vector3.ZERO
 var wet=[0.,0.,0.]
@@ -63,11 +66,13 @@ func _ready():
     purse.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
     milk_pail=pail.duplicate()
     milk_pail.name="Milk pail"
-    # Steel instead of turquoise, without the wash cloth (cream and red) on the rim.
-    milk_pail.mesh=tinted(pail.mesh,func(c):return null if c.to_html(false) in ["fff0c8","b44637"] else (Color(.6,.65,.7).lerp(Color(.93,.94,.95),c.v) if c.g-c.r>.15 else c))
+    # Drop the wash cloth (cream and red) from the rim. The milk pail is steel instead of turquoise.
+    bare=tinted(draped,func(c):return null if c.to_html(false) in ["fff0c8","b44637"] else c)
+    milk_pail.mesh=tinted(bare,func(c):return Color(.6,.65,.7).lerp(Color(.93,.94,.95),c.v) if c.g-c.r>.15 else c)
     milk_pail.get_node("Fresh water").mesh=tinted(fresh,func(c):return Color("fbf6ea"))
     milk_pail.get_node("Muddy water").queue_free()
-    milk_pail.get_node("Solid").queue_free()
+    # The handle lies on the far side, or it would hide the milk.
+    milk_pail.rotation.y=PI
     milk_pail.scale=PAIL_SCALE
     herd.tray_moved.connect(move_tray)
     milk_pail.position=spot
@@ -95,7 +100,7 @@ func _ready():
         add_child(m)
         drops.append(m)
         m.hide()
-    set_level(Fill.MUDDY)
+    set_level(Fill.EMPTY)
 
 # Copy a painted mesh with new vertex colors; paint returns null to drop a vertex and its triangles.
 func tinted(mesh,paint):
@@ -124,16 +129,19 @@ func set_level(value):
     pail.get_node("Muddy water").visible=value==Fill.MUDDY
 
 func move_tray(amount):
-    spot=PARKED.lerp(UNDER,amount)
+    # Up over the edge of the deck, in past the hind hoof, then under the teats.
+    spot.x=lerpf(lerpf(PARKED.x,-8.766,smoothstep(.2,.5,amount)),UNDER.x,smoothstep(.75,1.,amount))
+    spot.y=lerpf(PARKED.y,UNDER.y,smoothstep(0.,.45,amount))+.05*sin(PI*amount)
+    spot.z=lerpf(PARKED.z,UNDER.z,smoothstep(.3,.95,amount))
     if carried!=milk_pail:milk_pail.position=spot
 
 # Pass a pail to pick it up, null to put the held one back in its place.
 func carry(item):
     var held=item if item else carried
     carried=item
-    if held==pail:pail.get_node("Solid/Box").set_deferred("disabled",item!=null)
+    held.get_node("Solid/Box").set_deferred("disabled",item!=null)
     held.reparent(player.eyes if item else $Platform,false)
-    held.transform=Transform3D.IDENTITY
+    held.transform=Transform3D(Basis(Vector3.UP,PI if held==milk_pail and not item else 0.),Vector3.ZERO)
     held.scale=Vector3.ONE*.83 if item else (Vector3.ONE if held==pail else PAIL_SCALE)
     held.position=Vector3(.366,-.528,-.659) if item else (rack if held==pail else spot)
 
@@ -191,7 +199,7 @@ func interact(use):
     if scene:return ""
     var j=milking.cow()
     var at=milking.slot()
-    if (player.seated or at>0 and carried==pail) and j>=0 and milking.dirt[j]>0 and contents==Fill.FRESH and carried!=milk_pail and not machines.wash:
+    if (player.seated or at>0 and carried==pail) and j>=0 and milking.dirt[j]>0 and milking.soak==0. and contents==Fill.FRESH and carried!=milk_pail and not machines.wash:
         if use:dip()
         return "R   Смочить тряпку"
     if not carried:
@@ -219,8 +227,8 @@ func interact(use):
             return "R   Вылить молоко в резервуар   +%d"%value
         if near(spot):
             if use:carry(null)
-            return "R   Поставить ведро под корову"
-        return "Молоко %.1f л · к резервуару"%milking.pail if milking.pail>0 else "Пустое ведро · под корову"
+            return "R   Поставить ведро"
+        return "Молоко %.1f л · к резервуару"%milking.pail if milking.pail>0 else "Пустое ведро · к табурету"
     if contents==Fill.MUDDY:
         var best=1.33
         var which=-1
@@ -272,8 +280,9 @@ func _process(dt):
     var fill=milking.pail/milking.capacity
     var surface=milk_pail.get_node("Fresh water")
     surface.visible=fill>0
-    surface.position.y=-.2*(1.-fill)
-    surface.scale=Vector3(lerpf(.8,1.,fill),1.,lerpf(.8,1.,fill))
+    surface.position.y=milking.level()-.24
+    var wide=remap(milking.level(),.04,.33,.8,1.07)
+    surface.scale=Vector3(wide,1.,wide)
     tilt=maxf(0.,tilt-dt)
     if carried:
         var angle=sin(tilt*PI/.86)

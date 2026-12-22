@@ -44,6 +44,8 @@ vec3 land(vec3 p,float up,vec4 mask,vec2 track,float dist){
     vec3 tint=mix(vec3(.80,.94,.94),vec3(1.26,1.05,.72),smoothstep(.25,.85,a*.6+b*.4))*mix(.88,1.12,b);
     vec3 c=strokes_lod(grass_tex,xz*.19,lv,dx*.19,dy*.19)*tint;
     c*=mix(.72,1.,smoothstep(6.,45.,dist));
+    // The scene light bleaches the green towards yellow. Bring it back to MooTest's tone.
+    c*=vec3(.76,.83,.90);
     // Dabs of one main colour per field, a second one mixed in.
     float away=length(xz);
     float far=smoothstep(26.,70.,dist)*(1.-smoothstep(1300.,2400.,dist));

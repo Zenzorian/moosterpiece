@@ -150,7 +150,11 @@ func oval(p,size,c,steps=9,rows=6,rough=0.,kind=0.):
             if k:
                 var a=i+k*steps+j
                 var b=i+k*steps+(j+1)%steps
-                quad(a-steps,b-steps,b,a)
+                strip(a,b,steps,k,rows)
+# One band of a round shape. The rows at the poles need a single triangle per side.
+func strip(a,b,row,k,rows):
+    if k<rows:tri(a-row,b,a)
+    if k>1:tri(a-row,b-row,b)
 func leaf(a,b,w,c,face=U,flutter=.005):
     var dir=(b-a).normalized()
     if abs(dir.dot(face))>.997:face=X
@@ -179,17 +183,19 @@ func flower(p,n,size,c,petals=7,middle=Color("efa42a"),layers=1):
             var tip=p+dir*size*r(.87,1.08)*(1.-k*.23)+n*size*(.24+.21*k)
             var mid=p.lerp(tip,.69)-n*size*.09
             plane(p,mid-w,tip,mid+w,(n-dir*.23).normalized(),c*r(.9,1.18),2.,.004)
-    oval(p+n*size*.215,Vector3.ONE*size*(.287 if petals<12 else .43),middle,7,4)
+    # A heart a centimetre wide needs eight faces, not fifty.
+    var fine=size>.05
+    oval(p+n*size*.215,Vector3.ONE*size*(.287 if petals<12 else .43),middle,6 if fine else 4,3 if fine else 2)
 func apple(p,size):
     var tint=[Color("ce3920"),Color("f16522"),Color("dc3523"),Color("eda02f")].pick_random()
     # Paint each lobe from a shaded calyx to a gold blush at the shoulders.
     var base=vertices.size()
     var sun=radial(p.x*3.1+p.z)
-    for j in 11:
-        var angle=PI*j/10.
+    for j in 9:
+        var angle=PI*j/8.
         var h=-cos(angle)
-        for k in 15:
-            var t=TAU*k/15.
+        for k in 12:
+            var t=TAU*k/12.
             var dir=radial(t)
             var width=sin(angle)*(.957+.096*h+.039*sin(t*5.))
             var v=h*.974-.257*pow(maxf(0.,h),15.)+.103*pow(maxf(0.,-h),13.)
@@ -197,18 +203,18 @@ func apple(p,size):
             var c=tint.lerp(Color("ffb838"),pow(maxf(0.,dir.dot(sun)),3.)*.54+.095*sin(t*8.+angle))
             vert(p+(dir*width+U*v)*size,n,c*(.94+.2*h))
             if j:
-                var a=base+15*j+k
-                var b=base+15*j+(k+1)%15
-                quad(a-15,b-15,b,a)
+                var a=base+12*j+k
+                var b=base+12*j+(k+1)%12
+                strip(a,b,12,j,8)
     var stem=p+(U*1.35+sun*.153)*size
-    rod(p+U*size*.68,stem,.004,.002,BARK,5)
+    rod(p+U*size*.68,stem,.004,.002,BARK,4,0.,false)
     leaf(stem-U*.012,stem+radial(r(0,TAU))*size*1.35,size*.36,Color("81a036"))
 # Parallel-transport the section along a cubic centre line. Keep a separate UV seam
 # and use neighbouring sections for continuous normals even across the bends.
 func branch(path,widths):
     var main=widths[0]>.35
-    var sides=64 if main else 26 if widths[0]>.09 else 15
-    var spacing=.026 if main else .065 if widths[0]>.09 else .093
+    var sides=36 if main else 16 if widths[0]>.09 else 8
+    var spacing=.055 if main else .11 if widths[0]>.09 else .17
     var points=[]
     var radii=[]
     for i in range(path.size()-1):
@@ -282,15 +288,15 @@ func crown(center,size,tint):
 func fruiting_tip(base,tip):
     var direction=(tip-base).normalized()
     var q=base.lerp(tip,.524)+U*.055
-    rod(base,q,.018,.011,BARK,7)
-    rod(q,tip,.011,.004,OAK,6)
+    rod(base,q,.018,.011,BARK,5,0.,false)
+    rod(q,tip,.011,.004,OAK,4,0.,false)
     for j in 6:
         var a=q.lerp(tip,j/5.)
         var d=radial(j*2.43+tip.y)*r(.08,.225)+U*r(-.126,.082)
         var b=a+d+direction*.047
         var colour=Color("4e832e").lerp(Color("aed34a"),r(.05,.96))
         leaf(a,b,r(.035,.059),colour,U,.021)
-        rod(a,a.lerp(b,.7)+U*.021,.003,.0008,colour*1.23,4,0.,false)
+        rod(a,a.lerp(b,.7)+U*.021,.003,.0008,colour*1.23,3,0.,false)
 
 func old_tree():
     start("September apple",TREE)

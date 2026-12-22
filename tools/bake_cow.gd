@@ -1,7 +1,16 @@
 extends SceneTree
 
+# Simplified index buffers for the distance. Godot picks one by its error on screen, also for shadows.
+static func with_lods(data):
+    var source=ImporterMesh.new()
+    source.add_surface(Mesh.PRIMITIVE_TRIANGLES,data,[],{},null,"",Mesh.ARRAY_CUSTOM_RGBA_FLOAT<<Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+    source.generate_lods(25.,60.,[])
+    var mesh=source.get_mesh()
+    mesh.resource_name="Hazel"
+    return mesh
+
 # Rebuild the shared mesh from the original Blender authoring script.
-# Keep the skeleton and the material instances in farm.tscn.
+# Keep the bones and the material instances in farm.tscn. The joints travel with the mesh, scripts/herd.gd sets them.
 func _initialize():
     var file=FileAccess.open("res://Source/Heifer.bin",FileAccess.READ)
     if not file:
@@ -12,13 +21,14 @@ func _initialize():
     var skeleton=scene.get_node("Herd/Heifer1/Rig")
     var count=file.get_32()
     assert(count==skeleton.get_bone_count())
+    var joints=PackedVector3Array()
     for i in count:
         var label=file.get_buffer(file.get_8()).get_string_from_ascii()
         var parent=file.get_32()
         var pivot=Vector3(file.get_float(),file.get_float(),-file.get_float())
         assert(skeleton.get_bone_name(i)==label)
         assert(skeleton.get_bone_parent(i)==parent or (parent==4294967295 and i==0))
-        assert(skeleton.get_bone_global_rest(i).origin.distance_to(pivot)<.001)
+        joints.append(pivot)
     scene.free()
     var n=file.get_32()
     var triangles=file.get_32()
@@ -57,9 +67,8 @@ func _initialize():
     data[Mesh.ARRAY_BONES]=bones
     data[Mesh.ARRAY_WEIGHTS]=weights
     assert(file.get_position()==file.get_length() and tag.is_empty())
-    var mesh=ArrayMesh.new()
-    mesh.resource_name="Hazel"
-    mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data,[],{},Mesh.ARRAY_CUSTOM_RGBA_FLOAT<<Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+    var mesh=with_lods(data)
+    mesh.set_meta("joints",joints)
     var path="res://meshes/hazel.res"
     if OS.get_cmdline_user_args().has("--check"):
         path="user://verify-hazel.res"

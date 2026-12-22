@@ -18,13 +18,28 @@ func dips(farm):
     return n
 # Dips the cow at the stool takes from the given dirt to a clean udder.
 func scrub(farm,dirt):
+    farm.milking.refresh(0)
     farm.milking.dirt[0]=dirt
     var n=0
     while farm.milking.dirt[0]>0. and n<20:
         farm.milking.dip()
         n+=1
-        while farm.milking.cloth>0.:farm.milking.work(Vector2(40,0))
+        sweep(farm.milking,0)
     return n
+# Mud that a stroke of the wet cloth takes off a dirty udder.
+func rubbed(milking):
+    milking.refresh(0)
+    milking.dirt[0]=1.
+    milking.cloth=1.
+    milking.soak=0.
+    milking.swab=Vector3.ZERO
+    # The cloth touches the cow where she is drawn.
+    milking.herd.pose(0.)
+    # Short enough to leave some mud under the cloth.
+    milking.work(Vector2(6,0))
+    var gone=0.
+    for i in range(0,milking.soil[0].size(),2):gone+=1.-milking.soil[0][i]
+    return gone
 # How far a hind hoof moves while the herd is posed over ten seconds.
 func shuffle(herd,rig):
     var ys=[]
@@ -34,8 +49,18 @@ func shuffle(herd,rig):
     return ys.max()-ys.min()
 # The left button pressed, held for the given seconds and released.
 func press(milking,time):
-    for i in roundi(time*60.):milking.hold(1./60.)
+    for i in roundi(time*60.):
+        milking.hold(1./60.)
+        milking.advance(1./60.)
     milking.release()
+    milking.advance(milking.OPEN)
+# Rows of the cloth over the udder, up and down, until it is dry or the udder is clean.
+func sweep(milking,j,pixels=20.):
+    milking.advance(milking.SOAK)
+    var way=0.
+    while milking.cloth>0. and milking.dirt[j]>0. and way<20000.:
+        milking.work(Vector2(pixels if int(way/320.)%2 else -pixels,(2. if int(way/1600.)%2 else -2.)*pixels/20.))
+        way+=pixels
 func run():
     var farm=load("res://farm.tscn").instantiate()
     root.add_child(farm)
@@ -52,35 +77,30 @@ func run():
     check(up.level.milk==1 and up.level.hands==0 and up.price("wash")==40 and farm.price()==5.,"Hand stage level 1 owned, nothing bought")
     check(not up.buy("wash") and up.level.wash==1,"No money, no upgrade")
     check(dips(farm)==6,"Base wash water turns muddy on the sixth dip")
-    milking.dirt[0]=1.
-    milking.cloth=1.
-    milking.work(Vector2(10,0))
-    var base=1.-milking.dirt[0]
+    var base=rubbed(milking)
     farm.money=1000
     check(up.buy("wash") and farm.money==960 and up.level.wash==2,"Buy washing level 2")
-    milking.dirt[0]=1.
-    milking.cloth=1.
-    milking.work(Vector2(10,0))
-    check(absf((1.-milking.dirt[0])/base-1.5)<.01,"Washing level 2 rubs 1.5 times faster")
-    check(dips(farm)==6 and scrub(farm,milking.DIRT)==2 and scrub(farm,1.)==2,"Washing level 2: two dips a cow, three cows a pail")
-    check(up.buy("wash") and dips(farm)==4 and scrub(farm,milking.DIRT)==1 and scrub(farm,1.)==1,"Washing level 3: one dip a cow, four cows a pail")
+    check(base>1. and absf(rubbed(milking)/base-1.5)<.01,"Washing level 2 rubs 1.5 times faster")
+    check(dips(farm)==6 and scrub(farm,.55)==2 and scrub(farm,1.)==2,"Washing level 2: two dips a cow, three cows a pail")
+    check(up.buy("wash") and dips(farm)==4 and scrub(farm,.55)==1 and scrub(farm,1.)==1,"Washing level 3: one dip a cow, four cows a pail")
     check(up.price("wash")==300 and up.can_buy("wash"),"Autowasher opens at 300 after washing level 3")
     milking.dirt[0]=0.
+    # The pail goes under the clean udder.
+    for i in 15:herd.advance(.05,false)
     press(milking,2.)
-    check(milking.milk[0][0]==1. and milking.milk[0][1]==1.25 and milking.pail==.25,"Level 1: one teat per press")
+    check(is_equal_approx(milking.milk[0][0],1.) and milking.milk[0][1]==1.25 and is_equal_approx(milking.pail,.25),"Level 1: one teat per press")
     up.buy("milk")
-    for i in 20:milking.hold(1./60.)
+    for i in 14:milking.hold(1./60.)
     check(is_equal_approx(milking.pull[0],.5) and is_equal_approx(milking.pull[1],.5),"Level 2 pulls both teats of the pair")
-    for i in 160:milking.hold(1./60.)
-    check(milking.milk[0][0]==.75 and milking.milk[0][1]==1. and milking.pail==.75,"Level 2: one press milks both near teats once")
-    milking.release()
+    press(milking,2.)
+    check(is_equal_approx(milking.milk[0][0],.75) and is_equal_approx(milking.milk[0][1],1.) and is_equal_approx(milking.pail,.75),"Level 2: one press milks both near teats once")
     up.buy("milk")
     milking.dirt[0]=.5
     press(milking,1.)
-    check(milking.dirt[0]==.5 and milking.pail==.75,"Holding does not wash")
+    check(milking.dirt[0]==.5 and is_equal_approx(milking.pail,.75),"Holding does not wash")
     milking.dirt[0]=0.
-    press(milking,1.5)
-    check(milking.pail==1.75 and milking.milk[0][0]==.25,"Level 3: a held button strokes again by itself, %.2f l"%milking.pail)
+    press(milking,1.25)
+    check(is_equal_approx(milking.pail,1.75) and is_equal_approx(milking.milk[0][0],.25),"Level 3: a held button strokes again by itself, %.2f l"%milking.pail)
     check(not up.can_buy("milk") and up.price("milk")==300,"Milking machine waits for slots 2..4")
     check(milking.capacity==10.,"Base pail 10 l")
     up.buy("collect")

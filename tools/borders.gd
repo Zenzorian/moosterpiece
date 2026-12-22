@@ -37,7 +37,7 @@ func spike(p,h,c):
     rosette(p,.225,Color("447549"))
     for j in 3:
         var top=p+U*h*r(.68,1.02)+radial(j*2.39)*.124+lean*.088
-        rod(p,top,.007,.003,FOLIAGE,5)
+        rod(p,top,.007,.003,FOLIAGE,4,0.,false)
         for l in 6:
             var a=p.lerp(top,.09+l*.082)
             leaf(a,a+radial(2.395*l)*.118+U*.073,.029,Color("5e8934"))
@@ -53,7 +53,7 @@ func daisy(p,h,c):
     var leaves=Color("53842e")
     for j in 5:
         var tip=p+U*h*r(.7,1.11)+radial(j*2.4)*r(.081,.211)
-        rod(p,tip,.006,.004,leaves,5)
+        rod(p,tip,.006,.004,leaves,4,0.,false)
         for k in 5:
             var q=tip.lerp(p,.286+.123*k)
             leaf(q,q+radial(k*2.4)*r(.067,.147)+U*.077,.029,leaves)
@@ -65,7 +65,7 @@ func peony(p,h,c):
     for j in 4:
         var d=radial(j*2.4)
         var end=p+U*h*r(.68,1.15)+d*r(.083,.197)
-        rod(p,end,.008,.004,FOLIAGE,5)
+        rod(p,end,.008,.004,FOLIAGE,4,0.,false)
         for k in 8:
             var q=end.lerp(p,.16+.097*k)
             var axis=radial(k*2.4)
@@ -88,7 +88,7 @@ func border(key,size,theme):
         stone_row(-Z*(d-.32)*.5+X*(w-.158)*.5*sign_side,Z,X*sign_side,d-.32)
     for j in int(w*d*16.):
         var q=Vector3(r(.164-w*.5,w*.5-.164),.016,r(.164-d*.5,d*.5-.164))
-        oval(q,Vector3(.045,.014,.036)*r(.43,1.18),Color("835339")*r(.63,1.27),6,3,.2)
+        oval(q,Vector3(.045,.014,.036)*r(.43,1.18),Color("835339")*r(.63,1.27),5,2,.2)
     var first=vertices.size()
     # Back row of spires, medium groups and low spreading drifts facing the path.
     var along=X if theme==0 else Z
