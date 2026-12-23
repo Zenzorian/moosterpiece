@@ -9,8 +9,10 @@ const Body=preload("res://scripts/figure.gd")
 # The hip joints of a standing player, and how far they sink in the longest step.
 const UPRIGHT=Body.ANKLE+Body.SOLE+Body.SHANK+Body.THIGH
 const SINK=.1
-# Where the eyes are on the stool, looking at the udder. The stool stands right of it, so all four teats show.
-const LEAN=Vector3(-8.388,1.167,-4.97)
+# How far the trunk bends to the udder on the stool, 20 degrees. Deeper, the leg of the cow and the edge of the view cut off the hands
+# and the pail. LEAN is where that takes the eyes. The stool stands right of the udder, so all four teats show.
+const BOW=.35
+const LEAN=Vector3(-8.475,1.134,-5.145)
 const UDDER=Vector3(-8.86,.97,-5.9)
 var resting=false
 var standing=Vector3.ZERO
@@ -18,6 +20,7 @@ var seated=false
 var enabled=true
 # The hip joints seen from the feet: the trunk, the neck and the eyes stand on them.
 var hips=Vector3(0.,UPRIGHT,0.)
+var bow=0.
 var boots=preload("res://scripts/boots.gd").new()
 
 func _ready():
@@ -54,12 +57,13 @@ func toggle_seat():
     var look=UDDER-LEAN
     rotation.y=atan2(-look.x,-look.z) if seated else 0.
     hips=Vector3(0.,.428+Body.SITTING if seated else UPRIGHT,0.)
+    bow=BOW if seated else 0.
     eyes.rotation.x=atan2(look.y,Vector2(look.x,look.z).length()) if seated else deg_to_rad(-7)
     sight()
 
 # The eyes do not turn on the spot: the neck and the head carry them down and forward, or up and back.
 func sight():
-    eyes.position=hips+Body.eyes(eyes.rotation.x).rotated(Vector3.UP,eyes.rotation.y)
+    eyes.position=hips+Body.eyes(eyes.rotation.x,bow).rotated(Vector3.UP,eyes.rotation.y)
 
 # With the boots apart straight legs reach less high. The hips follow slowly, or every quick step would shake the view.
 func settle(dt):

@@ -15,12 +15,12 @@ func press(milking,time):
         milking.advance(1./60.)
     milking.release()
     milking.advance(milking.OPEN)
-# Rows of the cloth over the udder, up and down, until it is dry or the udder is clean.
+# Rows of the cloth past both rims of the udder as it looks from LEAN, up and down, until it is dry or the udder is clean.
 func sweep(milking,j,pixels=20.):
     milking.advance(milking.SOAK)
     var way=0.
     while milking.cloth>0. and milking.dirt[j]>0. and way<20000.:
-        milking.work(Vector2(pixels if int(way/320.)%2 else -pixels,(2. if int(way/1600.)%2 else -2.)*pixels/20.))
+        milking.work(Vector2(pixels if int(way/480.)%2 else -pixels,(2. if int(way/2400.)%2 else -2.)*pixels/20.))
         way+=pixels
 func run():
     var farm=load("res://farm.tscn").instantiate()

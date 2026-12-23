@@ -72,9 +72,9 @@ func take(label):
                 elif gap>wide*.95:break
             check(wide>.4,"Boots step %.2f m"%wide)
         "Milk","MilkNear":
-            bow=BOW
             player.position=Vector3(-8.7,.03,-4.)
             player.toggle_seat()
+            bow=player.bow if label=="Milk" else BOW
             farm.milking.dirt[0]=0.
             farm.milking.grasp=[1.,1.]
             await wait(90)
@@ -136,7 +136,7 @@ func sight():
             f.lean(bow,look)
             near(asin(-f.camera.global_basis.z.y),look,"Look at a bow of %.1f"%bow)
             near(f.camera.global_basis.x.y,0.,"The horizon stays level")
-            if bow==0.:near(f.eyes(look).distance_to(f.hips.to_local(f.camera.global_position)),0.,"The game nods like the figure")
+            near(f.eyes(look,bow).distance_to(f.to_local(f.camera.global_position)-f.hips.position),0.,"The game bends and nods like the figure")
             near(f.camera.global_position.distance_to(f.head.global_position),(f.EYES-Vector3(0.,f.NAPE+f.NECK,0.)).length(),"The eyes stay in the head")
     f.lean(0.,-.8)
     var down=f.camera.global_position-level
@@ -222,7 +222,7 @@ func run():
     for label in POSES:
         var miss=await take(label)
         report(label,miss)
-        if bow==0.:near(player.eyes.global_position.distance_to(figure.camera.global_position),0.,label+": the game looks from the head of the figure")
+        if bow==player.bow:near(player.eyes.global_position.distance_to(figure.camera.global_position),0.,label+": the game looks from the head of the figure")
         if label=="Milk":check(player.eyes.global_position.distance_to(player.LEAN)<.003,"LEAN is where the eyes are on the stool: %s"%player.eyes.global_position)
         for i in 2:
             bends(figure.arm[i],figure.forearm[i],figure.hand[i],figure.global_basis*Vector3(i*.7-.35,-1.,.5),1.)
