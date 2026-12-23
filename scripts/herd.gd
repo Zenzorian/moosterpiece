@@ -460,13 +460,15 @@ func animate(j,t,beat,back,pitch,low):
     # The head dips as each fore leg takes the weight.
     var nod=lerpf(-3+1.5*breath,-17+4*sin(t*1.12),maxf(back,low))-3.4*w*cos(2*(beat-2.))
     var glance=23*smoothstep(0.,1.,attention[j])+5*sin(.73*t)+2*sin(.37*t)+sway+2.5*w*sin(beat)
-    rotate_joint(s,"Neck",0,glance*.32,nod*.55-42.*low-12.*back)
+    var bent=nod*.55-42.*low-12.*back
+    rotate_joint(s,"Neck",0,glance*.32,bent)
     # The neck reaches forward to the grass, else the dewlap would fold into the chest.
     s.set_bone_pose_position(bone["Neck"],s.get_bone_rest(bone["Neck"]).origin+Vector3(.08*low,0.,0.))
     rotate_joint(s,"Head",2*sin(t)+sway*.7,glance*.68,nod*.45+1.6*sin(1.4*t)-5.2-6.*low-10.*back)
     var chew=(.5+.5*cos(5.6*t))*clampf(1+2*sin(.78*t),0,1)
     rotate_joint(s,"Jaw",0,1.2*chew,-3.2*chew)
-    rotate_joint(s,"Bell",3*sin(t)+w*8*cos(beat),0,-.5*nod+w*12*sin(2*beat-.8)-rad_to_deg(pitch)*.72)
+    # The bell hangs straight down whatever the neck does, and swings with the steps.
+    rotate_joint(s,"Bell",3*sin(t)+w*8*cos(beat),0,-bent-rad_to_deg(pitch)+w*12*sin(2*beat-.8))
     var blink=absf(fposmod(t+1.1,4.18)-2.09)
     for eye in ["EyeL","EyeR"]:
         s.set_bone_pose_scale(bone[eye],Vector3(1,.07+.93*smoothstep(0.,.125,blink),1))

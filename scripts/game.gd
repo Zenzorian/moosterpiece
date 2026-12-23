@@ -383,16 +383,19 @@ func interact(use):
         if cup:
             if use:moves.cup(at,machines.bare(at))
             return cup
-        # The nearest thing in reach: [point, hint, action].
-        var things=[[rack,"R   Взять ведро",moves.take.bind(pail)]]
-        if machines.collect==0:things.append([spot,"R   Взять ведро для молока",moves.take.bind(milk_pail)])
+        # The nearest thing in reach: [point, hint, action]. A pail that is not worth a walk stays where it is and has no action, clean
+        # water is only carried to cows washed by hand on the machine slots.
+        var things=[[rack,"R   Взять "+["ведро для воды","ведро с чистой водой","ведро с грязной водой"][contents],moves.take.bind(pail)]]
+        if contents==Fill.FRESH and (machines.wash or not herd.halt[1]):things=[[rack,"Вода в ведре чистая, менять не нужно"]]
+        if machines.collect==0:things.append([spot,"R   Взять ведро для молока",moves.take.bind(milk_pail)] if milking.pail>0 else [spot,"Ведро для молока пустое, нести нечего"])
         if machines.collect==1 and milking.pail>0:things.append([machines.VAT,"R   Слить лоток в резервуар   +%d"%roundi(milking.pail*price()),moves.drain])
         if hands_free():things.append([player.seat.position,"R   Убрать табурет в угол",moves.stow])
         var flat=Vector2(player.position.x,player.position.z)
         things=things.filter(func(a):return near(a[0]))
+        if things.any(func(a):return a.size()>2):things=things.filter(func(a):return a.size()>2)
         things.sort_custom(func(a,b):return flat.distance_to(Vector2(a[0].x,a[0].z))<flat.distance_to(Vector2(b[0].x,b[0].z)))
         if things.is_empty():return ""
-        if use:things[0][2].call()
+        if use and things[0].size()>2:things[0][2].call()
         return things[0][1]
     if carried==milk_pail:
         var hopper=machines.HOPPER
@@ -449,7 +452,7 @@ func _process(dt):
     if show_hints and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
         if player.resting:text="E   Встать"
         elif player.can_rest():text="E   Присесть под яблоней"
-        elif player.seated:text=milking.hint()+"\n"+"E   Встать     "+("F   Следующая корова     " if herd.at_stool>=0 else "")+text
+        elif player.seated:text=milking.hint()+"\n"+("E   Встать и отпустить корову     " if player.parting() else "E   Встать     ")+("F   Следующая корова     " if herd.at_stool>=0 else "")+text
         elif player.can_sit():text="E   Сесть     "+text
         elif milking.slot()>0:text=machines.state(milking.slot())[1]+"\n"+text
         if scene:text=""

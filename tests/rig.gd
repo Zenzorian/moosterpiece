@@ -220,6 +220,8 @@ func run():
     var sunk=0.
     var hover=0.
     var broken=0
+    var tilt=0.
+    var bell=rig.find_bone("Bell")
     var spent=0
     var poses=0
     var t=0.
@@ -237,6 +239,7 @@ func run():
         spent+=Time.get_ticks_usec()-us
         poses+=1
         k_+=1
+        for r in herd.rigs:tilt=maxf(tilt,(r.global_basis*r.get_bone_global_pose(bell).basis).y.angle_to(Vector3.UP))
         for j in n:
             if herd.walk[j]<.99 or herd.phase[j]==herd.MEADOW:
                 for k in 4:last[4*j+k]=null
@@ -313,6 +316,7 @@ func run():
     check(all.bad<150,"Few edges leave 0.5..1.6: %d"%all.bad)
     check(all.flips<25 and all.flat<25,"Faces turned inside out: %d, flat %d"%[all.flips,all.flat])
     check(worst["at stool"].flips==0 and worst["at stool"].long<2.5,"The cow at the stool is whole")
+    check(rad_to_deg(tilt)<20.,"The bells hang down, also from a bent neck: %.0f degrees"%rad_to_deg(tilt))
     check(broken==0,"Legs without a pose: %d"%broken)
     check(slip/steps/dt<.02,"Hooves stand still: %.3f m/s"%(slip/steps/dt))
     check(sunk>-.01 and hover<.25,"Hooves on the ground: %.4f..%.3f"%[sunk,hover])

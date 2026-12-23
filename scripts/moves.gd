@@ -57,7 +57,7 @@ func busy():
 
 func play(beats):
     var left=1.-smoothstep(0.,1.,t) if beat else 0.
-    home=player.udder() if player.seated else Vector2(player.rotation.y,player.eyes.rotation.x+way.y*left)
+    home=player.udder() if player.fixed() else Vector2(player.rotation.y,player.eyes.rotation.x+way.y*left)
     queue=beats
     next()
 
@@ -267,8 +267,9 @@ func cup(k,q):
             m.attach(k,true)},
         {time=.4,free=true}])
 
-# Two pats on the flank tell the cow on slot k to go. On the stool the milk pail comes out from under her first.
-func pat(k,done):
+# Two pats on the flank tell the cow on slot k to go. On the stool the milk pail comes out from under her first. With up the player
+# gets up at the end.
+func pat(k,done,up=false):
     var cow=game.herd.get_child(game.herd.held[k])
     var eye=cow.to_local(player.eyes.global_position)
     var hit=game.milking.body.intersect_ray(eye,(Vector3(-.42,.98,0.)-eye).normalized())
@@ -284,7 +285,10 @@ func pat(k,done):
     reach[i]=skin
     var beats=[{time=.42,face=skin,reach=reach,grip=hold},
         {time=.54,reach=reach,grip=hold,each=func(u):off[0]=.1*absf(cos(TAU*u)),end=done},
-        {time=.48,back=true,free=true}]
+        {time=.48,back=true}]
+    # A beat cannot begin another action before it is over.
+    if up:beats[-1].end=func():player.toggle_seat.call_deferred()
+    else:beats[-1].free=true
     var herd=game.herd
     if k==0 and herd.tray>0.:
         herd.clearing=true

@@ -37,7 +37,29 @@ func run():
     farm.herd.tray_moved.connect(func(_share):if farm.herd.at_stool<0:late.append(farm.herd.tray))
     await act("The milk pail comes back, then a pat",player.send,func():return farm.herd.at_stool<0 and farm.milk_pail.position.is_equal_approx(farm.PARKED),0.,.3)
     check(late.is_empty(),"The pail is away before the cow goes")
+    check(player.seated and not player.fixed(),"The look is free while no cow is at the stool")
+    m.cloth=0.
+    player.rotation.y+=1.2
+    player.eyes.rotation.x=.2
+    while farm.herd.at_stool<0:await physics_frame
+    var aside=player.udder().distance_to(Vector2(player.rotation.y,player.eyes.rotation.x))
+    await act("The look goes back to the udder when the next cow has come",func():pass,func():return player.fixed() and player.udder().distance_to(Vector2(player.rotation.y,player.eyes.rotation.x))<.003,1.,.3)
+    check(aside>1.,"Until then it stays where the player looks: %.2f"%aside)
     await act("Get up",player.toggle_seat,func():return not player.seated and not player.get_node("Capsule").disabled)
+    # From a milked cow and a full pail the player gets up only after letting her go, otherwise she stays.
+    await stage(Vector3(-8.2,.03,-3.9),.2)
+    await act("Sit down again",player.toggle_seat,func():return player.seated)
+    var j=farm.herd.at_stool
+    m.dirt[j]=0.
+    await act("The milk pail goes under the next udder",func():pass,func():return farm.herd.tray==1.,2.2,.3)
+    m.milk[j]=[0.,0.,0.,0.]
+    check(j>=0 and not player.parting(),"With room in the pail the cow stays")
+    m.pail=m.capacity
+    check(player.parting(),"With a full pail she goes")
+    late.clear()
+    await act("Let the cow go and get up",player.send.bind(true),func():return farm.herd.done[j] and not player.seated and farm.milk_pail.position.is_equal_approx(farm.PARKED),4.5,.3)
+    check(late.is_empty(),"The pail is away before the cow goes, also when the player gets up")
+    m.pail=5.
     await stage(Vector3(-9.3,.03,-4.1),0.)
     await act("Take the milk pail",func():farm.interact(true),func():return farm.carried==farm.milk_pail)
     await stage(Vector3(-15.2,.03,9.),2.8)

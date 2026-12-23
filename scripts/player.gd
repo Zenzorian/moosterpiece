@@ -81,6 +81,10 @@ func udder():
     var look=UDDER-LEAN
     return Vector2(atan2(-look.x,-look.z),atan2(look.y,Vector2(look.x,look.z).length()))
 
+# With a cow at the stool the look stays on her udder, only moves.gd turns it. While she is on her way it is free.
+func fixed():
+    return seated and herd.at_stool>=0
+
 # The eyes do not turn on the spot: the neck and the head carry them down and forward, or up and back.
 func sight():
     hips=base+SQUAT*crouch
@@ -137,26 +141,32 @@ func _input(event):
     if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
         Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
     if Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED or get_parent().moves.busy():return
-    if event is InputEventMouseMotion and (seated or get_parent().milking.scrubbing()) and event.button_mask&MOUSE_BUTTON_MASK_LEFT:
+    if event is InputEventMouseMotion and (fixed() or get_parent().milking.scrubbing()) and event.button_mask&MOUSE_BUTTON_MASK_LEFT:
         get_parent().milking.work(event.relative)
-    # On the stool the look stays on the udder, only moves.gd turns it.
-    elif event is InputEventMouseMotion and not seated:
+    elif event is InputEventMouseMotion and not fixed():
         rotate_y(-event.relative.x*.0023)
         eyes.rotation.x=clampf(eyes.rotation.x-event.relative.y*.0023,-1.45,1.45)
         sight()
     if event is InputEventKey and event.pressed and not event.echo:
         match event.physical_keycode:
-            KEY_E:toggle_seat()
+            KEY_E:
+                if parting():send(true)
+                else:toggle_seat()
             KEY_F:send()
             KEY_R:get_parent().interact(true)
             KEY_H:get_parent().show_hints=not get_parent().show_hints
 
-# Let the cow go: the next one comes to the stool.
-func send():
+# The cow is milked and the pail is full: nothing is left to do here, so getting up lets her go.
+func parting():
+    var milking=get_parent().milking
+    return fixed() and milking.left(herd.at_stool)<.001 and milking.pail>milking.capacity-.01
+
+# Let the cow go: the next one comes to the stool. With up the player gets up after that.
+func send(up=false):
     var k=get_parent().milking.slot()
     var go=herd.advance.bind(0.,true) if seated else herd.release.bind(k)
     if not seated and k==0:return
-    if get_parent().machines.standing(herd.held[k]):get_parent().moves.pat(k,go)
+    if get_parent().machines.standing(herd.held[k]):get_parent().moves.pat(k,go,up)
     else:go.call()
 
 func held(a,b):
@@ -164,6 +174,9 @@ func held(a,b):
 
 func _physics_process(dt):
     var moves=get_parent().moves
+    # The cow has come: back to her udder.
+    if fixed() and not moves.beat and Vector2(angle_difference(rotation.y,udder().x),eyes.rotation.x-udder().y).length()>.002:
+        moves.play([{time=.6,back=true,follow=true}])
     if seated or resting or not enabled or moves.beat.has("sit"):return
     if moves.busy():
         travel(moves.steer(),dt)

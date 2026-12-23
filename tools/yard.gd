@@ -412,16 +412,152 @@ func posy(p,h,c,amount):
         var tip=p+h*(U*r(.68,1.43)+radial(i*2.4)*r(.12,.64))
         rod(p,tip,.006,.003,Color("739636"),4,0.,false)
         flower(tip,(tip-p).normalized(),r(.036,.058),c,7)
+# The numbers of one sunflower. There are as many as the first simple flowers took, so the rest of the yard stays where it is.
+var luck=[]
+func pick(i,a,b):
+    return lerpf(a,b,luck[i%luck.size()])
+# A tall plant gives way to the wind as a whole.
+func sway(p):
+    return .007*p.y*p.y
+# A bent sheet out of rows of points, shaded smooth, with its light side to face. Rows may end in one point.
+func sheet(rows,tints,face,flutter=0.,mode=2.):
+    var n=rows[0].size()
+    for i in rows.size():
+        for j in n:
+            var along=rows[mini(i+1,rows.size()-1)][j]-rows[maxi(i-1,0)][j]
+            var row=rows[i] if rows[i][0]!=rows[i][n-1] else rows[i-1 if i else 1]
+            var normal=along.cross(row[mini(j+1,n-1)]-row[maxi(j-1,0)]).normalized()
+            vert(rows[i][j],normal if normal.dot(face)>0. else -normal,tints[i][j],mode,0.,0.,sway(rows[i][j])+flutter*i/(rows.size()-1))
+            var k=vertices.size()-1
+            if i and j and rows[i-1][j]!=rows[i-1][j-1]:tri(k-n-1,k-n,k)
+            if i and j and rows[i][j]!=rows[i][j-1]:tri(k-n-1,k,k-1)
+# A round stalk along a path.
+func stalk(path,radii,c,sides=7):
+    var side=X
+    var base=vertices.size()
+    for k in path.size():
+        var dir=(path[mini(k+1,path.size()-1)]-path[maxi(0,k-1)]).normalized()
+        side=(side-dir*side.dot(dir)).normalized()
+        for j in sides:
+            var n=side.rotated(dir,j*TAU/sides)
+            vert(path[k]+n*radii[k],n,c*(.8+.3*k/path.size()),0.,0.,0.,sway(path[k]))
+            var i=base+k*sides
+            if k:quad(i+j-sides,i+(j+1)%sides-sides,i+(j+1)%sides,i+j)
+# A surface turned round the axis n through p. A ring is [height, radius, color].
+func dish(p,n,u,rings,sides):
+    var v=n.cross(u)
+    var base=vertices.size()
+    for k in rings.size():
+        var slope=Vector2(rings[mini(k+1,rings.size()-1)][0]-rings[maxi(0,k-1)][0],rings[mini(k+1,rings.size()-1)][1]-rings[maxi(0,k-1)][1])
+        for j in sides:
+            var d=u*cos(j*TAU/sides)+v*sin(j*TAU/sides)
+            var at=p+n*rings[k][0]+d*rings[k][1]
+            vert(at,(d*slope.x-n*slope.y).normalized(),rings[k][2],0.,0.,0.,sway(at))
+            var i=base+k*sides
+            # Only the last ring may be a point, the first one is open.
+            if k:strip(i+j,i+(j+1)%sides,sides,k+1,rings.size() if rings.back()[1]==0. else rings.size()+1)
+# A broad leaf with a heart shaped foot on its own stalk.
+func broadleaf(q,d,long,rise,c,i):
+    var s=d.cross(U)
+    var foot=q+d*(.03+long*.22)+U*(.02+long*.16)
+    stalk([q,q.lerp(foot,.5)+U*.012,foot],[.006,.0045,.0035],c*1.25,4)
+    var rows=[]
+    var tints=[]
+    var rib=[]
+    for k in 6:
+        var t=[0.,.10,.32,.6,.84,1.][k]
+        var w=[.10,.37,.46,.33,.14,0.][k]*long
+        var mid=foot+d*long*t+U*long*(rise*t-.62*t*t)
+        var row=[]
+        var tint=[]
+        for x in [-1.,-.5,0.,.5,1.]:
+            var ripple=.035*long*x*x*sin(k*2.3+x*1.7+i) if k<5 else 0.
+            row.append(mid+s*w*x-d*long*[.02,.11,.05,0.,0.,0.][k]*absf(x)+U*(w*(.42*absf(x)-.46*x*x)+ripple))
+            tint.append(c*(1.16-.30*absf(x))*(.80+.28*t)*(1.05 if k%2 else .95))
+        rows.append(row)
+        tints.append(tint)
+        rib.append([mid+U*.004-s*long*.016*(1.-t*.8),mid+U*.004+s*long*.016*(1.-t*.8)])
+    sheet(rows,tints,U,.010)
+    sheet(rib,rib.map(func(_a):return [Color("b9c877"),Color("a4b967")]),U,.010)
+# The head: a domed disc with its seeds in spirals, two rows of ray petals, and green bracts on the back.
+func sunhead(p,n,size):
+    var u=n.cross(U).normalized()
+    var v=n.cross(u)
+    var hill=func(q):return size*(.045+.17*sqrt(maxf(0.,1.-q*q))-.09*exp(-q*q*9.))
+    var rings=[]
+    for q in [1.,.93,.78,.56,.3,0.]:rings.append([hill.call(q),q*size*.45,Color("33180f").lerp(Color("7d6a2c"),smoothstep(.62,.05,q))])
+    dish(p,n,u,rings,18)
+    for i in 78:
+        var q=sqrt((i+.6)/78.)*.96
+        var d=u*cos(i*2.39996)+v*sin(i*2.39996)
+        var at=p+d*q*size*.45+n*hill.call(q)
+        var up=(n+d*q*.8).normalized()
+        var side=up.cross(d).normalized()
+        var c=Color("d98a24") if q>.80 else Color("6b3a1b").lerp(Color("b5a548"),smoothstep(.5,.18,q))
+        var k=vertices.size()
+        var wide=size*.030*(.7+.5*q)
+        for e in 3:
+            var out=d.rotated(up,e*TAU/3.) if absf(d.dot(up))<.2 else (side.rotated(up,e*TAU/3.))
+            vert(at+out*wide-up*size*.006,(out+up*.4).normalized(),c*.62,0.,0.,0.,sway(at))
+        vert(at+up*size*(.040+.018*q),up,c*1.12,0.,0.,0.,sway(at))
+        for e in 3:tri(k+e,k+(e+1)%3,k+3)
+    for layer in 2:
+        var count=17 if layer else 16
+        for j in count:
+            var m=33+layer*36+j*2
+            var angle=(j+.5*layer+pick(m,-.16,.16))*TAU/count
+            var d=u*cos(angle)+v*sin(angle)
+            var s=n.cross(d)
+            var long=size*(pick(m+1,.60,.74)+.06*layer)
+            var curl=pick(m+7,-.22,.30)
+            var turn=pick(m+13,-.25,.25)
+            var rows=[]
+            var tints=[]
+            var gold=pick(m+5,.93,1.07)*(1.-.13*layer)
+            for k in 4:
+                var t=[0.,.32,.7,1.][k]
+                var w=size*.118*[.5,1.,.80,0.][k]
+                var mid=p+d*(size*.40+long*t)+n*size*(.05-.055*layer+.20*t-(.20+curl)*t*t)
+                var over=(s+n*turn*t).normalized()
+                rows.append([mid-over*w+n*w*.38,mid,mid+over*w+n*w*.38])
+                var c=[Color("f39315"),Color("ffb820"),Color("ffc82e"),Color("ffd850")][k]*gold
+                tints.append([c,c*.93,c*.98])
+            # Mode 6 is lighter in the shade, as petals let the light through.
+            sheet(rows,tints,n,.004,6.)
+    dish(p,n,u,[[-size*.30,size*.05,Color("6f8c3a")],[-size*.19,size*.24,Color("67853a")],[-size*.08,size*.41,Color("5b7a34")],[size*.02,size*.46,Color("4b6a2c")]],12)
+    for j in 15:
+        var angle=(j+pick(j,-.2,.2))*TAU/15
+        var d=u*cos(angle)+v*sin(angle)
+        var s=n.cross(d)*size
+        var foot=p+d*size*.36-n*size*.10
+        var long=size*pick(j+20,.34,.48)
+        var back=pick(j+50,.02,.22)
+        var c=Color("6d8f39")*pick(j+70,.88,1.15)
+        sheet([[foot-s*.075,foot-n*size*.02,foot+s*.075],[foot+d*long*.5-s*.07,foot+d*long*.5-n*size*.03,foot+d*long*.5+s*.07],
+            [foot+d*long-n*long*back,foot+d*long-n*long*back,foot+d*long-n*long*back]],[[c*.8,c*.8,c*.8],[c,c*.9,c],[c*1.2,c*1.2,c*1.2]],-n,.003)
 func sunflowers(p,count):
     for j in count:
-        var base=p+radial(2.4*j)*r(.08,.46)
-        var n=radial(r(-2.96,.22))
-        var tip=base+U*r(.96,1.86)+n*.16
-        rod(base,tip,.018,.011,Color("698136"),6)
-        for i in 10:
-            var q=base.lerp(tip,.16+i*.076)
-            leaf(q,q+radial(i*2.4)*r(.17,.38)+U*r(-.082,.16),.084,FOLIAGE*r(.87,1.38),U,.017)
-        flower(tip,n+U*r(-.26,.41),r(.13,.196),Color("ffb41c"),18,Color("6e3820"),2)
+        luck=range(107).map(func(_i):return r(0.,1.))
+        var base=p+radial(2.4*j)*pick(0,.08,.46)
+        var ahead=radial(pick(1,-2.96,.22))
+        var tip=base+U*pick(2,.96,1.86)+ahead*.16
+        var n=(ahead+U*pick(33,-.26,.41)).normalized()
+        var size=pick(34,.13,.196)
+        # The stem goes up and bends over behind the head.
+        var end=tip-n*size*.24
+        var bow=radial(pick(40,0.,TAU))*.05
+        var path=[]
+        var radii=[]
+        for k in 10:
+            var t=[0.,.18,.36,.52,.66,.77,.86,.93,.97,1.][k]
+            path.append(base.bezier_interpolate(base.lerp(tip,.42)-ahead*.05+bow,end-n*.17-U*.03,end,t))
+            radii.append(lerpf(.017,.011,t)+.007*smoothstep(.93,1.,t))
+        stalk(path,radii,Color("718f3c"),8)
+        for i in 8:
+            var h=.14+i*.078
+            var q=base.bezier_interpolate(base.lerp(tip,.42)-ahead*.05+bow,end-n*.17-U*.03,end,h)
+            broadleaf(q,radial(i*2.4+pick(3+i*3,-.3,.3)),lerpf(.29,.10,h)*pick(4+i*3,.82,1.18),pick(5+i*3,.18,.62),FOLIAGE*pick(5+i*3,1.0,1.28),i)
+        sunhead(tip,n,size)
     for i in 6:
         rosette(p+radial(i)*r(.17,.49),r(.21,.47),Color("729232"))
 
@@ -837,6 +973,18 @@ func _initialize():
     barn_tools()
     borders()
     butterflies()
+    # Only the groups named after --, for example "Sun border": the others stay as they are in the scene.
+    var only=OS.get_cmdline_user_args()
+    if only:
+        var scene=load("res://courtyard.scn").instantiate()
+        for label in only:
+            var source=ImporterMesh.new()
+            source.add_surface(Mesh.PRIMITIVE_TRIANGLES,yard.get_node(label).mesh.surface_get_arrays(0))
+            source.generate_lods(25.,60.,[])
+            scene.get_node(label).mesh=source.get_mesh()
+            print(label,": ",source.get_surface_arrays(0)[Mesh.ARRAY_INDEX].size()/3," triangles")
+        yard.free()
+        yard=scene
     var packed=PackedScene.new()
     var status=packed.pack(yard)
     if status==OK:status=ResourceSaver.save(packed,"res://courtyard.scn",ResourceSaver.FLAG_COMPRESS)

@@ -154,7 +154,7 @@ joint('Ribs','Barrel',(-.08,0,1.06))
 joint('Neck','Barrel',(.70,0,1.12))
 joint('Head','Neck',(1.075,0,1.38))
 joint('Jaw','Head',(1.172,0,1.246))
-joint('Bell','Neck',(.989,0,.953))
+joint('Bell','Neck',(1.020,0,.833))
 joint('Tail','Barrel',(-.888,0,1.414))
 joint('Switch','Tail',(-1.014,0,.859))
 sides=[(-1,'R'),(1,'L')]
@@ -734,13 +734,34 @@ def girth(t):
     # The strap lies on the neck and hangs clear of the dewlap under the weight of the bell.
     d=vert(-.297*sin(t),cos(t),.955*sin(t));c=vert(.915,0,1.19)
     lie=max(low.ray_cast(c+vert(dx,0,dx*.37),d,1)[3] or 0 for dx in (-.05,0,.05))+.012
-    return d,max(lie,((cos(t)/.15)**2+(sin(t)/.3435)**2)**-.5 if sin(t)<0 else 0)
+    return lie,max(lie,((cos(t)/.15)**2+(sin(t)/.3435)**2)**-.5 if sin(t)<0 else 0)
+# The way round the neck from the lowest point on, without a kink where the strap leaves the skin.
+TURN=240
+lies,way=map(list,zip(*[girth(2*pi*k/TURN-pi/2) for k in range(TURN)]))
+for i in range(24):way=[max(l,(way[k-1]+2*way[k]+way[(k+1)%TURN])/4) for k,l in enumerate(lies)]
+def around(t):
+    f=(t+pi/2)/(2*pi)*TURN%TURN;k=int(f);r=way[k]+(way[(k+1)%TURN]-way[k])*(f-k)
+    return r*cos(t),r*sin(t)
 def band(t,dx=0,r=0):
-    d,k=girth(t);k=(k*2+girth(t-.12)[1]+girth(t+.12)[1])/4
-    return vert(.915+dx,0,1.19+dx*.37)+d*(k+r)
+    # r goes straight out of the strap.
+    (y,h),(y0,h0),(y1,h1)=around(t),around(t-.04),around(t+.04);k=r/math.hypot(y1-y0,h1-h0)
+    y+=(h1-h0)*k;h-=(y1-y0)*k
+    return vert(.915+dx-.297*h,y,1.19+dx*.37+.955*h)
+# More rows where the strap bends more, above all under the throat.
+STRAP=44
+bends=[]
+for k in range(TURN):
+    a,b,c=[V(around(2*pi*(k+i)/TURN-pi/2)) for i in (0,1,2)]
+    bends.append(((b-a).length,(b-a).angle(c-b)))
+total=[sum(e) for e in zip(*bends)]
+turns=[];gone=0
+for k,(run,bend) in enumerate(bends):
+    step=(run/total[0]+bend/total[1])/2*STRAP
+    while len(turns)<STRAP and gone+step>=len(turns):turns.append(2*pi*(k+(len(turns)-gone)/step)/TURN-pi/2)
+    gone+=step
 # Leather strap; the two narrow outer strips are the welts.
 section=[(-.052,0),(-.047,.013),(-.036,.0145),(.036,.0145),(.047,.013),(.052,0),(.047,-.005),(-.047,-.005)]
-strap=rings('Leather',[[band(2*pi*k/30,dx,r) for dx,r in section] for k in range(30)],0,True)
+strap=rings('Leather',[[band(t,dx,r) for dx,r in section] for t in turns],0,True)
 for f in strap.data.polygons:f.material_index=int(f.index%8 in (1,3))
 finish(strap,'Leather collar',['fffaed','efb674'],skin,[1,5],sharp=38)
 for s,side in sides:
@@ -749,12 +770,17 @@ for s,side in sides:
         a,b=band(m,0,.012),band(m,0,.023)
         finish(tube([a,a.lerp(b,.7),b],[.0125,.0105,.005],6,0),'Brass studs','f0b445','Neck',2)
     finish(tube([band(a if s>0 else pi-a,x,.019) for a,x in [(-.13,-.06),(-.17,-.06),(-.17,.055),(-.13,.06),(.10,.06),(.12,.06),(.12,-.06),(.09,-.06)]],.0075,4,0,True),'Buckle','d99542','Neck',2)
-finish(tube([(1.015,.028,.887),(1.015,0,.826),(1.015,-.028,.887)],[.018,.022,.018],6,0),'Keeper','ffecd8','Neck',1)
-finish(tube([(1.013+.039*cos(t),0,.844+.048*sin(t)) for t in [2*pi*k/12 for k in range(12)]],.009,4,0,True),'Bell ring','cb8643','Bell',2)
-bell=loft([(1.023,0,h,r,r*.85) for h,r in [(.716,.083),(.722,.089),(.73,.087),(.752,.07),(.797,.062),(.818,.047),(.826,.02)]],2,0,14)
+# A loop under the strap holds the ring, and the bell hangs on the ring by its own loop. The ring turns in the first one, at the joint Bell.
+under=band(-pi/2,0,.0145);at=under.x
+def hung(y,z):return vert(at,y,under.z-z)
+finish(tube([hung(*p) for p in [(.024,-.008),(.021,.013),(.009,.024),(-.009,.024),(-.021,.013),(-.024,-.008)]],.007,6,0),'Keeper','ffecd8','Neck',1)
+finish(tube([hung(0,.041+.030*sin(t))+X*.027*cos(t) for t in [2*pi*k/14 for k in range(14)]],.006,5,0,True),'Bell ring','cb8643','Bell',2)
+finish(tube([hung(*p) for p in [(.017,.092),(.015,.070),(.006,.059),(-.006,.059),(-.015,.070),(-.017,.092)]],.006,5,0),'Bell loop','cb8643','Bell',2)
+assert (hung(0,.020)-next(p for n,q,p in bones if n=='Bell')).length<.004,hung(0,.020)
+bell=loft([(at,0,under.z-.085-h,r,r*.85) for h,r in [(.110,.083),(.104,.089),(.096,.087),(.074,.07),(.029,.062),(.008,.047),(0,.02)]],2,0,14)
 for f in bell.data.polygons:f.material_index=int(f.index<28)
-finish(bell,'Cowbell',[lambda p:mix('99501b','ffc55a',(p.z-.713)/.083),'ffd77d'],'Bell',2,sharp=65)
-finish(ball((1.023,0,.706),(.021,.025,.031)),'Clapper','914929','Bell',2)
+finish(bell,'Cowbell',[lambda p:mix('99501b','ffc55a',(p.z-under.z+.198)/.083),'ffd77d'],'Bell',2,sharp=65)
+finish(ball(hung(0,.205),(.021,.025,.031)),'Clapper','914929','Bell',2)
 from collections import Counter
 share=Counter()
 for o in pieces:

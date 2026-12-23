@@ -50,6 +50,21 @@ func check_all():
     farm.interact(true)
     farm.moves.finish()
     check(farm.carried and farm.contents==farm.Fill.EMPTY,"Pick up bucket, empty at first")
+    # A pail that is not worth a walk stays where it is, and the hint says why.
+    farm.carry(null)
+    farm.set_level(farm.Fill.FRESH)
+    check(farm.interact(true)=="Вода в ведре чистая, менять не нужно" and not farm.moves.beat,"Clean water stays")
+    herd.halt[1]=true
+    check(farm.interact(false)=="R   Взять ведро с чистой водой","Clean water goes to a cow on a machine slot")
+    herd.halt[1]=false
+    farm.milking.pail=1.
+    check(farm.interact(false)=="R   Взять ведро для молока","Milk can be taken beside clean water")
+    farm.milking.pail=0.
+    var here=player.position
+    player.position=farm.spot+Vector3(-.3,0.,.9)
+    check(farm.interact(true)=="Ведро для молока пустое, нести нечего" and not farm.moves.beat,"The empty milk pail stays")
+    player.position=here
+    farm.carry(farm.pail)
     farm.set_level(farm.Fill.MUDDY)
     player.toggle_seat()
     check(player.global_position.distance_to(player.seat.global_position)<1.6 and not player.seated and not farm.moves.beat,"No sitting down with a pail")
