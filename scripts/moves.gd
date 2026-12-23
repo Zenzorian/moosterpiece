@@ -1,0 +1,290 @@
+extends Node
+# What the player does with the whole body. An action is a row of beats: the player steps up to a thing, turns and bends to it as far as
+# the arms of scripts/figure.gd need, the hands fly to it or carry it, and when the beat is over the game changes.
+# A beat is a dictionary, everything but time may be left out:
+#   time   seconds, more if the way to stand is long
+#   stand  the place to step up to
+#   face   the point to look at
+#   back   look where the player looked before the action
+#   reach  points the left and the right hand have to get to, null leaves a hand out. Without it the player stands up
+#   bow    or how deep to bend, 0..1
+#   grip   what the left and the right hand do: a function of hands.gd that places the hand it gets
+#   bucket the pail the right hand takes by the bail
+#   to     properties of game.gd and the values they come to
+#   each   called every frame with the share of the beat
+#   end    called at its end, here the game changes
+#   free   the player may already walk, look round and begin something else
+#   sit    the pose before sitting down or getting up, see sitting()
+
+# Walking speed on the way to a thing.
+const PACE=2.
+# How fast the player turns, radians per second on the average.
+const SPIN=3.
+# Where a player who has taken something looks: not down at the empty place.
+const LOOK=[-.5,.6]
+
+@onready var game=get_parent()
+@onready var player=game.player
+@onready var hands=game.milking.hands
+var queue=[]
+var beat={}
+# The share of the beat, its seconds, where it began and what is left to turn and to bend.
+var t=0.
+var span=1.
+var stand=Vector3.ZERO
+var from={}
+var bent=Vector2.ZERO
+var goal=Vector2.ZERO
+# Where a bend after the hands goes, so that it begins gently.
+var wish=Vector2.ZERO
+var way=Vector2.ZERO
+var home=Vector2.ZERO
+# What the hands do now, counted, so that a hand knows when it is something new, and the seconds it has to get there.
+var grip=[null,null]
+var turn=[0,0]
+var pace=.35
+var bucket=null
+
+func _init():
+    # The body moves first, then the pail hangs on it and the hands take the pail.
+    process_priority=-1
+
+func busy():
+    return not beat.is_empty() and not beat.get("free",false)
+
+func play(beats):
+    var left=1.-smoothstep(0.,1.,t) if beat else 0.
+    home=Vector2(player.rotation.y,player.eyes.rotation.x+way.y*left)
+    queue=beats
+    next()
+
+func next():
+    beat=queue.pop_front() if queue else {}
+    t=0.
+    way=Vector2.ZERO
+    from={}
+    bucket=beat.get("bucket")
+    var now=beat.get("grip",[null,null])
+    for i in 2:if now[i]!=grip[i]:turn[i]+=1
+    grip=now
+    if beat.is_empty():return
+    var here=player.global_position
+    stand=beat.get("stand",here)
+    stand.y=here.y
+    span=maxf(beat.time,here.distance_to(stand)/PACE)
+    pace=hands.REACH if beat.has("free") else span
+    for p in beat.get("to",{}):from[p]=game.get(p)
+    if beat.has("sit"):
+        sitting(0.)
+        return
+    var yaw=player.rotation.y
+    if beat.has("face"):yaw=atan2(stand.x-beat.face.x,stand.z-beat.face.z)
+    elif beat.has("back"):yaw=home.x
+    var place=Transform3D(Basis(Vector3.UP,yaw),stand)
+    bent=Vector2(player.stoop,player.crouch)
+    goal=player.bend(beat.reach,place) if beat.has("reach") else Vector2(beat.get("bow",0.),0.)
+    var pitch=player.eyes.rotation.x
+    if beat.has("face"):
+        # The eyes go with the bend and with the nod itself.
+        for i in 3:
+            var d=beat.face-place*player.head(goal,pitch)
+            pitch=clampf(atan2(d.y,Vector2(d.x,d.z).length()),-1.35,1.2)
+    elif beat.has("back"):pitch=home.y
+    elif beat.has("free"):pitch=clampf(home.y,LOOK[0],LOOK[1])
+    way=Vector2(wrapf(yaw-player.rotation.y,-PI,PI),pitch-player.eyes.rotation.x)
+    span=maxf(span,absf(way.x)/SPIN)
+    pace=maxf(pace,span) if not beat.has("free") else pace
+
+# The velocity that brings the player to the place in time to bend there.
+func steer():
+    var d=stand-player.global_position
+    d.y=0.
+    if d.length()<.015:return Vector3.ZERO
+    return (d/maxf((.8-t)*span,1./60.)).limit_length(PACE*1.6)
+
+func advance(dt):
+    var was=smoothstep(0.,1.,t)
+    t=minf(1.,t+dt/span)
+    var s=smoothstep(0.,1.,t)
+    # First the steps, then the thing in the hand.
+    var late=smoothstep(.25,1.,t) if beat.has("stand") else s
+    for p in from:game.set(p,lerp(from[p],beat.to[p],late))
+    if beat.has("sit"):sitting(t)
+    else:
+        if player.seated and beat.has("free"):follow(dt)
+        else:
+            # Going down the body is ahead of the hands, coming up it is with them.
+            var k=smoothstep(0.,.8,t) if goal.x>bent.x else s
+            player.stoop=lerpf(bent.x,goal.x,k)
+            player.crouch=lerpf(bent.y,goal.y,k)
+            wish=Vector2(player.stoop,player.crouch)
+        # Steps of the way, so the mouse can turn the head of a free player.
+        player.rotation.y+=way.x*(s-was)
+        player.eyes.rotation.x=clampf(player.eyes.rotation.x+way.y*(s-was),-1.45,1.45)
+        player.sight()
+    if beat.has("each"):beat.each.call(t)
+    if t==1.:close()
+
+func close():
+    if beat.has("end"):beat.end.call()
+    next()
+
+# Skip to the end of the action, for the tests: everything happens but the player does not walk.
+func finish():
+    while beat:
+        for p in from:game.set(p,beat.to[p])
+        if beat.has("sit"):sitting(1.)
+        if beat.has("each"):beat.each.call(1.)
+        close()
+    player.stoop=0.
+    player.crouch=0.
+    player.sight()
+    if game.carried:game.hold()
+
+func _process(dt):
+    if beat:advance(dt)
+    elif not game.scene and follow(dt):player.sight()
+
+# On the stool the hands take the milk pail and hang up the cloth by themselves, the player only bends after them. Returns whether
+# there is anything to bend or to straighten.
+func follow(dt):
+    var points=hands.wanted()
+    var idle=points==[null,null]
+    if idle and player.stoop+player.crouch==0.:return false
+    var k=1.-exp(-dt*12.)
+    # Deeper, the cow would fill the view.
+    wish=wish.lerp(Vector2.ZERO if idle else player.bend(points,player.global_transform).limit_length(.5),k)
+    var now=Vector2(player.stoop,player.crouch).lerp(wish,k)
+    if idle and now.length()<.002:now=Vector2.ZERO
+    player.stoop=now.x
+    player.crouch=now.y
+    return true
+
+# The pose of a sitting or standing player, for sitting() to come from or to go to.
+func pose():
+    return [player.global_position,player.rotation.y,player.eyes.rotation.x,player.base,player.lean]
+
+func sit(was):
+    play([{time=maxf(1.,absf(angle_difference(was[1],player.rotation.y))/SPIN+.4),sit=[was,pose()]}])
+
+# Sitting down the player steps up first and bends forward on the way down, getting up it is the other way round.
+func sitting(u):
+    var a=beat.sit[0]
+    var b=beat.sit[1]
+    var down=player.seated or player.resting
+    var go=smoothstep(0.,.55,u) if down else smoothstep(.4,1.,u)
+    var sink=smoothstep(.3,1.,u) if down else smoothstep(0.,.7,u)
+    player.global_position=a[0].lerp(b[0],go)
+    player.rotation.y=lerp_angle(a[1],b[1],go)
+    player.eyes.rotation.x=lerpf(a[2],b[2],sink)
+    player.base=a[3].lerp(b[3],sink)
+    player.lean=lerpf(a[4],b[4],sink)
+    player.stoop=.3*sin(PI*sink)
+    player.sight()
+
+# A place to stand before a point, on the side the player comes from.
+func by(point,d):
+    var off=player.global_position-point
+    off.y=0.
+    return point+(off.normalized() if off.length()>.05 else player.global_basis.z)*d
+
+# A pail on the deck is as far as its edge lets the player come.
+func beside(at):
+    return by(at,.42 if at.y<.3 else .84)
+
+func take(pail):
+    var at=game.rest(pail)
+    play([{time=.6,stand=beside(at),face=at+Vector3.UP*.15,reach=[null,game.grip(pail)],bucket=pail,end=func():game.carry(pail,true)},
+        {time=.65,to={"down":0.},free=true}])
+
+func put():
+    var pail=game.carried
+    var at=game.rest(pail)
+    game.dock_at(at)
+    play([{time=.65,stand=beside(at),face=at+Vector3.UP*.15,reach=[null,game.lying(pail,at)],to={"down":1.},end=func():game.carry(null)},
+        {time=.5,free=true}])
+
+# The left hand under the bottom of the pail tips it.
+func under(hand):
+    var pail=game.carried
+    if pail:hands.palm(hand,pail.to_global(Vector3(-.1,0.,.07)),-pail.global_basis.y.normalized(),-pail.global_basis.z.normalized())
+
+# Dip the pail into the trough with its mouth ahead and draw it out full.
+func scoop():
+    var at=game.trough.global_position
+    at.x=clampf(player.global_position.x,at.x-.25,at.x+.25)
+    var place=by(at,.56)
+    var ahead=(at-place).normalized()
+    game.dock_at(at+Vector3.UP*.74,ahead)
+    play([{time=.6,stand=place,face=at+Vector3.UP*.35,reach=[null,at+Vector3.UP*.9],grip=[under,null],to={"down":1.,"tip":.9}},
+        {time=.32,reach=[null,at+Vector3.UP*.6],grip=[under,null],to={"dock":at+ahead*.02+Vector3.UP*.43,"tip":1.5},end=func():game.set_level(game.Fill.FRESH)},
+        {time=.42,reach=[null,at+Vector3.UP*.62],to={"dock":at+ahead*.05+Vector3.UP*.46,"tip":.1}},
+        {time=.7,to={"down":0.,"tip":0.},free=true}])
+
+# Tip the pail over a point ahead: raise it on the bail, turn it over with the other hand. done comes when it runs out. The player
+# stands and looks a little aside, so the pail does not hide what runs out of it.
+func tip_out(place,point,left,aloft,color,done):
+    game.aloft=aloft
+    var aside=(point-place).slide(Vector3.UP).normalized().cross(Vector3.UP)*-left
+    place+=aside
+    var run=func(_u):game.pour(true,game.carried.to_global(Vector3(0.,.33,-.17)),point,color)
+    play([{time=.5,stand=place,face=point+aside,bow=.12,to={"raise":1.,"tip":.2}},
+        {time=.4,bow=.15,grip=[under,null],to={"tip":1.15},each=func(u):if u>.7:run.call(u),end=done},
+        {time=.65,bow=.18,grip=[under,null],to={"tip":1.9},each=run,end=func():game.pour(false)},
+        {time=.65,to={"raise":0.,"tip":0.},free=true}])
+
+# Turn the tap of the collecting tray.
+func drain():
+    var tap=game.machines.VAT+Vector3(-.3,.34,.31)
+    var hold=[null,func(i):hands.fist(i,tap,Vector3.RIGHT)]
+    play([{time=.5,stand=by(tap,.55),face=tap,reach=[null,tap],grip=hold},
+        {time=.8,reach=[null,tap],grip=hold,each=func(u):game.machines.ebb=1.-u,end=func():
+            game.sell()
+            game.machines.ebb=1.},
+        {time=.55,free=true}])
+
+# Take a cup from the claw and put it on teat q of the cow on slot k.
+func cup(k,q):
+    var m=game.machines
+    var low=m.claws[k].global_position+Vector3(0.,.06,.05)
+    var teat=game.milking.tip(m.herd.held[k],q)
+    m.loose=[k,q,low]
+    var hold=[null,func(i):hands.fist(i,m.loose[2] if m.loose else teat,Vector3.DOWN)]
+    play([{time=.35,stand=Vector3(low.x+.12,0.,-5.04),face=teat-Vector3.UP*.1,reach=[null,teat],grip=hold},
+        {time=.35,reach=[null,teat],grip=hold,each=func(u):m.loose[2]=low.lerp(teat,smoothstep(0.,1.,u)),end=func():
+            m.loose=null
+            m.attach(k,true)},
+        {time=.4,free=true}])
+
+# Two pats on the flank tell the cow on slot k to go.
+func pat(k,done):
+    var cow=game.herd.get_child(game.herd.held[k])
+    var eye=cow.to_local(player.eyes.global_position)
+    var hit=game.milking.body.intersect_ray(eye,(Vector3(-.42,.98,0.)-eye).normalized())
+    if not hit:return done.call()
+    var skin=cow.to_global(hit.position)
+    var out=(cow.global_basis*hit.normal).normalized()
+    out*=signf(out.dot(player.eyes.global_position-skin))
+    var i=0 if game.carried else 1
+    var off=[.1]
+    var hold=[null,null]
+    hold[i]=func(h):hands.palm(h,skin+out*off[0],out,(Vector3.UP*.7-player.global_basis.x*(h*2.-1.)).slide(out).normalized())
+    var reach=[null,null]
+    reach[i]=skin
+    play([{time=.42,face=skin,reach=reach,grip=hold},
+        {time=.54,reach=reach,grip=hold,each=func(u):off[0]=.1*absf(cos(TAU*u)),end=done},
+        {time=.48,back=true,free=true}])
+
+# On the stool: bend to the wash pail while the cloth is rinsed and wrung out over it, see wash() in hands.gd. The player only half
+# turns to it.
+func rinse():
+    var pail=game.pail.global_position
+    var ahead=pail+Vector3(-.12,.25,-.18)
+    var soak=game.milking.SOAK
+    play([{time=soak*.27,face=ahead,reach=[null,pail+Vector3.UP*.34]},
+        {time=soak*.5,reach=[pail+Vector3(-.06,.44,0.),pail+Vector3.UP*.34]},
+        {time=soak*.23,back=true}])
+
+func stow():
+    var at=player.seat.global_position
+    play([{time=.4,stand=by(at,.5),face=at+Vector3.UP*.3,end=game.stow}])

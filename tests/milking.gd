@@ -37,15 +37,17 @@ func run():
     check(herd.at_stool==0 and milking.dirt[0]>0 and milking.left(0)==5.,"Dirty full cow at the stool")
     player.position=Vector3(-8.7,.03,-4.)
     player.toggle_seat()
+    farm.moves.finish()
     # The cloth touches the cow where she is drawn.
     herd.pose(0.)
     check(player.seated,"Seated")
-    check(farm.contents==farm.Fill.EMPTY and farm.interact(false)=="" and "наберите воду" in milking.hint(),"The wash pail starts empty")
+    check(farm.contents==farm.Fill.EMPTY and farm.interact(false)=="" and "зачерпните воду" in milking.hint(),"The wash pail starts empty")
     farm.set_level(farm.Fill.MUDDY)
     check(farm.interact(false)=="","No dip in muddy water")
     farm.set_level(farm.Fill.FRESH)
     milking.dirt[0]=1.
     farm.interact(true)
+    farm.moves.finish()
     check(milking.cloth==1. and farm.murk>0.,"Dip clouds the water")
     milking.work(Vector2(0,200))
     check(milking.muddy(0)==milking.muddy(0,true) and farm.interact(false)=="","The cloth is still in the pail")
@@ -69,6 +71,7 @@ func run():
         if milking.cloth==0.:
             if farm.contents!=farm.Fill.FRESH:farm.set_level(farm.Fill.FRESH)
             farm.interact(true)
+            farm.moves.finish()
             dips+=1
         sweep(milking,0)
     check(milking.dirt[0]==0. and milking.cloth==0.,"Udder washed, the cloth is spent")
@@ -87,7 +90,7 @@ func run():
     check(milking.pail==0. and milking.drag==[0.,0.],"No milking before the pail is there")
     # The button is still held from washing when the pail arrives.
     milking.spent=true
-    for i in 15:herd.advance(.05,false)
+    for i in 30:herd.advance(.05,false)
     check(farm.milk_pail.position.is_equal_approx(farm.UNDER),"The pail stands under the washed udder")
     for i in 60:milking.hold(1./60.)
     check(milking.pail==0. and milking.pull[0]==0.,"The button held since washing does not milk")
@@ -127,22 +130,27 @@ func run():
         milking.show_state(1./60.)
     check(absf(milking.sway[2])<.01 and milking.slosh.length()<.05 and milking.head==[0.,0.,0.,0.],"The bag settles, the streams end")
     player.toggle_seat()
+    farm.moves.finish()
     player.position=Vector3(-9.4,.03,-5.)
     check(farm.interact(false)=="R   Взять ведро для молока","Milk pail is nearer than the wash pail")
     farm.interact(true)
+    farm.moves.finish()
     check(farm.carried==farm.milk_pail,"Carry milk pail")
     player.position=Vector3(-14.3,.03,11.)
     check(farm.interact(false).begins_with("R   Вылить молоко"),"Tank in reach")
     farm.interact(true)
+    farm.moves.finish()
     check(farm.money==25 and milking.pail==0.,"Paid on pouring: %d"%farm.money)
     player.position=Vector3(-9.4,.03,-5.)
     farm.interact(true)
+    farm.moves.finish()
     check(farm.carried==null and farm.milk_pail.position==farm.spot,"Pail back under the cow")
     milking.pail=milking.capacity
     check(milking.squeeze(1,0)==0.,"Full pail stops milking")
     milking.pail=0.
     player.position=Vector3(-8.7,.03,-4.)
     player.toggle_seat()
+    farm.moves.finish()
     herd.advance(0.,true)
     check(herd.at_stool==-1,"Cow released")
     for i in 300:herd.advance(.05,false)
@@ -161,6 +169,7 @@ func run():
                 dips=0
                 while milking.dirt[1]>0. and farm.contents==farm.Fill.FRESH:
                     farm.interact(true)
+                    farm.moves.finish()
                     dips+=1
                     sweep(milking,1,motion)
                 check(milking.dirt[1]==0. and dips==3,"Dirt %.2f, motion %d: three dips, took %d"%[dirt,motion,dips])

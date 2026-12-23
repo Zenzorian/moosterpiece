@@ -2,16 +2,18 @@ extends Node3D
 # The player's hands. There are no arms: they float before the body, swing with the steps and fly to what has to be done.
 # At the teats they wait beside the udder, reach in while the left button is held, close finger by finger from the
 # index down, pull, open again and move over to the far pair.
-# A dirty udder is washed by one hand with the cloth: it dips in the pail, lies on the skin and follows the mouse.
+# A dirty udder is washed by one hand with the cloth: it dips in the pail, both hands wring it out, then it lies on the skin and
+# follows the mouse. In the actions of moves.gd they do what the beat says.
 
-enum Job {FLOAT,CARRY,LIFT,WASH,MILK}
+enum Job {FLOAT,CARRY,LIFT,WASH,WRING,TRAY,MILK,ACT}
 # Seconds a hand needs to fly to another job.
 const REACH=.35
+# From the shoulder to the wrist, a little less than scripts/figure.gd has.
+const ARM=.5
 # Where the wrist of an idle right hand floats, seen from the middle between the shoulders, and how it is turned.
 const REST=Vector3(.27,-.04,-.40)
 const TURN=Vector3(.45,.2,-.40)
-# The wooden grip of the pail in its own space, the rim of the stool as the player sees it.
-const GRIP=Vector3(0.,.37,.19)
+# The rim of the stool as the player sees it.
 const RIM=Vector3(.235,.40,-.04)
 # The middle of the fist in the model: the teat runs through it along X, the index finger is on top, the arm goes along +Z.
 const FIST=Vector3(0.,-.030,-.072)
@@ -30,11 +32,14 @@ const TILT=.6
 const NAMES=["Index","Middle","Ring","Little","Thumb"]
 
 @onready var milking=get_parent()
-@onready var player=milking.game.player
+@onready var game=milking.game
+@onready var player=game.player
 var rigs=[]
 # The job of each hand and how far it has come to it, 0..1. The pose and the finger joints of now and of the start of the flight.
 var job=[Job.FLOAT,Job.FLOAT]
+var last=[Job.FLOAT,Job.FLOAT]
 var reached=[1.,1.]
+var pace=[REACH,REACH]
 var seen=[Transform3D.IDENTITY,Transform3D.IDENTITY]
 var left=[Transform3D.IDENTITY,Transform3D.IDENTITY]
 var open=[[],[]]
@@ -89,7 +94,7 @@ func model(hand):
     return get_child(hand)
 
 func _process(dt):
-    var game=milking.game
+    var moves=game.moves
     var eyes=player.eyes.global_transform
     var j=milking.cow()
     var busy=player.seated and j>=0 and milking.slot()==0 and milking.dirt[j]==0. and milking.left(j)>.001 and milking.herd.walk[j]<=.001
@@ -103,27 +108,40 @@ func _process(dt):
     for hand in 2:
         var now=Job.FLOAT
         if game.scene:now=Job.LIFT if game.scene.held() else Job.FLOAT
-        elif game.carried and hand==1:now=Job.CARRY
+        elif moves.grip[hand]:now=Job.ACT+moves.turn[hand]
+        elif hand==1 and (game.carried or moves.bucket):now=Job.CARRY
+        elif hand!=side and joins():now=Job.WRING
         elif hand==side and (milking.rag or out>0.):now=Job.WASH
+        elif tray():now=Job.TRAY
         elif busy:now=Job.MILK
         if now!=job[hand]:
+            last[hand]=job[hand]
             job[hand]=now
             reached[hand]=0.
+            pace[hand]=moves.pace if moves.beat and now!=Job.WRING else (milking.herd.HUSH if now==Job.TRAY else REACH)
             left[hand]=seen[hand]
             open[hand]=turned[hand].duplicate()
-        reached[hand]=move_toward(reached[hand],1.,dt/REACH)
+        reached[hand]=move_toward(reached[hand],1.,dt/pace[hand])
         match now:
             Job.FLOAT:drift(hand)
-            Job.CARRY:grab(hand,game.carried.global_transform.orthonormalized(),GRIP*game.carried.scale.x,Basis(Vector3.RIGHT,lerpf(-1.1,-.7,game.raised())))
+            Job.CARRY:
+                var held=game.carried if game.carried else moves.bucket
+                fist(hand,game.grip(held),held.global_basis.x.normalized())
             Job.LIFT:
                 # On both sides of the round seat, the wrists point away from it.
                 var aside=Vector3(1.,.35,0.).normalized()
                 var stool=Transform3D(Basis(Vector3.UP,player.eyes.global_rotation.y),player.seat.global_position)
                 grab(hand,stool,RIM,Basis(Vector3.BACK,aside.cross(Vector3.BACK),aside))
             Job.WASH:wash(hand,j,dt)
+            Job.WRING:wring(hand,1.)
+            Job.TRAY:
+                var out=(brim(hand)-game.milk_pail.global_position).slide(Vector3.UP).normalized()
+                palm(hand,brim(hand),out,(player.global_position-game.milk_pail.global_position).slide(out)*-1.+Vector3.DOWN*.5)
             Job.MILK:place(hand,j)
+            _:moves.grip[hand].call(hand)
         if reached[hand]<1.:
             model(hand).global_transform=(eyes*left[hand]).interpolate_with(model(hand).global_transform,smoothstep(0.,1.,reached[hand]))
+            if now!=Job.MILK and last[hand]!=Job.MILK:tether(hand,1.-smoothstep(.8,1.,reached[hand]))
         seen[hand]=eyes.affine_inverse()*model(hand).global_transform
 
 # An idle hand: open, the palm turned in. It swings against the boot of its side. The look turns it round the shoulders, so it
@@ -142,13 +160,77 @@ func grab(hand,thing,at,pose):
     model(hand).global_transform=thing*mirrored(hand*2.-1.,Transform3D(pose,at-pose*FIST))
     for i in 5:for k in 3:bend(hand,i,k,ROUND[k+(3 if i==4 else 0)]+(LONGER[i] if k==0 else 0.))
 
+# Close the fist round a bar that runs from the index to the little finger. The arm comes from the shoulder; roll turns it round the bar.
+# share is how far the hand gets there from where it is.
+func fist(hand,point,axis,roll=0.,share=1.):
+    var back=(player.shoulder(hand)-point).slide(axis).normalized().rotated(axis,roll)
+    var pose=Basis(axis,(hand*2.-1.)*back.cross(axis),back)
+    model(hand).global_transform=model(hand).global_transform.interpolate_with(Transform3D(pose,point-pose*FIST),share)
+    for i in 5:for k in 3:
+        var n=i*3+k
+        bend(hand,i,k,lerpf(turned[hand][n],ROUND[k+(3 if i==4 else 0)]+(LONGER[i] if k==0 else 0.),share))
+
+# Lay the open hand on a surface: out is the way out of it, the fingers point along.
+func palm(hand,point,out,along):
+    var back=-along.slide(out).normalized()
+    model(hand).global_transform=Transform3D(Basis(out.cross(back)*(hand*2.-1.),out,back),point+out*.024+back*.062)
+    for i in 5:for k in 3:
+        var n=k+(3 if i==4 else 0)
+        bend(hand,i,k,lerpf(FLAT[n],CURVED[n],.7))
+
+# On the stool the milk pail is moved by both hands.
+func tray():
+    var herd=milking.herd
+    return player.seated and not game.scene and (herd.hush>0. or herd.tray>0. and herd.tray<1.)
+
+# Where a hand holds the milk pail below its rim, on the near side.
+func brim(hand):
+    var pail=game.milk_pail
+    var near=(player.global_position-pail.global_position).slide(Vector3.UP).normalized()
+    return pail.global_position+near.rotated(Vector3.UP,(hand*2.-1.)*.95)*.183*pail.scale.x+Vector3.UP*.25*pail.scale.y
+
+# What the hands of a sitting player reach for by themselves, null for nothing: the milk pail, and the wash pail to put the cloth back.
+func wanted():
+    var list=[brim(0),brim(1)] if tray() else [null,null]
+    if player.seated and out>0. and not milking.rag:list[1]=game.pail.global_position+Vector3.UP*.3
+    return list
+
+# The share of the dip on the stool, or 0.
+func dipped():
+    return 1.-milking.soak/milking.SOAK if player.seated and milking.rag else 0.
+
+# The other hand takes the cloth just as it comes out of the water.
+func joins():
+    return dipped()>.4 and dipped()<.78
+
+# How far the cloth is wrung now, 0..1: after it has come out of the water.
+func wringing():
+    var u=dipped()
+    return smoothstep(.53,.62,u)*(1.-smoothstep(.75,.83,u))
+
+# The hands turn against each other on the rolled up cloth, over the pail.
+func wring(hand,share):
+    var side=hand*2.-1.
+    var along=player.global_basis.x
+    var u=1.-milking.soak/milking.SOAK
+    fist(hand,over()+along*side*.065,along*side,-.9*smoothstep(.6,.76,u)*side,share)
+
+func over():
+    return game.pail.global_position+Vector3(0.,.44,0.)-player.global_basis.z*.03
+
+# On its way a hand stays as near to the shoulder as an arm is long, the body bends after it.
+func tether(hand,share):
+    var from=player.shoulder(hand)
+    var way=model(hand).global_position-from
+    model(hand).global_position=from+way.lerp(way.limit_length(ARM),share)
+
 # The pose of the right hand for either of them: the left one is its mirror image.
 func mirrored(side,pose):
     return Transform3D(Basis.from_scale(Vector3(side,1.,1.)))*pose
 
 func wash(hand,j,dt):
     var side=hand*2.-1.
-    var pail=milking.game.pail.global_transform
+    var pail=game.pail.global_transform
     var eye=player.eyes.global_position
     if milking.rag:
         var cow=milking.herd.get_child(j)
@@ -169,11 +251,16 @@ func wash(hand,j,dt):
     along=(along-up*along.dot(up)).normalized()
     var lie=Basis(up.cross(along),up,along)
     # On the way to the pail the fingers point down into the water.
-    var dive=maxf(1.-smoothstep(0.,1.,out),smoothstep(0.,.35,milking.soak/milking.SOAK)*smoothstep(0.,.25,1.-milking.soak/milking.SOAK))
+    var u=1.-milking.soak/milking.SOAK
+    var dive=maxf(1.-smoothstep(0.,1.,out),smoothstep(.06,.26,u)*(1.-smoothstep(.43,.56,u)))
     var away=Vector3(eye.x-pail.origin.x,0.,eye.z-pail.origin.z).normalized()
     var pose=Basis(lie.get_rotation_quaternion().slerp(Basis(away.cross(Vector3.UP),away,Vector3.UP).get_rotation_quaternion(),smoothstep(0.,.8,dive)))
     var lift=.075*(1.-press)
-    var palm=(at+up*lift).lerp(pail*Vector3(0.,.24,0.),dive)+Vector3(0.,.22*sin(PI*dive),0.)
+    # Rinsed to and fro in the water, then wrung over the pail.
+    var swish=player.global_basis.x*.035*sin(TAU*u*6.)*dive
+    var squeeze=wringing()
+    var above=smoothstep(.06,.2,u)*(1.-smoothstep(.84,1.,u)) if player.seated else 0.
+    var palm=(at+up*lift).lerp(over(),above).lerp(pail*Vector3(0.,.24,0.)+swish,dive)+Vector3(0.,.22*sin(PI*dive),0.)
     var hug=press*(1.-dive)
     if hug>0. and milking.rag:feel(j,lie)
     cloth.global_transform=Transform3D(pose,palm)
@@ -186,6 +273,16 @@ func wash(hand,j,dt):
     for i in 5:for k in 3:
         var n=k+(3 if i==4 else 0)
         bend(hand,i,k,lerpf(FLAT[n],CURVED[n],bow))
+    # Over the pail; the udder is farther than the arms, see DECISIONS.md.
+    var loose=model(hand).global_position
+    tether(hand,maxf(above,dive))
+    cloth.global_position+=model(hand).global_position-loose
+    mat.set_shader_parameter("twist",squeeze)
+    if squeeze>0.:
+        var right=player.global_basis.x
+        cloth.global_transform=cloth.global_transform.interpolate_with(Transform3D(Basis(Vector3.UP.cross(right),Vector3.UP,right),over()),squeeze)
+        wring(hand,squeeze)
+        game.pour(squeeze>.7,over(),pail*Vector3(0.,.2,0.),Color("a9c4c4"))
 
 # Heights of the cow under the cloth, along the way out of the skin.
 func feel(j,lie):

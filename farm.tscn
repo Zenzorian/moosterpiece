@@ -1201,7 +1201,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.214, 0)
 shape = SubResource("BoxShape3D_175ce")
 
 [node name="Wash pail" type="MeshInstance3D" parent="Platform" unique_id=1722108485]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8, 0, -4.88)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8, 0, -5.01)
 material_override = ExtResource("2_j16sn")
 mesh = ExtResource("14_w5ah8")
 

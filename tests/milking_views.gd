@@ -57,11 +57,13 @@ func render():
     farm.machines.show_state(0.)
     player.position=Vector3(-8.7,.03,-4.)
     player.toggle_seat()
+    farm.moves.finish()
     milking.dirt[0]=1.
     await seated("MilkingDirty")
     # The hind quarter is washed from the top half way down.
     farm.set_level(farm.Fill.FRESH)
     farm.interact(true)
+    farm.moves.finish()
     milking.advance(milking.SOAK)
     milking.work(Vector2(.1,0.))
     milking.lead=Vector2(-.74,.70)

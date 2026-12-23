@@ -92,12 +92,16 @@ func roll(i,speed,stay):
 func ground(i,lead):
     var side=i*2.-1.
     var spot=Vector3(side*lerpf(GAP,TRACK,minf(1.,player.velocity.length())),0.,0.)
-    if player.seated:spot=ASTRIDE*Vector3(side,1.,1.)
+    var body=player.global_transform
+    if player.seated:
+        spot=ASTRIDE*Vector3(side,1.,1.)
+        # They stay by the stool while the player turns to the pails.
+        body.basis=Basis.looking_at((player.UDDER-player.LEAN).slide(Vector3.UP))
     elif player.resting:spot=Vector3(side*GAP*1.5,0.,-.42)
-    var at=player.to_global(spot)+lead
+    var at=body*spot+lead
     var ray=PhysicsRayQueryParameters3D.create(at+Vector3.UP*.5,at+Vector3.DOWN*.8,0xffffffff,[player.get_rid()])
     var hit=get_world_3d().direct_space_state.intersect_ray(ray)
     var up=hit.normal if hit and hit.normal.y>.6 else Vector3.UP
     if hit:at=hit.position
-    var x=(-player.global_basis.z.rotated(Vector3.UP,-side*TOES)).cross(up).normalized()
+    var x=(-body.basis.z.rotated(Vector3.UP,-side*TOES)).cross(up).normalized()
     return Transform3D(Basis(x*side,up,x.cross(up)),at)

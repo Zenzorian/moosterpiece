@@ -10,9 +10,9 @@ const SHIFT=.6
 # Speed of the streams and radius they must hit in an empty and in a full pail.
 const JET=2.9
 const BASIN=[.055,.1]
-# Washing: seconds of a dip, how much a pixel of motion takes off, the radius of the cloth, the share of the mud in sight that no longer counts,
+# Washing: seconds of a dip with the wringing, how much a pixel of motion takes off, the radius of the cloth, the share of the mud in sight that no longer counts,
 # and the share one wet cloth takes off at washing level 1. It grows with the square of rub, so a cow needs three, two and one dips.
-const SOAK=.8
+const SOAK=2.64
 const WIPE=.035
 const RAG=.07
 const CLEAN=.07
@@ -312,6 +312,8 @@ func stretch():
 func advance(dt):
     var j=cow()
     soak=maxf(0.,soak-dt)
+    # With the pail in the other hand there is no wringing.
+    if game.carried and soak<SOAK*.4:soak=0.
     # The cloth stays in the hand until the udder is clean or the player leaves.
     rag=j>=0 and dirt[j]>0 and herd.walk[j]<=.001 and not game.machines.wash and (game.player.seated or slot()>0 and game.carried==game.pail) and (rag or cloth>0. or soak>0.)
     if not rag:swab=Vector3.ZERO
@@ -373,13 +375,13 @@ func hint():
     if dirt[j]>0:
         if game.machines.wash:return game.machines.state(0)[1]
         if cloth>0:return "ЛКМ + мышь   Мыть вымя"
-        return ["Ведро пустое · наберите воду у колонки или лотка","Тряпка сухая · R смочить в ведре","Вода грязная · вылейте на клумбу и наберите чистую"][game.contents]
+        return ["Ведро пустое · зачерпните воду в корыте","Тряпка сухая · R смочить в ведре","Вода грязная · вылейте на клумбу и наберите чистую"][game.contents]
     if left(j)<.001:return "Корова подоена · F следующая"
     if not ready_pail():return full()
     return ("Держать ЛКМ" if grip>1 else "Зажать ЛКМ, потом отпустить")+"   Доить     %s %.1f / %d л"%[["Ведро","Лоток","Бак"][game.machines.collect],pail,capacity]
 
 func _process(dt):
-    down=(game.player.seated or scrubbing()) and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+    down=(game.player.seated or scrubbing()) and not game.moves.busy() and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
     if down:hold(dt)
     else:release()
     # From level 2 both hands work together.

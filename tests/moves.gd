@@ -1,0 +1,115 @@
+extends "res://tests/figure.gd"
+# Every action of scripts/moves.gd in real time: the game changes at its end, the player stands up again, the view goes smoothly,
+# and the hands are never farther from the shoulders of the figure than an arm.
+
+# How much a wrist may miss: a floating hand has no arm, a few centimetres show nowhere.
+# From the stool the player does not bend all the way to the udder, or the cow would fill the view.
+const SPARE=.07
+
+func run():
+    await load_farm()
+    figure.hide()
+    var m=farm.milking
+    for n in [farm.milking,hands,farm.machines,farm.herd]:n.set_process(true)
+    player.set_physics_process(true)
+    var fill=farm.Fill
+    await stage(Vector3(-7.6,.03,-3.9),.3)
+    await act("Take the wash pail",func():farm.interact(true),func():return farm.carried==farm.pail)
+    await stage(Vector3(-5.1,.03,10.3),PI)
+    await act("Scoop from the trough",func():farm.interact(true),func():return farm.contents==fill.FRESH)
+    farm.set_level(fill.MUDDY)
+    await stage(Vector3(-.14,.03,8.11),-PI/2.)
+    await act("Water the flowers",func():farm.interact(true),func():return farm.wet[0]>0. and farm.contents==fill.EMPTY)
+    await stage(Vector3(-7.6,.03,-3.9),.3)
+    await act("Put the wash pail down",func():farm.interact(true),func():return farm.carried==null and farm.pail.global_position.is_equal_approx(farm.rack))
+    farm.set_level(fill.FRESH)
+    await stage(Vector3(-8.2,.03,-3.9),.2)
+    await act("Sit down",player.toggle_seat,func():return player.seated and player.eyes.global_position.distance_to(player.LEAN)<.02)
+    await act("Rinse the cloth",func():farm.interact(true),func():return m.cloth==1. and m.soak==0. and m.rag)
+    m.dirt[0]=0.
+    await act("The milk pail goes under the udder",func():pass,func():return farm.herd.tray==1. and farm.milk_pail.position.is_equal_approx(farm.UNDER),2.2,.3)
+    m.milk[0]=[0.,0.,0.,0.]
+    m.pail=5.
+    await act("Pat the cow",player.send,func():return farm.herd.at_stool<0,0.,.3)
+    await act("The milk pail comes back",func():pass,func():return farm.herd.tray==0. and farm.milk_pail.position.is_equal_approx(farm.PARKED),1.8,.3)
+    await act("Get up",player.toggle_seat,func():return not player.seated and not player.get_node("Capsule").disabled)
+    await stage(Vector3(-9.3,.03,-4.1),0.)
+    await act("Take the milk pail",func():farm.interact(true),func():return farm.carried==farm.milk_pail)
+    await stage(Vector3(-15.2,.03,9.),2.8)
+    await act("Pour the milk into the tank",func():farm.interact(true),func():return m.pail==0. and farm.money==25)
+    await stage(Vector3(-9.3,.03,-4.1),0.)
+    await act("Put the milk pail down",func():farm.interact(true),func():return farm.carried==null)
+    await stage(Vector3(-4.16,.03,4.31),PI)
+    await act("Sit down on the bench",player.toggle_seat,func():return player.resting)
+    await act("Get up from the bench",player.toggle_seat,func():return not player.resting)
+    farm.money=1000000
+    var up=farm.upgrades
+    for branch in ["wash","milk","collect","swap"]:for i in 3:up.buy(branch)
+    up.buy("milk")
+    farm.herd.release(0)
+    for i in 4000:if farm.herd.held[1]<0:farm.herd.advance(.05,false)
+    farm.herd.pose(0.)
+    m.dirt[farm.herd.held[1]]=0.
+    await stage(Vector3(-6.3,.03,-4.4),0.)
+    await wait(60)
+    await act("Put on a cup",func():farm.interact(true),func():return farm.machines.cups[1].size()==1 and farm.machines.loose==null)
+    up.buy("collect")
+    m.pail=10.
+    await stage(Vector3(-10.5,.03,-3.5),0.)
+    await act("Drain the tray",func():farm.interact(true),func():return m.pail<1.)
+    for branch in up.BRANCHES:while up.buy(branch.key):pass
+    await stage(Vector3(-8.1,.03,-3.8),.2)
+    await act("Take the stool to the corner",func():farm.interact(true),func():return farm.retired and farm.scene==null and player.enabled,10.,.2)
+    print("\nChecked the moves. Failures: ",failures.size())
+    quit(0 if failures.is_empty() else 1)
+
+func wait(frames,_dir=Vector3.ZERO):
+    for i in frames:
+        await physics_frame
+        await process_frame
+
+func stage(at,yaw):
+    player.global_position=at
+    player.rotation.y=yaw
+    player.eyes.rotation.x=-.45
+    player.sight()
+    await wait(40)
+
+# Begin an action, follow it to its end and a little longer.
+func act(label,begin,done,seconds=0.,spare=SPARE):
+    var eye=player.eyes.global_position
+    var look=player.eyes.global_basis.get_rotation_quaternion()
+    var far=[0.,0.]
+    var when=[0.,0.]
+    var jump=0.
+    var spin=0.
+    var length=0
+    begin.call()
+    check(seconds>0. or farm.moves.beat,"%s: begins"%label)
+    for i in 700:
+        await wait(1)
+        if farm.moves.beat or i<seconds*60.:length=i+1
+        elif i>length+20:break
+        var miss=figure.pose(player,hands,player.bow)
+        for k in 2:
+            # On the udder the hands are farther than the arms, see DECISIONS.md.
+            if hands.job[k]==hands.Job.MILK or hands.job[k]==hands.Job.WASH and farm.milking.soak<.3 and farm.milking.rag:continue
+            if miss[k]>far[k]:
+                far[k]=miss[k]
+                when[k]=i/60.
+        # The stool scene leaps to the barn in the dark.
+        if not (farm.scene and farm.scene.shade.color.a>.99):
+            jump=maxf(jump,eye.distance_to(player.eyes.global_position))
+            spin=maxf(spin,look.angle_to(player.eyes.global_basis.get_rotation_quaternion()))
+        eye=player.eyes.global_position
+        look=player.eyes.global_basis.get_rotation_quaternion()
+        await frame(label,i)
+    print("%-36s %.2f s, wrists miss %.3f at %.2f, %.3f at %.2f, the eyes go %.1f m/s and turn %d degrees/s"%[label,length/60.,far[0],when[0],far[1],when[1],jump*60.,rad_to_deg(spin)*60.])
+    check(done.call(),"%s: done"%label)
+    check(rad_to_deg(spin)*60.<360. and jump*60.<6.,"%s: a calm view"%label)
+    check(maxf(far[0],far[1])<spare,"%s: the arms reach: %.3f, %.3f"%[label,far[0],far[1]])
+    check(hands.tray() or player.stoop<.01 and player.crouch<.01,"%s: upright again: %.2f"%[label,player.stoop])
+
+# For the films.
+func frame(_label,_i):
+    pass

@@ -37,6 +37,10 @@ const Soil=preload("res://scripts/terrain_height.gd")
 var terrain:PackedVector3Array
 signal tray_moved(amount)
 var tray=0.
+# Seconds the player on the stool needs to take the milk pail before it moves, what is left of them, and where it goes, 0 or 1.
+const HUSH=.5
+var hush=0.
+var bound=0.
 var departing=-1
 enum {MEADOW,IN,STALL,OUT}
 var phase=[]
@@ -345,7 +349,12 @@ func advance(dt,call_next=false):
     # The pail goes under a washed udder of a standing cow, and out before her first step.
     var old_tray=tray
     var arrived=at_stool>=0 and walk[at_stool]<=.001 and not brushed and get_parent().milking.dirt[at_stool]==0.
-    tray=move_toward(tray,1. if arrived else 0.,dt/.6)
+    var hands=get_parent().player.seated
+    if bound!=float(arrived):
+        bound=float(arrived)
+        hush=HUSH if hands and tray!=bound else 0.
+    hush=maxf(0.,hush-dt)
+    if hush==0.:tray=move_toward(tray,bound,dt/(.9 if hands else .6))
     if old_tray!=tray:tray_moved.emit(smoothstep(0.,1.,tray))
     if tray==0.:departing=-1
     if rest>0.:

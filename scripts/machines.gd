@@ -4,6 +4,8 @@ extends Node3D
 
 # The collecting tray stands on the ground west of the stool.
 const VAT=Vector3(-10.35,0.,-4.55)
+# The rim of the hopper on the tank. The lid is too high for the player, the milk goes in here.
+const HOPPER=Vector3(-15.76,1.08,10.19)
 const TEAL=Color("1d6468")
 const STEEL=Color("94a5ae")
 const NAVY=Color("2b4468")
@@ -33,6 +35,10 @@ var cups=[[],[],[],[]]
 var idle=[0.,0.,0.,0.]
 var brush=[0.,0.,0.,0.]
 var claw=[0.,0.,0.,0.]
+# A cup in the hand of the player: the slot, the teat it is for and where it is.
+var loose=null
+# The share of the milk still in the collecting tray while the player drains it.
+var ebb=1.
 var bays=[]
 var lamps=[]
 var brushes=[]
@@ -77,6 +83,13 @@ func _ready():
         claws.append(piece(grip,at))
         cup_meshes.append([])
         for q in 4:cup_meshes[k].append(piece(cup,at))
+    var bowl=tube(.17,.17,20)
+    bowl.bottom_radius=.045
+    bowl.cap_top=false
+    var ring=TorusMesh.new()
+    ring.inner_radius=.158
+    ring.outer_radius=.182
+    piece(model([[bowl,Vector3(0.,-.085,0.),STEEL],[ring,Vector3.ZERO,TEAL],[tube(.045,.16,12),Vector3(0.,-.24,0.),COPPER],[tube(.045,.36,12),Vector3(-.068,-.32,.146),COPPER,Vector3(90,-24.8,0)],[tube(.058,.03,12),Vector3(0.,-.18,0.),BRASS]]),HOPPER)
     vat=piece(null,VAT)
     vat_milk=piece(model([[block(1.02,.02,.42),Vector3.ZERO,Color("fbf6ea")]]),VAT)
     vat_box=CollisionShape3D.new()
@@ -239,8 +252,10 @@ func show_state(dt):
         claws[k].position=herd.station+Vector3(herd.SLOTS[k]-.46,.11,lerpf(-.8,0.,smoothstep(0.,1.,claw[k])))
         for q in 4:
             var cup=cup_meshes[k][q]
-            cup.visible=herd.held[k]>=0 and cups[k].has(q)
-            if cup.visible:cup.position=milking.tip(herd.held[k],q)
-    var fill=milking.pail/milking.capacity
+            var taken=loose!=null and loose[0]==k and loose[1]==q
+            cup.visible=taken or herd.held[k]>=0 and cups[k].has(q)
+            if taken:cup.position=loose[2]
+            elif cup.visible:cup.position=milking.tip(herd.held[k],q)
+    var fill=milking.pail/milking.capacity*ebb
     vat_milk.visible=collect==1 and fill>0.
     vat_milk.position.y=.23+.3*fill

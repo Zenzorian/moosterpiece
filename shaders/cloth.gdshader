@@ -9,6 +9,8 @@ uniform float hug=0.;
 uniform vec2 trail=vec2(0.);
 uniform float wet=0.;
 uniform float stain=0.;
+// Rolled up and wrung between two hands, along Z.
+uniform float twist=0.;
 const vec2 SIZE=vec2(.20,.23);
 varying float fold;
 vec3 shape(vec2 uv){
@@ -19,7 +21,9 @@ vec3 shape(vec2 uv){
     float limp=.012-5.2*r*r+.012*sin(atan(p.y,p.x)*5.)*smoothstep(.04,.11,r);
     float pleat=sin(q.x*19.+2.2*sin(q.y*7.+1.))*.6+sin(q.y*23.+q.x*9.)*.4;
     float loose=smoothstep(.030,.10,r);
-    return vec3(p.x*mix(.70,1.,hug)-trail.x*loose,mix(limp,h,hug)+.0035+.0035*pleat*loose+.002*(1.-loose),p.y*mix(.70,1.,hug)-trail.y*loose);
+    vec3 open=vec3(p.x*mix(.70,1.,hug)-trail.x*loose,mix(limp,h,hug)+.0035+.0035*pleat*loose+.002*(1.-loose),p.y*mix(.70,1.,hug)-trail.y*loose);
+    float turn=uv.x*11.+q.y*26.,thick=(.011+.007*uv.x)*(1.+.16*sin(turn*2.));
+    return mix(open,vec3(cos(turn)*thick,sin(turn)*thick,p.y),twist);
 }
 void vertex(){
     vec3 a=shape(UV),b=shape(UV+vec2(.012,0.)),c=shape(UV+vec2(0.,.012));

@@ -107,9 +107,12 @@ func stages():
     m.advance(1.)
     check(milking.left(3)==5.,"No cups, no milk")
     farm.interact(true)
+    farm.moves.finish()
     m.advance(1.)
     check(milking.milk[3][0]<1.25 and milking.milk[3][1]==1.25,"One cup milks one quarter")
-    for i in 3:farm.interact(true)
+    for i in 3:
+        farm.interact(true)
+        farm.moves.finish()
     check(m.cups[1].size()==4 and m.bare(1)==-1,"Four cups on")
     milking.pail=0.
     for level in 3:
@@ -151,6 +154,7 @@ func stages():
     player.position=Vector3(-10.,.03,-3.6)
     check(farm.interact(false)=="R   Слить лоток в резервуар   +350","Tray in reach: "+farm.interact(false))
     farm.interact(true)
+    farm.moves.finish()
     check(farm.money==purse+350 and milking.pail==0.,"The tray empties into the tank and pays at once")
     for level in 3:
         purse=farm.money-up.price("collect")
@@ -192,6 +196,7 @@ func cloth_at_bay():
         if milking.cloth==0.:
             farm.set_level(farm.Fill.FRESH)
             farm.interact(true)
+            farm.moves.finish()
             milking.advance(milking.SOAK)
         # Rows from end to end, up and down.
         milking.work(Vector2(20 if i/20%2==0 else -20,-3 if i/80%2 else 3))
@@ -239,6 +244,7 @@ func day():
     var t=0.
     player.position=Vector3(-8.7,.03,-4.)
     player.toggle_seat()
+    farm.moves.finish()
     while not herd.day_over and t<3000.:
         if not farm.retired:
             waited=waited+.05 if herd.held.any(func(j):return j>=0) else 0.
@@ -287,10 +293,12 @@ func day():
 func retire():
     var j=herd.at_stool
     player.toggle_seat()
+    farm.moves.finish()
     # The capsule comes back at the end of the frame.
     player.position=Vector3(-9.3,.03,-3.9)
     check(farm.interact(false)=="R   Убрать табурет в угол","Stool on offer once everything is automatic: "+farm.interact(false))
     farm.interact(true)
+    farm.moves.finish()
     var scene=farm.scene
     scene.set_process(false)
     check(farm.retired and scene!=null and not player.enabled and herd.at_stool<0 and not herd.done[j],"The scene starts, the waiting cow walks on unmilked")
@@ -310,4 +318,5 @@ func retire():
     check(player.global_position.distance_to(scene.STAND)<.01 and absf(player.eyes.rotation.z)<.001,"Player stands in the barn")
     player.global_position=stool.global_position+Vector3(.9,.03,0.)
     player.toggle_seat()
+    farm.moves.finish()
     check(not player.seated and not farm.hands_free() and farm.interact(false)=="","The stool stays in its corner")

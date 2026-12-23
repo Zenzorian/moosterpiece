@@ -14,13 +14,21 @@ const SINK=.1
 const BOW=.35
 const LEAN=Vector3(-8.475,1.134,-5.145)
 const UDDER=Vector3(-8.86,.97,-5.9)
+# The deepest bend: how far the trunk goes forward, and how far the hips go down and back when the knees fold with it.
+const DEEP=1.25
+const SQUAT=Vector3(0.,-.44,.2)
 var resting=false
 var standing=Vector3.ZERO
 var seated=false
 var enabled=true
-# The hip joints seen from the feet: the trunk, the neck and the eyes stand on them.
+# The hip joints seen from the feet: the trunk, the neck and the eyes stand on them. base and lean are the same without the bending
+# down of moves.gd, stoop and crouch, 0..1.
 var hips=Vector3(0.,UPRIGHT,0.)
 var bow=0.
+var base=hips
+var lean=0.
+var stoop=0.
+var crouch=0.
 var boots=preload("res://scripts/boots.gd").new()
 
 func _ready():
@@ -36,19 +44,25 @@ func can_rest():
     var local=bench.to_local(global_position)
     return absf(local.x)<1.04 and local.z>.22 and local.z<1.33 and not get_parent().carried
 
+# Not with a pail in the hand, neither here nor on the bench.
+func can_sit():
+    return not get_parent().retired and not get_parent().carried and global_position.distance_to(seat.global_position)<=1.6
+
 func toggle_seat():
+    var was=get_parent().moves.pose()
     if resting or (not seated and can_rest()):
         if not resting:standing=global_position
         resting=not resting
         $Capsule.set_deferred("disabled",resting)
         velocity=Vector3.ZERO
         global_position=bench.to_global(Vector3(0.,0.,.074)) if resting else standing
-        rotation.y=PI+.45 if resting else .45
-        hips=Vector3(0.,.45+Body.SITTING,-Body.EYES.z) if resting else Vector3(0.,UPRIGHT,0.)
+        if resting:rotation.y=PI+.45
+        base=Vector3(0.,.45+Body.SITTING,-Body.EYES.z) if resting else Vector3(0.,UPRIGHT,0.)
         eyes.rotation.x=deg_to_rad(-3 if resting else -7)
         sight()
+        get_parent().moves.sit(was)
         return
-    if not seated and (get_parent().retired or global_position.distance_to(seat.global_position)>1.6):return
+    if not seated and not can_sit():return
     if not seated:standing=global_position
     seated=not seated
     $Capsule.set_deferred("disabled",seated)
@@ -56,18 +70,48 @@ func toggle_seat():
     global_position=seat.global_position if seated else standing
     var look=UDDER-LEAN
     rotation.y=atan2(-look.x,-look.z) if seated else 0.
-    hips=Vector3(0.,.428+Body.SITTING if seated else UPRIGHT,0.)
-    bow=BOW if seated else 0.
+    base=Vector3(0.,.428+Body.SITTING if seated else UPRIGHT,0.)
+    lean=BOW if seated else 0.
     eyes.rotation.x=atan2(look.y,Vector2(look.x,look.z).length()) if seated else deg_to_rad(-7)
     sight()
+    get_parent().moves.sit(was)
 
 # The eyes do not turn on the spot: the neck and the head carry them down and forward, or up and back.
 func sight():
+    hips=base+SQUAT*crouch
+    bow=lerpf(lean,DEEP,stoop)
     eyes.position=hips+Body.eyes(eyes.rotation.x,bow).rotated(Vector3.UP,eyes.rotation.y)
 
 # The middle between the shoulders, the hands hang on it.
 func chest():
     return hips+Body.chest(bow)
+
+# The eyes in a bend with a nod.
+func head(bend,look):
+    return base+SQUAT*bend.y+Body.eyes(look,lerpf(lean,DEEP,bend.x))
+
+func shoulder(i):
+    return to_global(chest()+Vector3((i*2.-1.)*Body.SHOULDER.x,0.,0.))
+
+# The least bend that brings the hands to their points from a place, null leaves a hand out: first with straight legs, then with
+# folding knees. Returns stoop and crouch, or the best there is if a point is too far.
+func bend(points,place):
+    # From the shoulder to a thing in the fist, the elbow not quite straight.
+    var arm=Body.UPPER+Body.FOREARM+.04
+    var best=Vector2.ZERO
+    var least=INF
+    for n in 26:
+        for low in 1 if seated or resting else 2:
+            var bend=Vector2(n,n*low)/25.
+            var middle=base+SQUAT*bend.y+Body.chest(lerpf(lean,DEEP,bend.x))
+            var miss=0.
+            for i in 2:
+                if points[i]!=null:miss=maxf(miss,(place*(middle+Vector3((i*2.-1.)*Body.SHOULDER.x,0.,0.))).distance_to(points[i])-arm)
+            if miss<least-.002:
+                least=miss
+                best=bend
+            if miss==0.:return best
+    return best
 
 # With the boots apart straight legs reach less high. The hips follow slowly, or every quick step would shake the view, and a
 # runner stays a little low. Every step pushes them up a little.
@@ -78,7 +122,7 @@ func settle(dt):
         if boots.flown[i]<1.:continue
         var way=to_local(boots.get_child(i).to_global(Vector3(0.,Body.ANKLE+Body.SOLE,0.)))-Vector3((i*2.-1.)*Body.HIP,0.,0.)
         top=minf(top,way.y+sqrt(maxf(0.,leg*leg-way.x*way.x-way.z*way.z)))
-    hips.y=lerpf(hips.y,maxf(top,UPRIGHT-SINK)+.055*boots.push,1.-exp(-dt*3.))
+    base.y=lerpf(base.y,maxf(top,UPRIGHT-SINK)+.055*boots.push,1.-exp(-dt*3.))
     sight()
 
 func _input(event):
@@ -87,7 +131,7 @@ func _input(event):
         Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
     if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
         Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
-    if Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED:return
+    if Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED or get_parent().moves.busy():return
     if event is InputEventMouseMotion and (seated or get_parent().milking.scrubbing()) and event.button_mask&MOUSE_BUTTON_MASK_LEFT:
         get_parent().milking.work(event.relative)
     elif event is InputEventMouseMotion:
@@ -97,17 +141,28 @@ func _input(event):
     if event is InputEventKey and event.pressed and not event.echo:
         match event.physical_keycode:
             KEY_E:toggle_seat()
-            KEY_F:
-                if seated:herd.advance(0.,true)
-                elif get_parent().milking.slot()>0:herd.release(get_parent().milking.slot())
+            KEY_F:send()
             KEY_R:get_parent().interact(true)
             KEY_H:get_parent().show_hints=not get_parent().show_hints
+
+# Let the cow go: the next one comes to the stool.
+func send():
+    var k=get_parent().milking.slot()
+    var go=herd.advance.bind(0.,true) if seated else herd.release.bind(k)
+    if not seated and k==0:return
+    if get_parent().machines.standing(herd.held[k]):get_parent().moves.pat(k,go)
+    else:go.call()
 
 func held(a,b):
     return float(Input.is_physical_key_pressed(a) or Input.is_physical_key_pressed(b))
 
 func _physics_process(dt):
-    if seated or resting or not enabled:return
+    var moves=get_parent().moves
+    if seated or resting or not enabled or moves.beat.has("sit"):return
+    if moves.busy():
+        travel(moves.steer(),dt)
+        settle(dt)
+        return
     var dir=Vector3.ZERO
     if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
         dir=Vector3(held(KEY_D,KEY_RIGHT)-held(KEY_A,KEY_LEFT),0,held(KEY_S,KEY_DOWN)-held(KEY_W,KEY_UP))

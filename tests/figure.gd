@@ -53,6 +53,7 @@ func wait(frames,dir=Vector3.ZERO):
 # Bring the player of the game into a pose and put the figure in their place. Returns the misses of both wrists and ankles.
 func take(label):
     if player.seated or player.resting:player.toggle_seat()
+    farm.moves.finish()
     if farm.carried:farm.carry(null)
     player.boots.set_physics_process(true)
     player.position=Vector3(-9.33,.03,-1.)
@@ -75,6 +76,7 @@ func take(label):
         "Milk","MilkNear":
             player.position=Vector3(-8.7,.03,-4.)
             player.toggle_seat()
+            farm.moves.finish()
             bow=player.bow if label=="Milk" else BOW
             farm.milking.dirt[0]=0.
             farm.milking.grasp=[1.,1.]
@@ -83,6 +85,7 @@ func take(label):
             player.position=Vector3(-4.16,.03,4.31)
             await wait(5)
             player.toggle_seat()
+            farm.moves.finish()
             check(player.resting,"On the bench")
             await wait(90)
         "Carry":
@@ -204,8 +207,10 @@ func grasp():
         await take("Stand")
         farm.carry(pail)
         await wait(40)
+        farm.aloft=farm.TIP if pail==farm.pail else farm.OVER
         for i in 9:
-            farm.tilt=.86*i/8.
+            farm.raise=minf(1.,i/4.)
+            farm.tip=maxf(0.,i-4)*.47
             farm.hold()
             hands._process(0.)
             held("%s tipped %d"%[pail.name,i])

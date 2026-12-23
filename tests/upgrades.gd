@@ -148,8 +148,10 @@ func run():
     milking.pail=8.
     player.position=Vector3(-9.4,.03,-5.)
     farm.interact(true)
+    farm.moves.finish()
     player.position=Vector3(-14.3,.03,11.)
     farm.interact(true)
+    farm.moves.finish()
     check(farm.money==178,"8 l paid at 6: %d"%farm.money)
     # Yield: 5, 8 and 12 l, a half milked udder keeps its share.
     farm.money=550
