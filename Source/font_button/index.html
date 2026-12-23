@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Шрифт и кнопка</title>
+<meta name="claude:search" content="Страница выбора для игры Moosterpiece: выбранный шрифт Marck Script на листе прокачки, пять вариантов с кириллицей и латиницей, ещё одиннадцать рукописных шрифтов с кириллицей и семь вариантов бумажной кнопки, два из них на бумаге экрана прокачки. Шрифты и кнопки можно примерить на кадре игры, у каждой кнопки показаны четыре состояния. Каталог шрифтов, UI-концепт, рваная бумага.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600&family=Neucha&family=Caveat:wght@400;700&family=Bad+Script&family=Marck+Script&family=Shantell+Sans:wght@400;700&family=Pangolin&family=Kurale&family=Zen+Kurenaido&family=LXGW+WenKai+TC:wght@400;700&family=Amatic+SC:wght@700&display=swap">
+<style>
+@font-face{font-family:Excalifont;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@excalidraw/excalidraw@0.18.1/dist/prod/fonts/Excalifont/Excalifont-Regular-a88b72a24fb54c9f94e3b5fdaa7481c9.woff2);unicode-range:U+20-7e,U+a0-a3,U+a5-a6,U+a8-ab,U+ad-b1,U+b4,U+b6-b8,U+ba-ff,U+2013-2014,U+2018-201a,U+201c-201e,U+2026,U+2212}
+@font-face{font-family:Excalifont;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@excalidraw/excalidraw@0.18.1/dist/prod/fonts/Excalifont/Excalifont-Regular-b9dcf9d2e50a1eaf42fc664b50a3fd0d.woff2);unicode-range:U+400-45f,U+490-491,U+2116}
+:root{color-scheme:light;--teal:#174f54;--paper:#f3e6c6;--ink:#3d2417;--cream:#fff3d6;--red:#b5432f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--teal);color:var(--cream);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(16px,calc(50vw - 620px))}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0 0 12px;font-weight:600}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;margin:0 0 12px;font-weight:600}
+h3{font-size:22px;line-height:1.2;margin:0;font-weight:600}
+p{margin:0 0 12px;max-width:68ch}a{color:inherit;text-underline-offset:3px}
+canvas{display:block;max-width:100%}
+.frame{background:url(frame.jpg) 50% 60%/1440px auto}
+.out{color:#fff9dc;-webkit-text-stroke:5px #452e24;paint-order:stroke fill;stroke-linejoin:round}
+#try{padding-block:28px 22px;min-height:600px;display:flex;flex-direction:column;justify-content:space-between;gap:28px;background-size:cover}
+#purse{align-self:flex-end;font-size:24px;line-height:1.3}
+#mid{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:center}
+#note{background:var(--paper);color:var(--ink);width:min(400px,100%);padding:22px 26px 14px;rotate:-1deg;box-shadow:0 10px 26px #28120680}
+#note div{line-height:1.25}#nt{font-size:46px;line-height:1.05!important}#ns{font-size:27px;margin-top:12px}#nd{font-size:20px;margin-top:4px}
+#pay{display:flex;align-items:center;justify-content:space-between;font-size:27px;margin:4px -22px 0 0}
+#pick{background:var(--teal);width:min(430px,100%);padding:20px 22px}
+label,legend{display:block;font-weight:600;margin-bottom:4px;padding:0}
+select{width:100%;height:46px;font:16px "Golos Text",system-ui,sans-serif;background:var(--cream);color:var(--ink);border:0;border-radius:3px;padding:0 12px;margin-bottom:14px}
+fieldset{border:0;margin:0;padding:0}#bts{display:flex;gap:8px;margin:4px 0 14px}
+#bts button{flex:1;height:46px;border:0;border-radius:3px;background:#2a7478;color:var(--cream);font:600 17px "Golos Text",sans-serif;cursor:pointer}
+#bts button[aria-pressed=true]{background:var(--cream);color:var(--ink)}
+:focus-visible{outline:3px solid #ffc845;outline-offset:2px}
+#now{margin:0;font-size:15px}
+#hint{text-align:center;font-size:19px;line-height:1.35}
+.live{border:0;background:none;padding:0;margin:-14px;cursor:pointer;display:block;max-width:calc(100% + 28px)}
+.font{margin-top:36px}
+.top{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;margin-bottom:10px}
+.v{font-weight:600;padding:1px 9px;border-radius:3px;font-size:15px}.v0{background:#a9cf5f;color:#20310a}.v1{background:#f2c14e;color:#3d2417}.v2{background:#e5806a;color:#33100a}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr))}
+.s{padding:22px 26px}.s.p{background:var(--paper);color:var(--ink)}.s.frame{background-position:8% 88%}
+.big{font-size:52px;line-height:1.2}.row{display:flex;flex-wrap:wrap;gap:4px 34px;font-size:28px;line-height:1.4;margin:4px 0 8px}.sm{font-size:19px;line-height:1.4}
+.coin::before{content:"";display:inline-block;width:.72em;height:.72em;border-radius:50%;background:#e3a72c;box-shadow:inset 0 0 0 2px #8f5f12;margin-right:.3em;vertical-align:-.04em}
+.src{margin:10px 0 0;font-size:15px;max-width:90ch}
+#grain{background:var(--paper);padding:18px 26px;margin-top:14px;overflow:hidden}
+#btn{background:#ead9b2;color:var(--ink)}
+.card{margin-top:44px}.head{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:20px 32px;align-items:center;margin-bottom:12px}
+.stage{min-height:190px;display:grid;place-items:center;padding:20px}.stage.frame{background-position:4% 62%}
+.stage .live{margin:-6px 0 -10px}
+@media(max-width:1240px){.sts{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:640px){.sts{grid-template-columns:minmax(0,1fr)!important}}#new{background:#ead9b2;color:var(--ink)}#two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:20px 28px;margin:20px 0}#two figure{margin:0}#two figcaption{font-weight:600;font-size:18px;margin-top:8px}.note{position:relative}.note img{display:block;width:100%}.note .live{position:absolute;margin:0;left:70.8%;top:80%;width:50%;translate:-50% -50%;max-width:none}.note canvas{width:100%!important}
+.sts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 0}.sts figure{margin:0}.sts figcaption{font-size:15px;padding-left:26px;margin-bottom:-14px}
+.sts canvas+canvas{margin-top:-30px}
+.star{background:var(--red);color:var(--cream);font-weight:600;font-size:15px;padding:2px 10px;border-radius:3px}
+#end{background:var(--red)}#end p{font-size:19px}
+#ted img,#more{display:block;width:100%;height:auto;margin:14px 0 0}#ted h3{margin:36px 0 6px}#ted p{margin-bottom:8px}
+</style></head><body>
+<header class="band"><h1>Шрифт и кнопка для Moosterpiece</h1>
+<p>Выбраны шрифт Marck Script и седьмая кнопка, голая бумага листа. Marck Script стоит везде: в заголовках, ценах, описаниях, подсказках и на кнопках.</p></header>
+<section class="band" id="ted"><h2>Marck Script на листе прокачки</h2>
+<p>Весь текст набран одним шрифтом, всё помещается.</p>
+<img src="mk-b.jpg" width="1600" height="900" alt="Лист прокачки, весь текст набран шрифтом Marck Script">
+<h3>Кнопка</h3><p>Обычная, наведение с длинной надписью, нажатая, недоступная. Наведённая и нажатая заштрихованы серым карандашом с непрозрачностью 30&nbsp;%.</p>
+<img src="mk-btn.jpg" width="1600" height="200" alt="Четыре состояния кнопки с надписью шрифтом Marck Script">
+<h3>Подсказки на кадре игры</h3><p>Сверху вниз: Marck Script 19 px, 26 px, строка с клавишами, Neucha 19 px. На 19 px Marck Script рябит, запятая в «4,5» почти не видна. Поэтому подсказки в игре надо увеличить с 19 до 26 px.</p>
+<img src="mk-hint.jpg" width="1600" height="190" alt="Подсказки шрифтами Marck Script и Neucha поверх кадра игры">
+<h3>Что учесть</h3><p>В шрифте есть полный русский алфавит с ё, полный английский, цифры и нужные знаки. Лицензия SIL OFL 1.1: шрифт можно встроить в платную игру, приложив текст лицензии. <a href="https://fonts.google.com/specimen/Marck+Script">Страница шрифта</a>, <a href="https://github.com/googlefonts/marckscript/blob/master/OFL.txt">лицензия</a>.</p>
+<h3>С чем сравнивали</h3><img src="ted-lat.jpg" width="1625" height="1196" alt="Пять вариантов шрифта: русские и английские заголовки и кнопки рядом"></section>
+<section id="try" class="band frame" aria-label="Примерка на кадре игры">
+<div id="purse" class="out">Деньги 1 300</div>
+<div id="mid"><div id="note"><div id="nt">Мастерство</div><div id="ns">Тёплые руки</div><div id="nd">+10% к цене молока, корова не переминается</div><div id="pay"><span class="coin">150</span><button class="live" id="buy" aria-label="Купить"></button></div></div>
+<div id="pick"><label for="fh">Заголовки и кнопка</label><select id="fh"></select><label for="fb">Описания и подсказки</label><select id="fb"></select>
+<fieldset><legend>Кнопка</legend><div id="bts"></div></fieldset><p id="now" aria-live="polite"></p></div></div>
+<div id="hint" class="out">E — сесть, R — намылить тряпку</div></section>
+<section class="band"><h2>Все рукописные шрифты</h2>
+<p>Остались для сравнения, все можно примерить на кадре выше.</p>
+<p>У всех одиннадцати лицензия SIL OFL 1.1. С ней шрифт можно встроить в платную игру. Условия: приложить к игре текст лицензии и не продавать сам шрифт отдельно. Мелкие строки ниже стоят в 19&nbsp;px, как подсказки в игре сейчас.</p>
+<div id="fonts"></div>
+<div class="font"><h3>Если хочется именно карандаша</h3><p style="margin-top:8px">Нашёлся один свободный шрифт с карандашной штриховкой и русскими буквами, Lisa la Grande. Он печатный, с засечками, для крупных заголовков. Зерно можно добавить к любому из этих шрифтов шейдером поверх надписи. Подходит для крупных заголовков, на 19&nbsp;px буквы начнут рассыпаться. Ниже шрифт заголовков из примерки: слева обычный, справа с зерном.</p><div id="grain"></div><h3 style="margin-top:36px">Нашлись в последнем поиске</h3><img id="more" src="more.jpg" width="1256" height="240" alt="Образцы Lisa la Grande и Valera Sans">
+<p class="src">Сверху <a href="https://github.com/GSemenenkov/lisa-la-grande">Lisa la Grande</a>, <a href="https://github.com/GSemenenkov/lisa-la-grande/blob/main/OFL.txt">лицензия OFL 1.1</a>. Снизу <a href="https://github.com/azbezd/valera-sans">Valera Sans</a> Валерия Исаченкова: в платной игре можно, но <a href="https://github.com/azbezd/valera-sans/blob/main/LICENSE">своя лицензия</a> требует указать автора и запрещает менять шрифт.</p></div></section>
+<section class="band" id="btn"><h2>Все семь кнопок</h2>
+<p>На кнопки над кадром игры можно навести курсор и нажать. Надпись набрана шрифтом заголовков из примерки. Все кнопки нарисованы кодом, край считается в пикселях, поэтому у длинной кнопки он не растянут.</p>
+<div id="cards"></div></section>
+<section class="band" id="end"><h2>Что решено</h2><p>Шрифт Marck Script для всего текста, подсказки 26 px. Кнопка 7, голая бумага листа.</p></section>
+<script src="paper.js"></script><script>{
+const G='https://fonts.google.com/specimen/',H='https://github.com/';
+const F=[
+['Neucha','Jovanny Lemonad',400,0,'Перо с лёгким нажимом, буквы узкие и отдельные. Самый ровный из «перьевых», длинные описания занимают мало места.',G+'Neucha',H+'google/fonts/blob/main/ofl/neucha/OFL.txt','На сайте автора, теперь это TypeType, страницы Neucha уже нет. Лицензию подтверждает файл с его копирайтом в Google Fonts. Нет знака ×.'],
+['Excalifont','Excalidraw, Ján Filípek',400,0,'Тонкий фломастер, как быстрый набросок на доске. Линия живая, буквы разборчивые.','https://plus.excalidraw.com/excalifont',H+'excalidraw/excalidraw/blob/v0.18.0/packages/excalidraw/fonts/Excalifont/index.ts',''],
+['Bad Script','Роман Щюкин, Gaslight',400,1,'Аккуратный почерк тонким пером, больше всех похож на чернильную ручку. Строчные мелкие.',G+'Bad+Script',H+'alexeiva/badscript/blob/master/OFL.txt',''],
+['Caveat','Impallari Type',700,1,'Беглая запись ручкой, соседние буквы чуть отличаются. Есть жирное начертание.',G+'Caveat',H+'googlefonts/caveat/blob/main/OFL.txt',''],
+['Marck Script','Денис Машаров, Marck Fogel',400,1,'Почерк фломастером с росчерками. Нарядный в заголовке, в строке подсказки рябит.',G+'Marck+Script',H+'googlefonts/marckscript/blob/master/OFL.txt',''],
+['Shantell Sans','Shantell Martin, Arrow Type',700,0,'Почерк художницы, толстый маркер. Есть все начертания от тонкого до жирного. Буквы широкие.','https://shantellsans.com/',H+'arrowtype/shantell-sans/blob/main/OFL.txt',''],
+['Pangolin','Kevin Burke',400,0,'Ровный детский фломастер. Читается отлично, но характера меньше.',G+'Pangolin',H+'googlefonts/pangolin/blob/main/OFL.txt',''],
+['Kurale','Eduardo Tunni',400,0,'Ширококонечное перо, буквы с завитками, как в книжке сказок. Скорее печатный, чем рукописный.',G+'Kurale',H+'googlefonts/kurale/blob/master/OFL.txt',''],
+['Zen Kurenaido','Yoshimichi Ohira',400,1,'Шариковая ручка с тонкой ровной линией. Спокойный, на пёстром кадре теряется.',G+'Zen+Kurenaido',H+'googlefonts/zen-kurenaido/blob/main/OFL.txt',''],
+['LXGW WenKai TC','LXGW',700,0,'Чистый учебный почерк ручкой. Файл тяжёлый, внутри тысячи иероглифов: перед игрой его надо урезать.',G+'LXGW+WenKai+TC',H+'lxgw/LxgwWenkaiTC/blob/main/OFL.txt',''],
+['Amatic SC','Vernon Adams',700,2,'Высокие буквы тонким пером, только заглавные. Для вывески или заставки, не для текста.',G+'Amatic+SC',H+'googlefonts/AmaticSC/blob/main/OFL.txt','']];
+const V=['19 px читается','19 px на грани','19 px плохо читается'];
+const B=[
+['Вырезана ножницами','Плотный картон цвета амбара. Края прямые, но каждый надрез чуть мимо линейки, снизу видна толщина листа. При наведении внутри появляется обводка белым карандашом.','Самый простой путь: StyleBoxTexture из 9 частей, 3–4 разные вырезки. Середину сторон ставим в режим Tile Fit, тогда она повторяется, а не тянется.'],
+['Оторвана от крашеного листа','Лист покрасили гуашью и оторвали: по краю видна светлая волокнистая сердцевина бумаги. Цвет взят у ставней и табличек слотов.','Шейдер на панели под надписью. Он получает размер кнопки и считает рваный край в пикселях. Это я проверил в Godot 4.8 на короткой и длинной надписи: край не тянется. Один файл на все цвета.'],
+['Мятая обёрточная','Крафт, который смяли и расправили. При наведении лист разглаживается, при нажатии сминается сильнее.','Край тем же шейдером, а заломы отдельной бесшовной текстурой, привязанной к пикселям. На мелком тексте заломы спорят с буквами, поэтому их сила должна быть небольшой.'],
+['Аппликация из двух листов','Кремовая карточка с карандашной рамкой лежит на рваном зелёном листе. При наведении приподнимается, при нажатии садится на подложку. У недоступной подложки нет.','Две панели друг под другом, у каждой своя StyleBoxTexture в режиме Tile Fit. Нажатие двигает только верхнюю. Цвет подложки может показывать ветку прокачки.'],
+['Вырвана из блокнота','Листок в линейку с дырочками от пружины. При наведении слово закрашивает жёлтый мазок, при нажатии ложится карандашная штриховка.','StyleBoxTexture: середина верхней стороны ровно в шаг дырочек, режим Tile Fit, поэтому дырочки не сплющиваются. Мазок отдельной картинкой. Кнопка выше остальных на 8 px.'],
+['Краска на бумаге листа','Бумага та же, что под деревом прокачки: белая, зернистая, снизу видны слои толстого листа. Сверху бирюзовая гуашь с ровными полями. Край оборван слегка. У недоступной краска почти смыта.','Шейдер края из кнопки 2 с меньшим размахом. Зерно берём одной бесшовной текстурой и для листа, и для кнопок, тогда бумага везде одинаковая. Краска меняет цвет одним параметром.'],
+['Голая бумага листа','Тот же обрывок без краски, рамка и надпись карандашом. При наведении и нажатии поле внутри рамки заштриховано серым карандашом с непрозрачностью 30&nbsp;%. У нажатой штриховка гуще, и она прижата к листу.','Тот же шейдер и зерно. Рамка и штриховка отдельными картинками, штриховка повторяется в режиме Tile Fit.']];
+const ORD=[6,5,0,1,2,3,4];
+const REC={h:'Marck Script',b:'Marck Script',v:6},ST=['Обычная','Наведение','Нажата','Недоступна'],$=i=>document.getElementById(i),w=n=>F.find(f=>f[0]==n)[2];
+let S={...REC};try{const o=JSON.parse(localStorage.getItem('pick4'));if(F.some(f=>f[0]==o.h)&&F.some(f=>f[0]==o.b)&&B[o.v])S=o}catch{}
+$('fonts').innerHTML=F.map(([n,a,wt,v,t,l,o,x])=>{const f=`font-family:'${n}',monospace`,T=`<div class="big" style="font-weight:${wt}">Мастерство</div><div class="row"><span style="font-weight:${wt}">Купить</span><span class="coin">1 300</span></div><div class="sm">E — сесть, R — намылить тряпку</div>`,d='<div class="sm">Моет за 4,5 с, ведра хватает на 6 коров. Ещё +10% к цене молока.</div>';
+return `<article class="font"><div class="top"><h3>${n}</h3><span>${a}</span><span class="v v${v}">${V[v]}</span></div><div class="pair"><div class="s p" style="${f}">${T}${d}</div><div class="s frame out" style="${f}">${T}${d}</div></div><p class="src">${t} ${x} <a href="${l}">Страница шрифта</a>, <a href="${o}">лицензия OFL 1.1</a>.</p></article>`}).join('');
+for(const k of['fh','fb'])$(k).innerHTML=F.map(f=>`<option>${f[0]}</option>`).join('');
+$('bts').innerHTML=[0,1,2,3,4,5,6].map(i=>[B[i],i]).map(([b,i])=>`<button type="button" id="b${i}" aria-label="${i+1}. ${b[0]}">${i+1}</button>`).join('');
+$('cards').innerHTML=ORD.map(i=>[B[i],i]).map(([b,i])=>`<article class="card"><div class="head"><div class="stage frame"><button class="live" data-v="${i}" aria-label="Купить"></button></div><div><div class="top"><h3>${i+1}. ${b[0]}</h3>${i==REC.v?'<span class="star">Выбрана</span>':''}</div><p>${b[1]}</p><p><b>В Godot.</b> ${b[2]}</p></div></div><div class="sts">${ST.map((s,j)=>`<figure><figcaption>${s}</figcaption>${['Купить','Открыть слоты 2–4'].map(t=>`<canvas data-v="${i}" data-s="${j}" data-t="${t}" role="img" aria-label="${s}: ${t}"></canvas>`).join('')}</figure>`).join('')}</div></article>`).join('');
+const font=()=>({f:S.h,w:w(S.h),z:{'Amatic SC':34,'Caveat':31,'Bad Script':25,'Marck Script':28,'Shantell Sans':22}[S.h]||26});
+function live(b){const v=b.id=='buy'?S.v:+b.dataset.v,c=b.firstChild||b.appendChild(document.createElement('canvas'));const f=font();paperButton(c,v,b.st||0,'Купить',b.dataset.n?{...f,z:f.z*1.31,min:258,h:64}:f)}
+function grainDemo(){const c=document.createElement('canvas'),W=Math.max(280,$('grain').clientWidth-52),two=W>620,h=two?104:190;c.width=W*2;c.height=h*2;c.style.width=W+'px';c.setAttribute('role','img');c.setAttribute('aria-label','Мастерство обычным шрифтом и с карандашным зерном');const g=c.getContext('2d');g.scale(2,2);
+  g.fillStyle='#4a3a33';g.font=`${w(S.h)} 60px "${S.h}"`;g.fillText('Мастерство',0,62);
+  const t=document.createElement('canvas');t.width=c.width;t.height=c.height;const q=t.getContext('2d');q.scale(2,2);q.fillStyle='#4a3a33';q.font=g.font;q.fillText('Мастерство',two?W/2:0,two?62:152);
+  q.setTransform(1,0,0,1,0,0);const d=q.getImageData(0,0,t.width,t.height);for(let y=0,i=3;y<t.height;y++)for(let x=0;x<t.width;x++,i+=4)if(d.data[i]){const n=h1(Math.floor(x/2)*1.3+Math.floor(y/2)*57.7)*.6+N(x*.11+y*.09)*.4;d.data[i]*=n>.68?.3:n>.5?.7:.97}q.putImageData(d,0,0);g.setTransform(1,0,0,1,0,0);g.drawImage(t,0,0);$('grain').replaceChildren(c)}
+function show(){$('fh').value=S.h;$('fb').value=S.b;for(const i of['nt','ns'])Object.assign($(i).style,{fontFamily:`'${S.h}',monospace`,fontWeight:w(S.h)});for(const i of['nd','hint','purse','pay'])$(i).style.fontFamily=`'${S.b}',monospace`;
+  B.forEach((_,i)=>$('b'+i).setAttribute('aria-pressed',i==S.v));$('hint').style.fontSize=S.b=='Marck Script'?'26px':'';$('now').textContent=`Сейчас: заголовки ${S.h}, текст ${S.b}, кнопка ${S.v+1}, «${B[S.v][0].toLowerCase()}».`;
+  document.querySelectorAll('.live').forEach(live);document.querySelectorAll('canvas[data-s]').forEach(c=>paperButton(c,+c.dataset.v,+c.dataset.s,c.dataset.t,font()));grainDemo()}
+function set(o){Object.assign(S,o);try{localStorage.setItem('pick4',JSON.stringify(S))}catch{}show()}
+$('fh').onchange=e=>set({h:e.target.value});$('fb').onchange=e=>set({b:e.target.value});B.forEach((_,i)=>$('b'+i).onclick=()=>set({v:i}));
+document.querySelectorAll('.live').forEach(b=>{const s=x=>()=>{b.st=x;live(b)};b.onpointerenter=s(1);b.onpointerleave=s(0);b.onpointerdown=s(2);b.onpointerup=s(1);b.onkeydown=e=>{if(e.key==' '||e.key=='Enter')s(2)()};b.onkeyup=s(0)});
+show();Promise.all(F.map(f=>document.fonts.load(`${f[2]} 26px "${f[0]}"`,'Куab1ё'))).then(()=>{show();document.documentElement.dataset.ready=1}).catch(()=>{});
+let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!=rw){rw=innerWidth;grainDemo()}});
+}</script></body></html>
