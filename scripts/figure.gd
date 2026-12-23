@@ -1,6 +1,7 @@
 extends Node3D
 # A drafting mannequin of thin rods: the joints of a girl 1.65 m tall, to see where her wrists and ankles can be.
-# The game never creates it, only tests/figure.gd and tests/figure_views.gd do. It stands on its origin and looks along -Z.
+# The game never creates it, only the tests/figure*.gd do. It stands on its origin and looks along -Z. One unit is one metre.
+# Its head is a camera between the eyes: it swings round the joint of the skull, as eyes do, and not round itself.
 #
 # Lengths are metres between the centres of the joints, barefoot. Surveys measure between points on the skin, so:
 # [S] Snyder 1977, UM-HSRI-77-17, girls of 14.5-19 years, 162-163 cm: math.nist.gov/~SRessler/anthrokids
@@ -46,10 +47,16 @@ const SOLE=.019
 # How far an elbow and a knee fold, and how far a shoulder goes forward with the arm.
 const FOLD=2.5
 const SHRUG=.3
+# The lines of the head are for the others to see, not for its own camera.
+const HEAD=2
 
 var hips
 var waist
 var neck
+var head
+var camera=Camera3D.new()
+# How high the hips are over the ground, kept to steady them.
+var height=ANKLE+SHANK+THIGH
 # Joints of both sides, 0 is left as in hands.gd and boots.gd.
 var collar=[]
 var arm=[]
@@ -66,17 +73,24 @@ func _init():
     hips=joint(self,"Hips",Vector3(0.,leg,0.))
     waist=joint(hips,"Waist",Vector3(0.,WAIST,0.))
     neck=joint(waist,"Neck",Vector3(0.,CHEST,0.))
+    head=joint(neck,"Head",Vector3(0.,NECK,0.))
     var low=leg+WAIST
-    var skull=Vector3(0.,NECK,0.)
-    var gaze=EYES-Vector3(0.,NAPE,0.)
+    camera.position=EYES-Vector3(0.,NAPE+NECK,0.)
+    # The lens of Player/Eyes in farm.tscn.
+    camera.fov=57.
+    camera.near=.04
+    camera.far=6500.
+    camera.set_cull_mask_value(HEAD,false)
+    head.add_child(camera)
     rod(hips,Vector3(-HIP,0.,0.),Vector3(HIP,0.,0.),body)
     rod(hips,Vector3.ZERO,waist.position,body)
     rod(waist,Vector3.ZERO,neck.position,body)
-    rod(neck,Vector3.ZERO,skull,body)
-    # The head: a line to the crown, a line to the eyes and a bar as wide as they are apart, A .062.
-    rod(neck,skull,Vector3(0.,STATURE-NAPE,0.),body)
-    rod(neck,Vector3(0.,gaze.y,0.),gaze,body)
-    rod(neck,gaze-Vector3(.031,0.,0.),gaze+Vector3(.031,0.,0.),Color("3f8f4f"))
+    rod(neck,Vector3.ZERO,head.position,body)
+    # From outside: a line to the crown, a line to the eyes and a bar as wide as they are apart, A .062.
+    var brow=Vector3(0.,camera.position.y,0.)
+    rod(head,Vector3.ZERO,Vector3(0.,STATURE-NAPE-NECK,0.),body,HEAD)
+    rod(head,brow,camera.position,body,HEAD)
+    rod(head,camera.position-Vector3(.031,0.,0.),camera.position+Vector3(.031,0.,0.),Color("3f8f4f"),HEAD)
     for i in 2:
         var side=Vector3(i*2.-1.,1.,1.)
         var color=[Color("3d7fd6"),Color("e0662f")][i]
@@ -108,7 +122,7 @@ func joint(parent,label,at,side=-1):
     parent.add_child(node)
     return node
 
-func rod(parent,from,to,color):
+func rod(parent,from,to,color,layer=1):
     var m=MeshInstance3D.new()
     m.mesh=CylinderMesh.new()
     m.mesh.top_radius=.01
@@ -118,13 +132,11 @@ func rod(parent,from,to,color):
     m.mesh.material=StandardMaterial3D.new()
     m.mesh.material.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
     m.mesh.material.albedo_color=color
+    m.layers=layer
     m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     m.position=(from+to)/2.
     m.quaternion=Quaternion(Vector3.UP,from.direction_to(to))
     parent.add_child(m)
-
-func eyes():
-    return neck.to_global(EYES-Vector3(0.,NAPE,0.))
 
 # Bring the end of two bones to a point in the world; hint is the way the elbow or the knee looks. The lower bone only ever
 # folds away from the hint: turn is 1 for an elbow and -1 for a knee. Returns by how much the point is too far, below 0 too near.
@@ -157,20 +169,23 @@ func tread(i,sole,knee):
     foot[i].global_basis=flat
     return miss
 
-# Bend the trunk forward, two thirds in the hips and one in the back; the head stays up.
-func lean(angle):
+# Bend the trunk forward, two thirds in the hips and one in the back. The neck and the head share the rest of the way to where
+# the eyes look, up or down from the horizon.
+func lean(angle,look=0.):
     hips.rotation.x=-angle*.67
     waist.rotation.x=-angle*.33
-    neck.rotation.x=angle*.8
+    neck.rotation.x=(look+angle)/2.
+    head.rotation.x=neck.rotation.x
 
 # Take the place of the player: the eyes over the camera or the hips on the seat, wrists in the hands, ankles in the boots.
-# Returns by how much the wrists and the ankles miss, left and right. slide moves the hips forward from where the game has them.
-func pose(player,hands,bow=0.,slide=0.):
+# Returns by how much the wrists and the ankles miss, left and right. slide moves the hips forward from where the game has them,
+# calm below 1 keeps them from bobbing with every step when the figure moves.
+func pose(player,hands,bow=0.,slide=0.,calm=1.):
     var seat=-1.
     if player.seated:seat=.428
     elif player.resting:seat=.45
     global_transform=Transform3D(Basis(Vector3.UP,player.global_rotation.y),player.global_position)
-    lean(bow)
+    lean(bow,player.eyes.rotation.x)
     var soles=[player.boots.get_child(0).global_transform,player.boots.get_child(1).global_transform]
     var back=global_basis.z
     var at=player.eyes.global_position-back*EYES.z
@@ -183,6 +198,8 @@ func pose(player,hands,bow=0.,slide=0.):
             var ankle=soles[i].origin+square(soles[i].basis).y*(ANKLE+SOLE)-global_basis.x*(i*2.-1.)*HIP
             var flat=Vector2(ankle.x-at.x,ankle.z-at.z).length()
             at.y=minf(at.y,ankle.y+sqrt(maxf(0.,(THIGH+SHANK)*(THIGH+SHANK)-flat*flat)))
+    height=lerpf(height,at.y-player.global_position.y,calm)
+    at.y=player.global_position.y+height
     hips.global_position=at-back*slide
     var miss=[]
     for i in 2:

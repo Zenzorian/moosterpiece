@@ -100,11 +100,11 @@ func span():
 
 func measures():
     var f=figure
-    var box=AABB(f.neck.global_position,Vector3.ZERO)
+    var box=AABB(f.hips.global_position,Vector3.ZERO)
     for m in f.find_children("*","MeshInstance3D",true,false):
         for end in [-1.,1.]:box=box.expand(m.to_global(Vector3(0.,m.mesh.height*.5*end,0.)))
     near(box.size.y,1.65,"Stature")
-    near(f.eyes().y,1.537,"Eyes")
+    near(f.camera.global_position.y,1.537,"Eyes")
     for i in 2:
         near(f.arm[i].global_position.distance_to(f.forearm[i].global_position),f.UPPER,"Upper arm")
         near(f.forearm[i].global_position.distance_to(f.hand[i].global_position),f.FOREARM,"Forearm")
@@ -121,6 +121,23 @@ func mirror(label):
         var l=figure.to_local(pair[0].global_position)
         var r=figure.to_local(pair[1].global_position)
         check((l*Vector3(-1.,1.,1.)).distance_to(r)<.0005,"%s: %s mirrors %s"%[label,pair[0].name,pair[1].name])
+
+# The camera is the head: it looks where the player looks however the trunk is bent, and swings round the skull.
+func sight():
+    var f=figure
+    for lens in ["fov","near","far"]:check(is_equal_approx(f.camera.get(lens),player.eyes.get(lens)),"The camera has the %s of the game"%lens)
+    f.lean(0.)
+    var level=f.camera.global_position
+    for bow in [0.,BOW]:
+        for look in [-1.2,-.5,0.,.6]:
+            f.lean(bow,look)
+            near(asin(-f.camera.global_basis.z.y),look,"Look at a bow of %.1f"%bow)
+            near(f.camera.global_basis.x.y,0.,"The horizon stays level")
+            near(f.camera.global_position.distance_to(f.head.global_position),(f.EYES-Vector3(0.,f.NAPE+f.NECK,0.)).length(),"The eyes stay in the head")
+    f.lean(0.,-.8)
+    var down=f.camera.global_position-level
+    check(down.y< -.05 and down.z< -.02,"The eyes go down and forward with the nod: %s"%down)
+    f.lean(0.)
 
 func joints():
     var f=figure
@@ -155,7 +172,7 @@ func angle(a,b):
 func report(label,miss):
     var f=figure
     var eye=player.eyes.global_position
-    print("\n",label,": eyes of the game ",player.to_local(eye).snappedf(.001)," of the figure ",player.to_local(f.eyes()).snappedf(.001)," bow ",roundi(rad_to_deg(bow))," slide %.2f"%slide," eyes in the world ",f.eyes().snappedf(.01))
+    print("\n",label,": eyes of the game ",player.to_local(eye).snappedf(.001)," of the figure ",player.to_local(f.camera.global_position).snappedf(.001)," bow ",roundi(rad_to_deg(bow))," slide %.2f"%slide," eyes in the world ",f.camera.global_position.snappedf(.01))
     for i in 2:
         var s="LR"[i]
         var wrist=hands.model(i).global_position
@@ -168,6 +185,7 @@ func report(label,miss):
 func run():
     await load_farm()
     measures()
+    sight()
     joints()
     for label in POSES:
         var miss=await take(label)
