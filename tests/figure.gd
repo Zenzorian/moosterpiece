@@ -35,6 +35,7 @@ func load_farm():
     player.set_process_input(false)
     farm.herd.set_process(false)
     for n in [farm.milking,hands,farm.machines]:n.set_process(false)
+    farm.machines.show_state(0.)
     await physics_frame
     check(not farm.find_child("Figure",true,false),"The game has no figure")
     while farm.herd.at_stool<0:farm.herd.advance(.05,false)
