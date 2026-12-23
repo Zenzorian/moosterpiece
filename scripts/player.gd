@@ -65,14 +65,20 @@ func toggle_seat():
 func sight():
     eyes.position=hips+Body.eyes(eyes.rotation.x,bow).rotated(Vector3.UP,eyes.rotation.y)
 
-# With the boots apart straight legs reach less high. The hips follow slowly, or every quick step would shake the view.
+# The middle between the shoulders, the hands hang on it.
+func chest():
+    return hips+Body.chest(bow)
+
+# With the boots apart straight legs reach less high. The hips follow slowly, or every quick step would shake the view, and a
+# runner stays a little low. Every step pushes them up a little.
 func settle(dt):
     var leg=Body.THIGH+Body.SHANK
-    var top=UPRIGHT
+    var top=UPRIGHT-.06*sqrt(minf(1.,Vector2(velocity.x,velocity.z).length()/4.5))
     for i in 2:
+        if boots.flown[i]<1.:continue
         var way=to_local(boots.get_child(i).to_global(Vector3(0.,Body.ANKLE+Body.SOLE,0.)))-Vector3((i*2.-1.)*Body.HIP,0.,0.)
         top=minf(top,way.y+sqrt(maxf(0.,leg*leg-way.x*way.x-way.z*way.z)))
-    hips.y=lerpf(hips.y,maxf(top,UPRIGHT-SINK),1.-exp(-dt*3.))
+    hips.y=lerpf(hips.y,maxf(top,UPRIGHT-SINK)+.055*boots.push,1.-exp(-dt*3.))
     sight()
 
 func _input(event):

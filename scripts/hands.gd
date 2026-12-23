@@ -7,8 +7,8 @@ extends Node3D
 enum Job {FLOAT,CARRY,LIFT,WASH,MILK}
 # Seconds a hand needs to fly to another job.
 const REACH=.35
-# Where an idle right hand floats, seen from the eyes, and how it is turned.
-const REST=Vector3(.33,-.225,-.58)
+# Where the wrist of an idle right hand floats, seen from the middle between the shoulders, and how it is turned.
+const REST=Vector3(.27,-.04,-.40)
 const TURN=Vector3(.45,.2,-.40)
 # The wooden grip of the pail in its own space, the rim of the stool as the player sees it.
 const GRIP=Vector3(0.,.37,.19)
@@ -114,7 +114,7 @@ func _process(dt):
         reached[hand]=move_toward(reached[hand],1.,dt/REACH)
         match now:
             Job.FLOAT:drift(hand)
-            Job.CARRY:grab(hand,game.carried.global_transform.orthonormalized(),GRIP*game.carried.scale.x,Basis(Vector3.RIGHT,-.7))
+            Job.CARRY:grab(hand,game.carried.global_transform.orthonormalized(),GRIP*game.carried.scale.x,Basis(Vector3.RIGHT,lerpf(-1.1,-.7,game.raised())))
             Job.LIFT:
                 # On both sides of the round seat, the wrists point away from it.
                 var aside=Vector3(1.,.35,0.).normalized()
@@ -126,13 +126,14 @@ func _process(dt):
             model(hand).global_transform=(eyes*left[hand]).interpolate_with(model(hand).global_transform,smoothstep(0.,1.,reached[hand]))
         seen[hand]=eyes.affine_inverse()*model(hand).global_transform
 
-# An idle hand: open, the palm turned in. It swings against the boot of its side.
+# An idle hand: open, the palm turned in. It swings against the boot of its side. The look turns it round the shoulders, so it
+# is always as far from them as an arm with a bent elbow reaches.
 func drift(hand):
     var side=hand*2.-1.
     var swing=player.to_local(player.boots.get_child(1-hand).global_position).z if not (player.seated or player.resting) else 0.
-    var at=REST+Vector3(0.,.008*sin(time*1.4+hand*2.)+.12*absf(swing),.22*swing)
+    var at=REST+Vector3(0.,.008*sin(time*1.4+hand*2.)+.08*absf(swing),.15*swing)
     var pose=Transform3D(Basis.from_euler(TURN+Vector3(-.5*swing,0.,.04*sin(time*1.1+hand))),at)
-    model(hand).global_transform=Transform3D(Basis(gaze),player.eyes.global_position)*mirrored(side,pose)
+    model(hand).global_transform=Transform3D(Basis(gaze),player.to_global(player.chest()))*mirrored(side,pose)
     # The fingers are never quite still.
     for i in 5:for k in 3:bend(hand,i,k,natural[i*3+k]+2.5*sin(time*.9+i*.7+hand*2.))
 

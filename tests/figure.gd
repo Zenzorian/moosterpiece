@@ -1,6 +1,6 @@
 extends SceneTree
 # The stick figure of scripts/figure.gd: its measures, its joints, and how far the floating hands and boots of the game are
-# from what a girl of 1.65 m can do. The game's own numbers are printed, not checked.
+# from what a girl of 1.65 m can do. The free hands and the pails must be within her reach, the rest is only printed.
 
 const POSES=["Stand","Step","Milk","MilkNear","Bench","Carry"]
 # How deep a milker bends without strain, and how much of the length of the arm the hands may take, so the elbows stay bent.
@@ -138,6 +138,7 @@ func sight():
             near(asin(-f.camera.global_basis.z.y),look,"Look at a bow of %.1f"%bow)
             near(f.camera.global_basis.x.y,0.,"The horizon stays level")
             near(f.eyes(look,bow).distance_to(f.to_local(f.camera.global_position)-f.hips.position),0.,"The game bends and nods like the figure")
+            near(f.chest(bow).distance_to(f.to_local((f.arm[0].global_position+f.arm[1].global_position)/2.)-f.hips.position),0.,"The game has the shoulders of the figure")
             near(f.camera.global_position.distance_to(f.head.global_position),(f.EYES-Vector3(0.,f.NAPE+f.NECK,0.)).length(),"The eyes stay in the head")
     f.lean(0.,-.8)
     var down=f.camera.global_position-level
@@ -148,28 +149,81 @@ func sight():
 func ride():
     player.position=Vector3(-9.33,.03,3.)
     for speed in [2.65,4.5]:
-        player.position.z=3.
+        player.position.z=8.
         var low=INF
         var high=-INF
         var jerk=0.
         var was=0.
-        for i in 100:
+        var steps=0
+        var short=0.
+        var air=[1.,1.]
+        for i in 160:
             player.travel(Vector3.FORWARD*speed,1./60.)
             await physics_frame
             player.settle(1./60.)
             var y=player.eyes.position.y
-            if i>40:
+            var miss=figure.pose(player,hands)
+            for k in 2:
+                if i>=40 and player.boots.flown[k]<air[k]:steps+=1
+                air[k]=player.boots.flown[k]
+            if i>=40:
+                short=maxf(short,maxf(miss[2],miss[3]))
                 low=minf(low,y)
                 high=maxf(high,y)
                 jerk=maxf(jerk,absf(y-was))
             was=y
-        print("At %.2f m/s the eyes ride %.3f m, at most %.4f in a frame, %.3f below the standing player"%[speed,high-low,jerk,Body.eyes(player.eyes.rotation.x).y+player.UPRIGHT-low])
+        print("At %.2f m/s the eyes ride %.3f m, at most %.4f in a frame, %.3f below the standing player. About %d steps a minute, the legs are %.3f short"%[speed,high-low,jerk,Body.eyes(player.eyes.rotation.x).y+player.UPRIGHT-low,steps*30,short])
+        # A girl jogs at 150-170 steps a minute and runs at 170-190; two seconds count them by thirties.
+        check(steps>=5 and steps<=6,"She takes %d steps in two seconds at %.2f m/s"%[steps,speed])
+        check(short<.05,"The legs reach the boots at %.2f m/s: %.3f"%[speed,short])
         check(high-low>.004 and high-low<.03 and jerk<.004,"The view rides at %.2f m/s"%speed)
     for i in 180:
         player.travel(Vector3.ZERO,1./60.)
         await physics_frame
         player.settle(1./60.)
     check(absf(player.hips.y-player.UPRIGHT)<.003,"The player stands upright again: %.3f"%player.hips.y)
+
+# Free hands and the pail in the hand are where an arm can hold them, wherever the player looks, runs and pours.
+func grasp():
+    farm.set_process(false)
+    await take("Stand")
+    for look in [-1.45,-.7,.6,1.45]:
+        player.eyes.rotation.x=look
+        player.sight()
+        await wait(40)
+        held("Look %.2f"%look)
+    player.eyes.rotation.x=0.
+    player.sight()
+    player.position.z=3.
+    player.boots.set_physics_process(true)
+    await wait(30)
+    for i in 60:
+        await wait(1,Vector3.FORWARD*4.5)
+        held("Run")
+    for pail in [farm.pail,farm.milk_pail]:
+        await take("Stand")
+        farm.carry(pail)
+        await wait(40)
+        for i in 9:
+            farm.tilt=.86*i/8.
+            farm.hold()
+            hands._process(0.)
+            held("%s tipped %d"%[pail.name,i])
+    # The other hand dips the cloth in the pail before the body.
+    await take("Carry")
+    farm.lift=1.
+    farm.hold()
+    await wait(40)
+    held("Dip")
+    var inside=farm.pail.global_transform*Vector3(0.,.24,0.)+Vector3(0.,.062,0.)
+    check(figure.reach(0,Transform3D(player.global_basis,inside),player.global_basis*Vector3(-.35,-1.,.5))<.001,"The left hand comes into the pail")
+    farm.lift=0.
+    farm.carry(null)
+    farm.set_process(true)
+
+func held(label):
+    var miss=figure.pose(player,hands)
+    check(maxf(miss[0],miss[1])<.001,"%s: the hands are in reach: %.3f, %.3f"%[label,miss[0],miss[1]])
 
 func joints():
     var f=figure
@@ -220,6 +274,7 @@ func run():
     sight()
     joints()
     await ride()
+    await grasp()
     for label in POSES:
         var miss=await take(label)
         report(label,miss)
@@ -228,6 +283,7 @@ func run():
         for i in 2:
             bends(figure.arm[i],figure.forearm[i],figure.hand[i],figure.global_basis*Vector3(i*.7-.35,-1.,.5),1.)
             bends(figure.thigh[i],figure.shin[i],figure.foot[i],-figure.global_basis.z,-1.)
-        check(label!="MilkNear" or maxf(miss[0],miss[1])<.001,"Both wrists come to the teats from nearer")
+        # From the stool the teats are too far for her, the view of the udder is kept instead.
+        check(label=="Milk" or maxf(miss[0],miss[1])<.001,"%s: both wrists are in reach: %.3f, %.3f"%[label,miss[0],miss[1]])
     print("\nChecked the figure. Failures: ",failures.size())
     quit(0 if failures.is_empty() else 1)

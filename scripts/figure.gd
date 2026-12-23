@@ -180,6 +180,10 @@ func lean(angle,look=0.):
 static func eyes(look,bow=0.):
     return Vector3(0.,WAIST,0.).rotated(Vector3.RIGHT,-bow*.67)+Vector3(0.,CHEST,0.).rotated(Vector3.RIGHT,-bow)+Vector3(0.,NECK,0.).rotated(Vector3.RIGHT,(look-bow)/2.)+(EYES-Vector3(0.,NAPE+NECK,0.)).rotated(Vector3.RIGHT,look)
 
+# The middle between the shoulders, seen from the hips.
+static func chest(bow=0.):
+    return Vector3(0.,WAIST,0.).rotated(Vector3.RIGHT,-bow*.67)+Vector3(0.,SHOULDER.y-ANKLE-SHANK-THIGH-WAIST,0.).rotated(Vector3.RIGHT,-bow)
+
 # Take the place of the player: the hips where the game has them, wrists in the hands, ankles in the boots.
 # Returns by how much the wrists and the ankles miss, left and right. slide moves the hips forward.
 func pose(player,hands,bow=0.,slide=0.):

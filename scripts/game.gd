@@ -19,6 +19,13 @@ const PAIL_SCALE=Vector3(.655,.56,.655)
 const PARKED=Vector3(-8.82,0.,-4.92)
 const UNDER=Vector3(-8.858,.565,-5.9)
 var spot=PARKED
+# A pail in the hand, seen from the middle between the shoulders: on a hanging arm, before the body where the other hand dips the
+# cloth, tipped over a flower bed, and tipped over the tank, as high as the arm goes. tests/figure.gd checks the reach.
+const HANG=Vector3(.30,-.805,-.414)
+const DIP=Vector3(.04,-.56,-.34)
+const TIP=Vector3(.42,-.05,-.62)
+const OVER=Vector3(.45,.36,-.444)
+var lift=0.
 var carried=null
 var milk_pail:MeshInstance3D
 # The wash pail with the cloth over its rim, and without it while the cloth is in the hand.
@@ -140,10 +147,20 @@ func carry(item):
     var held=item if item else carried
     carried=item
     held.get_node("Solid/Box").set_deferred("disabled",item!=null)
-    held.reparent(player.eyes if item else $Platform,false)
+    held.reparent(player if item else $Platform,false)
     held.transform=Transform3D(Basis(Vector3.UP,PI if held==milk_pail and not item else 0.),Vector3.ZERO)
     held.scale=Vector3.ONE*.83 if item else (Vector3.ONE if held==pail else PAIL_SCALE)
-    held.position=Vector3(.366,-.528,-.659) if item else (rack if held==pail else spot)
+    if item:hold()
+    else:held.position=rack if held==pail else spot
+
+# How far the pail in the hand is up from the hanging arm, 0..1.
+func raised():
+    return maxf(smoothstep(0.,1.,lift),sin(tilt*PI/.86))
+
+func hold():
+    var angle=sin(tilt*PI/.86)
+    carried.position=player.chest()+HANG.lerp(DIP,smoothstep(0.,1.,lift)).lerp(TIP if carried==pail else OVER,angle)
+    carried.rotation.z=deg_to_rad(81.)*angle
 
 # Each dip of the cloth clouds the wash water a little more.
 func dip():
@@ -284,10 +301,8 @@ func _process(dt):
     var wide=remap(milking.level(),.04,.33,.8,1.07)
     surface.scale=Vector3(wide,1.,wide)
     tilt=maxf(0.,tilt-dt)
-    if carried:
-        var angle=sin(tilt*PI/.86)
-        carried.position=Vector3(.366,-.528+(.26 if carried==pail else .72)*angle,-.659)
-        carried.rotation.z=deg_to_rad(81.)*angle
+    lift=move_toward(lift,1. if milking.rag else 0.,dt/.35)
+    if carried:hold()
     for i in drops.size():
         var t=(.7-tilt-i*.022)/.29
         drops[i].visible=carried!=null and tilt>0. and t>=0. and t<=1.
