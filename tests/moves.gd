@@ -10,6 +10,8 @@ func run():
     await load_farm()
     figure.hide()
     var m=farm.milking
+    var shown={}
+    farm.effects.child_entered_tree.connect(func(n):shown[str(n.name).rstrip("0123456789")]=true)
     for n in [farm.milking,hands,farm.machines,farm.herd]:n.set_process(true)
     player.set_physics_process(true)
     var fill=farm.Fill
@@ -20,6 +22,7 @@ func run():
     farm.set_level(fill.MUDDY)
     await stage(Vector3(-.14,.03,8.11),-PI/2.)
     await act("Water the flowers",func():farm.interact(true),func():return farm.wet[0]>0. and farm.contents==fill.EMPTY)
+    check(farm.since.x>farm.since.y and farm.spread[0]>0. and farm.left==1.,"The water ran out over the rim and wets the soil")
     await stage(Vector3(-7.6,.03,-3.9),.3)
     await act("Put the wash pail down",func():farm.interact(true),func():return farm.carried==null and farm.pail.global_position.is_equal_approx(farm.rack))
     farm.set_level(fill.FRESH)
@@ -30,8 +33,10 @@ func run():
     await act("The milk pail goes under the udder",func():pass,func():return farm.herd.tray==1. and farm.milk_pail.position.is_equal_approx(farm.UNDER),2.2,.3)
     m.milk[0]=[0.,0.,0.,0.]
     m.pail=5.
-    await act("Pat the cow",player.send,func():return farm.herd.at_stool<0,0.,.3)
-    await act("The milk pail comes back",func():pass,func():return farm.herd.tray==0. and farm.milk_pail.position.is_equal_approx(farm.PARKED),1.8,.3)
+    var late=[]
+    farm.herd.tray_moved.connect(func(_share):if farm.herd.at_stool<0:late.append(farm.herd.tray))
+    await act("The milk pail comes back, then a pat",player.send,func():return farm.herd.at_stool<0 and farm.milk_pail.position.is_equal_approx(farm.PARKED),0.,.3)
+    check(late.is_empty(),"The pail is away before the cow goes")
     await act("Get up",player.toggle_seat,func():return not player.seated and not player.get_node("Capsule").disabled)
     await stage(Vector3(-9.3,.03,-4.1),0.)
     await act("Take the milk pail",func():farm.interact(true),func():return farm.carried==farm.milk_pail)
@@ -60,6 +65,10 @@ func run():
     for branch in up.BRANCHES:while up.buy(branch.key):pass
     await stage(Vector3(-8.1,.03,-3.8),.2)
     await act("Take the stool to the corner",func():farm.interact(true),func():return farm.retired and farm.scene==null and player.enabled,10.,.2)
+    # The effects of the actions, see scripts/effects.gd, and none stays behind.
+    for kind in ["splash","wave","plop","patter","dust"]:check(shown.has(kind),"Effect shown: "+kind)
+    await wait(130)
+    check(farm.effects.get_child_count()==0,"The effects are gone: %d"%farm.effects.get_child_count())
     print("\nChecked the moves. Failures: ",failures.size())
     quit(0 if failures.is_empty() else 1)
 

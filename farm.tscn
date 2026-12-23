@@ -15,6 +15,8 @@
 [ext_resource type="ArrayMesh" path="res://meshes/barn_·_joinery.res" id="3_grvhd"]
 [ext_resource type="ArrayMesh" path="res://meshes/barn_·_overlapping_slate.res" id="4_lay7k"]
 [ext_resource type="ArrayMesh" path="res://meshes/barn_·_timberwork.res" id="5_q5tu5"]
+[ext_resource type="ArrayMesh" path="res://meshes/barn_panes.res" id="barn_panes"]
+[ext_resource type="Material" path="res://shaders/glass.tres" id="glass"]
 [ext_resource type="ArrayMesh" path="res://meshes/moo_deck.res" id="12_l3vl2"]
 [ext_resource type="ArrayMesh" path="res://meshes/stool.res" id="13_k7nnq"]
 [ext_resource type="ArrayMesh" path="res://meshes/wash_pail.res" id="14_w5ah8"]
@@ -90,12 +92,6 @@ size = Vector3(2.0900002, 4.1, 0.19)
 [sub_resource type="BoxShape3D" id="BoxShape3D_8mp7t"]
 size = Vector3(2.0900002, 4.1, 0.19)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_pp3bo"]
-size = Vector3(0.19, 4.1, 5.07)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_87dm7"]
-size = Vector3(0.19, 4.1, 2.17)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_b6g70"]
 size = Vector3(0.18, 4.1, 10)
 
@@ -143,9 +139,6 @@ size = Vector3(0.084, 0.106, 1.13)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_0apnw"]
 size = Vector3(0.084, 0.106, 1.13)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_dltns"]
-size = Vector3(0.115, 0.14, 2.79)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ayn42"]
 size = Vector3(0.157, 1.873, 0.157)
@@ -991,6 +984,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -5.75)
 material_override = ExtResource("2_j16sn")
 mesh = ExtResource("4_lay7k")
 
+[node name="Panes" type="MeshInstance3D" parent="Barn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -5.75)
+material_override = ExtResource("glass")
+cast_shadow = 0
+mesh = ExtResource("barn_panes")
+
 [node name="Barn · timberwork" type="MeshInstance3D" parent="Barn" unique_id=1146396686]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -5.75)
 material_override = ExtResource("2_j16sn")
@@ -1016,12 +1015,8 @@ transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1
 shape = SubResource("BoxShape3D_fi37h")
 
 [node name="Box4" type="CollisionShape3D" parent="Barn/Barn · timberwork/Solid" unique_id=925624801]
-transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, -2.4650006, 2.05, 3.25)
-shape = SubResource("BoxShape3D_pp3bo")
-
-[node name="Box5" type="CollisionShape3D" parent="Barn/Barn · timberwork/Solid" unique_id=1550255350]
-transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, 3.915, 2.05, 3.250001)
-shape = SubResource("BoxShape3D_87dm7")
+transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, 4.7683716e-07, 2.05, 3.25)
+shape = SubResource("BoxShape3D_b6g70")
 
 [node name="Box6" type="CollisionShape3D" parent="Barn/Barn · timberwork/Solid" unique_id=869542176]
 transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, 4.7683716e-07, 2.05, -3.25)
@@ -1086,10 +1081,6 @@ shape = SubResource("BoxShape3D_evvbi")
 [node name="Box21" type="CollisionShape3D" parent="Barn/Barn · timberwork/Solid" unique_id=1434216964]
 transform = Transform3D(-1.0000005, 0, 0, 0, 1, 0, 0, 0, -1.0000005, -2.400001, 1.076, -2.4050007)
 shape = SubResource("BoxShape3D_0apnw")
-
-[node name="Box22" type="CollisionShape3D" parent="Barn/Barn · timberwork/Solid" unique_id=566036802]
-transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, 1.4549999, 0.71, 3.2050004)
-shape = SubResource("BoxShape3D_dltns")
 
 [node name="Platform" type="Node3D" parent="." unique_id=875154888]
 

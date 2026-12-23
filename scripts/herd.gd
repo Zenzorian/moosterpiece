@@ -41,6 +41,8 @@ var tray=0.
 const HUSH=.5
 var hush=0.
 var bound=0.
+# The player takes the pail away before letting the cow go.
+var clearing=false
 var departing=-1
 enum {MEADOW,IN,STALL,OUT}
 var phase=[]
@@ -253,6 +255,7 @@ func begin():
 
 func release(k,served=true):
     if k==0 and held[k]>=0 and tray>0.:departing=held[k]
+    if k==0:clearing=false
     if held[k]>=0:done[held[k]]=served
     held[k]=-1
 
@@ -348,7 +351,7 @@ func advance(dt,call_next=false):
     clock+=dt
     # The pail goes under a washed udder of a standing cow, and out before her first step.
     var old_tray=tray
-    var arrived=at_stool>=0 and walk[at_stool]<=.001 and not brushed and get_parent().milking.dirt[at_stool]==0.
+    var arrived=at_stool>=0 and walk[at_stool]<=.001 and not brushed and not clearing and get_parent().milking.dirt[at_stool]==0.
     var hands=get_parent().player.seated
     if bound!=float(arrived):
         bound=float(arrived)

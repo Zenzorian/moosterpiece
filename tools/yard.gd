@@ -768,26 +768,6 @@ func barn_tools():
             else:flower(a+n*.05,n+U*.36,.09-.006*(k-5),c,6,BRASS,2)
     finish()
 
-func dairy():
-    var p=Vector3(-16.25,0,11.25)
-    start("Dairy fittings",p)
-    for h in [.384,1.334]:
-        rod(p+U*(h-.041),p+U*(h+.041),.914,.914,TEAL,44,4.,false)
-        hoop(p+U*(h-.044),X*.913,Z*.913,.009,BRASS,44)
-        for j in 21:
-            oval(p+radial(j*TAU/21.)*.915+U*h,.015*Vector3.ONE,BRASS,7,4)
-    var n=radial(-.841)
-    var side=n.cross(U)
-    var q=p+n*.934+U*1.046
-    rod(q-n*.098,q+n*.023,.264,.257,TEAL,32,4.)
-    hoop(q+n*.021,U*.243,side*.243,.012,BRASS,32)
-    for i in 13:
-        var a=i*TAU/13.
-        var d=U*cos(a)+side*sin(a)
-        leaf(q+n*.029,q+n*.03+d*.204,.033,CREAM,n,0.)
-    rod(q+n*.031,q+n*.042,.071,.071,BRASS,20)
-    finish()
-
 func borders():
     start("Meadow pockets")
     for data in [[-16.84,.19,.49,2.72],[-9.66,.93,1.36,.81],[-9.07,-2.416,.76,.33],[-7.55,2.89,.61,.72],[-3.27,.32,.97,.388],[-2.16,2.52,.421,.99],[-8.61,11.965,1.01,.29],[-.577,-2.79,.82,.32],[1.43,-1.96,.433,.44],[-15.74,9.5,.51,.23],[-.79,12.18,.32,.14]]:
@@ -855,7 +835,6 @@ func _initialize():
     porch()
     bicycle()
     barn_tools()
-    dairy()
     borders()
     butterflies()
     var packed=PackedScene.new()

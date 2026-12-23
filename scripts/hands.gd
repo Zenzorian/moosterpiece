@@ -118,7 +118,7 @@ func _process(dt):
             last[hand]=job[hand]
             job[hand]=now
             reached[hand]=0.
-            pace[hand]=moves.pace if moves.beat and now!=Job.WRING else (milking.herd.HUSH if now==Job.TRAY else REACH)
+            pace[hand]=milking.herd.HUSH if now==Job.TRAY else (moves.pace if moves.beat and now!=Job.WRING else REACH)
             left[hand]=seen[hand]
             open[hand]=turned[hand].duplicate()
         reached[hand]=move_toward(reached[hand],1.,dt/pace[hand])
@@ -282,7 +282,10 @@ func wash(hand,j,dt):
         var right=player.global_basis.x
         cloth.global_transform=cloth.global_transform.interpolate_with(Transform3D(Basis(Vector3.UP.cross(right),Vector3.UP,right),over()),squeeze)
         wring(hand,squeeze)
-        game.pour(squeeze>.7,over(),pail*Vector3(0.,.2,0.),Color("a9c4c4"))
+        game.pour(squeeze>.7,over(),pail*Vector3(0.,.25,0.),Color("a9c4c4",.45),.035,["plop"])
+    # The water stirs round the cloth, from the udder it runs down.
+    if dive>.9 and milking.rag:game.effects.keep(dt*3.5,["plop","ring"],pail*Vector3(0.,.26,0.))
+    elif press==1. and milking.cloth>0. and trail.length()>.006:game.effects.keep(dt*7.,["trickle"],at+up*.02+Vector3.DOWN*.05,Vector3.DOWN)
 
 # Heights of the cow under the cloth, along the way out of the skin.
 func feel(j,lie):

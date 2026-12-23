@@ -61,6 +61,7 @@ func run():
     for i in 30:milking.work(Vector2(6 if i%2 else -6,0))
     var under=milking.place(milking.swab)
     check(milking.soil[0][(under.x+under.y*milking.MAP.x)*2]<.05,"Clean under the cloth")
+    check(milking.ways[0][under.x+under.y*milking.MAP.x].length()>.9,"The streaks know the way of the cloth")
     check(milking.dirt[0]==1. and milking.muddy(0)>milking.muddy(0,true)*.5,"Mud stays where the cloth has not been")
     check(milking.pail==0.,"No milk from a dirty udder")
     press(milking,2.)

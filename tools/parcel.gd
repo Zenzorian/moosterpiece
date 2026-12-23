@@ -42,14 +42,14 @@ func line(points,width,list):
 func network():
     line([[-108,8],[-85,2],[-68,-12],[-49,-9],[-36,-6.2],[-17.5,-6.2],[-12,-5.92],[2.5,-5.75]],.96,tracks)
     line([[12,-5.75],[12.65,-5.75],[13.77,-6.09],[14.65,-7.05],[15,-8.25],[15,-12.34],[14.67,-13.59],[13.72,-14.55],[12.48,ORCHARD],[-11.5,ORCHARD],[-16,-14.85],[-20,-14.6],[-24,-14.9],[-27,-13.6],[-30,-10.7],[-31,-6.2]],1.03,tracks)
-    line([[-10.4,-4.28],[-7.7,-4.1],[.74,-4.33],[1.3,-1.09],[4.65,.45],[9.1,.74],[13,.21],[15.1,-3.12],[14.67,-6.26]],.71,tracks)
+    line([[-10.4,-4.28],[-7.7,-4.1],[.74,-4.33],[1.3,-1.09]],.71,tracks)
+    line([[15.1,-3.12],[14.67,-6.26]],.71,tracks)
     line([[-5.89,-3.95],[-5.6,-1.48],[-6.21,1.06],[-6.02,4.83],[-6.77,5.84],[-8.5,7.35],[-11.72,8.38],[-14.69,10.72],[-16.09,11.12]],.61,tracks)
     line([[-5.68,-1.27],[-3.02,-.88],[-1.17,-1.05],[1.41,-1.24]],.51,tracks)
     line([[-6.77,5.84],[-6.94,7.54],[-6.48,9.21],[-6.66,11.48]],.62,tracks)
     line([[-6.68,11.48],[-5.3,11.27],[-4.95,9.9],[-4.22,8.31],[-3.9,7.06]],.57,tracks)
     line([[-6.92,5.81],[-5.32,5.75],[-4.59,4.59],[-3.33,4.79],[-1.12,4.47]],.61,tracks)
     line([[-1.04,4.52],[-2.85,6.07],[-3.9,7.06],[-3.33,8.11],[-1.26,9.51],[.78,9.66]],.53,tracks)
-    line([[8.81,.68],[8.97,-2.51]],.61,tracks)
     line([[.39,9.65],[-.97,9.7],[-.46,7.48],[.12,5.59],[1.76,4.72],[6.65,4.39],[10.18,4.7],[12.69,4.03],[14.85,1.1],[15.09,-3.35]],.61,tracks)
     var stones=[]
     for i in 15:
@@ -100,7 +100,7 @@ func mark_footprints():
     for parent in low:
         var group=farm.get_node(parent)
         for obj in group.get_children():
-            if not obj is MeshInstance3D:continue
+            if not obj is MeshInstance3D or not obj.mesh:continue
             if parent=="Valley" and obj.name!="Field entrance":continue
             if obj.name in ["Sun border","Meadow pockets","Climbing roses","Barn hollyhocks","Woodland border","Loose oat stems"]:continue
             if parent=="Garden" and not "border" in obj.name:continue
@@ -126,35 +126,53 @@ func obstructed(x,z,spread):
             if obstacles.get_pixel(cell.x+a,cell.y+b).r>.5:return true
     return false
 
-func near_grass():
-    mark_footprints()
+# The lawn: low blades everywhere, medium ones in drifts between them. Heights and widths in metres.
+const LOW=Vector2(.04,.085)
+const MEDIUM=Vector2(.11,.19)
+const WIDTHS=[.01,.019,.032]
+func blade(a,d,height,lean,color,bent):
+    var w=d*WIDTHS.pick_random()*.5
+    var side=d.cross(U)*height*lean
+    var wave=height*.33
+    # Nearly the light of the ground: a blade turned from the sun must not read as a dark stroke.
+    var norm=(U+d*.3).normalized()
+    var i=vertices.size()
+    vert(a-w,norm,color*.8,2)
+    vert(a+w,norm,color*.86,2)
+    if bent:
+        var mid=a+U*height*.58+side*.3
+        vert(mid-w*.78,norm,color*.96,2,0.,0.,wave*.3)
+        vert(mid+w*.78,norm,color,2,0.,0.,wave*.3)
+        quad(i,i+1,i+3,i+2)
+        i+=2
+    vert(a+U*height+side,norm,color*1.13,2,0.,0.,wave)
+    tri(i,i+1,vertices.size()-1)
+func lawn():
     start("Verge")
     for k in 40600:
         var x=r(-17.86,17.86)
         var z=r(-9.27,12.85)
         if covered(x,z):continue
         var clear=clear_ground(x,z)
-        if clear<.016:continue
+        # The blades thin out towards the trodden earth.
+        if clear<.016+r(0.,.17) or obstructed(x,z,1):continue
         var shade=noise.get_noise_2d(x*.51,z*.64)
-        var height=r(.096,.261)*(.89+.69*shade)*smoothstep(-.19,.36,clear)
-        var blocked=obstructed(x,z,1)
-        if not blocked and obstructed(x,z,4):height*=.34
-        var color=Color("679133").lerp(Color("c5c849"),.57+shade*.55)*r(.82,1.09)
+        var tint=Color("679133").lerp(Color("c5c849"),.57+shade*.55)
         var p=Vector3(x,-.017,z)
-        for i in 6:
-            var d=radial(i*2.4+x)
-            var w=d*r(.013,.034)
-            var a=p+radial(r(0.,TAU))*.083
-            var b=a+U*height*r(.67,1.28)+d.cross(U)*height*.53
-            if blocked:continue
-            var idx=vertices.size()
-            var norm=(U+d*.66).normalized()
-            vert(a-w,norm,color*.66,2)
-            vert(a+w,norm,color*.76,2)
-            vert(b,norm,color*1.13,2,0.,0.,height*.33)
-            tri(idx,idx+1,idx+2)
+        for i in 10:
+            var color=tint.lerp(Color("5c8c33"),.3)*r(.9,1.1)
+            blade(p+radial(r(0.,TAU))*r(.01,.14),radial(i*2.4+x),r(LOW.x,LOW.y)*smoothstep(-.12,.14,clear)+.017,r(.2,.8),color,false)
+        # Only the low ones close to stones, posts and the trodden earth.
+        var tall=smoothstep(.05,.4,clear)
+        if tall<.3 or obstructed(x,z,4):continue
+        for i in roundi(3.4+shade*3.):
+            blade(p+radial(r(0.,TAU))*r(.01,.1),radial(i*2.4+x+1.),r(MEDIUM.x,MEDIUM.y)*(.92+.45*shade)*tall,r(.25,.75),tint*r(.84,1.1),true)
     finish(false)
     write(item.mesh,"res://meshes/wind_in_the_grass.res")
+
+func near_grass():
+    mark_footprints()
+    lawn()
     start("Clover")
     for i in 1300:
         var x=r(-17.42,17.42)

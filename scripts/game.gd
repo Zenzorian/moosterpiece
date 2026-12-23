@@ -2,8 +2,13 @@ extends Node3D
 
 enum Fill {EMPTY,FRESH,MUDDY}
 const PRICE=5.
-# Seconds a drop falls from a pail.
-const FALL=.3
+# Seconds the water falls from a pail.
+# Seconds in which a stream runs dry, as in shaders/flow.gdshader.
+const EBB=.35
+# The inside of a pail: the height of its rim and its radius. The water in the wash pail stands at BRIM.
+const RIM=.325
+const ROUND=.17
+const BRIM=.24
 const MUD=Color(.529,.326,.212)
 @onready var player=$Player
 @onready var herd=$Herd
@@ -37,6 +42,8 @@ const OVER=Vector3(.16,.04,-.38)
 var raise=0.
 var aloft=TIP
 var tip=0.
+# How far it is turned to the left in the hand, so that the player sees what runs out.
+var askew=0.
 var down=0.
 var dock=Vector3.ZERO
 var facing=0.
@@ -50,6 +57,7 @@ var bare:ArrayMesh
 var milking
 var moves
 var machines
+var effects
 var upgrades
 var money=0
 var due=0.
@@ -57,17 +65,27 @@ var due=0.
 var retired=false
 var scene=null
 var murk=0.
-var drop_mat:StandardMaterial3D
 var purse:Label
 var show_hints=true
 var contents=Fill.EMPTY
 var wet=[0.,0.,0.]
-# What runs from a pail: whether it does, from where to where, the drops and the seconds each of them falls.
+# What runs from a pail or a cloth: whether it does, what splashes where it lands and in which color, the seconds of its fall, the
+# seconds since it began and since it was stopped.
 var pouring=false
-var mouth=Vector3.ZERO
+var lands=[]
 var target=Vector3.ZERO
-var drops=[]
-var ages=[]
+var color=Color.WHITE
+var fall=0.
+var since=Vector2(9.,9.)
+var flow=MultiMeshInstance3D.new()
+# While a pail is poured out: the level it has room for at this tilt and the level that is left.
+var room=1.
+var left=1.
+# The bed that gets the water, how far each is wet round the spot, and the milk in the hopper, 0..1.
+var soaking=-1
+var spread=[0.,0.,0.]
+var full=0.
+var pool=MeshInstance3D.new()
 var hints:Label
 
 func _ready():
@@ -115,6 +133,9 @@ func _ready():
     herd.tray_moved.connect(move_tray)
     milk_pail.position=spot
     $Platform.add_child(milk_pail)
+    effects=preload("res://scripts/effects.gd").new()
+    effects.name="Effects"
+    add_child(effects)
     milking=preload("res://scripts/milking.gd").new()
     milking.name="Milking"
     add_child(milking)
@@ -127,21 +148,34 @@ func _ready():
     moves=preload("res://scripts/moves.gd").new()
     moves.name="Moves"
     add_child(moves)
-    var drop=SphereMesh.new()
-    drop.radius=.022
-    drop.height=.059
-    drop.radial_segments=6
-    drop.rings=3
-    drop_mat=StandardMaterial3D.new()
-    drop_mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
-    drop.material=drop_mat
-    for i in 18:
-        var m=MeshInstance3D.new()
-        m.mesh=drop
-        add_child(m)
-        drops.append(m)
-        ages.append(INF)
-        m.hide()
+    # The shader makes a stream and four strands of the squares, in the world.
+    var sheet=QuadMesh.new()
+    sheet.subdivide_width=9
+    sheet.subdivide_depth=47
+    flow.multimesh=MultiMesh.new()
+    flow.multimesh.transform_format=MultiMesh.TRANSFORM_3D
+    flow.multimesh.mesh=sheet
+    flow.multimesh.instance_count=5
+    for i in 5:flow.multimesh.set_instance_transform(i,Transform3D.IDENTITY)
+    flow.extra_cull_margin=100.
+    flow.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    flow.material_override=ShaderMaterial.new()
+    flow.material_override.shader=preload("res://shaders/flow.gdshader")
+    flow.material_override.set_shader_parameter("bristle",preload("res://art/Gouache.png"))
+    flow.hide()
+    add_child(flow)
+    pool.mesh=CylinderMesh.new()
+    pool.mesh.top_radius=ROUND
+    pool.mesh.bottom_radius=ROUND
+    pool.mesh.height=.002
+    pool.material_override=milking.surface
+    pool.hide()
+    add_child(pool)
+    for bed in beds:
+        var mat=ShaderMaterial.new()
+        mat.shader=preload("res://shaders/damp.gdshader")
+        mat.set_shader_parameter("bristle",preload("res://art/Gouache.png"))
+        bed.get_child(1).material_override=mat
     set_level(Fill.EMPTY)
 
 # Copy a painted mesh with new vertex colors; move gives a vertex a new place.
@@ -249,9 +283,22 @@ func hold():
     ears=ears.lerp(dock,low)+Vector3.UP*.1*sin(PI*low)
     # Its weight swings a little with the steps.
     var sway=.07*player.boots.push*(1.-maxf(low,raise))
-    var turned=Basis(Vector3.UP,lerp_angle(player.global_rotation.y,facing,low))*Basis(Vector3.RIGHT,sway-tip)
+    var turned=Basis(Vector3.UP,lerp_angle(player.global_rotation.y+askew,facing,low))*Basis(Vector3.RIGHT,sway-tip)
     carried.global_transform=Transform3D(turned*Basis.from_scale(size),ears-turned*Vector3(0.,EARS*size.y,0.))
     swing(carried,lerpf(tip,LIES,smoothstep(.75,1.,down) if laid else 0.))
+
+# What is in a pail stays level while the pail is tipped, up to the rim. Returns the level it has room for: more than that runs out.
+func slosh(held,disc,level):
+    var slope=held.global_basis.z.y/maxf(held.global_basis.y.y,.05)
+    var steep=maxf(absf(slope),.001)
+    var high=minf(level+ROUND*steep,RIM)
+    # Tipped far, it leaves a part of the bottom dry, and in the end nobody looks into the pail any more.
+    var part=minf(1.,high/(2.*ROUND*steep))
+    disc.visible=level>0. and part>.35
+    var wide=remap(level,.04,.33,.8,1.07)
+    disc.transform=Transform3D(Basis(Vector3.RIGHT*wide,Vector3.UP,Vector3(0.,-slope,1.)*wide*part),
+        Vector3(0.,high-ROUND*steep*part-BRIM,-signf(slope)*ROUND*(1.-part)))
+    return RIM-ROUND*steep if 2.*ROUND*steep<RIM else .5*RIM*pow(RIM/(2.*ROUND*steep),1.5)
 
 # Each dip of the cloth clouds the wash water a little more.
 func dip():
@@ -287,13 +334,29 @@ func sell():
     money+=roundi(milking.pail*price())
     milking.pail=0.
 
-# Let it run from one point to another, every frame anew, or stop it.
-func pour(on,start=mouth,end=target,color=drop_mat.albedo_color):
-    if on and not pouring:for i in ages.size():ages[i]=-i*FALL/ages.size()
+# Let it run from one point to another or stop it, called every frame. splash are the kinds of effects.gd where it lands.
+func pour(on,start,end,tint,wide,splash):
+    if on and not pouring:since=Vector2.ZERO
     pouring=on
-    mouth=start
     target=end
-    drop_mat.albedo_color=color
+    color=tint
+    lands=splash
+    fall=sqrt(2.*maxf(.05,start.y-end.y)/9.8)
+    var paint={"from":start,"to":end,"tint":tint,"wide":wide,"fall":fall}
+    for p in paint:flow.material_override.set_shader_parameter(p,paint[p])
+
+# Pour the pail in the hand over its rim as far as it is tipped.
+func spill(end,tint,splash):
+    var level=milking.level() if carried==milk_pail else BRIM
+    left=minf(left,room)
+    pour(left<level and left>.012,carried.to_global(Vector3(0.,.328,-.18)),end,tint,.10,splash)
+
+# The water reaches the soil of the bed.
+func soak():
+    if soaking<0:return
+    wet[soaking]=32.
+    if spread[soaking]==0.:beds[soaking].get_child(1).material_override.set_shader_parameter("spot",target)
+    soaking=-1
 
 func near(point,r=1.65):
     return Vector2(point.x,point.z).distance_to(Vector2(player.position.x,player.position.z))<=r
@@ -336,7 +399,7 @@ func interact(use):
         var hopper=machines.HOPPER
         if milking.pail>0 and near(hopper,2.):
             var value=roundi(milking.pail*price())
-            if use:moves.tip_out(hopper+(hopper-tank.position).slide(Vector3.UP).normalized()*.58,hopper,.1,OVER,Color("fffaf0"),sell)
+            if use:moves.tip_out(hopper+(hopper-tank.position).slide(Vector3.UP).normalized()*.58,hopper+Vector3.DOWN*.08,.14,OVER,Color("f7f0e2"),["patter"],sell)
             return "R   Вылить молоко в резервуар   +%d"%value
         if near(spot):
             if use:moves.put()
@@ -362,8 +425,9 @@ func interact(use):
         if which>=0:
             if use:
                 pour_point.y=.035
-                moves.tip_out(moves.by(pour_point,1.1),pour_point,0.,TIP,Color("bb8951"),func():
-                    wet[which]=32.
+                soaking=which
+                moves.tip_out(moves.by(pour_point,.85),pour_point,.22,TIP,Color("b08a66",.6),["plop","patter"],func():
+                    soak()
                     set_level(Fill.EMPTY))
             return "R   Полить цветы"
     if contents==Fill.EMPTY and near(trough.position):
@@ -378,7 +442,10 @@ func _process(dt):
     daylight(herd.progress())
     for i in beds.size():
         wet[i]=maxf(0.,wet[i]-dt)
-        beds[i].get_child(1).visible=wet[i]>0
+        spread[i]=move_toward(spread[i],12. if wet[i]>0. else 0.,dt*(.5 if wet[i]>0. else 2.))
+        var damp=beds[i].get_child(1)
+        damp.visible=spread[i]>0.
+        damp.material_override.set_shader_parameter("wide",.08+spread[i])
     var text=interact(false) if show_hints and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED else ""
     if show_hints and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
         if player.resting:text="E   Встать"
@@ -392,17 +459,21 @@ func _process(dt):
     purse.text="Деньги  %d"%money+("\nTab   Прокачка" if show_hints else "")
     var fill=milking.pail/milking.capacity
     var surface=milk_pail.get_node("Fresh water")
-    surface.visible=fill>0
-    surface.position.y=milking.level()-.24
-    var wide=remap(milking.level(),.04,.33,.8,1.07)
-    surface.scale=Vector3(wide,1.,wide)
     lift=move_toward(lift,1. if milking.rag else 0.,dt/.35)
     if carried:hold()
-    for i in drops.size():
-        ages[i]+=dt
-        if pouring and ages[i]>=FALL:ages[i]=fmod(ages[i],FALL)
-        var t=ages[i]/FALL
-        drops[i].visible=t>=0. and t<=1.
-        if not drops[i].visible:continue
-        # Ahead at an even speed, down faster and faster.
-        drops[i].position=mouth.lerp(target,t)+Vector3(sin(i*2.1)*.06*t,(mouth.y-target.y)*(t-t*t),cos(i*3.8)*.06*t)
+    var over=slosh(milk_pail,surface,minf(left,milking.level()) if fill>0. else 0.)
+    room=slosh(pail,pail.get_node("Muddy water" if contents==Fill.MUDDY else "Fresh water"),minf(left,BRIM) if contents!=Fill.EMPTY else 0.)
+    if carried==milk_pail:room=over
+    since=Vector2(since.x+dt,0. if pouring else since.y+dt)
+    flow.visible=since.y<fall+EBB
+    flow.material_override.set_shader_parameter("since",since)
+    var landed=since.x>fall and since.y<fall+EBB*.7
+    if landed:
+        effects.keep(dt*24.,lands,target,Vector3.UP,Color(color,1.))
+        soak()
+    # Milk gathers in the hopper and drains into the tank.
+    full=move_toward(full,1. if landed and carried==milk_pail else 0.,dt/.45)
+    pool.visible=full>0.
+    var high=lerpf(-.15,-.07,smoothstep(0.,1.,full))
+    pool.position=machines.HOPPER+Vector3.UP*high
+    pool.scale=Vector3(1.,1./.95,1.)*(.95*(.151+high*.667)/ROUND)

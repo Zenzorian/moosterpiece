@@ -83,13 +83,6 @@ func _ready():
         claws.append(piece(grip,at))
         cup_meshes.append([])
         for q in 4:cup_meshes[k].append(piece(cup,at))
-    var bowl=tube(.17,.17,20)
-    bowl.bottom_radius=.045
-    bowl.cap_top=false
-    var ring=TorusMesh.new()
-    ring.inner_radius=.158
-    ring.outer_radius=.182
-    piece(model([[bowl,Vector3(0.,-.085,0.),STEEL],[ring,Vector3.ZERO,TEAL],[tube(.045,.16,12),Vector3(0.,-.24,0.),COPPER],[tube(.045,.36,12),Vector3(-.068,-.32,.146),COPPER,Vector3(90,-24.8,0)],[tube(.058,.03,12),Vector3(0.,-.18,0.),BRASS]]),HOPPER)
     vat=piece(null,VAT)
     vat_milk=piece(model([[block(1.02,.02,.42),Vector3.ZERO,Color("fbf6ea")]]),VAT)
     vat_box=CollisionShape3D.new()
@@ -221,6 +214,8 @@ func advance(dt):
         claw[k]=move_toward(claw[k],1. if full and brush[k]==0. else 0.,dt/.4)
         if dirty and brush[k]==1.:
             milking.dirt[j]=maxf(0.,milking.dirt[j]-dt/wash_time)
+            milking.drench(j)
+            game.effects.keep(dt*6.,["plop"],brushes[k].global_position+Vector3.UP*.1)
             if milking.dirt[j]==0. and wash==1:game.cloud(1./water)
         if full and claw[k]==1.:
             if milk>1:cups[k]=[0,1,2,3]

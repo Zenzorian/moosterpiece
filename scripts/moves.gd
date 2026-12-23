@@ -13,6 +13,7 @@ extends Node
 #   to     properties of game.gd and the values they come to
 #   each   called every frame with the share of the beat
 #   end    called at its end, here the game changes
+#   follow bend after what the hands take by themselves, see follow()
 #   free   the player may already walk, look round and begin something else
 #   sit    the pose before sitting down or getting up, see sitting()
 
@@ -20,6 +21,8 @@ extends Node
 const PACE=2.
 # How fast the player turns, radians per second on the average.
 const SPIN=3.
+# The water in the trough.
+const POOL=.36
 # Where a player who has taken something looks: not down at the empty place.
 const LOOK=[-.5,.6]
 
@@ -111,7 +114,7 @@ func advance(dt):
     for p in from:game.set(p,lerp(from[p],beat.to[p],late))
     if beat.has("sit"):sitting(t)
     else:
-        if player.seated and beat.has("free"):follow(dt)
+        if player.seated and (beat.has("free") or beat.has("follow")):follow(dt)
         else:
             # Going down the body is ahead of the hands, coming up it is with them.
             var k=smoothstep(0.,.8,t) if goal.x>bent.x else s
@@ -201,7 +204,9 @@ func put():
     var pail=game.carried
     var at=game.rest(pail)
     game.dock_at(at)
-    play([{time=.65,stand=beside(at),face=at+Vector3.UP*.15,reach=[null,game.lying(pail,at)],to={"down":1.},end=func():game.carry(null)},
+    play([{time=.65,stand=beside(at),face=at+Vector3.UP*.15,reach=[null,game.lying(pail,at)],to={"down":1.},end=func():
+            game.carry(null)
+            game.effects.burst("dust",at)},
         {time=.5,free=true}])
 
 # The left hand under the bottom of the pail tips it.
@@ -217,21 +222,27 @@ func scoop():
     var ahead=(at-place).normalized()
     game.dock_at(at+Vector3.UP*.74,ahead)
     play([{time=.6,stand=place,face=at+Vector3.UP*.35,reach=[null,at+Vector3.UP*.9],grip=[under,null],to={"down":1.,"tip":.9}},
-        {time=.32,reach=[null,at+Vector3.UP*.6],grip=[under,null],to={"dock":at+ahead*.02+Vector3.UP*.43,"tip":1.5},end=func():game.set_level(game.Fill.FRESH)},
+        {time=.32,reach=[null,at+Vector3.UP*.6],grip=[under,null],to={"dock":at+ahead*.02+Vector3.UP*.43,"tip":1.5},end=func():
+            game.set_level(game.Fill.FRESH)
+            for kind in ["splash","wave"]:game.effects.burst(kind,at+Vector3.UP*POOL)
+            game.effects.burst("drip",game.carried.global_position,Vector3.DOWN,Color.WHITE,game.carried)},
         {time=.42,reach=[null,at+Vector3.UP*.62],to={"dock":at+ahead*.05+Vector3.UP*.46,"tip":.1}},
         {time=.7,to={"down":0.,"tip":0.},free=true}])
 
 # Tip the pail over a point ahead: raise it on the bail, turn it over with the other hand. done comes when it runs out. The player
-# stands and looks a little aside, so the pail does not hide what runs out of it.
-func tip_out(place,point,left,aloft,color,done):
+# stands and looks so far to the right of it that the pail does not hide what runs out.
+func tip_out(place,point,right,aloft,color,splash,done):
     game.aloft=aloft
-    var aside=(point-place).slide(Vector3.UP).normalized().cross(Vector3.UP)*-left
+    var aside=(point-place).slide(Vector3.UP).normalized().cross(Vector3.UP)*right
     place+=aside
-    var run=func(_u):game.pour(true,game.carried.to_global(Vector3(0.,.33,-.17)),point,color)
-    play([{time=.5,stand=place,face=point+aside,bow=.12,to={"raise":1.,"tip":.2}},
-        {time=.4,bow=.15,grip=[under,null],to={"tip":1.15},each=func(u):if u>.7:run.call(u),end=done},
-        {time=.65,bow=.18,grip=[under,null],to={"tip":1.9},each=run,end=func():game.pour(false)},
-        {time=.65,to={"raise":0.,"tip":0.},free=true}])
+    var run=func(_u):game.spill(point,color,splash)
+    play([{time=.55,stand=place,face=point+aside,bow=.12,to={"raise":1.,"tip":.35,"askew":.8}},
+        {time=1.35,bow=.15,grip=[under,null],to={"tip":1.5},each=run},
+        {time=.5,bow=.18,grip=[under,null],to={"tip":1.75},each=run,end=func():
+            game.pouring=false
+            game.left=1.
+            done.call()},
+        {time=.65,to={"raise":0.,"tip":0.,"askew":0.},free=true}])
 
 # Turn the tap of the collecting tray.
 func drain():
@@ -256,7 +267,7 @@ func cup(k,q):
             m.attach(k,true)},
         {time=.4,free=true}])
 
-# Two pats on the flank tell the cow on slot k to go.
+# Two pats on the flank tell the cow on slot k to go. On the stool the milk pail comes out from under her first.
 func pat(k,done):
     var cow=game.herd.get_child(game.herd.held[k])
     var eye=cow.to_local(player.eyes.global_position)
@@ -271,9 +282,16 @@ func pat(k,done):
     hold[i]=func(h):hands.palm(h,skin+out*off[0],out,(Vector3.UP*.7-player.global_basis.x*(h*2.-1.)).slide(out).normalized())
     var reach=[null,null]
     reach[i]=skin
-    play([{time=.42,face=skin,reach=reach,grip=hold},
+    var beats=[{time=.42,face=skin,reach=reach,grip=hold},
         {time=.54,reach=reach,grip=hold,each=func(u):off[0]=.1*absf(cos(TAU*u)),end=done},
-        {time=.48,back=true,free=true}])
+        {time=.48,back=true,free=true}]
+    var herd=game.herd
+    if k==0 and herd.tray>0.:
+        herd.clearing=true
+        beats.push_front({time=herd.HUSH+.92,follow=true,end=func():
+            herd.tray=0.
+            herd.tray_moved.emit(0.)})
+    play(beats)
 
 # On the stool: bend to the wash pail while the cloth is rinsed and wrung out over it, see wash() in hands.gd. The player only half
 # turns to it.

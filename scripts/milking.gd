@@ -51,9 +51,12 @@ var tide=Vector2.ZERO
 # Per cow: 0 while the near pair shows its milk, 1 for the far pair.
 var turn=[]
 var cloth=0.
-# Per cow: pairs of mud left 0..1 and the second of the last wipe, the same as a texture, whether that is out of date, and the dirt the shader shows.
+# Per cow: pairs of mud left 0..1 and the second of the last wipe, which way the cloth went there, the same two as textures, whether
+# those are out of date, and the dirt the shader shows.
 var soil=[]
+var ways=[]
 var skins=[]
+var trails=[]
 var film=[]
 var stale=[]
 # Points of the skin seen from the stool: the place, the cell of the map, how readily mud sticks there, and whether the player sees it from viewpoint.
@@ -71,6 +74,7 @@ var soak=0.
 var lead=Vector2.ZERO
 var swab=Vector3.ZERO
 var face=Vector3.BACK
+var going=Vector2.RIGHT
 var clock=0.
 var pail=0.
 # Set by upgrades: washing speed, dips per pail of water, hand milking level 0..2, pail volume, litres in a full quarter.
@@ -98,10 +102,12 @@ func _ready():
         for a in [dirt,turn,film]:a.append(0.)
         milk.append([])
         soil.append(PackedFloat32Array())
-        soil[j].resize(MAP.x*MAP.y*2)
+        ways.append(PackedVector2Array())
+        for a in [[soil,2],[ways,1]]:a[0][j].resize(MAP.x*MAP.y*a[1])
         stale.append(true)
-        skins.append(ImageTexture.create_from_image(Image.create_empty(MAP.x,MAP.y,false,Image.FORMAT_RGF)))
-        herd.get_child(j).get_node("Rig/Hide").material_override.set_shader_parameter("grime",skins[j])
+        for a in [[skins,"grime"],[trails,"strokes"]]:
+            a[0].append(ImageTexture.create_from_image(Image.create_empty(MAP.x,MAP.y,false,Image.FORMAT_RGF)))
+            herd.get_child(j).get_node("Rig/Hide").material_override.set_shader_parameter(a[1],a[0][j])
         refresh(j)
     herd.returned.connect(refresh)
     var drop=SphereMesh.new()
@@ -255,7 +261,14 @@ func wipe(j,motion):
         var view=Basis.looking_at(swab-eye)
         var way=(view.x*motion.x-view.y*motion.y)/n*.002*swab.distance_to(eye)
         lead=(lead+Vector2(way.x,way.y)).clamp(REACH.position,REACH.end)
+        var last=swab
         follow(eye)
+        if swab!=last:
+            # As seen on the map: round the udder and up.
+            var out=Vector3(swab.x-AXIS,0.,swab.z).normalized()
+            going=Vector2((swab-last).dot(Vector3(-out.z,0.,out.x)),swab.y-last.y).normalized()
+            # There and back is the same streak.
+            if going.x<0.:going=-going
         if cloth==0.:continue
         # A cloth rubs at full strength until it is half dry. The mud it takes off dries it, not the way it goes.
         scour(j,motion.length()/n*WIPE*rub*clampf(cloth*2.,.3,1.))
@@ -267,6 +280,17 @@ func wipe(j,motion):
         dirt[j]=0.
         cloth=0.
         return
+
+# The brush of the autowasher wets the udder patch by patch.
+func drench(j):
+    var at=Vector2i(randi()%MAP.x,randi()%MAP.y)
+    for y in range(maxi(0,at.y-7),mini(MAP.y,at.y+8)):
+        for x in range(at.x-9,at.x+10):
+            if Vector2((x-at.x)/9.,(y-at.y)/7.).length()>1.:continue
+            var i=posmod(x,MAP.x)+y*MAP.x
+            soil[j][i*2+1]=clock
+            ways[j][i]=Vector2.DOWN
+    stale[j]=true
 
 func aim(eye):
     lead=Vector2(-.44,.57)
@@ -292,7 +316,9 @@ func scour(j,amount):
             var i=posmod(x,MAP.x)+y*MAP.x
             var gone=minf(mud[i*2],amount*(1.-smoothstep(.45,1.,off)))
             mud[i*2]-=gone
-            if cloth>0.:mud[i*2+1]=clock
+            if cloth>0.:
+                mud[i*2+1]=clock
+                ways[j][i]=going
     stale[j]=true
 
 # Hand motion while the left button is held: rub a dirty udder.
@@ -410,6 +436,7 @@ func show_state(dt):
         if stale[j]:
             stale[j]=false
             skins[j].update(Image.create_from_data(MAP.x,MAP.y,false,Image.FORMAT_RGF,soil[j].to_byte_array()))
+            trails[j].update(Image.create_from_data(MAP.x,MAP.y,false,Image.FORMAT_RGF,ways[j].to_byte_array()))
         mat.set_shader_parameter("milk",Vector4(m[0],m[1],m[2],m[3])/quota)
         # The wall clears on the near pair first, on the far one when the near is empty.
         turn[j]=move_toward(turn[j],0. if m[0]+m[1]>.001 else 1.,dt/.9)

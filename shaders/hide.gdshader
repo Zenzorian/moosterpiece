@@ -10,6 +10,8 @@ uniform int tag;
 uniform float dirt=0.;
 // Mud left round the udder and the second when the wet cloth last passed there, as in scripts/milking.gd.
 uniform sampler2D grime : filter_linear, repeat_enable;
+// Which way the cloth went there: round the udder and up.
+uniform sampler2D strokes : filter_linear, repeat_enable;
 uniform float now=100.;
 uniform vec4 milk=vec4(1.);
 uniform vec4 pull=vec4(0.);
@@ -21,6 +23,9 @@ varying float slack;
 varying vec3 wp;
 varying float stroke;
 varying float wet;
+// Seconds in which the washed skin dries.
+const float DRY=16.;
+const float MIDDLE=.5;
 // Rest positions printed by Source/herd.py: the centre of the left eyeball and the left nostril.
 const vec3 EYE=vec3(1.2631, 1.385, 0.1138);
 const vec3 NOSTRIL=vec3(1.6314, 1.1577, 0.0581);
@@ -124,6 +129,19 @@ float cloud(vec3 p){
         mix(mix(hash(i+e.xxy),hash(i+e.yxy),f.x),mix(hash(i+e.xyy),hash(i+e.yyy),f.x),f.y),f.z);
 }
 float groove(float d,float w){return exp(-d*d/(w*w));}
+// How wet the skin still is, 1..0. The seconds of the map are far apart, so they are blended only after they became wetness.
+float moist(vec2 uv){
+    ivec2 size=textureSize(grime,0);
+    vec2 q=uv*vec2(size)-.5,f=fract(q);
+    float sum=0.;
+    for(int k=0;k<4;k++){
+        ivec2 o=ivec2(k&1,k>>1),c=ivec2(floor(q))+o;
+        c=ivec2((c.x+size.x)%size.x,clamp(c.y,0,size.y-1));
+        vec2 part=mix(1.-f,f,vec2(o));
+        sum+=part.x*part.y*clamp(1.-(now-texelFetch(grime,c,0).g)/DRY,0.,1.);
+    }
+    return sum;
+}
 void fragment(){
     vec3 p=rest.xyz*vec3(1.,1.,-1.);
     float kind=rest.w,seed=float(tag-1);
@@ -218,7 +236,7 @@ void fragment(){
         else if(kind<7.5&&(tag==2||tag==5||tag==7))col*=mix(patch,vec3(.84,.79,.76),.19);
         col*=1.+hair*.43+brush*.26;
     }else{col*=1.+fine*.205+brush*.13;}
-    float shine=0.;
+    float shine=0.,film=0.,streak=0.;
     if(udder){
         // Fine creases that deepen as the quarter empties, short hairs higher up and a few veins.
         float crease=cloud(vec3(p.x*48.,p.y*13.,p.z*48.))+.3*cloud(p*vec3(120.,50.,120.));
@@ -236,11 +254,22 @@ void fragment(){
         }
         col=mix(skin,col,coat);
         float blot=texture(bristle,p.xz*1.7+p.y*vec2(.9,-.6)).b-.45;
-        vec2 trace=texture(grime,vec2(atan(rest.z,rest.x+.507)/TAU+.5,clamp((p.y-.34)/.62,.01,.99))).rg;
-        float soil=dirt*trace.r;
+        vec2 spot=vec2(atan(rest.z,rest.x+.507)/TAU+.5,clamp((p.y-.34)/.62,.01,.99));
+        float soil=dirt*texture(grime,spot).r;
         float mud=smoothstep(-.05,.05,soil*.9-.55+(.55-p.y)*1.2+blot*2.5+fine*.4)*smoothstep(0.,.15,soil);
-        wet=.55*(1.-smoothstep(0.,9.,now-trace.g))*(1.-coat);
-        col*=1.-.12*wet;
+        float water=moist(spot);
+        if(water>0.){
+            // The brush marks of the painting, drawn out along the way of the cloth.
+            vec2 way=texture(strokes,spot).rg*vec2(1./1.07,1./.62)*.009;
+            float drawn=0.;
+            for(int k=0;k<8;k++)drawn+=texture(bristle,(spot+way*(float(k)-3.5))*vec2(3.6,2.1)).r;
+            streak=smoothstep(-.17,.20,drawn/8.-MIDDLE);
+            // It dries in patches.
+            film=smoothstep(0.,.35,water-.35*cloud(p*19.)*(1.-water))*(1.-edge_coat);
+            col*=mix(vec3(1.),mix(vec3(.87,.80,.80),vec3(.92,.87,.87),streak),film);
+            // The cloth smears the mud before it takes it off.
+            col=mix(col,col*vec3(.88,.77,.66),.6*(1.-streak)*film*dirt*smoothstep(.6,1.,water));
+        }
         col=mix(col,vec3(.42,.31,.2)*(1.+fine*.5),mud*.8*(1.-edge_coat));
     }
     if(abs(kind-3.)<.4){
@@ -268,6 +297,13 @@ void fragment(){
     if(abs(kind-2.)<.4)glow+=vec3(.28,.21,.12)*(rim+.58*n.y);
     if(abs(kind-3.)<.4)glow+=vec3(.18,.24,.32)*(.55*rim+.38*smoothstep(.28,.53,(mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL)).y));
     glow+=wet*vec3(.105,.115,.13)*(.5*rim+smoothstep(.15,.75,(mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL)).y));
+    if(film>0.){
+        // Water on the udder mirrors the bright sky in streaks.
+        float up=(mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL)).y;
+        film*=1.-.7*shine;
+        glow+=film*vec3(.15,.16,.172)*(smoothstep(-.15,.5,up+.22*(streak-.5))*(.6+.4*streak)+.8*rim);
+        wet=film*(.45+.3*streak);
+    }
     if(abs(kind-4.)<.4)glow+=vec3(.14,.12,.11)*rim*.45;
     // Blood under thin skin keeps the udder warm in the shade.
     if(udder)glow+=(1.-coat)*vec3(.052,.016,0.)+shine*vec3(.055,.035,.018);
