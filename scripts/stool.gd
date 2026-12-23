@@ -45,6 +45,7 @@ func advance(dt):
         var up=smoothstep(.9,LIFT,t)
         var q=look.slerp(toward(from.origin+Vector3.UP*.3),smoothstep(0.,.9,t))
         eyes.global_basis=Basis(q.slerp(toward(Vector3(2.5,1.1,-4.4)),smoothstep(1.3,DARK,t)))
+        player.sight()
         seat.global_transform=from.interpolate_with(hands(),up)
     else:
         if not moved:
@@ -54,6 +55,7 @@ func advance(dt):
         # Set it down, stay with it a moment, then look out at the deck where the machines go on.
         var q=toward(Vector3(3.,1.,-3.1)).slerp(toward(CORNER.origin+Vector3.UP*.25),down)
         eyes.global_basis=Basis(q.slerp(toward(Vector3(-3.,.9,-5.6)),smoothstep(DOWN+1.3,END,t)))
+        player.sight()
         seat.global_transform=hands().interpolate_with(CORNER,down)
     shade.color.a=smoothstep(LIFT,DARK-.1,t)*(1.-smoothstep(DARK+.1,DARK+.9,t))
     if t>=END:finish()
@@ -69,6 +71,7 @@ func finish():
     var view=eyes.global_rotation
     player.rotation.y=view.y
     eyes.rotation=Vector3(view.x,0.,0.)
+    player.sight()
     player.enabled=true
     game.scene=null
     queue_free()

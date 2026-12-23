@@ -4,13 +4,20 @@ extends CharacterBody3D
 @onready var seat=$"../Platform/Stool"
 @onready var herd=$"../Herd"
 @onready var bench=$"../Courtyard/Reading bench"
-# Eyes of a person sitting on the stool and bending a little to the udder. The stool stands right of it, so all four teats show.
-const LEAN=Vector3(-8.36,1.19,-4.97)
+# The measures of the player's body.
+const Body=preload("res://scripts/figure.gd")
+# The hip joints of a standing player, and how far they sink in the longest step.
+const UPRIGHT=Body.ANKLE+Body.SOLE+Body.SHANK+Body.THIGH
+const SINK=.1
+# Where the eyes are on the stool, looking at the udder. The stool stands right of it, so all four teats show.
+const LEAN=Vector3(-8.388,1.167,-4.97)
 const UDDER=Vector3(-8.86,.97,-5.9)
 var resting=false
 var standing=Vector3.ZERO
 var seated=false
 var enabled=true
+# The hip joints seen from the feet: the trunk, the neck and the eyes stand on them.
+var hips=Vector3(0.,UPRIGHT,0.)
 var boots=preload("res://scripts/boots.gd").new()
 
 func _ready():
@@ -18,6 +25,7 @@ func _ready():
     add_child(boots)
     floor_snap_length=.245
     floor_max_angle=deg_to_rad(42.)
+    sight()
     if DisplayServer.get_name()!="headless" and not OS.get_cmdline_args().has("--script"):
         Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 
@@ -33,8 +41,9 @@ func toggle_seat():
         velocity=Vector3.ZERO
         global_position=bench.to_global(Vector3(0.,0.,.074)) if resting else standing
         rotation.y=PI+.45 if resting else .45
-        eyes.position.y=1.18 if resting else 1.61
+        hips=Vector3(0.,.45+Body.SITTING,-Body.EYES.z) if resting else Vector3(0.,UPRIGHT,0.)
         eyes.rotation.x=deg_to_rad(-3 if resting else -7)
+        sight()
         return
     if not seated and (get_parent().retired or global_position.distance_to(seat.global_position)>1.6):return
     if not seated:standing=global_position
@@ -44,9 +53,23 @@ func toggle_seat():
     global_position=seat.global_position if seated else standing
     var look=UDDER-LEAN
     rotation.y=atan2(-look.x,-look.z) if seated else 0.
-    eyes.position=Vector3(0.,1.61,0.)
-    if seated:eyes.global_position=LEAN
+    hips=Vector3(0.,.428+Body.SITTING if seated else UPRIGHT,0.)
     eyes.rotation.x=atan2(look.y,Vector2(look.x,look.z).length()) if seated else deg_to_rad(-7)
+    sight()
+
+# The eyes do not turn on the spot: the neck and the head carry them down and forward, or up and back.
+func sight():
+    eyes.position=hips+Body.eyes(eyes.rotation.x).rotated(Vector3.UP,eyes.rotation.y)
+
+# With the boots apart straight legs reach less high. The hips follow slowly, or every quick step would shake the view.
+func settle(dt):
+    var leg=Body.THIGH+Body.SHANK
+    var top=UPRIGHT
+    for i in 2:
+        var way=to_local(boots.get_child(i).to_global(Vector3(0.,Body.ANKLE+Body.SOLE,0.)))-Vector3((i*2.-1.)*Body.HIP,0.,0.)
+        top=minf(top,way.y+sqrt(maxf(0.,leg*leg-way.x*way.x-way.z*way.z)))
+    hips.y=lerpf(hips.y,maxf(top,UPRIGHT-SINK),1.-exp(-dt*3.))
+    sight()
 
 func _input(event):
     if not enabled:return
@@ -60,6 +83,7 @@ func _input(event):
     elif event is InputEventMouseMotion:
         rotate_y(-event.relative.x*.0023)
         eyes.rotation.x=clampf(eyes.rotation.x-event.relative.y*.0023,-1.45,1.45)
+        sight()
     if event is InputEventKey and event.pressed and not event.echo:
         match event.physical_keycode:
             KEY_E:toggle_seat()
@@ -78,6 +102,7 @@ func _physics_process(dt):
     if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
         dir=Vector3(held(KEY_D,KEY_RIGHT)-held(KEY_A,KEY_LEFT),0,held(KEY_S,KEY_DOWN)-held(KEY_W,KEY_UP))
     travel(basis*dir.normalized()*(4.5 if Input.is_key_pressed(KEY_SHIFT) else 2.65),dt)
+    settle(dt)
 
 func travel(dir,dt):
     velocity.x=dir.x

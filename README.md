@@ -93,6 +93,9 @@ GODOT=/Applications/Godot.app/Contents/MacOS/Godot
 "$GODOT" --headless --fixed-fps 60 -s res://tests/herd.gd
 "$GODOT" --headless --fixed-fps 60 -s res://tests/automation.gd
 "$GODOT" --headless --fixed-fps 60 -s res://tests/rig.gd                # с «-- report» покажет худшие места
+"$GODOT" --headless --fixed-fps 60 -s res://tests/figure.gd             # фигура-палочка, печатает, куда не достают руки и ноги
+"$GODOT" --fixed-fps 60 --resolution 1200x900 -s res://tests/figure_views.gd
+"$GODOT" -s res://tests/figure_play.gd                                 # обычная игра, видны руки и ноги фигуры
 "$GODOT" --resolution 1440x810 -s res://tests/automation_views.gd
 "$GODOT" --resolution 1440x810 -s res://tests/ui_views.gd
 "$GODOT" --resolution 1440x810 -s res://tests/day_views.gd
