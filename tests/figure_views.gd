@@ -31,8 +31,8 @@ func grid():
 
 func run():
     DirAccess.make_dir_absolute("res://previews")
-    Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
     await load_farm()
+    Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
     farm.add_child(cam)
     farm.set_process(false)
     farm.daylight(.5)
