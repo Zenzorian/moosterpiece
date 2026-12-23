@@ -17,6 +17,6 @@ func start():
 
 func follow():
     var dt=root.get_process_delta_time()
-    # She leans to the udder on the stool. The hips do not follow each of the long quick steps of the boots.
+    # Unlike the player of the game she leans to the udder on the stool.
     bow=move_toward(bow,.7 if farm.player.seated else 0.,dt*1.2)
-    figure.pose(farm.player,farm.milking.hands,bow,0.,1.-exp(-dt*3.))
+    figure.pose(farm.player,farm.milking.hands,bow)

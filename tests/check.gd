@@ -105,7 +105,7 @@ func check_all():
     player.toggle_seat()
     await physics_frame
     check(player.resting and not player.seated,"Bench is independent of milking")
-    check(absf(player.eyes.global_position.y-1.18)<.02,"Bench eye level")
+    check(absf(player.eyes.global_position.y-1.2)<.02,"Bench eye level")
     player.toggle_seat()
     await physics_frame
     check(not player.resting and player.position.is_equal_approx(before) and not player.get_node("Capsule").disabled,"Return to path")

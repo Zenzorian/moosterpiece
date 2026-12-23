@@ -6,6 +6,7 @@ const POSES=["Stand","Step","Milk","MilkNear","Bench","Carry"]
 # How deep a milker bends without strain, and how much of the length of the arm the hands may take, so the elbows stay bent.
 const BOW=.7
 const EASE=.9
+const Body=preload("res://scripts/figure.gd")
 var farm
 var player
 var hands
@@ -39,7 +40,7 @@ func load_farm():
     while farm.herd.at_stool<0:farm.herd.advance(.05,false)
     for i in 15:farm.herd.advance(.05,false)
     farm.herd.pose(0.)
-    figure=preload("res://scripts/figure.gd").new()
+    figure=Body.new()
     farm.add_child(figure)
 
 func wait(frames,dir=Vector3.ZERO):
@@ -87,6 +88,8 @@ func take(label):
             farm.carry(farm.pail)
             await wait(90)
     player.boots.set_physics_process(false)
+    # The hips where the boots let them be, without the delay of the walking player.
+    if not (player.seated or player.resting):player.settle(INF)
     var miss=figure.pose(player,hands,bow)
     # The stool is too far: come so near that the elbows bend.
     while label=="MilkNear" and slide<1. and span()>(figure.UPPER+figure.FOREARM)*EASE:
@@ -133,11 +136,39 @@ func sight():
             f.lean(bow,look)
             near(asin(-f.camera.global_basis.z.y),look,"Look at a bow of %.1f"%bow)
             near(f.camera.global_basis.x.y,0.,"The horizon stays level")
+            if bow==0.:near(f.eyes(look).distance_to(f.hips.to_local(f.camera.global_position)),0.,"The game nods like the figure")
             near(f.camera.global_position.distance_to(f.head.global_position),(f.EYES-Vector3(0.,f.NAPE+f.NECK,0.)).length(),"The eyes stay in the head")
     f.lean(0.,-.8)
     var down=f.camera.global_position-level
     check(down.y< -.05 and down.z< -.02,"The eyes go down and forward with the nod: %s"%down)
     f.lean(0.)
+
+# The view of a walking player rises and falls with the steps, but gently and without a jerk, and comes to rest again.
+func ride():
+    player.position=Vector3(-9.33,.03,3.)
+    for speed in [2.65,4.5]:
+        player.position.z=3.
+        var low=INF
+        var high=-INF
+        var jerk=0.
+        var was=0.
+        for i in 100:
+            player.travel(Vector3.FORWARD*speed,1./60.)
+            await physics_frame
+            player.settle(1./60.)
+            var y=player.eyes.position.y
+            if i>40:
+                low=minf(low,y)
+                high=maxf(high,y)
+                jerk=maxf(jerk,absf(y-was))
+            was=y
+        print("At %.2f m/s the eyes ride %.3f m, at most %.4f in a frame, %.3f below the standing player"%[speed,high-low,jerk,Body.eyes(player.eyes.rotation.x).y+player.UPRIGHT-low])
+        check(high-low>.004 and high-low<.03 and jerk<.004,"The view rides at %.2f m/s"%speed)
+    for i in 180:
+        player.travel(Vector3.ZERO,1./60.)
+        await physics_frame
+        player.settle(1./60.)
+    check(absf(player.hips.y-player.UPRIGHT)<.003,"The player stands upright again: %.3f"%player.hips.y)
 
 func joints():
     var f=figure
@@ -187,9 +218,12 @@ func run():
     measures()
     sight()
     joints()
+    await ride()
     for label in POSES:
         var miss=await take(label)
         report(label,miss)
+        if bow==0.:near(player.eyes.global_position.distance_to(figure.camera.global_position),0.,label+": the game looks from the head of the figure")
+        if label=="Milk":check(player.eyes.global_position.distance_to(player.LEAN)<.003,"LEAN is where the eyes are on the stool: %s"%player.eyes.global_position)
         for i in 2:
             bends(figure.arm[i],figure.forearm[i],figure.hand[i],figure.global_basis*Vector3(i*.7-.35,-1.,.5),1.)
             bends(figure.thigh[i],figure.shin[i],figure.foot[i],-figure.global_basis.z,-1.)

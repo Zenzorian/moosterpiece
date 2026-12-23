@@ -1,6 +1,7 @@
 extends Node3D
 # A drafting mannequin of thin rods: the joints of a girl 1.65 m tall, to see where her wrists and ankles can be.
-# The game never creates it, only the tests/figure*.gd do. It stands on its origin and looks along -Z. One unit is one metre.
+# The game never creates it, only the tests/figure*.gd do, but the player's eyes are carried by the same measures.
+# It stands on its origin and looks along -Z. One unit is one metre.
 # Its head is a camera between the eyes: it swings round the joint of the skull, as eyes do, and not round itself.
 #
 # Lengths are metres between the centres of the joints, barefoot. Surveys measure between points on the skin, so:
@@ -55,8 +56,6 @@ var waist
 var neck
 var head
 var camera=Camera3D.new()
-# How high the hips are over the ground, kept to steady them.
-var height=ANKLE+SHANK+THIGH
 # Joints of both sides, 0 is left as in hands.gd and boots.gd.
 var collar=[]
 var arm=[]
@@ -177,30 +176,17 @@ func lean(angle,look=0.):
     neck.rotation.x=(look+angle)/2.
     head.rotation.x=neck.rotation.x
 
-# Take the place of the player: the eyes over the camera or the hips on the seat, wrists in the hands, ankles in the boots.
-# Returns by how much the wrists and the ankles miss, left and right. slide moves the hips forward from where the game has them,
-# calm below 1 keeps them from bobbing with every step when the figure moves.
-func pose(player,hands,bow=0.,slide=0.,calm=1.):
-    var seat=-1.
-    if player.seated:seat=.428
-    elif player.resting:seat=.45
+# The same without the joints, for a straight back: the eyes seen from the hips.
+static func eyes(look):
+    return Vector3(0.,WAIST+CHEST,0.)+Vector3(0.,NECK,0.).rotated(Vector3.RIGHT,look/2.)+(EYES-Vector3(0.,NAPE+NECK,0.)).rotated(Vector3.RIGHT,look)
+
+# Take the place of the player: the hips where the game has them, wrists in the hands, ankles in the boots.
+# Returns by how much the wrists and the ankles miss, left and right. slide moves the hips forward.
+func pose(player,hands,bow=0.,slide=0.):
     global_transform=Transform3D(Basis(Vector3.UP,player.global_rotation.y),player.global_position)
     lean(bow,player.eyes.rotation.x)
     var soles=[player.boots.get_child(0).global_transform,player.boots.get_child(1).global_transform]
-    var back=global_basis.z
-    var at=player.eyes.global_position-back*EYES.z
-    if player.seated:at=player.seat.global_position
-    at.y=seat+SITTING
-    if seat<0.:
-        # The hips go down until both feet reach their boots.
-        at.y=INF
-        for i in 2:
-            var ankle=soles[i].origin+square(soles[i].basis).y*(ANKLE+SOLE)-global_basis.x*(i*2.-1.)*HIP
-            var flat=Vector2(ankle.x-at.x,ankle.z-at.z).length()
-            at.y=minf(at.y,ankle.y+sqrt(maxf(0.,(THIGH+SHANK)*(THIGH+SHANK)-flat*flat)))
-    height=lerpf(height,at.y-player.global_position.y,calm)
-    at.y=player.global_position.y+height
-    hips.global_position=at-back*slide
+    hips.global_position=player.to_global(player.hips)-global_basis.z*slide
     var miss=[]
     for i in 2:
         var side=i*2.-1.

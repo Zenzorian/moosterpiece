@@ -297,12 +297,15 @@ func retire():
     check(not farm.milk_pail.visible and m.bays[0].mesh==null and m.bays[1].mesh!=null,"Slot 1 is cleared")
     var stool=player.seat
     var lifted=0.
+    var eye=Vector3.ZERO
     for i in 200:
         if farm.scene==null:break
         if scene.t<scene.DARK:lifted=maxf(lifted,stool.global_position.y)
+        eye=player.eyes.global_position
         scene.advance(.05)
     check(lifted>.4,"Stool lifted in the hands: %.2f m"%lifted)
     check(farm.scene==null and player.enabled,"The scene ends and gives control back")
+    check(eye.distance_to(player.eyes.global_position)<.01,"The view does not jump at the end of the scene: %.3f m"%eye.distance_to(player.eyes.global_position))
     check(stool.global_position.distance_to(Vector3(3.15,0.,-3.25))<.01 and scene.CORNER.is_equal_approx(stool.global_transform),"Stool in the barn corner")
     check(player.global_position.distance_to(scene.STAND)<.01 and absf(player.eyes.rotation.z)<.001,"Player stands in the barn")
     player.global_position=stool.global_position+Vector3(.9,.03,0.)
