@@ -15,6 +15,9 @@ uniform sampler2D strokes : filter_linear, repeat_enable;
 uniform float now=100.;
 uniform vec4 milk=vec4(1.);
 uniform vec4 pull=vec4(0.);
+// How far a hand has closed round each teat, and the height of its middle.
+uniform vec4 clasp=vec4(0.);
+uniform vec4 fist=vec4(0.);
 uniform vec2 clear=vec2(0.);
 uniform vec2 slosh=vec2(0.);
 varying vec4 rest;
@@ -46,9 +49,12 @@ void vertex(){
         float loose=(1.-smoothstep(.57,.72,p.y))*(1.-smoothstep(-.33,-.26,p.x)*smoothstep(.50,.62,p.y));
         VERTEX+=(quarter(w.x,w.y)-at)*vec3(1.,1.,-1.)*.15*slack*loose;
         // A pull stretches the teat and drags the bag above it a little.
-        // The hand closes round the teat.
-        VERTEX.xz-=(p.xz-teat)*vec2(1.,-1.)*.5*smoothstep(0.,.4,tug)*stem;
-        VERTEX.y-=tug*(.045*stem*clamp((.455-p.y)/.095,0.,1.)+.012*loose*(1.-smoothstep(.45,.66,p.y)));
+        float shut=quarters(clasp,w),low=stem*clamp((.455-p.y)/.095,0.,1.);
+        VERTEX.y-=.012*shut*low+tug*(.066*low+.018*loose*(1.-smoothstep(.45,.66,p.y)));
+        // The hand shuts the teat off: thin in the fist, drawn out over it, fuller below it.
+        float off=VERTEX.y-quarters(fist,w);
+        float thin=max(.5*shut*(.3+.7*smoothstep(-.048,-.024,off))*(1.-smoothstep(.030,.046,off)),.3*tug*smoothstep(0.,.05,off));
+        VERTEX.xz-=(p.xz-teat)*vec2(1.,-1.)*thin*stem;
     }
     wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
     eye=(CAMERA_POSITION_WORLD-MODEL_MATRIX[3].xyz)*mat3(MODEL_MATRIX)/dot(MODEL_MATRIX[0].xyz,MODEL_MATRIX[0].xyz)*vec3(1.,1.,-1.);

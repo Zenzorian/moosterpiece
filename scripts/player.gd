@@ -68,13 +68,18 @@ func toggle_seat():
     $Capsule.set_deferred("disabled",seated)
     velocity=Vector3.ZERO
     global_position=seat.global_position if seated else standing
-    var look=UDDER-LEAN
-    rotation.y=atan2(-look.x,-look.z) if seated else 0.
+    var look=udder()
+    rotation.y=look.x if seated else 0.
     base=Vector3(0.,.428+Body.SITTING if seated else UPRIGHT,0.)
     lean=BOW if seated else 0.
-    eyes.rotation.x=atan2(look.y,Vector2(look.x,look.z).length()) if seated else deg_to_rad(-7)
+    eyes.rotation.x=look.y if seated else deg_to_rad(-7)
     sight()
     get_parent().moves.sit(was)
+
+# The turn and the nod that keep the udder in the middle of the view on the stool.
+func udder():
+    var look=UDDER-LEAN
+    return Vector2(atan2(-look.x,-look.z),atan2(look.y,Vector2(look.x,look.z).length()))
 
 # The eyes do not turn on the spot: the neck and the head carry them down and forward, or up and back.
 func sight():
@@ -134,7 +139,8 @@ func _input(event):
     if Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED or get_parent().moves.busy():return
     if event is InputEventMouseMotion and (seated or get_parent().milking.scrubbing()) and event.button_mask&MOUSE_BUTTON_MASK_LEFT:
         get_parent().milking.work(event.relative)
-    elif event is InputEventMouseMotion:
+    # On the stool the look stays on the udder, only moves.gd turns it.
+    elif event is InputEventMouseMotion and not seated:
         rotate_y(-event.relative.x*.0023)
         eyes.rotation.x=clampf(eyes.rotation.x-event.relative.y*.0023,-1.45,1.45)
         sight()

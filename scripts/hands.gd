@@ -1,7 +1,7 @@
 extends Node3D
 # The player's hands. There are no arms: they float before the body, swing with the steps and fly to what has to be done.
 # At the teats they wait beside the udder, reach in while the left button is held, close finger by finger from the
-# index down, pull, open again and move over to the far pair.
+# index down at the base of the teat, pull, open again, go back up to the base and at last move over to the far pair.
 # A dirty udder is washed by one hand with the cloth: it dips in the pail, both hands wring it out, then it lies on the skin and
 # follows the mouse. In the actions of moves.gd they do what the beat says.
 
@@ -19,7 +19,7 @@ const RIM=Vector3(.235,.40,-.04)
 const FIST=Vector3(0.,-.030,-.072)
 # Bends of the three joints of a finger in degrees, 0 is straight, then of the thumb: waiting at the teat, round a full teat
 # or a handle 4.4 cm thick, round a squeezed teat of 2.4 cm, on a flat udder and on a round one.
-const WIDE=[14.,34.,16.,22.,4.,4.]
+const WIDE=[14.,34.,16.,-6.,4.,4.]
 const ROUND=[34.,88.,10.,42.,21.,-22.]
 const TIGHT=[66.,75.,50.,28.,18.,8.]
 const FLAT=[4.,6.,5.,6.,0.,0.]
@@ -56,6 +56,8 @@ var press=0.
 var at=Vector3.ZERO
 var up=Vector3.BACK
 var trail=Vector2.ZERO
+# How far in front of the point of touch the cloth lies to stay out of the leg.
+var ahead=0.
 # How far the udder falls away under the finger tips, 0..1.
 var bow=.5
 var cloth=MeshInstance3D.new()
@@ -237,7 +239,9 @@ func wash(hand,j,dt):
         if not milking.swab:milking.aim(cow.to_local(eye))
         var was=at
         # Between the teats and past an edge the point of touch jumps, the hand does not.
-        at=cow.to_global(milking.swab) if out<.1 else at.lerp(cow.to_global(milking.swab),1.-exp(-dt*28.))
+        ahead=lerpf(ahead,milking.clear(cow.global_basis.orthonormalized().inverse()*cloth.global_basis),1.-exp(-dt*14.))
+        var skin=cow.to_global(milking.beside(cow.to_local(eye),ahead))
+        at=skin if out<.1 else at.lerp(skin,1.-exp(-dt*28.))
         # The wrist turns no further than TILT away from the player.
         var toward=(eye-at).normalized()
         var normal=(cow.global_basis*milking.face).normalized()
@@ -302,9 +306,12 @@ func feel(j,lie):
     form.update(Image.create_from_data(GRID,GRID,false,Image.FORMAT_RF,high.to_byte_array()))
     bow=smoothstep(.012,.055,-high[GRID/2])
 
+# A hand on its way to the teats cannot pull yet.
+func coming(hand):
+    return job[hand]==Job.MILK and reached[hand]<1.
+
 func spot(j,q,hand):
-    # The hand follows only a part of the stretch, so the end of the teat slides out below the little finger.
-    return milking.tip(j,q)+Vector3(0.,.046+.022*milking.sway[q],0.)
+    return milking.herd.get_child(j).to_global(milking.fist(j,q,hand))
 
 func place(hand,j):
     var side=hand*2.-1.
@@ -316,16 +323,18 @@ func place(hand,j):
     var view=Basis.looking_at(player.UDDER-player.LEAN)
     var elbow=player.LEAN+view*Vector3(side*.27,-.54,-.22)
     var back=Vector3(elbow.x-goal.x,0.,elbow.z-goal.z).normalized()
-    goal+=Vector3(0.,-.045,0.)*sin(PI*way)+(back*.10+Vector3(0.,-.045,0.)+view.x*side*.06)*(1.-grasp)
+    var clasp=milking.closed(hand)
+    # Open fingers do not rub on the teat on the way back up.
+    goal+=back*.012*(1.-clasp)+Vector3(0.,-.045,0.)*sin(PI*way)+(back*.10+Vector3(0.,-.045,0.)+view.x*side*.06)*(1.-grasp)
     var x=Vector3.DOWN
     var pose=Basis(x,side*back.cross(x),back)
     model(hand).transform=Transform3D(pose,goal-pose*FIST)
-    var close=milking.pull[q]
     for i in 5:
-        var shut=smoothstep(.13*(i%4),.13*(i%4)+.42,close)
+        # The index finger and the thumb shut the teat off, the others press the milk down.
+        var shut=smoothstep(.13*(i%4),.13*(i%4)+.6,clasp)
         for k in 3:
             var n=k+(3 if i==4 else 0)
-            bend(hand,i,k,lerpf(WIDE[n],lerpf(ROUND[n],TIGHT[n],shut)+(LONGER[i] if k==0 else 0.),grasp))
+            bend(hand,i,k,lerpf(lerpf(WIDE[n],ROUND[n],.35*grasp) if i<4 else WIDE[n],TIGHT[n]+(LONGER[i] if k==0 else 0.),shut))
 
 # Bend joint k of finger i to an angle in degrees.
 func bend(hand,i,k,angle):

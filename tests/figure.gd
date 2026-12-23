@@ -203,6 +203,17 @@ func grasp():
     for i in 60:
         await wait(1,Vector3.FORWARD*4.5)
         held("Run")
+    # The legs of the bail pass the rim outside, its grip lies on it.
+    for pail in [farm.pail,farm.milk_pail]:
+        var bail=pail.get_node("Bail")
+        for lean in [farm.LIES,-.6,0.,.6,farm.STOPS]:
+            farm.swing(pail,lean)
+            var least=1.
+            for p in bail.mesh.get_faces():
+                p=bail.transform*p
+                if p.y>.325 and p.y<.3485:least=minf(least,Vector2(p.x,p.z).length())
+            check(least>.193,"%s: the bail at %.2f is clear of the rim: %.3f"%[pail.name,lean,least])
+        farm.swing(pail,farm.LIES)
     for pail in [farm.pail,farm.milk_pail]:
         await take("Stand")
         farm.carry(pail)

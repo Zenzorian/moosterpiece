@@ -73,6 +73,12 @@ func check_all():
     player.toggle_seat()
     farm.moves.finish()
     check(player.seated and not farm.carried,"Sit down once the pail is back")
+    # Whatever has turned the look, after an action it is back on the udder.
+    player.rotation.y+=.3
+    player.eyes.rotation.x-=.3
+    farm.moves.play([{time=.1,back=true}])
+    while farm.moves.beat:farm.moves.advance(1./60.)
+    check(Vector2(player.rotation.y,player.eyes.rotation.x).distance_to(player.udder())<.001,"On the stool the look comes back to the udder")
     for i in 6:
         farm.interact(true)
         farm.moves.finish()

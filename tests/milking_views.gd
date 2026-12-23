@@ -13,18 +13,18 @@ func shot(cam,label,eye,aim,fov=57):
     cam.fov=fov
     await save(label)
 
-# The hand of the fuller teat is part way through a stroke.
+# The working hand is part way through a stroke.
 func seated(label,stroke=0.,washing=false):
     milking.release()
     milking.hold(0.)
     for i in 90:
         herd.advance(1./60.,false)
-        milking.grasp=[0.,0.]
-        if stroke>0.:milking.grasp[milking.active]=1.
+        milking.down=washing or stroke>0. and i>50
         milking.advance(1./60.)
-        if i>=90-roundi(stroke*28.):milking.hold(1./60.)
+        if stroke>0. and i>50:
+            milking.tug=stroke
+            milking.hold(1./60.)
         milking.show_state(1./60.)
-        milking.down=washing
         milking.hands._process(1./60.)
     farm._process(0.)
     await save(label)

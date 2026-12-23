@@ -8,9 +8,10 @@ func check(condition,msg):
     if not condition:
         failures.append(msg)
         print("FAIL ",msg)
-# The left button pressed, held for the given seconds and released.
-func press(milking,time):
+# The left button pressed, held for the given seconds and released. The mouse goes so many pixels down in the first frames.
+func press(milking,time,way=0.):
     for i in roundi(time*60.):
+        if way and i<10:milking.work(Vector2(3.,way*.1))
         milking.hold(1./60.)
         milking.advance(1./60.)
     milking.release()
@@ -57,6 +58,22 @@ func run():
     check(milking.rag and hands.cloth.visible and hands.model(1).visible and farm.pail.mesh==farm.bare,"The hand holds the cloth, the rim of the pail is bare")
     var on_skin=hands.cloth.global_position.distance_to(herd.get_child(0).to_global(milking.swab))
     check(on_skin<.08,"The cloth is at the udder, %.3f m off"%on_skin)
+    # Led to the hind leg it lies in front of it instead of running into it.
+    var cow=herd.get_child(0)
+    var eye=cow.to_local(player.eyes.global_position)
+    for high in [.68,.62,.57,.52,.46]:
+        milking.lead=Vector2(milking.REACH.position.x,high)
+        milking.follow(eye)
+        for i in 60:hands._process(1./60.)
+        var sheet=cow.global_transform.affine_inverse()*hands.cloth.global_transform
+        var deep=0.
+        for x in [-.1,0.,.1]:for z in [-.115,0.,.115]:
+            var p=sheet*Vector3(x,.015,z)
+            var hit=milking.leg.intersect_ray(p+Vector3(.3,0.,0.),Vector3.LEFT)
+            if hit:deep=maxf(deep,hit.position.x-p.x)
+        check(hands.ahead>.02 and deep<.015 and cow.to_local(hands.at).distance_to(milking.swab)<.13,"The cloth at the leg, height %.2f: %.3f in front, %.3f too deep"%[high,hands.ahead,deep])
+    milking.aim(eye)
+    for i in 60:hands._process(1./60.)
     # Rubbing one place cleans that place only.
     for i in 30:milking.work(Vector2(6 if i%2 else -6,0))
     var under=milking.place(milking.swab)
@@ -96,28 +113,52 @@ func run():
     for i in 60:milking.hold(1./60.)
     check(milking.pail==0. and milking.pull[0]==0.,"The button held since washing does not milk")
     milking.release()
-    milking.work(Vector2(0,200))
-    check(milking.pail==0. and milking.pull[0]==0.,"Mouse motion does not milk")
-    for i in 14:milking.hold(1./60.)
-    check(is_equal_approx(milking.pail,.125) and is_equal_approx(milking.pull[0],.5) and milking.jet[0]>0.,"Milk runs while the hand moves down")
+    # Level 1: the button closes the hand, the mouse pulls it down.
+    press(milking,1.)
+    for i in 60:press(milking,.05)
+    check(milking.pail==0. and milking.pull[0]==0.,"Neither holding nor clicking milks without a pull")
+    milking.work(Vector2(0.,milking.PULL*.5))
+    for i in 30:milking.hold(1./60.)
+    check(is_equal_approx(milking.pail,.125) and is_equal_approx(milking.pull[0],.5) and milking.jet[0]>0.,"Half the way of the mouse is half a stroke")
+    milking.work(Vector2(0.,-milking.PULL*.4))
+    for i in 30:milking.hold(1./60.)
+    milking.work(Vector2(0.,milking.PULL*.4))
+    for i in 30:milking.hold(1./60.)
+    check(is_equal_approx(milking.pail,.125) and is_equal_approx(milking.pull[0],.5),"Up and down again on the same way gives no milk")
     milking.release()
     milking.advance(milking.OPEN)
     check(is_equal_approx(milking.pail,.125) and milking.pull[0]==0.,"An early release keeps the milk and lets the teat go")
     milking.milk[0][0]=1.25
     milking.pail=0.
     var low=milking.tip(0,0).y
-    for i in 180:
+    # A flick of the mouse does not make the hand faster than it is.
+    milking.work(Vector2(0.,5000.))
+    var pulled=0
+    while milking.drag[0]<1. and pulled<100:
         milking.hold(1./60.)
         milking.advance(1./60.)
-    check(is_equal_approx(milking.pail,.25) and is_equal_approx(milking.milk[0][0],1.) and milking.milk[0][1]==1.25,"One press gives one stroke, however long it is held: %.3f l"%milking.pail)
+        pulled+=1
+    check(absf(pulled/60.-milking.QUICK-milking.SHUT)<.03,"A stroke takes %.2f s at least"%(pulled/60.))
+    for i in 120:
+        milking.work(Vector2(0.,20.))
+        milking.hold(1./60.)
+        milking.advance(1./60.)
+    check(is_equal_approx(milking.pail,.25) and is_equal_approx(milking.milk[0][0],1.) and milking.milk[0][1]==1.25 and milking.pull[0]==1.,"At the bottom the milk stops until the button is let go: %.3f l"%milking.pail)
+    # The hand shuts the teat off at its base, pulls it down, opens and goes back up.
+    check(milking.clasp[0]==1. and is_equal_approx(milking.fist(0,0,0).y,milking.BASE-milking.WAY+.0188*.2),"The fist is at the end of the teat")
     milking.release()
-    press(milking,.75)
-    check(milking.active==1 and is_equal_approx(milking.milk[0][1],1.),"The next press takes the other teat with the other hand")
+    for i in 8:milking.advance(1./60.)
+    var half=milking.fist(0,0,0).y
+    check(milking.clasp[0]==0. and milking.pull[0]==0. and half>milking.BASE-milking.WAY*.8 and half<milking.BASE,"The open hand is on its way back up: %.3f"%half)
+    milking.advance(milking.OPEN)
+    press(milking,.75,milking.PULL)
+    check(milking.active==0 and is_equal_approx(milking.milk[0][0],.75) and milking.milk[0][1]==1.25,"The next press takes the same teat again")
     var presses=2
     for k in 200:
         if milking.left(0)==0.:break
-        press(milking,1.2)
+        press(milking,1.2,milking.PULL)
         presses+=1
+        if presses==5:check(milking.milk[0][0]==0. and milking.milk[0][1]==1.25,"One teat empty, now the other hand works")
         if presses==10:
             check(milking.milk[0][0]+milking.milk[0][1]==0. and milking.at==[2,3],"Near pair empty, both hands move to the far pair")
             check(milking.tip(0,0).y>low+.01,"The empty quarter draws its teat up")

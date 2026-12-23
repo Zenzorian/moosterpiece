@@ -30,7 +30,10 @@ var spot=PARKED
 const EARS=.29
 const BAIL=.206
 const MADE=1.17
-const LIES=-1.17
+const LIES=-1.15
+# As far as it can lean back before it lies on the cloth, and how much wider its legs are than in the mesh to pass outside the rim.
+const STOPS=1.08
+const CLEAR=.014
 # The grip of a pail in the hand, seen from the middle between the shoulders: on a hanging arm, before the body where the other hand
 # dips the cloth, tipped over a flower bed and over the hopper of the tank. tests/figure.gd checks the reach.
 const HANG=Vector3(.27,-.50,-.20)
@@ -65,7 +68,7 @@ var due=0.
 var retired=false
 var scene=null
 var murk=0.
-var purse:Label
+var purse=preload("res://scripts/notes.gd").new()
 var show_hints=true
 var contents=Fill.EMPTY
 var wet=[0.,0.,0.]
@@ -86,38 +89,31 @@ var soaking=-1
 var spread=[0.,0.,0.]
 var full=0.
 var pool=MeshInstance3D.new()
-var hints:Label
+var hints=preload("res://scripts/notes.gd").new()
 
 func _ready():
-    hints=Label.new()
     var ui=CanvasLayer.new()
     add_child(ui)
-    ui.add_child(hints)
-    hints.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-    hints.offset_top=-120
-    hints.offset_bottom=-42
-    hints.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-    hints.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
-    hints.add_theme_font_size_override("font_size",26)
-    hints.add_theme_color_override("font_color",Color("fff9dc"))
-    hints.add_theme_color_override("font_outline_color",Color("452e24df"))
-    hints.add_theme_constant_override("outline_size",6)
-    purse=hints.duplicate()
-    ui.add_child(purse)
-    purse.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-    purse.offset_left=-260
-    purse.offset_right=-28
-    purse.offset_top=20
-    purse.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
-    # The bail is a loose part: it gets a node of its own.
-    var parts=split(draped,func(b):return b.position.y>.28 and b.position.z>-.004 and b.size.y<.06)
+    for sheets in [hints,purse]:ui.add_child(sheets)
+    hints.alignment=FlowContainer.ALIGNMENT_CENTER
+    hints.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE,Control.PRESET_MODE_MINSIZE,28)
+    hints.grow_vertical=Control.GROW_DIRECTION_BEGIN
+    purse.alignment=FlowContainer.ALIGNMENT_END
+    purse.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE,Control.PRESET_MODE_MINSIZE,28)
+    # The bail is a loose part: it gets a node of its own, with the round ears it turns on.
+    var parts=split(draped,func(b):return b.position.y>.28 and b.position.z>-.004 and b.size.y<.06 or b.size.x<.02 and b.size.y>.03 and absf(b.get_center().x)>.18)
     # The cloth hung over the bail, now it lies on the rim.
     draped=tinted(parts[0],func(c):return c,func(c,p):return Vector3(p.x,.3+(p.y-.3)*.6,p.z) if p.y>.3 and c.to_html(false) in ["fff0c8","b44637"] else p)
     pail.mesh=draped
     pail.scale=WASH_SCALE
     var bail=MeshInstance3D.new()
     bail.name="Bail"
-    bail.mesh=parts[1]
+    bail.mesh=tinted(parts[1],func(c):return c,func(_c,p):
+        var wide=absf(p.x)
+        var high=(Basis(Vector3.RIGHT,-MADE)*(p-Vector3.UP*EARS)).y
+        # The ears stay in the wall and get longer, the grip keeps its length.
+        var out=lerpf(.25,1.,clampf((wide-.178)/.0105,0.,1.)) if high<.035 and wide<.1885 else smoothstep(.062,.13,wide)
+        return p+Vector3.RIGHT*signf(p.x)*out*CLEAR)
     bail.material_override=pail.material_override
     pail.add_child(bail)
     milk_pail=pail.duplicate()
@@ -279,13 +275,16 @@ func hold():
     var size=carried.scale
     var low=smoothstep(0.,.75,down) if laid else down
     var at=HANG.lerp(DIP,smoothstep(0.,1.,lift)).lerp(aloft,raise)
-    var ears=player.to_global(player.chest()+at)-Vector3.UP*BAIL*size.y
+    var yaw=Basis(Vector3.UP,lerp_angle(player.global_rotation.y+askew,facing,low))
+    # Tipped farther than the bail leans, the pail takes it along.
+    var lean=minf(tip,STOPS)
+    var ears=player.to_global(player.chest()+at)-yaw*Vector3.UP.rotated(Vector3.RIGHT,lean-tip)*BAIL*size.y
     ears=ears.lerp(dock,low)+Vector3.UP*.1*sin(PI*low)
     # Its weight swings a little with the steps.
     var sway=.07*player.boots.push*(1.-maxf(low,raise))
-    var turned=Basis(Vector3.UP,lerp_angle(player.global_rotation.y+askew,facing,low))*Basis(Vector3.RIGHT,sway-tip)
+    var turned=yaw*Basis(Vector3.RIGHT,sway-tip)
     carried.global_transform=Transform3D(turned*Basis.from_scale(size),ears-turned*Vector3(0.,EARS*size.y,0.))
-    swing(carried,lerpf(tip,LIES,smoothstep(.75,1.,down) if laid else 0.))
+    swing(carried,lerpf(lean,LIES,smoothstep(.75,1.,down) if laid else 0.))
 
 # What is in a pail stays level while the pail is tipped, up to the rim. Returns the level it has room for: more than that runs out.
 func slosh(held,disc,level):
@@ -456,6 +455,8 @@ func _process(dt):
         if scene:text=""
         elif hands_free() and not player.seated and not text:text="Всё делают аппараты. Табурет у помоста больше не нужен"
     hints.text=text
+    # The menu has the money in its title.
+    purse.visible=not upgrades.menu.visible
     purse.text="Деньги  %d"%money+("\nTab   Прокачка" if show_hints else "")
     var fill=milking.pail/milking.capacity
     var surface=milk_pail.get_node("Fresh water")

@@ -57,7 +57,7 @@ func busy():
 
 func play(beats):
     var left=1.-smoothstep(0.,1.,t) if beat else 0.
-    home=Vector2(player.rotation.y,player.eyes.rotation.x+way.y*left)
+    home=player.udder() if player.seated else Vector2(player.rotation.y,player.eyes.rotation.x+way.y*left)
     queue=beats
     next()
 

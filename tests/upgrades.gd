@@ -48,8 +48,9 @@ func shuffle(herd,rig):
         ys.append(rig.get_bone_pose_position(rig.find_bone("HindL")).y)
     return ys.max()-ys.min()
 # The left button pressed, held for the given seconds and released.
-func press(milking,time):
+func press(milking,time,way=0.):
     for i in roundi(time*60.):
+        if way and i<10:milking.work(Vector2(0.,way*.1))
         milking.hold(1./60.)
         milking.advance(1./60.)
     milking.release()
@@ -87,13 +88,30 @@ func run():
     milking.dirt[0]=0.
     # The pail goes under the clean udder.
     for i in 15:herd.advance(.05,false)
-    press(milking,2.)
+    press(milking,2.,milking.PULL)
     check(is_equal_approx(milking.milk[0][0],1.) and milking.milk[0][1]==1.25 and is_equal_approx(milking.pail,.25),"Level 1: one teat per press")
     up.buy("milk")
-    for i in 14:milking.hold(1./60.)
-    check(is_equal_approx(milking.pull[0],.5) and is_equal_approx(milking.pull[1],.5),"Level 2 pulls both teats of the pair")
+    for i in 16:milking.hold(1./60.)
+    check(absf(milking.pull[0]-.5)<.05 and milking.pull[1]==milking.pull[0],"Level 2 pulls both teats of the pair")
     press(milking,2.)
     check(is_equal_approx(milking.milk[0][0],.75) and is_equal_approx(milking.milk[0][1],1.) and is_equal_approx(milking.pail,.75),"Level 2: one press milks both near teats once")
+    # Clicks of any length give no more than whole strokes in the same time.
+    var had=milking.milk.duplicate(true)
+    var whole=milking.SQUIRT*2./(1./milking.HOLD)
+    for frames in [1,2,4,9]:
+        milking.milk[0]=[99.,99.,0.,0.]
+        milking.pail=0.
+        milking.capacity=99.
+        for i in 600:
+            if i%(frames+1)<frames:milking.hold(1./60.)
+            else:milking.release()
+            milking.advance(1./60.)
+        check(milking.pail<=whole*10.*1.02,"Clicks of %d frames: %.2f l in 10 s, whole strokes give %.2f"%[frames,milking.pail,whole*10.])
+        milking.release()
+        milking.advance(milking.OPEN)
+    milking.milk=had
+    milking.pail=.75
+    milking.capacity=10.
     up.buy("milk")
     milking.dirt[0]=.5
     press(milking,1.)

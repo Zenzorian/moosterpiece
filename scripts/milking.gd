@@ -4,9 +4,19 @@ extends Node
 const SQUIRT=.25
 # Strokes per second with the opening of the hand, for a button held at hand milking level 3.
 const HOLD=1.5
-# Seconds a hand needs to open and let the teat refill, and to move over to the other pair.
-const OPEN=.2
+# Seconds a hand needs to shut a teat off at its base, to open and go back up to the base while the teat refills, and to move over
+# to the other pair.
+const SHUT=.09
+const OPEN=.25
+# Level 1: how many pixels down the mouse pulls a whole stroke, and the seconds the hand needs for it at least.
+const PULL=260.
+const QUICK=.3
 const SHIFT=.6
+# The middle of the fist on a teat in cow space: its height at the base, and the way down to where the end just looks out below.
+const BASE=.403
+const WAY=.086
+# Seconds an open hand waits at the base for the next press.
+const STAY=.9
 # Speed of the streams and radius they must hit in an empty and in a full pail.
 const JET=2.9
 const BASIN=[.055,.1]
@@ -36,13 +46,22 @@ var pull=[0.,0.,0.,0.]
 var down=false
 var active=0
 var spent=false
-# Per hand: its stroke 0..1, how far it is closed, seconds until it can pull again, seconds left on the way to its teat, the teat, and how close it holds on.
+# Level 1: how far down the mouse has led the hand, 0..1.
+var tug=0.
+# The fingers of the pulling hand are to be closed.
+var shut=false
+# Per hand: its stroke 0..1, how far down the teat it is, how far its fingers are closed, seconds until it can pull again, seconds
+# left on the way to its teat, the teat, seconds it still waits there, and how near it is.
 var drag=[0.,0.]
 var close=[0.,0.]
+var clasp=[0.,0.]
 var rest=[0.,0.]
 var shift=[0.,0.]
 var at=[0,1]
+var stay=[0.,0.]
 var grasp=[0.,0.]
+# How far each teat is shut off by a hand.
+var shuts=Vector4.ZERO
 # What the player sees of the pull: a spring per teat, the tilt of the milk in the udder and its speed.
 var sway=[0.,0.,0.,0.]
 var spring=[0.,0.,0.,0.]
@@ -67,6 +86,8 @@ var viewpoint=Vector3.INF
 var sticky=PackedFloat32Array()
 # The whole cow and her udder alone, for the cloth to touch.
 var body=TriangleMesh.new()
+# The hind leg beside it, the cloth stays in front of it.
+var leg=TriangleMesh.new()
 var bag=TriangleMesh.new()
 # The cloth is in the hand, seconds until it is out of the pail, where the mouse leads it and where it touches the udder, in cow space.
 var rag=false
@@ -164,16 +185,20 @@ func solids():
     var a=herd.get_child(0).get_node("Rig/Hide").mesh.surface_get_arrays(0)
     var all=PackedVector3Array()
     var udder=PackedVector3Array()
+    var hind=PackedVector3Array()
     var bare=[]
     for i in a[Mesh.ARRAY_INDEX]:all.append(a[Mesh.ARRAY_VERTEX][i])
     for t in range(0,all.size(),3):
         # Part 4 is the udder, or the inside of the ears.
-        if not range(t,t+3).all(func(e):return all[e].x<0. and absf(a[Mesh.ARRAY_CUSTOM0][a[Mesh.ARRAY_INDEX][e]*4+3]-4.)<.4):continue
+        if not range(t,t+3).all(func(e):return all[e].x<0. and absf(a[Mesh.ARRAY_CUSTOM0][a[Mesh.ARRAY_INDEX][e]*4+3]-4.)<.4):
+            if all[t].x<-.5 and all[t].z>.08 and all[t].y<.70:hind.append_array(all.slice(t,t+3))
+            continue
         udder.append_array(all.slice(t,t+3))
         var c=a[Mesh.ARRAY_COLOR][a[Mesh.ARRAY_INDEX][t]]
         bare.append(c.g<c.r*.88)
     body.create_from_faces(all)
     bag.create_from_faces(udder)
+    leg.create_from_faces(hind)
     var noise=preload("res://art/Gouache.png").get_image()
     if noise.is_compressed():noise.decompress()
     var eye=(game.player.LEAN-herd.station)/herd.get_child(0).scale.x
@@ -212,6 +237,22 @@ func touch(eye,dir):
     if hit and body.intersect_ray(eye,dir.normalized()).position.distance_to(hit.position)>.004:return {}
     return hit
 
+# The cloth touches the udder at swab, but beside the leg the hand lays it a little in front of that, so that it does not run into
+# the leg. Returns how far; sheet is how the cloth lies, in cow space.
+func clear(sheet):
+    var ahead=0.
+    for x in [-.1,0.,.1]:for z in [-.115,-.04,.04,.115]:
+        var p=swab+sheet*Vector3(x,.015,z)
+        var hit=leg.intersect_ray(p+Vector3(.3,0.,0.),Vector3.LEFT)
+        if hit:ahead=maxf(ahead,hit.position.x+.012-p.x)
+    return minf(ahead,.1)
+
+# The skin beside swab, so far in front of it.
+func beside(eye,ahead):
+    var p=swab+Vector3(ahead,0.,0.)
+    var hit=touch(eye,p-eye)
+    return hit.position if hit and hit.position.distance_to(p)<.06 else p
+
 func place(p):
     return Vector2i(posmod(int((atan2(p.z,p.x-AXIS)/TAU+.5)*MAP.x),MAP.x),clampi(int((p.y-SPAN.x)/SPAN.y*MAP.y),0,MAP.y-1))
 
@@ -234,9 +275,21 @@ func left(j):
 func quarter(j,hand):
     return hand+(0 if milk[j][0]+milk[j][1]>.001 else 2)
 
-# Where the opening of a teat is now: an empty quarter draws it up, a pull stretches it. Same numbers as in shaders/hide.gdshader.
+# Where the opening of a teat is now: an empty quarter draws it up, a pull stretches it, a fist presses it longer. Same numbers as in shaders/hide.gdshader.
 func tip(j,q):
-    return herd.get_child(j).to_global(TEATS[q]+Vector3(0.,.0188*(1.-milk[j][q]/quota)-(.057*sway[q] if j==cow() else 0.),0.))
+    return herd.get_child(j).to_global(TEATS[q]+Vector3(0.,.0188*(1.-milk[j][q]/quota)-(.084*sway[q]+.012*shuts[q] if j==cow() else 0.),0.))
+
+# From level 2 the left hand leads both.
+func leader(hand):
+    return 0 if grip else hand
+
+# Where the middle of the fist of a hand is on a teat, in cow space.
+func fist(j,q,hand):
+    return Vector3(TEATS[q].x,BASE-WAY*smoothstep(0.,1.,close[leader(hand)])+.0188*(1.-milk[j][q]/quota),TEATS[q].z)
+
+# How far a hand has closed its fingers round its teat, 0..1. They wait until it is there.
+func closed(hand):
+    return clasp[leader(hand)]*smoothstep(.4,1.,grasp[hand])
 
 # Height of the milk in the pail model. It rises fast at first, so the player on the stool sees it over the rim.
 func level():
@@ -321,10 +374,13 @@ func scour(j,amount):
                 ways[j][i]=going
     stale[j]=true
 
-# Hand motion while the left button is held: rub a dirty udder.
+# Hand motion while the left button is held: rub a dirty udder, or at level 1 pull the teat of a clean one down.
 func work(motion):
     var j=cow()
-    if j>=0 and dirt[j]>0 and soak==0. and motion:wipe(j,motion)
+    if j<0:return
+    if dirt[j]>0:
+        if soak==0. and motion:wipe(j,motion)
+    elif grip==0:tug=clampf(tug+motion.y/PULL,0.,1.)
 
 # From level 2 one stroke works both teats of the pair.
 func teats(hand):
@@ -332,7 +388,7 @@ func teats(hand):
 
 func stretch():
     pull=[0.,0.,0.,0.]
-    for hand in 2:for t in teats(hand):pull[t]=maxf(pull[t],close[hand])
+    for hand in 2:for t in teats(hand):pull[t]=maxf(pull[t],drag[hand])
 
 # The hands open after a stroke and move over once their pair is empty.
 func advance(dt):
@@ -350,36 +406,55 @@ func advance(dt):
         if j>=0 and quarter(j,hand)!=at[hand]:
             at[hand]=quarter(j,hand)
             # A stroke cut short by an empty pair counts, the far pair needs a new press.
-            if drag[hand]>0.:spent=true
+            if drag[hand]>0.:
+                spent=true
+                shut=false
             drag[hand]=0.
             rest[hand]=SHIFT
             shift[hand]=SHIFT
+        if not shut or hand!=active:clasp[hand]=move_toward(clasp[hand],0.,dt/SHUT)
+        stay[hand]=STAY if down and (grip or hand==active) else maxf(0.,stay[hand]-dt)
+        grasp[hand]=move_toward(grasp[hand],float(stay[hand]>0.),dt/(.14 if stay[hand]>0. else .35))
     stretch()
 
-# A held left button pulls a teat from top to bottom once, the next stroke needs a new press. Level 3 goes on without one.
+# The held left button closes the hand round a teat at its base. At level 1 the mouse pulls it down, from level 2 the hand goes by
+# itself. At the bottom the milk stops, the next stroke needs a new press. Level 3 goes on without one.
 func hold(dt):
     var j=cow()
+    shut=false
     if j<0 or slot()>0 or dirt[j]>0:
         # A button still held from washing or from the last cow does not start a stroke.
         spent=true
         return
-    if spent and grip<2 or herd.tray<1.:return
-    # At level 1 the hands take turns: the next stroke goes to the fuller teat of the pair.
-    if drag[0]+drag[1]==0.:active=int(grip==0 and milk[j][at[1]]>milk[j][at[0]])
-    if rest[active]>0.:return
+    if spent and grip<2 or herd.tray<1.:
+        tug=0.
+        return
+    # At level 1 one hand empties its teat stroke by stroke, then the other one does.
+    if drag[0]+drag[1]==0.:active=int(grip==0 and milk[j][at[0]]<.001)
     var was=drag[active]
-    drag[active]=minf(1.,was+dt/(1./HOLD-OPEN))
+    # A hand that let go in the middle has to go back up first, or quick clicks would milk faster than whole strokes.
+    if rest[active]>0. or was==0. and (close[active]>0. or hands.coming(active)):return
+    shut=true
+    # Only closed fingers pull.
+    if clasp[active]<1.:
+        clasp[active]=minf(1.,clasp[active]+dt/SHUT)
+        return
+    drag[active]=minf(1.,was+dt/(1./HOLD-OPEN-SHUT)) if grip else maxf(was,move_toward(was,tug,dt/QUICK))
     close[active]=drag[active]
     # Milk runs for as long as the hand moves down.
     for t in teats(active):squeeze(j,t,SQUIRT*(drag[active]-was))
-    if drag[active]>=1.:
+    # At level 1 the hand stays down until the button is let go.
+    if grip and drag[active]>=1.:
         drag[active]=0.
         rest[active]=OPEN
         spent=true
+        shut=false
     stretch()
 
 func release():
     drag=[0.,0.]
+    tug=0.
+    shut=false
     spent=false
 
 func squeeze(j,q,amount=SQUIRT):
@@ -404,14 +479,12 @@ func hint():
         return ["Ведро пустое · зачерпните воду в корыте","Тряпка сухая · R смочить в ведре","Вода грязная · вылейте на клумбу и наберите чистую"][game.contents]
     if left(j)<.001:return "Корова подоена · F следующая"
     if not ready_pail():return full()
-    return ("Держать ЛКМ" if grip>1 else "Зажать ЛКМ, потом отпустить")+"   Доить     %s %.1f / %d л"%[["Ведро","Лоток","Бак"][game.machines.collect],pail,capacity]
+    return ["Зажать ЛКМ и тянуть мышь вниз, потом отпустить","Зажать ЛКМ, потом отпустить","Держать ЛКМ"][grip]+"   Доить     %s %.1f / %d л"%[["Ведро","Лоток","Бак"][game.machines.collect],pail,capacity]
 
 func _process(dt):
     down=(game.player.seated or scrubbing()) and not game.moves.busy() and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
     if down:hold(dt)
     else:release()
-    # From level 2 both hands work together.
-    for hand in 2:grasp[hand]=move_toward(grasp[hand],1. if down and (grip or hand==active) else 0.,dt/.14)
     advance(dt)
     show_state(dt)
 
@@ -421,11 +494,16 @@ func show_state(dt):
     var push=Vector2.ZERO
     for q in 4:
         # The bag wobbles after each pull.
-        spring[q]+=((pull[q]-sway[q])*900.-spring[q]*24.)*step
+        spring[q]+=((smoothstep(0.,1.,pull[q])-sway[q])*900.-spring[q]*24.)*step
         sway[q]+=spring[q]*step
         push+=Vector2(1. if q%2 else -1.,-1. if q<2 else 1.)*spring[q]
     tide+=(push*.35-slosh*260.-tide*7.)*step
     slosh=(slosh+tide*step).limit_length(.35)
+    shuts=Vector4.ZERO
+    var heights=Vector4.ZERO
+    if cow()>=0:for hand in 2:
+        shuts[at[hand]]=closed(hand)
+        heights[at[hand]]=fist(cow(),at[hand],hand).y
     for j in herd.get_child_count():
         var mat=herd.get_child(j).get_node("Rig/Hide").material_override
         var m=milk[j]
@@ -442,6 +520,8 @@ func show_state(dt):
         turn[j]=move_toward(turn[j],0. if m[0]+m[1]>.001 else 1.,dt/.9)
         mat.set_shader_parameter("clear",Vector2(1.-turn[j],turn[j])*herd.attention[j])
         mat.set_shader_parameter("pull",Vector4(sway[0],sway[1],sway[2],sway[3]) if j==cow() else Vector4.ZERO)
+        mat.set_shader_parameter("clasp",shuts if j==cow() else Vector4.ZERO)
+        mat.set_shader_parameter("fist",heights)
         mat.set_shader_parameter("slosh",slosh if j==cow() else Vector2.ZERO)
     pour(dt)
 
