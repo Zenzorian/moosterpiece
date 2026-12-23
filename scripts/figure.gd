@@ -176,9 +176,9 @@ func lean(angle,look=0.):
     neck.rotation.x=(look+angle)/2.
     head.rotation.x=neck.rotation.x
 
-# The same without the joints, for a straight back: the eyes seen from the hips.
-static func eyes(look):
-    return Vector3(0.,WAIST+CHEST,0.)+Vector3(0.,NECK,0.).rotated(Vector3.RIGHT,look/2.)+(EYES-Vector3(0.,NAPE+NECK,0.)).rotated(Vector3.RIGHT,look)
+# The same without the joints: the eyes seen from the hips.
+static func eyes(look,bow=0.):
+    return Vector3(0.,WAIST,0.).rotated(Vector3.RIGHT,-bow*.67)+Vector3(0.,CHEST,0.).rotated(Vector3.RIGHT,-bow)+Vector3(0.,NECK,0.).rotated(Vector3.RIGHT,(look-bow)/2.)+(EYES-Vector3(0.,NAPE+NECK,0.)).rotated(Vector3.RIGHT,look)
 
 # Take the place of the player: the hips where the game has them, wrists in the hands, ankles in the boots.
 # Returns by how much the wrists and the ankles miss, left and right. slide moves the hips forward.
