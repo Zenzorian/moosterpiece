@@ -1,17 +1,20 @@
 extends "res://tests/views.gd"
 
-# Machines on the deck by stages, the menu, and the stool carried to the barn corner.
+# The machines as they are bought: the basin, the milking machine at the stool, the stations, the tank, and the stool carried to the barn corner.
 var farm
 var herd
 var m
 
 func step(n):
     for i in n:
+        # Water and an empty pail, so that the machines never wait.
+        farm.set_level(farm.Fill.FRESH)
+        farm.milking.pail=0.
         herd.advance(.05)
         m.advance(.05)
 
-func buy(key,to):
-    while farm.upgrades.level[key]<to:if not farm.upgrades.buy(key):return
+func buy(keys):
+    for i in 3:for key in keys:farm.upgrades.buy(key)
 
 func shot(cam,label,eye,aim,fov=57):
     herd.pose(herd.clock)
@@ -24,51 +27,32 @@ func render():
     root.add_child(farm)
     herd=farm.herd
     m=farm.machines
+    for floating in ["Milking/Hands","Player/Boots"]:farm.get_node(floating).hide()
     var cam=farm.player.eyes
     farm.player.set_physics_process(false)
     farm.player.set_process_input(false)
     for n in [herd,farm,m,farm.milking]:n.set_process(false)
     farm.hints.text=""
     Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
-    farm.money=100000
+    farm.money=1000000
     await process_frame
     farm.daylight(.5)
-    farm.set_level(farm.Fill.FRESH)
-    # Autowasher on the hand slot, slots 2..4 still closed.
-    buy("wash",4)
+    buy(["basin","dip2","dip1"])
     while herd.at_stool<0:step(1)
     step(25)
-    await shot(cam,"AutoWasher",Vector3(-8.73,1.14,-4.62),Vector3(-8.83,.75,-5.88))
-    # Slots open: cups by hand, the tray.
-    for key in ["wash","milk","collect","swap"]:buy(key,3)
-    await shot(cam,"SlotsOpen",Vector3(-4.6,1.61,-1.6),Vector3(-4.6,1.1,-6.),70)
-    buy("milk",4)
-    buy("collect",4)
-    herd.release(0)
-    while herd.held.any(func(j):return j<0):step(1)
-    farm.set_level(farm.Fill.FRESH)
-    step(200)
-    farm.set_level(farm.Fill.FRESH)
-    step(200)
-    for k in [2,3]:for i in 4:m.attach(k,true)
-    m.attach(1,true)
-    m.attach(1,true)
-    farm.milking.pail=0.
-    step(120)
-    farm.milking.pail=22.
-    await shot(cam,"MachineBays",Vector3(-4.2,1.75,-1.4),Vector3(-4.7,1.1,-6.),72)
-    await shot(cam,"MilkingCups",Vector3(-6.2,1.1,-4.75),Vector3(-6.35,.72,-5.9),50)
-    await shot(cam,"Tray",Vector3(-9.2,1.6,-2.6),Vector3(-10.1,.4,-4.7),60)
-    farm.upgrades.toggle()
-    await process_frame
-    await shot(cam,"MachineMenu",Vector3(-4.2,1.75,-1.4),Vector3(-4.7,1.1,-6.),72)
-    farm.upgrades.toggle()
-    Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
-    # Everything automatic.
-    for b in farm.upgrades.BRANCHES:buy(b.key,b.stages.size()*3)
-    step(12)
+    await shot(cam,"Basin",Vector3(-6.6,1.5,-3.4),Vector3(-8.1,.3,-5.2),50)
+    buy(["washer","pull","both","steady","rig"])
+    await shot(cam,"MilkingMachine",Vector3(-7.4,1.5,-4.1),Vector3(-8.7,.8,-5.6),50)
+    buy(["pump1","pump2","bay2","bay3","bay4"])
+    step(1150)
+    await shot(cam,"MachineBays",Vector3(-1.2,1.9,-2.4),Vector3(-4.6,.9,-5.9),65)
+    buy(farm.upgrades.SKILLS)
+    step(40)
+    await shot(cam,"Pipes",Vector3(-9.9,1.9,-2.6),Vector3(-8.6,.4,-5.6),60)
+    await shot(cam,"Tank",Vector3(-14.2,2.1,7.2),Vector3(-16.4,.9,11.),50)
     await shot(cam,"FullAutomatic",Vector3(-7.4,1.75,-1.9),Vector3(-5.2,1.1,-6.),70)
     await shot(cam,"MachinesNorth",Vector3(-2.3,2.1,-8.7),Vector3(-5.,1.,-6.3),65)
+    farm.get_node("Milking/Hands").show()
     # The stool.
     cam.transform=Transform3D(Basis.IDENTITY,Vector3(0.,1.61,0.))
     cam.fov=57

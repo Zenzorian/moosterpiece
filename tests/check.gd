@@ -45,7 +45,7 @@ func check_all():
     check(farm.get_node("Cottage/Cottage · timberwork").global_position.is_equal_approx(Vector3(7.5,0,10)),"South house")
     var end=farm.get_node("Platform/Barn ramp").position.x+herd.RAMP
     check(absf(end-2.5)<.002,"Ramp at doorway")
-    check(herd.get_child_count()==7 and herd.rigs[0].get_bone_count()==24,"Herd rig")
+    check(herd.get_child_count()==10 and herd.rigs[0].get_bone_count()==24,"Herd rig")
     await walk(-7.86,-3.88)
     farm.interact(true)
     farm.moves.finish()
@@ -54,9 +54,6 @@ func check_all():
     farm.carry(null)
     farm.set_level(farm.Fill.FRESH)
     check(farm.interact(true)=="Вода в ведре чистая, менять не нужно" and not farm.moves.beat,"Clean water stays")
-    herd.halt[1]=true
-    check(farm.interact(false)=="R   Взять ведро с чистой водой","Clean water goes to a cow on a machine slot")
-    herd.halt[1]=false
     farm.milking.pail=1.
     check(farm.interact(false)=="R   Взять ведро для молока","Milk can be taken beside clean water")
     farm.milking.pail=0.

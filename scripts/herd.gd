@@ -1,7 +1,9 @@
 extends Node3D
 # The herd's day: three rounds. Cows graze on the meadow north of the chute, walk one by one down the chute,
-# over the milking deck into their barn stalls, leave at the far end of the barn and return through the orchard.
+# over the milking deck into a free stall of the barn or straight through it, leave at the far end and return through the orchard.
+# A round begins a minute after the last cow of the one before has been let go, while others are still on their way home.
 
+signal joined(j)
 signal returned(j)
 signal day_ended
 
@@ -18,11 +20,25 @@ const EXIT=Vector3(12.5,0.,AISLE)
 const ORCHARD=-14.86
 const EAST=15.
 const LAPS=3
-# Seconds of grazing between rounds, and of eating in the stall.
+# Seconds from the last cow let go to the next round, and of eating in the stall.
 const PAUSE=60.
 const STAND=20.
 # Speed of the slow grazing walk around each cow's spot.
 const GRAZE=.09
+# Where the cows graze: on the near meadow, by the firs and in the glade behind them. The first to leave has the first place. Nobody
+# has to pass a place that is still taken, and between two cows there is room for the circle of LOOP they walk.
+const SPOTS=[Vector2(-31.95,-12.69),Vector2(-29.81,-9.14),Vector2(-27.67,-12.69),Vector2(-25.53,-9.14),Vector2(-23.39,-12.69),Vector2(-21.25,-9.14),Vector2(-19.11,-12.69),
+    Vector2(-31.4,-17.2),Vector2(-29.3,-20.9),Vector2(-27.2,-17.2),
+    Vector2(-35.6,-31.6),Vector2(-32.7,-28.),Vector2(-31.4,-31.6),Vector2(-29.2,-35.2),Vector2(-29.3,-28.),
+    Vector2(-27.2,-31.6),Vector2(-25.1,-28.),Vector2(-23.,-31.6),Vector2(-18.8,-32.),Vector2(-20.2,-27.6)]
+const FIRS=7
+const GLADE=10
+const LOOP=.7
+# The gap between the firs through which the cows come into the glade.
+const GAP=Vector3(-22.4,0.,-25.5)
+# The stalls of the barn, and where a cow that finds none goes on to the way back.
+const STALLS=7
+const THROUGH=6.
 # A stride at the usual speed, and how far the cow passes over a standing hoof, metres.
 const STRIDE=1.2
 const REACH=.75
@@ -37,8 +53,10 @@ const Soil=preload("res://scripts/terrain_height.gd")
 var terrain:PackedVector3Array
 signal tray_moved(amount)
 var tray=0.
-# Seconds the player on the stool needs to take the milk pail before it moves, what is left of them, and where it goes, 0 or 1.
+# Seconds the player on the stool needs to take the milk pail before it moves, what is left of them, and where it goes, 0 or 1. With the
+# pipes tray is the way of the intake instead, which takes TURN seconds and needs no hands.
 const HUSH=.5
+const TURN=1.3
 var hush=0.
 var bound=0.
 # The player takes the pail away before letting the cow go.
@@ -51,7 +69,9 @@ var distance=[]
 var walk=[]
 var attention=[]
 var rigs=[]
-var stalls=[]
+# The stall of a cow, -1 for none, UNSURE until she comes to the barn. Her place on the meadow, or -1 while she is away from it.
+const UNSURE=-2
+var stall=[]
 var spot=[]
 var wander=[]
 var route=[]
@@ -75,14 +95,19 @@ var halt=[true,false,false,false]
 var held=[-1,-1,-1,-1]
 var at_stool:
     get:return held[0]
-var order=[]
-var next=0
-var exits=0
+# The place that was given last, the cow that left the meadow last, when the next one is due at the chute, the rounds each cow has made
+# today, and how far along her way back she is out of the barn.
+var given=-1
+var last=-1
+var due=0.
+var trips=[]
+var clear=[]
 var lap=0
 var rest=0.
 var day_over=false
 # Set by upgrades: walking speed to the stool, warm hands, classical music in the barn.
 var pace=1.
+var gap=28.
 var warm=false
 var music=false
 # The autowasher's brush is under the cow on slot 1, so the milk pail waits at the side.
@@ -131,29 +156,46 @@ class Hoof:
 
 func _ready():
     terrain=$"../Valley/Pastures and bridle paths".mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-    for j in get_child_count():
-        phase.append(MEADOW)
-        for a in [distance,walk,attention,timer,veer]:a.append(0.)
-        course.append(Vector2.ZERO)
-        steps.append(j*.39)
-        amble.append(.25)
-        still.append(9.)
-        hooves.append(range(4).map(func(_k):return Hoof.new()))
-        route.append(null)
-        done.append(false)
-        went.append(false)
-        rigs.append(get_child(j).get_node("Rig"))
-        fit(rigs[j])
-        # shortcut: seven stalls fit the barn, bought cows will need a rule for the rest.
-        stalls.append(Vector3(9.8-1.88*floor(j*.5),.036,AISLE+(-1.856 if j%2==0 else 1.856)))
-        spot.append(j)
-        wander.append(j*2.1)
-        ahead.append(-1)
+    for j in get_child_count():join(j)
     for i in rigs[0].get_bone_count():bone[rigs[0].get_bone_name(i)]=i
     limbs=[Limb.new(rigs[0],"ForeL",Vector3(.56,1.3,0.),Vector3(.598,.003,0.),1.,.5,.9,-.04),
         Limb.new(rigs[0],"HindL",Vector3(-.72,1.16,0.),Vector3(-.672,.003,0.),-1.,.5,1.3,.04)]
     begin()
     pose(0.)
+
+# A cow comes to the herd, at the place with her number.
+func join(j):
+    phase.append(MEADOW)
+    for a in [distance,walk,attention,timer,veer,clear]:a.append(0.)
+    course.append(Vector2.ZERO)
+    steps.append(j*.39)
+    amble.append(.25)
+    still.append(9.)
+    hooves.append(range(4).map(func(_k):return Hoof.new()))
+    route.append(null)
+    done.append(false)
+    went.append(false)
+    rigs.append(get_child(j).get_node("Rig"))
+    fit(rigs[j])
+    stall.append(UNSURE)
+    spot.append(j)
+    wander.append(j*2.1)
+    ahead.append(-1)
+    trips.append(float(lap))
+
+# Buy cows until there are so many. They look like the first ones, in other colours.
+func grow(count):
+    while get_child_count()<count:
+        var j=get_child_count()
+        var cow=get_child(j%7).duplicate()
+        cow.name="Heifer%d"%(j+1)
+        var hide=cow.get_node("Rig/Hide")
+        var paint=hide.material_override.duplicate()
+        paint.set_shader_parameter("patch",paint.get_shader_parameter("patch").lerp(get_child((j*3+2)%7).get_node("Rig/Hide").material_override.get_shader_parameter("patch"),.45))
+        hide.material_override=paint
+        add_child(cow)
+        join(j)
+        joined.emit(j)
 
 # The joints come with the mesh, the scene only names the bones.
 func fit(rig):
@@ -175,19 +217,22 @@ func ground(p):
 func height(x):
     return station.y*clampf(1.-(absf(x-deck.x)-5.)/RAMP,0.,1.)
 
+# Metres to where a cow begins to back into her stall, or to where she leaves for the way back.
 func turn(j):
-    return stalls[j].x-station.x+PULL
+    return berth(j).x+PULL-station.x if stall[j]>=0 else THROUGH-station.x
+
+func berth(j):
+    return Vector3(9.8-1.88*floor(stall[j]*.5),.036,AISLE+(-1.856 if stall[j]%2==0 else 1.856))
 
 func parked(j):
     return phase[j]==STALL
 
-# Grazing spots in zigzag rows on the meadow north of the chute, westmost first; another band every seven cows.
 func pasture(k):
-    return Vector3(-31.95+2.14*(k%7),0.,-12.69+3.55*(k%2)-5.8*(k/7))
+    return Vector3(SPOTS[k].x,0.,SPOTS[k].y)
 
 # Each grazing cow walks a small circle around her spot: position and heading.
 func grazing(j,a=wander[j]):
-    return [pasture(spot[j])+Vector3(cos(a),0.,sin(a))*.7,Vector3(-sin(a),0.,cos(a))]
+    return [pasture(spot[j])+Vector3(cos(a),0.,sin(a))*LOOP,Vector3(-sin(a),0.,cos(a))]
 
 # A smooth way through [position, heading, handle, handle before the point if it differs] points.
 func way(points):
@@ -215,7 +260,8 @@ func sample_path(j,s):
     # Backwards round a quarter of a circle, then straight into the stall.
     var a=swing(j,s)
     var straight=maxf(0.,s-turn(j)-PULL*PI*.5)
-    return Vector3(stalls[j].x+PULL*(1.-sin(a)),0.,AISLE+signf(stalls[j].z-AISLE)*minf(PULL*(1.-cos(a))+straight,absf(stalls[j].z-AISLE)))
+    var place=berth(j)
+    return Vector3(place.x+PULL*(1.-sin(a)),0.,AISLE+signf(place.z-AISLE)*minf(PULL*(1.-cos(a))+straight,absf(place.z-AISLE)))
 
 # How far the cow has turned while backing, 0..PI/2.
 func swing(j,s):
@@ -228,30 +274,37 @@ func where(j):
         MEADOW:
             var g=grazing(j)
             return [g[0],g[1],0.]
-        STALL:return [stalls[j],Vector3(0.,0.,signf(AISLE-stalls[j].z)),1.]
+        STALL:return [berth(j),Vector3(0.,0.,signf(AISLE-berth(j).z)),1.]
         OUT:
             var c:Curve3D=route[j]
             var d=c.sample_baked(minf(s+.06,c.get_baked_length()))-c.sample_baked(maxf(s-.06,0.))
-            return [c.sample_baked(s),d.normalized(),1.-smoothstep(0.,1.2,s)]
+            return [c.sample_baked(s),d.normalized(),1.-smoothstep(0.,1.2,s) if stall[j]>=0 else 0.]
     var entry=ENTRY.x-station.x
     if s<entry:
         var c:Curve3D=route[j]
         var o=s-entry+c.get_baked_length()
         return [c.sample_baked(o),(c.sample_baked(o+.06)-c.sample_baked(maxf(o-.06,0.))).normalized(),0.]
     var back=smoothstep(turn(j),turn(j)+REVERSE,s)
-    var yaw=signf(stalls[j].z-AISLE)*swing(j,s)
     var d=sample_path(j,minf(turn(j),s+.06))-sample_path(j,minf(s,turn(j))-.06)
-    return [sample_path(j,s),d.normalized() if s<=turn(j) else Vector3(cos(yaw),0.,-sin(yaw)),back]
+    if s<=turn(j):return [sample_path(j,s),d.normalized(),back]
+    var yaw=signf(berth(j).z-AISLE)*swing(j,s)
+    return [sample_path(j,s),Vector3(cos(yaw),0.,-sin(yaw)),back]
 
-# A new round: cows leave in spot order, westmost first.
+# A new round: the cows leave one by one, the westmost first.
 func begin():
-    order=range(get_child_count())
-    order.sort_custom(func(a,b):return spot[a]<spot[b])
-    next=0
-    exits=0
-    for j in order:
-        done[j]=false
-        went[j]=false
+    went.fill(false)
+    last=-1
+    due=0.
+
+# The cow whose turn it is, or -1: the one with the first place on the meadow, also while she is still on her way there.
+func following():
+    var best=-1
+    for j in get_child_count():if not went[j] and spot[j]>=0 and (best<0 or spot[j]<spot[best]):best=j
+    return best
+
+# Every cow of this round has been milked and let go.
+func served():
+    return range(get_child_count()).all(func(j):return went[j] and (phase[j]!=IN or done[j]))
 
 func release(k,served=true):
     if k==0 and held[k]>=0 and tray>0.:departing=held[k]
@@ -267,7 +320,10 @@ func retire():
 # Whether cow j stops at slot k. Cows cannot pass each other on the deck, so the far slots fill first:
 # she walks on while a free slot ahead is left for her after the unserved cows in front.
 func stops(j,k):
-    if not halt[k] or done[j] or held[k]>=0:return false
+    return halt[k] and not done[j] and held[k]<0 and room(j,k)<=0
+
+# How many free slots ahead of slot k are left for cow j.
+func room(j,k):
     var free=0
     var end=SLOTS[3]+.01
     for m in range(k+1,4):
@@ -277,69 +333,121 @@ func stops(j,k):
         if halt[m]:free+=1
     for i in get_child_count():
         if phase[i]==IN and not done[i] and not held.has(i) and distance[i]>distance[j] and distance[i]<end:free-=1
-    return free<=0
+    return free
+
+# The corners on the way from place k to the chute: round the firs from the glade, then the gate.
+func corners(k):
+    var list=[[Vector3(-34.,0.,-8.15),Vector3.BACK,1.05,2.6],[Vector3(-32.05,0.,-6.2),Vector3.RIGHT,1.07],[ENTRY,Vector3.RIGHT,.3]]
+    if k>=FIRS:list.push_front([Vector3(-34.,0.,-14.5),Vector3.BACK,2.,2.5])
+    if k>=GLADE:list.push_front([Vector3(-34.1,0.,-22.),Vector3.BACK,2.5,2.5])
+    return list
+
+# Seconds from place k to the chute.
+func trek(k):
+    var at=pasture(k)
+    var way=0.
+    for p in corners(k):
+        way+=at.distance_to(p[0])
+        at=p[0]
+    return way/(SPEED*pace)
 
 func depart(j):
     var g=grazing(j)
-    var gate=Vector3(-34.,0.,-8.15)
+    var ways=corners(spot[j])
+    var goal=ways[0][0]
     var points=[[g[0],g[1],.1]]
-    # She turns towards the gate a little with every step.
+    # She turns towards the first corner a little with every step.
     for i in 9:
         var p=points[-1]
-        var off=p[1].signed_angle_to(gate-p[0],Vector3.UP)
+        var off=p[1].signed_angle_to(goal-p[0],Vector3.UP)
         if absf(off)<.2:break
         var d=p[1].rotated(Vector3.UP,clampf(off,-.42,.42))
         points.append([p[0]+(p[1]+d)*.15,d,.1])
     points[-1].append_array([.1])
     points[-1][2]=.4
-    route[j]=way(points+[[gate,Vector3.BACK,1.05,2.6],[Vector3(-32.05,0.,-6.2),Vector3.RIGHT,1.07],[ENTRY,Vector3.RIGHT,.3]])
+    route[j]=way(points+ways)
     distance[j]=ENTRY.x-station.x-route[j].get_baked_length()
     phase[j]=IN
+    stall[j]=UNSURE
+    spot[j]=-1
     went[j]=true
-    ahead[j]=order[next-1] if next else -1
-    next+=1
+    done[j]=false
+    ahead[j]=last
+    last=j
 
-# The way out: forward out of the stall, east along the aisle, through the far end and west through the orchard.
+# The way out: forward out of the stall or straight on, east along the aisle, through the far end and west through the orchard. She
+# gets the next free place on the meadow.
 func leave(j):
-    var s=stalls[j]
-    spot[j]=exits
-    exits+=1
-    wander[j]=PI*.5
-    var g=grazing(j)
-    var points=[[Vector3(s.x,0.,s.z),Vector3(0.,0.,signf(AISLE-s.z)),.8],[Vector3(s.x+1.,0.,AISLE),Vector3.RIGHT,.6]]
+    phase[j]=OUT
+    for i in SPOTS.size():
+        given=(given+1)%get_child_count()
+        if not spot.has(given):break
+    spot[j]=given
+    var g
+    if given<GLADE:
+        wander[j]=PI*.5
+        g=grazing(j)
+    else:
+        # Straight on from the gap between the firs.
+        var on=(pasture(given)-GAP).normalized()
+        wander[j]=atan2(-on.x,on.z)
+        g=grazing(j)
+    var points=[[Vector3(THROUGH,0.,AISLE),Vector3.RIGHT,.6]]
+    if stall[j]>=0:
+        var s=berth(j)
+        points=[[Vector3(s.x,0.,s.z),Vector3(0.,0.,signf(AISLE-s.z)),.8],[Vector3(s.x+1.,0.,AISLE),Vector3.RIGHT,.6]]
     points+=[[EXIT,Vector3.RIGHT,.64],
         [Vector3(EAST,0.,-8.25),Vector3.FORWARD,1.32],
         [Vector3(EAST,0.,ORCHARD+2.52),Vector3.FORWARD,1.33],
         [Vector3(12.48,0.,ORCHARD),Vector3.LEFT,1.33],
         [Vector3(-11.5,0.,ORCHARD),Vector3.LEFT,1.8]]
-    if g[0].x< -17.:points.append([Vector3(g[0].x+3.3,0.,ORCHARD),Vector3.LEFT,2.2])
+    if given>=GLADE:points+=[[Vector3(-19.4,0.,ORCHARD),Vector3.LEFT,1.6],[Vector3(-22.4,0.,-18.6),Vector3.FORWARD,1.8],[GAP,Vector3.FORWARD,1.4]]
+    elif g[0].x< -17.:points.append([Vector3(g[0].x+3.3,0.,ORCHARD),Vector3.LEFT,2.2])
     points.append([g[0],g[1],1.8])
     route[j]=way(points)
     distance[j]=0.
-    phase[j]=OUT
+    clear[j]=route[j].get_closest_offset(EXIT)+1.4
 
-# A cow walking inside the barn. Inbound cows wait at the door while one leaves; one leaves at a time, when no one walks in.
-func inside(i):
-    return phase[i]==IN and distance[i]>door() or phase[i]==OUT and distance[i]<route[i].get_closest_offset(EXIT)+1.4
+# How far east a cow walking in the barn or towards it is, or -INF for the others.
+func aisle(j):
+    if phase[j]==IN:return station.x+minf(distance[j],turn(j))
+    return route[j].sample_baked(distance[j]).x if phase[j]==OUT and distance[j]<clear[j] else -INF
 
-# Where an inbound cow waits on the barn ramp, nose at the door.
-func door():
-    return 2.5-1.6-station.x
+# How far a cow in the aisle may go for the next one before her, metres.
+func space(j):
+    var x=aisle(j)
+    var best=INF
+    if x< -1e9:return best
+    for i in get_child_count():
+        if i==j or phase[i]!=OUT and (phase[j]==IN or phase[i]!=IN):continue
+        var off=aisle(i)-x
+        if off>0. and off<best:best=off
+    return maxf(0.,best-SPACE)
+
+# Nobody walks beside the stall or comes along before the cow is out of it.
+func quiet(j):
+    var x=berth(j).x
+    return range(get_child_count()).all(func(i):return i==j or aisle(i)<x-3.-3.*pace or aisle(i)>x+SPACE+.5)
+
+# The easternmost free stall, or -1.
+func vacant():
+    for s in STALLS:if not range(get_child_count()).any(func(i):return stall[i]==s and (phase[i]!=OUT or distance[i]<2.6)):return s
+    return -1
 
 # Day progress 0..1: laps done plus how far each cow is through the current one.
 func progress():
     var f=0.
     for j in get_child_count():
         match phase[j]:
-            MEADOW:f+=1. if went[j] else 0.
             IN:f+=.5*clampf(inverse_lerp(ENTRY.x-station.x-8.,turn(j)+REVERSE,distance[j]),0.,1.)
             STALL:f+=.5+.1*minf(timer[j]/STAND,1.)
             OUT:f+=.6+.4*distance[j]/route[j].get_baked_length()
-    return clampf((lap+f/get_child_count())/LAPS,0.,1.)
+        f+=trips[j]
+    return clampf(f/get_child_count()/LAPS,0.,1.)
 
 # Share of a stride a hoof stands on the ground. A faster cow takes longer strides, with small steps she stands more.
 func duty(j):
-    return lerpf(.86,REACH/(STRIDE*pow(pace if phase[j]==IN else 1.,.35)),clampf((amble[j]-.35)/.65,0.,1.))
+    return lerpf(.86,REACH/(STRIDE*pow(pace,.35)),clampf((amble[j]-.35)/.65,0.,1.))
 
 # Speed of a cow with some way left before she stops: she starts and halts within a third of a second and is slower
 # with small steps and in sharp turns.
@@ -351,22 +459,31 @@ func advance(dt,call_next=false):
     clock+=dt
     # The pail goes under a washed udder of a standing cow, and out before her first step.
     var old_tray=tray
-    var arrived=at_stool>=0 and walk[at_stool]<=.001 and not brushed and not clearing and get_parent().milking.dirt[at_stool]==0.
     var hands=get_parent().player.seated
+    var pipes=get_parent().machines.pipes
+    var arrived=at_stool>=0 and walk[at_stool]<=.001 and not brushed and not clearing and not get_parent().machines.rig and get_parent().milking.dirt[at_stool]==0. and (hands or not pipes)
     if bound!=float(arrived):
         bound=float(arrived)
-        hush=HUSH if hands and tray!=bound else 0.
+        hush=HUSH if hands and not pipes and tray!=bound else 0.
     hush=maxf(0.,hush-dt)
-    if hush==0.:tray=move_toward(tray,bound,dt/(.9 if hands else .6))
+    if hush==0.:tray=move_toward(tray,bound,dt/(TURN if pipes else .9 if hands else .6))
     if old_tray!=tray:tray_moved.emit(smoothstep(0.,1.,tray))
     if tray==0.:departing=-1
+    # Nobody sits at the stool: the cow there goes on to a machine as soon as one is free and the way to it is.
+    if at_stool>=0 and not hands and tray==0. and not get_parent().machines.cups[0] and walk[at_stool]<=.001 and room(at_stool,0)>0:
+        var a=ahead[at_stool]
+        if a<0 or phase[a]!=IN or distance[a]>SLOTS[1]+.01:release(0,false)
     if rest>0.:
         rest-=dt
         if rest<=0.:begin()
-    # One by one: the next cow sets off once the one before has entered the chute.
-    if not day_over and rest<=0. and next<order.size():
-        var a=order[next-1] if next else -1
-        if a<0 or phase[a]!=IN or distance[a]>=ENTRY.x-station.x:depart(order[next])
+    elif not day_over:
+        call_next_cow()
+        if lap<LAPS and served():
+            lap+=1
+            if lap<LAPS:rest=PAUSE
+        if lap==LAPS and phase.all(func(p):return p==MEADOW):
+            day_over=true
+            day_ended.emit()
     for j in get_child_count():
         var old=distance[j]
         var moved=0.
@@ -378,16 +495,17 @@ func advance(dt,call_next=false):
                 moved=dt*GRAZE*stepping
                 walk[j]=move_toward(walk[j],.35*stepping,dt*4.)
             IN:
-                var limit=turn(j)+REVERSE
+                if stall[j]==UNSURE and old>-station.x:stall[j]=vacant()
+                var limit=turn(j)+(REVERSE if stall[j]>=0 else 0.)
                 var a=ahead[j]
                 # Queue gap behind a walking cow; behind one held on a deck slot, up to the slot before it.
-                if a>=0 and phase[a]==IN:
+                if a>=0 and phase[a]==IN and distance[a]>old:
                     # Backing into a stall increases route distance but doesn't
                     # advance the nose along the aisle. Hold the queue until parked.
                     var slot=held.find(a)
                     var lead=minf(distance[a],turn(a))
                     limit=minf(limit,lead-SPACE if slot<1 else SLOTS[slot-1])
-                if old<=door() and range(get_child_count()).any(func(i):return phase[i]==OUT and inside(i)):limit=minf(limit,door())
+                if old<turn(j):limit=minf(limit,old+space(j))
                 if j!=departing and not held.has(j) and old<limit:
                     var halt_at=limit
                     for k in 4:if old<SLOTS[k] and SLOTS[k]-old<.5 and stops(j,k):halt_at=minf(halt_at,SLOTS[k])
@@ -401,21 +519,24 @@ func advance(dt,call_next=false):
                             held[k]=j
                 moved=(distance[j]-old)*(-1. if old>turn(j) else 1.)
                 walk[j]=move_toward(walk[j],1. if distance[j]>old else 0.,dt*4.)
-                if distance[j]>=turn(j)+REVERSE:
+                if stall[j]<0:
+                    if distance[j]>=turn(j):leave(j)
+                elif distance[j]>=turn(j)+REVERSE:
                     phase[j]=STALL
                     timer[j]=0.
             STALL:
                 timer[j]+=dt
                 walk[j]=move_toward(walk[j],0.,dt*4.)
-                if timer[j]>=STAND and not range(get_child_count()).any(func(i):return i!=j and inside(i)):leave(j)
+                if timer[j]>=STAND and quiet(j):leave(j)
             OUT:
-                distance[j]=minf(old+speed(j,SPEED,route[j].get_baked_length()-old+.01)*dt,route[j].get_baked_length())
+                var left=minf(space(j),route[j].get_baked_length()-old)
+                if left>0.:distance[j]=old+minf(left,speed(j,SPEED*pace,left+.01)*dt)
                 moved=distance[j]-old
-                walk[j]=move_toward(walk[j],1.,dt*4.)
+                walk[j]=move_toward(walk[j],1. if moved>0. else 0.,dt*4.)
                 if distance[j]>=route[j].get_baked_length():
                     phase[j]=MEADOW
+                    trips[j]+=1.
                     returned.emit(j)
-                    finish()
         # The first steps are short, the stride grows over a metre; backwards and in a bend the steps are short too.
         still[j]=still[j]+dt if moved==0. else 0.
         var size=.25 if phase[j]==MEADOW else .5 if moved==0. else .6 if moved<0. else clampf(.75/maxf(bend(j),.1),.5,1.)
@@ -429,16 +550,38 @@ func advance(dt,call_next=false):
         steps[j]+=moved*rate
         attention[j]=move_toward(attention[j],1. if held.has(j) else 0.,dt*1.18)
 
-# The round ends when every cow is back on the meadow; after the last one the day is over.
-func finish():
-    for j in get_child_count():
-        if phase[j]!=MEADOW or not went[j]:return
-    for j in went.size():went[j]=false
-    lap+=1
-    if lap>=LAPS:
-        day_over=true
-        day_ended.emit()
-    else:rest=PAUSE
+# One by one, so that they come to the chute gap seconds apart. While the queue stands the rest go on grazing.
+func call_next_cow():
+    var j=following()
+    if j<0 or phase[j]!=MEADOW:return
+    var way=trek(spot[j])
+    if clock<due-way:return
+    if last>=0 and phase[last]==IN and (distance[last]<ENTRY.x-station.x and walk[last]==0. or distance[last]<ENTRY.x-station.x-way*SPEED*pace+SPACE):return
+    if not free_way(j):return
+    due=maxf(due,clock+way)+gap
+    depart(j)
+
+# Whether cow j would meet nobody coming home on her way to the chute. All walk at the same pace, but she starts with small
+# steps and falls up to six metres behind.
+func free_way(j):
+    var home=range(get_child_count()).filter(func(i):return phase[i]==OUT and distance[i]>clear[i])
+    var at=pasture(spot[j])
+    var gone=0.
+    for p in corners(spot[j]) if home else []:
+        var way=at.distance_to(p[0])
+        for s in ceili(way):for i in home:for late in [0,2,4,6]:
+            var off=distance[i]+gone+s+late
+            if off<route[i].get_baked_length() and route[i].sample_baked(off).distance_to(at.move_toward(p[0],s))<2.4:return false
+        gone+=way
+        at=p[0]
+    return true
+
+# The next morning: the herd is on the meadow and a new day begins.
+func dawn():
+    day_over=false
+    lap=0
+    trips.fill(0.)
+    begin()
 
 func rotate_joint(sk,key,x,y,z):
     sk.set_bone_pose_rotation(bone[key],Quaternion.from_euler(Vector3(-x,-y,z)*PI/180.))

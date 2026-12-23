@@ -55,7 +55,7 @@ func run():
     milking.advance(milking.SOAK)
     var hands=milking.hands
     for i in 20:hands._process(.05)
-    check(milking.rag and hands.cloth.visible and hands.model(1).visible and farm.pail.mesh==farm.bare,"The hand holds the cloth, the rim of the pail is bare")
+    check(milking.rag and hands.cloth.visible and hands.model(1).visible and not farm.pail.get_node("Cloth").visible,"The hand holds the cloth, the rim of the pail is bare")
     var on_skin=hands.cloth.global_position.distance_to(herd.get_child(0).to_global(milking.swab))
     check(on_skin<.08,"The cloth is at the udder, %.3f m off"%on_skin)
     # Led to the hind leg it lies in front of it instead of running into it.
@@ -95,7 +95,7 @@ func run():
     check(milking.dirt[0]==0. and milking.cloth==0.,"Udder washed, the cloth is spent")
     milking.advance(.01)
     for i in 20:hands._process(.05)
-    check(not milking.rag and not hands.cloth.visible and farm.pail.mesh==farm.draped,"The cloth goes back on the rim of the pail")
+    check(not milking.rag and not hands.cloth.visible and farm.pail.get_node("Cloth").visible,"The cloth goes back on the rim of the pail")
     check(dips==3,"Washing takes three dips, took %d"%dips)
     check(farm.milk_pail.position==farm.PARKED,"The pail waits by the stool while the udder is dirty")
     var clear=true

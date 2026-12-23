@@ -1,7 +1,7 @@
 extends "res://tools/yard.gd"
-# The hand pump, the water trough and the milk tank of the yard, each in one piece: bands and rims grow out of the walls, pipes bend
-# and end in flanges. Arguments: which of them to make, all without any.
-const FILES={"pump":"hand_pump_and_stone_basin","trough":"water_trough","tank":"cooling_tank"}
+# The hand pump, the water trough and the milk tank of the yard, the pail and its bail, each in one piece: bands and rims grow out of
+# the walls, pipes bend and end in flanges. Arguments: which of them to make, all without any.
+const FILES={"pump":"hand_pump_and_stone_basin","trough":"water_trough","tank":"cooling_tank","pail":"wash_pail","bail":"pail_bail"}
 const IRON=Color("3e8178")
 const DARK=Color("37434a")
 const GOLD=Color("f7ae49")
@@ -245,6 +245,31 @@ func tank():
     for place in [[Vector3(1.19,0.,-.38),1.,.6],[Vector3(1.46,0.,-.97),.85,-.5]]:
         frame=toward(place[0],radial(place[2]),place[1])
         can()
+    frame=Transform3D.IDENTITY
+
+# The pail of 12 litres: one wall from the bottom over the rolled rim and down inside, the ears stand in it. scripts/game.gd knows
+# the height of the rim, the radius inside and the place of the ears.
+func pail():
+    turned(up([[0.,0.,DARK],[0.,.150,DARK],[.004,.154,DARK],[.020,.156,DARK],[.024,.1530,IRON],[.068,.1582,IRON],[.071,.1625,IRON],[.083,.1640,IRON],[.087,.1605,IRON],
+        [.101,.1620,CREAM],[.107,.1627,IRON],[.308,.1862,DARK],[.316,.1872,IRON],[.322,.1880,CREAM],[.325,.1930,CREAM],[.331,.1955,CREAM],[.340,.1955,CREAM],[.346,.1925,CREAM],[.3475,.187,CREAM]]),32)
+    var inside=Color("27514c")
+    turned(up([[.3475,.187,CREAM],[.345,.182,CREAM],[.336,.1805,inside],[.030,.1425,inside],[.021,.138,DARK],[.021,0.,DARK]]),32,1.,true)
+    for side in 2:
+        frame=Transform3D(Basis(U,PI*side),U*.29)
+        turned([[.1795,0.,.028,DARK],[.192,0.,.028,DARK],[.1945,0.,.0255,DARK],[.1945,0.,.0085,BRASS],[.2105,0.,.0085,BRASS],[.2105,0.,.0145,BRASS],[.2145,0.,.0145,BRASS],[.2175,0.,.011,BRASS],[.2175,0.,0.,BRASS]],14)
+    frame=Transform3D.IDENTITY
+
+# The bail stands upright on the bolts of the ears, which are at 0. Its eyes lie between the ears and the heads of the bolts.
+func bail():
+    var half=[[.2035,.010],[.2035,.034],[.2015,.066],[.188,.102],[.165,.135],[.135,.165],[.107,.187],[.086,.2015]]
+    var steps=half.map(func(p):return [-p[0],p[1],.0055,DARK])
+    steps+=[[-.069,.206,.0055,BRASS],[-.069,.206,.0225,BRASS],[-.057,.206,.0225,BRASS],[-.057,.206,.0190,WOOD],[-.03,.206,.0208,WOOD],[.03,.206,.0208,WOOD],
+        [.057,.206,.0190,BRASS],[.057,.206,.0225,BRASS],[.069,.206,.0225,BRASS],[.069,.206,.0055,DARK]]
+    half.reverse()
+    turned(steps+half.map(func(p):return [p[0],p[1],.0055,DARK]),10)
+    for side in 2:
+        frame=Transform3D(Basis(U,PI*side),Vector3.ZERO)
+        turned([[.1970,0.,.0090,DARK],[.1970,0.,.0175,DARK],[.1985,0.,.0190,DARK],[.2085,0.,.0190,DARK],[.2100,0.,.0175,DARK],[.2100,0.,.0090,DARK]],14)
     frame=Transform3D.IDENTITY
 
 func _initialize():

@@ -20,6 +20,8 @@
 [ext_resource type="ArrayMesh" path="res://meshes/moo_deck.res" id="12_l3vl2"]
 [ext_resource type="ArrayMesh" path="res://meshes/stool.res" id="13_k7nnq"]
 [ext_resource type="ArrayMesh" path="res://meshes/wash_pail.res" id="14_w5ah8"]
+[ext_resource type="ArrayMesh" path="res://meshes/wash_cloth.res" id="14_cloth"]
+[ext_resource type="ArrayMesh" path="res://meshes/pail_bail.res" id="14_bail"]
 [ext_resource type="ArrayMesh" path="res://meshes/fresh_water.res" id="15_hvle5"]
 [ext_resource type="ArrayMesh" path="res://meshes/muddy_water.res" id="16_16y7c"]
 [ext_resource type="ArrayMesh" path="res://meshes/cottage_·_joinery.res" id="17_bh6ja"]
@@ -1201,6 +1203,15 @@ mesh = ExtResource("14_w5ah8")
 [node name="Box" type="CollisionShape3D" parent="Platform/Wash pail/Solid" unique_id=1289597091]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0)
 shape = SubResource("BoxShape3D_7ujkf")
+
+[node name="Cloth" type="MeshInstance3D" parent="Platform/Wash pail"]
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("14_cloth")
+
+[node name="Bail" type="MeshInstance3D" parent="Platform/Wash pail"]
+transform = Transform3D(1, 0, 0, 0, 0.408487, 0.912764, 0, -0.912764, 0.408487, 0, 0.29, 0)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("14_bail")
 
 [node name="Fresh water" type="MeshInstance3D" parent="Platform/Wash pail" unique_id=826821017]
 visible = false

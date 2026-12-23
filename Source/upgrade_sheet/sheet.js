@@ -1,10 +1,6 @@
-const HEAD={f:'Caveat',wt:700},NH={halo:0},DIM={a:.8};
-const mid=(o={})=>({al:'center',...o});
-const L3=[3,3,3],SHORT='#a83323';
-function money(x,y,al='left'){text('В кошельке',x,y,28,{al});price(260,x,y+48,48,{al})}
-const STATES=['куплено','можно купить','не хватает монет','ещё закрыто'];
 // 6. One climbing plant in watercolour on a thick A4 sheet, round cells, no fence.
-const flat=()=>{B.save();B.setTransform(1,0,0,1,0,0);B.globalCompositeOperation='multiply';for(const g of[C,G]){B.drawImage(g.canvas,0,0);g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W*D,H*D);g.restore()}B.restore()};
+// grey: a pencil drawing, the paint turns into light shading.
+const flat=grey=>{B.save();B.setTransform(1,0,0,1,0,0);B.globalCompositeOperation='multiply';for(const g of[C,G]){if(grey){B.filter='grayscale(1)';B.globalAlpha=g==C?.5:1}B.drawImage(g.canvas,0,0);g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W*D,H*D);g.restore()}B.restore()};
 const fade=(a,g2=a)=>{for(const[g,k]of[[C,a],[G,g2]]){g.save();g.globalCompositeOperation='destination-out';g.globalAlpha=k;g.fillStyle='#000';g.fillRect(0,0,W,H);g.restore()}};
 const SX=34,SY=24,SW=1204,SH=851; // A4, landscape
 function sheet(){
@@ -38,10 +34,12 @@ function bud(x,y,ang,l,c){const T=p=>p.map(([u,v])=>[x+(u*Math.cos(ang)-v*Math.s
   const q=sample(T([[.1,0],[.3,-.3],[.7,-.3],[1.05,-.1],[.92,.02],[1.02,.16],[.68,.3],[.3,.28]]),1);cut(q);wc(q,c[0],c[1],{amp:1});line(q,{raw:1,w:1.2,a:.7,wob:.4});const s=sample(T([[0,0],[.16,-.26],[.52,-.3],[.34,-.04],[.5,.28],[.14,.24]]),1);cut(s);wc(s,'#6c9447','#9bb052',{amp:1});line(s,{raw:1,w:1.1,a:.65,wob:.3})}
 function bell(x,y,ang,l,c){const T=p=>p.map(([u,v])=>[x+(u*Math.cos(ang)-v*Math.sin(ang))*l,y+(u*Math.sin(ang)+v*Math.cos(ang))*l]),q=sample(T([[0,0],[.12,-.28],[.6,-.32],[1,-.55],[.9,-.2],[1.1,0],[.9,.2],[1,.55],[.6,.32],[.12,.28]]),1);cut(q);wc(q,c[0],c[1],{amp:1});line(q,{raw:1,w:1.2,a:.7,wob:.4});line(T([[.2,0],[.8,0]]),{w:.9,a:.4})}
 function tendril(x,y,ang,r,dir){const q=[[x,y],[x+Math.cos(ang)*r*1.1,y+Math.sin(ang)*r*1.1]],cx=x+Math.cos(ang)*r*2.2+Math.cos(ang+dir*1.57)*r*.4,cy=y+Math.sin(ang)*r*2.2+Math.sin(ang+dir*1.57)*r*.4;for(let i=0;i<=24;i++){const t=ang-dir*1.9+dir*i/24*9,k=r*(1-i/27);q.push([cx+Math.cos(t)*k,cy+Math.sin(t)*k])}C.fillStyle='#7d9a4c';ribbon(C,sample(q),3,.5,.5);line(q,{w:1.6,a:.7,wob:.4})}
-function sprig(x,y,ang,l,B0,st){const b=rr(-.55,.55),q=[[x,y]],n=6;for(let i=1;i<=n;i++){const t=ang+b*i/n*1.4,p=q[i-1];q.push([p[0]+Math.cos(t)*l/n,p[1]+Math.sin(t)*l/n,t])}q[0][2]=ang;
+// Without its flowers a twig keeps every leaf in its place: they are drawn from the same numbers.
+function sprig(x,y,ang,l,B0,bare){const b=rr(-.55,.55),q=[[x,y]],n=6;for(let i=1;i<=n;i++){const t=ang+b*i/n*1.4,p=q[i-1];q.push([p[0]+Math.cos(t)*l/n,p[1]+Math.sin(t)*l/n,t])}q[0][2]=ang;
   C.fillStyle='#86974a';ribbon(C,sample(q),3.4,.5,.5);line(q.map(p=>p.slice(0,2)),{w:1.8,a:.8,wob:.4});
-  let s=R()<.5?1:-1;for(const i of[2,3,4,5]){const p=q[i],t=p[2]+s*rr(.6,1),k=l*rr(.17,.26);s=-s;line([[p[0],p[1]],[p[0]+Math.cos(t)*k,p[1]+Math.sin(t)*k]],{w:1.2,a:.65,wob:.3});const e=[p[0]+Math.cos(t)*k*.9,p[1]+Math.sin(t)*k*.9];if(i%2)blade(e[0],e[1],t,l*.24,{wd:.24});else B0.kind=='bell'?bell(e[0],e[1],t+.5*s,rr(10,13),B0.c):bud(e[0],e[1],t,rr(10,13),B0.c)}
-  const e=q[n];if(st==0)B0.kind=='bell'?bell(e[0],e[1],e[2]+.4,18,B0.c):flower(e[0],e[1],B0.r,B0.c,B0.n,{w:B0.w});else bud(e[0],e[1],e[2],15,B0.c)}
+  let s=R()<.5?1:-1;const own=_s;for(const i of[2,3,4,5]){_s=own+i*7919;const p=q[i],t=p[2]+s*rr(.6,1),k=l*rr(.17,.26),e=[p[0]+Math.cos(t)*k*.9,p[1]+Math.sin(t)*k*.9];s=-s;if(i%2==0&&bare)continue;line([[p[0],p[1]],[p[0]+Math.cos(t)*k,p[1]+Math.sin(t)*k]],{w:1.2,a:.65,wob:.3});if(i%2)blade(e[0],e[1],t,l*.24,{wd:.24});else B0.kind=='bell'?bell(e[0],e[1],t+.5*s,rr(10,13),B0.c):bud(e[0],e[1],t,rr(10,13),B0.c)}
+  const e=q[n];if(!bare)B0.kind=='bell'?bell(e[0],e[1],e[2]+.4,18,B0.c):flower(e[0],e[1],B0.r,B0.c,B0.n,{w:B0.w})}
+function tuft(n){const[x,y,a]=n.tuft,B0=F[n.k],m=n.r>30?1.25:1;if(B0.kind=='bell'){for(const d of[-1,1])blade(x,y,a+d*1.25,19*m,{wd:.25});for(const d of[-.72,.68])bell(x,y,a+d,16*m,B0.c)}else{for(const d of[-.95,.8])blade(x,y,a+d,25*m,{wd:.25});flower(x,y,12.5*m,B0.c,B0.n,{w:B0.w})}}
 function stems(list){const L=list.map(q=>{const s=R()*99,l=[],r=[];q.forEach((v,i)=>{const A=q[Math.max(0,i-2)],Z=q[Math.min(q.length-1,i+2)],dx=Z[0]-A[0],dy=Z[1]-A[1],k=Math.hypot(dx,dy)||1,e=v[2]*(.85+.3*N(i*.08+s));l.push([v[0]+dy/k*e,v[1]-dx/k*e]);r.push([v[0]-dy/k*e,v[1]+dx/k*e])});return{q,l,r}});
   for(const o of L){line(o.l,{raw:1,w:1.6,a:.8,wob:.4});line(o.r,{raw:1,w:2.1,a:.9,wob:.4})}
   for(const o of L){G.save();G.globalCompositeOperation='destination-out';G.lineCap='butt';for(let i=1;i<o.q.length;i++){G.lineWidth=Math.max(.1,o.q[i][2]*2-1.6);G.beginPath();G.moveTo(o.q[i-1][0],o.q[i-1][1]);G.lineTo(o.q[i][0],o.q[i][1]);G.stroke()}G.restore()}
@@ -59,68 +57,89 @@ function card(x,y,w,h,rot,col){const g=B,s=R()*99,e=(d,k)=>{const q=[],n=(a,b,i)
   g.save();g.translate(x+w/2,y+h/2);g.rotate(rot);g.translate(-x-w/2,-y-h/2);g.shadowColor='rgba(38,24,48,.6)';g.shadowBlur=14*D;g.shadowOffsetX=4*D;g.shadowOffsetY=7*D;g.fillStyle=mix(col,'#3a2030',.38);trace(g,e(4,2));g.closePath();g.fill();g.shadowColor='transparent';g.fillStyle=mix(col,'#ffffff',.35);trace(g,e(1.4,1));g.closePath();g.fill();g.fillStyle=col;trace(g,e(0,0));g.closePath();g.fill();g.clip();
   for(let k=0;k<w*h/260;k++){g.globalAlpha=rr(.03,.1);g.fillStyle=R()<.5?mix(col,'#4a2a30',.5):'#fff';g.fillRect(x+R()*w,y+R()*h,rr(1,6),rr(.6,1.6))}
   for(let k=0;k<3;k++){const a=x+rr(0,w),b=y+rr(0,h),t=rr(0,3.1),l=rr(30,90);for(const[o,c]of[[0,'rgba(60,34,50,.09)'],[1.6,'rgba(255,255,255,.2)']]){g.globalAlpha=1;g.strokeStyle=c;g.lineWidth=1.5;g.beginPath();g.moveTo(a-Math.cos(t)*l,b-Math.sin(t)*l+o);g.quadraticCurveTo(a+rr(-8,8),b+rr(-8,8)+o,a+Math.cos(t)*l,b+Math.sin(t)*l+o);g.stroke()}}g.restore()}
-function scene6(){
-  INK='#452e24';deck();sheet();
+// The plant of the game: key of the skill, x, y, icon, side of the price (d under, u over, l, r). The order of the keys is the number
+// of the cell in art/SkillCells.png and the order of SKILLS in scripts/upgrades.gd, the places are repeated in scripts/sheet.gd.
+const KEYS=['hand','pull','quick1','quick2','both','steady','rhythm1','rhythm2','rig','pump1','pump2','bay2','bay3','bay4','cloth','water4','water6','basin','dip2','dip1','washer','brush1','brush2','spring','pail','sprint','pail16','pail24','pipes','herd10','step15','step2','sensor','herd15','herd20','milk5','milk8','milk12','warm','music','filter','cool','label'];
+const F={milk:{c:['#d64f63','#f7a59c','#efae2c'],n:5,r:19},wash:{c:['#2f6fc4','#7fb4f0'],kind:'bell'},pail:{c:['#eda01c','#f9d13c','#7a3f1e'],n:9,r:18,w:.4},herd:{c:['#c93a20','#f5803c','#4a2a20'],n:4,r:19,w:.8},cash:{c:['#6a4cb8','#b094ec','#f0b62e'],n:9,r:18,w:.34}};
+const nd=(key,i,at,o)=>({key,i,at,r:36,...o}),td=(key,i,at,o)=>nd(key,i,at,{r:28,...o});
+// path points: x, y, half-width, cell? The five stems carry the main skills, a side shoot starts in the cell of the skill that it makes better.
+const BR=[
+  ['milk',[[637,790,12],[606,715,11],[545,605,9.6,nd('hand','one','u')],[492,520,8.4],[425,445,7.4,nd('both','hands','u')],[372,392,6.6],[310,360,6,nd('rig','machine','u')],[245,338,5.2],[190,300,4.8,nd('bay2','stall','l',{n:2})],[142,262,4.3],[106,214,3.9,nd('bay3','stall','d',{n:3})],[142,166,3.4],[206,164,3.2],[268,190,2.9,nd('bay4','stall','d',{n:4})],[322,204,2.2],[352,176,1]]],
+  ['milk',[[545,605,4.4],[494,636,3.6],[440,650,2.8,td('pull','hold','l')]]],
+  ['milk',[[545,605,4.4],[496,580,3.8],[440,572,3.2,td('quick1','speed','u')],[392,574,2.8],[345,556,2.4,td('quick2','speed','u',{n:2})]]],
+  ['milk',[[425,445,4.2],[452,392,3.4],[442,338,2.6,td('steady','hold2','u')]]],
+  ['milk',[[425,445,4.2],[474,432,3.7],[514,394,3.2,td('rhythm1','rhythm','d')],[548,356,2.8],[548,306,2.4,td('rhythm2','rhythm','u',{n:2})]]],
+  ['milk',[[310,360,4],[270,396,3.5],[225,408,3,td('pump1','boost','d')],[180,414,2.7],[135,440,2.3,td('pump2','boost','d',{n:2})]]],
+  ['wash',[[637,792,11],[578,754,9.4],[505,712,8,nd('cloth','rag','u')],[452,722,7],[410,738,6.6],[356,734,6.2],[300,718,5.8,nd('basin','selfwash','u')],[262,694,5],[228,686,4.6],[195,690,4.2,nd('washer','washer','d')]]],
+  ['wash',[[505,712,4.4],[516,756,3.8],[505,800,3.2,td('water4','water','d')],[462,814,2.8],[418,800,2.4,td('water6','water','d',{n:2})]]],
+  ['wash',[[300,718,4.4],[326,756,3.8],[330,800,3.2,td('dip2','dip2','d')],[286,814,2.8],[240,800,2.4,td('dip1','dip1','d')]]],
+  ['wash',[[195,690,3.8],[154,722,3.4],[110,738,3,td('brush1','brush','d')],[78,690,2.7],[84,632,2.4,td('brush2','brush','r',{n:2})],[112,586,2.2],[172,562,2,td('spring','pump','r')]]],
+  ['pail',[[637,790,11],[645,722,9.6],[660,640,8.2,nd('pail','pail10','r')],[656,560,7],[642,480,6],[648,390,5.2],[632,300,4.6,nd('pipes','pipes','r')],[608,242,3.4],[622,192,2.3],[656,164,1]]],
+  ['pail',[[660,640,4.2],[628,586,3.4],[592,525,2.6,td('sprint','sprint','u')]]],
+  ['pail',[[660,640,4.4],[702,596,3.6],[728,535,3,td('pail16','pail16','d')],[748,484,2.7],[725,435,2.3,td('pail24','pail24','u')]]],
+  ['cash',[[638,790,11],[700,728,9.4],[775,640,8,nd('milk5','bottle5','r')],[838,614,6.8],[906,574,6.2],[960,500,5.6,nd('music','music','r')],[1010,446,4.8],[1085,400,4.4,nd('filter','filter','r')],[1140,410,3],[1186,376,2],[1196,340,1]]],
+  ['cash',[[775,640,4.4],[790,582,3.6],[830,530,3,td('milk8','bottle8','d')],[846,476,2.7],[815,425,2.3,td('milk12','bottle12','u')]]],
+  ['cash',[[775,640,4.4],[820,672,3.4],[868,656,2.6,td('warm','mitten','r')]]],
+  ['cash',[[1085,400,4],[1136,356,3.3],[1150,298,2.9,td('cool','cool','d')],[1118,250,2.6],[1060,245,2.2,td('label','label','d')]]],
+  ['herd',[[637,792,11],[706,772,9.4],[775,770,8,nd('herd10','herd','r')],[832,812,7],[896,816,6.3],[965,785,5.6,nd('herd15','herd','d',{t:15})],[1026,756,4.8],[1080,780,4.4],[1130,765,4,nd('herd20','herd','d',{t:20})],[1174,752,2.2],[1198,728,1]]],
+  ['herd',[[775,770,4.4],[826,762,3.7],[880,745,3.2,td('step15','step','d')],[940,732,2.9],[1000,704,2.6,td('step2','step','r')],[1032,660,2.3],[1075,630,2,td('sensor','sensor','u')]]]];
+// Titles, written by the game: [x, y, width]
+const ROOM=[[400,222,110],[76,852,110],[690,240,80],[880,330,125],[1112,690,95]];
+// Every stem, leaf and flower has its place and its own seed, so the four pictures of the plant match line by line.
+// Where a sprig with this seed really goes: the same bend as in sprig().
+function way(x,y,ang,l,s){const was=_s;_s=s*7919+13;const b=rr(-.55,.55),q=[];_s=was;for(let i=1;i<=6;i++){const t=ang+b*i/6*1.4;x+=Math.cos(t)*l/6;y+=Math.sin(t)*l/6;q.push([x,y])}return q.slice(2)}
+function layout(){seed(11);const nodes=[],segs=[],occ=[],grown=[],roots=[];
+  for(const[k,p]of BR){const q=sample(p.map(v=>v.slice(0,3)));let a=0,id=0;
+    for(const v of p)if(v[3]){const e=q.reduce((m,u,i)=>Math.hypot(u[0]-v[0],u[1]-v[1])<Math.hypot(q[m][0]-v[0],q[m][1]-v[1])?i:m,0);id=KEYS.indexOf(v[3].key)+1;segs.push({q:q.slice(a,e+1),k,id,trim:v[3].r<30});a=e;nodes.push({x:v[0],y:v[1],k,id,...v[3]})}
+    if(a<q.length-3)segs.push({q:q.slice(a),k,id});q.forEach((u,i)=>i%3||occ.push([u[0],u[1],u[2]+2,1]))}
+  for(const n of nodes){occ.push([n.x,n.y,n.r+19]);if(n.t)occ.push([n.x+n.r+14,n.y+n.r*.7,13]);if(['one','rag','pail10','bottle5'].includes(n.i)||n.key=='herd10')continue;const w=76,x=n.at=='l'?n.x-n.r-17-w:n.at=='r'?n.x+n.r+17:n.x-w/2,y=n.at=='u'?n.y-n.r-28:n.at=='d'?n.y+n.r+23+(n.dy||0):n.y;for(let d=8;d<w;d+=16)occ.push([x+d,y,14])}
+  for(const[x,y,w]of ROOM)for(let d=8;d<w;d+=16)occ.push([x+d,y-12,19]);
+  for(let d=0;d<360;d+=20)occ.push([80+d,90,34]);for(let d=0;d<170;d+=20)occ.push([1040+d,84,30],[1040+d,128,16]);occ.push([637,790,56]);
+  for(const[a,l]of[[2.3,60],[1.95,62],[1.6,54],[1.2,62],[.85,72],[.5,84]]){const p=[[637+Math.cos(a)*20,800+Math.sin(a)*12,5]];for(let i=1;i<=5;i++)p.push([637+Math.cos(a)*l*i/5+rr(-5,5),803+Math.sin(a)*Math.min(l,62)*i/5+rr(-5,5),5*(1-i/5)+.5]);roots.push(sample(p))}
+  for(const q of roots)q.forEach((u,i)=>i%4||occ.push([u[0],u[1],6]));
+  // Every cell has a flower of its own on the ring, where there is most room for it.
+  for(const n of nodes){let best=-1e9;for(let i=0;i<24;i++){const a=i/24*6.283;const x=n.x+Math.cos(a)*(n.r+7),y=n.y+Math.sin(a)*(n.r+7),s=Math.min(30,...occ.filter(o=>o[0]!=n.x||o[1]!=n.y).map(o=>Math.hypot(o[0]-x,o[1]-y)-o[2]))-5*Math.sin(a);if(s>best){best=s;n.tuft=[x,y,a]}}}
+  for(const n of nodes)occ.push([n.tuft[0],n.tuft[1],29]);
+  const free=(x,y,r,bx,by)=>x-r>SX+14&&x+r<SX+SW-14&&y-r>SY+12&&y+r<SY+SH-12&&!occ.some(o=>(!o[3]||Math.hypot(o[0]-bx,o[1]-by)>20)&&Math.hypot(o[0]-x,o[1]-y)<o[2]+r);
+  for(const{q,k,id,trim}of segs){let sd=1,c=0;for(let i=6;i<q.length-3;i+=Math.round(rr(4,6))){const u=q[i-3],v=q[i+2],t=Math.atan2(v[1]-u[1],v[0]-u[0]),[x,y,w]=q[i];c++;sd=-sd;const big=c%3!=0;let ok=0;
+    for(let tr=0;tr<60&&!ok;tr++){const l=big?rr(52,74)*(trim?.86:1)*(1-tr*.009):rr(30,46)*(1-tr*.013),s=tr%2?-sd:sd,a=t+s*rr(.5,1.6),X=x+Math.cos(t+s*1.57)*w*.8,Y=y+Math.sin(t+s*1.57)*w*.8,rad=big?18:l*.2,e=Math.floor(R()*1e6),pts=big?way(X,Y,a,l,e):[.4,.6,.8,1].map(f=>[X+Math.cos(a)*l*f,Y+Math.sin(a)*l*f]);
+      if(!pts.every((p,j)=>free(p[0],p[1],big?j==3?rad:11:rad,x,y)))continue;ok=1;grown.push({f:i/q.length,w:big?'sprig':R()<.14?'tendril':'blade',a:[X,Y,a],l,s,k,id,seed:e,pts:pts.map((p,j)=>[...p,big?j==3?21:15:l*.24])});for(const p of pts)occ.push([p[0],p[1],big?17:l*.2])}}}
+  return{nodes,segs,grown,roots}}
+// The whole sheet with every skill in one state: 0 bought, painted and in bloom, the others a pencil drawing without flowers: 1 can be
+// bought, 2 not enough coins, 3 closed. The game writes the texts and picks the state for each cell and its stem, see shaders/sheet.gdshader.
+// The root, the title line and the legend are always taken from picture 0.
+function scene6(st){const{nodes,segs,grown,roots}=layout();
+  INK='#452e24';seed(6);deck();sheet();
   B.save();B.beginPath();B.rect(SX,SY,SW,SH);B.clip();
   for(const[x,y,r,c]of[[270,330,150,'#e79aa6'],[250,700,140,'#7fb2d6'],[620,330,130,'#f0cf6a'],[990,350,170,'#b9a3d6'],[1000,720,130,'#ee9a72'],[640,690,120,'#a5c27a'],[440,520,110,'#a5c27a'],[820,540,90,'#8fc4bb'],[800,150,80,'#f0cf6a'],[1150,560,70,'#a5c27a'],[430,200,80,'#8fc4bb']])blot(x,y,r,c,.085);flat();B.restore();
-  const F={milk:{c:['#d64f63','#f7a59c','#efae2c'],n:5,r:19},wash:{c:['#2f6fc4','#7fb4f0'],kind:'bell'},pail:{c:['#eda01c','#f9d13c','#7a3f1e'],n:9,r:18,w:.4},herd:{c:['#c93a20','#f5803c','#4a2a20'],n:4,r:19,w:.8},cash:{c:['#6a4cb8','#b094ec','#f0b62e'],n:9,r:18,w:.34}};
-  // path points: x, y, half-width, node?; node: icon, state, price, options
-  const nd=(i,s,p,o)=>({i,s,p,...o});
-  const BR=[
-    ['milk',[[637,790,12],[618,720,11],[575,672,9],[532,622,8,nd('hold',0)],[505,585,7],[494,548,6.6],[452,520,6.4,nd('hands',0)],[400,502,5.6],[372,474,5],[330,452,4.6,nd('hold2',2,400)],[284,438,4],[250,452,3.8],[206,430,3.6,nd('machine',3,0,{pips:L3})],[150,410,3.2],[112,372,3],[126,318,2.8,nd('stall',3,0,{n:2})],[132,268,2.6],[170,232,2.4],[222,236,2.3,nd('stall',3,0,{n:3})],[280,250,2.1],[318,226,2],[356,198,1.9,nd('stall',3,0,{n:4})],[404,168,1.5],[446,178,1]]],
-    ['milk',[[590,686,5],[530,690,4.2],[480,662,3.6],[420,640,3.2,nd('speed',1,70,{s:1,pips:[0,1]})]]],
-    ['milk',[[492,548,4],[440,572,3.4],[386,584,3],[316,566,2.6,nd('rhythm',1,180,{s:1,pips:[1,3]})]]],
-    ['wash',[[637,792,11],[590,764,9],[540,768,7.5],[486,748,6.6,nd('dip2',0)],[432,734,6],[396,752,5.6],[346,764,5.2,nd('dip1',0)],[296,768,4.6],[260,742,4.2],[214,716,4,nd('selfwash',1,220)],[160,706,3.4],[122,678,3.2],[112,626,3,nd('washer',3,0,{pips:L3,side:1})],[104,580,2.6],[130,540,2.4],[186,536,2.2,nd('pump',3)],[232,532,1.6],[258,508,1]]],
-    ['pail',[[637,790,11],[648,720,9],[676,660,8],[662,600,7],[634,548,6.4,nd('pail16',0)],[604,500,5.6],[590,456,5],[610,406,4.6,nd('pail24',1,220,{side:1})],[638,364,3.8],[650,320,3.4],[622,270,3,nd('pipes',3)],[600,224,2.4],[614,180,1.8],[650,160,1]]],
-    ['cash',[[638,790,11],[668,740,9],[722,700,8],[758,650,6.6],[766,600,5.4],[748,556,4.8],[760,508,4.4,nd('bottle8',2,300,{side:1})],[784,460,3.6],[784,410,3.2],[766,360,2.8,nd('bottle12',3,0)],[752,310,2.2],[772,262,1.8],[806,240,1]]],
-    ['cash',[[740,682,5.6],[790,650,5.2],[832,612,4.8],[880,588,4.4,nd('mitten',1,150,{dy:15})],[930,574,3.8],[956,536,3.4],[990,498,3.2,nd('music',3)],[1040,482,2.8],[1080,506,2.7],[1132,478,2.5,nd('filter',3)],[1172,440,2.3],[1160,392,2.2],[1106,358,2.1,nd('cool',3)],[1052,340,1.9],[1026,296,1.8],[1056,240,1.7,nd('label',3)],[1086,202,1.3],[1128,196,.9]]],
-    ['herd',[[637,792,11],[690,778,9],[740,740,7.6],[806,730,6.6,nd('step',0)],[858,728,5],[890,696,4.4],[942,674,4.2,nd('step',2,350)],[1000,664,3.4],[1034,628,3],[1090,612,2.8,nd('sensor',3)],[1136,606,2],[1168,574,1]]],
-    ['herd',[[690,780,6],[760,806,5.2],[820,820,4.8],[886,794,4.4,nd('herd',2,800,{t:'15'})],[940,772,3.6],[976,790,3.2],[1034,764,3,nd('herd',3,0,{t:'20'})],[1086,740,2.4],[1130,752,1.8],[1166,728,1]]]];
-  const nodes=[],occ=[],parts=[[],[],[],[]];
-  for(const[k,p]of BR){const q=sample(p.map(v=>v.slice(0,3)));let a=0;for(const v of p)if(v[3]){const e=q.reduce((m,u,i)=>Math.hypot(u[0]-v[0],u[1]-v[1])<Math.hypot(q[m][0]-v[0],q[m][1]-v[1])?i:m,0);parts[v[3].s].push([q.slice(a,e+1),k]);a=e;nodes.push({x:v[0],y:v[1],k,r:v[3].s==undefined?30:v[3].s,...v[3]})}if(a<q.length-3&&!p[p.length-1][3])parts[3].push([q.slice(a),k]);q.forEach((u,i)=>i%3||occ.push([u[0],u[1],u[2]+2,1]))}
-  // the small option flag shares the name s, so read it from the icon
-  for(const n of nodes){const q=n.i=='speed'||n.i=='rhythm';n.r=q?28:35;n.st=q?1:n.s;occ.push([n.x,n.y,n.r+(n.st==1?19:8)]);if(n.t)occ.push([n.x+n.r+14,n.y+n.r*.7,13]);if(n.p||n.pips)for(const d of n.p&&n.pips?[-46,-24,0,24,42]:[-24,0,24])occ.push(n.side?[n.x+n.r+38+d,n.y,14]:[n.x+d,n.y+n.r+15+(n.dy||0),14])}
-  const T=[['Дойка',236,338,'#bf3a50'],['Мытьё',96,822,'#2560a8'],['Сбор',664,214,'#b8740c'],['Молоко',868,398,'#5f42a8'],['Стадо',1090,836,'#b0351c']];
-  for(const[s,x,y]of T)for(let d=8;d<tw(s,42,'Caveat',700);d+=16)occ.push([x+d,y-12,19]);
-  for(let d=0;d<270;d+=20)occ.push([80+d,90,34]);for(let d=0;d<130;d+=20)occ.push([1080+d,84,30]);occ.push([637,790,56]);
-  const free=(x,y,r,bx,by)=>x-r>SX+14&&x+r<SX+SW-14&&y-r>SY+12&&y+r<SY+SH-12&&!occ.some(o=>(!o[3]||Math.hypot(o[0]-bx,o[1]-by)>20)&&Math.hypot(o[0]-x,o[1]-y)<o[2]+r);
-  const grow=(st)=>{for(const[q,k]of parts[st]){let sd=1,c=0;for(let i=6;i<q.length-3;i+=Math.round(rr(4,6))){const u=q[i-3],v=q[i+2],t=Math.atan2(v[1]-u[1],v[0]-u[0]),[x,y,w]=q[i];c++;sd=-sd;const big=st==0?c%3!=0:c%2==0;let ok=0;
-      for(let tr=0;tr<(st?16:60)&&!ok;tr++){const l=big?[rr(58,84),rr(50,70),rr(44,60),rr(38,56)][st]*(1-tr*(st?.03:.009)):rr(30,46)*(1-tr*.035),s=tr%2?-sd:sd,a=t+s*rr(.5,st?1.25:1.6),X=x+Math.sin(-t)*0+Math.cos(t+s*1.57)*w*.8,Y=y+Math.sin(t+s*1.57)*w*.8,rad=big?st==0?18:15:l*.2;
-        const pts=[.4,.6,.8,1].map(f=>[X+Math.cos(a)*l*f,Y+Math.sin(a)*l*f]);if(!pts.every((p,j)=>free(p[0],p[1],big?j==3?rad:st?12:8:rad,x,y)))continue;ok=1;
-        if(big)sprig(X,Y,a,l,F[k],st);else R()<.14?tendril(X,Y,a,9,s):blade(X,Y,a,l,{});for(const p of pts)occ.push([p[0],p[1],big?st?17:14:l*.2])}}}};
-  stems(parts[3].map(v=>v[0]));grow(3);fade(.4,.48);
-  stems(parts[2].map(v=>v[0]));grow(2);fade(.16,.12);
-  // roots
-  const rt=[];for(const[a,l]of[[2.95,130],[2.7,110],[2.35,78],[1.9,62],[1.35,60],[.95,74],[.5,105],[.2,110]]){const p=[[637+Math.cos(a)*20,800+Math.sin(a)*12,5]];for(let i=1;i<=5;i++)p.push([637+Math.cos(a)*l*i/5+rr(-5,5),803+Math.sin(a)*Math.min(l,62)*i/5+rr(-5,5),5*(1-i/5)+.5]);rt.push(sample(p))}stems(rt);for(const q of rt)q.forEach((u,i)=>i%4||occ.push([u[0],u[1],6]));
-  stems(parts[1].concat(parts[0]).map(v=>v[0]));grow(0);grow(1);
-  // cells
-  for(const n of nodes)cut(sample(ell(n.x,n.y,n.r,n.r,16),1),-2.5);cut(sample(ell(637,790,46,46,18),1),-3);flat();
+  seed(21);stems(segs.map(s=>s.q));
+  for(const e of grown){seed(e.seed);const[x,y,a]=e.a;e.w=='sprig'?sprig(x,y,a,e.l,F[e.k],st):e.w=='tendril'?tendril(x,y,a,9,e.s):blade(x,y,a,e.l,{})}
+  seed(31);stems(roots);
+  for(const n of nodes)cut(sample(ell(n.x,n.y,n.r,n.r,16),1),-2.5);cut(sample(ell(637,790,46,46,18),1),-3);if(st==3)fade(.5);flat(st);
   // icons live on their own layer so that only they get the waxy pencil grain
-  for(const n of nodes){const{x,y,r,st}=n;if(st==0){const q=sample(ell(x,y,r-3,r-3,16),1);pfill(q,F[n.k].c[1],-.95,3,2.6,.42);}
-    pic(n.i,x,y,r*(n.i=='step'?.66:.72),n);
-    if(st>1){C.save();C.globalCompositeOperation='destination-out';C.globalAlpha=st==2?.28:.55;C.beginPath();C.arc(x,y,r,0,7);C.fill();C.restore()}}
-  {const q=sample(ell(637,790,42,42,18),1);pfill(q,'#f6d58a',-.95,3,2.8,.55);pic('herd',637,790,33)}
-  wax(.5);flat();
-  for(const n of nodes){const{x,y,r,st}=n,q=sample(ell(x,y,r,r,16),1),c=F[n.k].c;
-    C.save();C.beginPath();C.arc(x,y,r-1,0,7);if(st==0){C.strokeStyle=c[0];C.globalAlpha=.85;C.lineWidth=5.5;C.stroke()}if(st==1){C.strokeStyle='#f0a818';for(const[w,a]of[[10,.28],[6,.95]]){C.globalAlpha=a;C.lineWidth=w;C.stroke()}}C.restore();
-    line(q,{raw:1,c:1,w:[2.4,2.4,1.6,1.9][st],a:[.85,.85,.8,.8][st],dash:st==3,wob:.6});
-    if(n.i=='stall'||n.t){if(n.t)text(String(n.t),x+r+4,y+r*.7+9,25)}
-    if(st==1){for(let i=0;i<9;i++){const t=-2.75+i*.29,a=r+7,b=r+(i%2?13:18);C.fillStyle='#f0a818';ribbon(C,sample([[x+Math.cos(t)*a,y+Math.sin(t)*a],[x+Math.cos(t)*b,y+Math.sin(t)*b]]),4.6,1,.2)}}
-    if(n.p&&n.pips){const w=22+tw(String(n.p),22);price(n.p,x-(w+32)/2,y+r+25,22);pips(x+(w+32)/2-20,y+r+18,n.pips)}else if(n.p)n.side?price(n.p,x+r+13,y+8,22):price(n.p,x,y+r+25+(n.dy||0),22,mid());else if(n.pips)n.side?pips(x+r+14,y,n.pips):pips(x,y+r+14,n.pips,'center')}
-  {const q=sample(ell(637,790,45,45,18),1);C.save();C.strokeStyle='#8a4a2a';C.globalAlpha=.8;C.lineWidth=6;C.beginPath();C.arc(637,790,44,0,7);C.stroke();C.restore();line(q,{raw:1,c:1,w:2.6,a:.9})}
-  for(const[s,x,y,c]of T)text(s,x,y,42,{...HEAD,ink:c});
-  text('Мастерство',78,104,62,{...HEAD,a:.85});line([[76,126],[190,115],[340,118]],{w:2,a:.55});price(260,1204,102,46,{al:'right'});
-  circled(880,588,53,53);
-  flat();
+  for(const n of nodes){const{x,y,r}=n;seed(500+n.id);if(st==0)pfill(sample(ell(x,y,r-3,r-3,16),1),F[n.k].c[1],-.95,3,2.6,.42);seed(600+n.id);
+    pic(n.i,x,y,r*(n.i=='step'?.66:.72),n)}
+  seed(700);{const q=sample(ell(637,790,42,42,18),1);pfill(q,'#f6d58a',-.95,3,2.8,.55);pic('herd',637,790,33)}
+  seed(701);wax(.5);if(st==3)fade(.4);flat(st);
+  const ring=(x,y,r,s,c)=>{C.save();C.beginPath();C.arc(x,y,r-1,0,7);if(s==0){C.strokeStyle=c;C.globalAlpha=.85;C.lineWidth=5.5*r/35;C.stroke()}if(s==1){C.strokeStyle='#f0a818';for(const[w,a]of[[10,.28],[6,.95]]){C.globalAlpha=a;C.lineWidth=w*r/35;C.stroke()}}C.restore();line(sample(ell(x,y,r,r,16),1),{raw:1,c:1,w:[2.4,2.4,1.6,1.9][s],a:[.85,.85,.8,.8][s],dash:s==3,wob:.6})};
+  for(const n of nodes){seed(800+n.id);ring(n.x,n.y,n.r,st,F[n.k].c[0])}
+  if(!st)for(const n of nodes){seed(900+n.id);tuft(n)}
+  seed(702);{const q=sample(ell(637,790,45,45,18),1);C.save();C.strokeStyle='#8a4a2a';C.globalAlpha=.8;C.lineWidth=6;C.beginPath();C.arc(637,790,44,0,7);C.stroke();C.restore();line(q,{raw:1,c:1,w:2.6,a:.9})}
+  line([[76,126],[230,115],[410,119]],{w:2,a:.55});flat(st>1);
   // things on the table: cards of the same thick paper
   card(1262,52,314,330,.012,'#fbf5e8');tape(1419,52,-.05);
-  text('Тёплые руки',1288,120,48,{...NH,...HEAD});text('Молоко дороже\nна 10 %.',1288,164,28,NH);price(150,1288,258,46,{t:NH});text('останется 110',1424,254,24,NH);flat();
-  card(1290,290,258,64,-.012,'#2b8285');B.save();B.font='34px Neucha, cursive';B.textAlign='center';B.fillStyle='#fdf0d0';B.fillText('Купить',1419,333);B.restore();
-  card(1262,424,314,236,-.01,'#fbf5e8');STATES.forEach((s,i)=>{const x=1302,y=468+i*50,q=sample(ell(x,y,15,15,14),1);if(i==0)pfill(q,'#f7a59c',-.95,3,2.6,.7);if(i<2){C.save();C.strokeStyle=i?'#f0a818':'#d64f63';C.lineWidth=5;C.globalAlpha=.9;C.beginPath();C.arc(x,y,14,0,7);C.stroke();C.restore()}if(i==1)for(let k=0;k<5;k++){const t=-2.5+k*.46;C.fillStyle='#f0a818';ribbon(C,sample([[x+Math.cos(t)*20,y+Math.sin(t)*20],[x+Math.cos(t)*27,y+Math.sin(t)*27]]),3.8,1,.2)}line(q,{raw:1,w:[2.2,2.2,1.5,1.8][i],a:[.85,.85,.8,.85][i],dash:i==3});text(s,x+34,y+9,27,NH)});
+  card(1262,424,314,236,-.01,'#fbf5e8');for(let s=0;s<4;s++){const x=1302,y=468+s*50;if(s==0)pfill(sample(ell(x,y,15,15,14),1),'#f7a59c',-.95,3,2.6,.7);ring(x,y,15,s,'#d64f63')}
   [['#c4412a',716,.04,196],['#efae2c',756,-.035,176],['#1f7f83',800,.02,206],['#6fae3a',842,-.015,160]].forEach(([c,y,a,l],i)=>crayon(1300+i*7,y,a,l,c));
-  window.POST=grading;
-}
-
+  seed(703);window.POST=grading}
+// Red: which cell a pixel belongs to, the number of the nearest one, 0 for the root and the table. Green: when a bought skill gets there,
+// the paint runs up the stem, fills the cell and the twigs, last the flowers open from the middle. A point: x, y, radius, cell, when at its middle, when at its edge.
+function cells(){const{nodes,segs,grown,roots}=layout(),P=[[637,790,48,0,0,0]];for(const q of roots)q.forEach((u,i)=>i%3||P.push([u[0],u[1],7,0,0,0]));for(const s of segs)s.q.forEach((u,i)=>i%2||P.push([u[0],u[1],u[2],s.id,.4*i/s.q.length,.4*i/s.q.length]));for(const e of grown)e.pts.forEach((p,j)=>{const t=.1+.35*e.f+.08*j;P.push([...p,e.id,...e.w=='sprig'&&j==3?[t+.05,1]:[t,t+.05]])});for(const n of nodes)P.push([n.x,n.y,n.r+5,n.id,.35,.6],[n.tuft[0],n.tuft[1],n.r>30?26:21,n.id,.5,.9]);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),im=g.createImageData(W,H),Z=20;
+  for(let by=0;by<H;by+=Z)for(let bx=0;bx<W;bx+=Z){const d=P.map(p=>Math.hypot(p[0]-bx-Z/2,p[1]-by-Z/2)-p[2]),m=Math.min(...d)+Z*1.5,near=P.filter((p,i)=>d[i]<m);
+    for(let y=by;y<by+Z;y++)for(let x=bx;x<bx+Z;x++){let b=1e9,o;for(const p of near){const k=Math.hypot(p[0]-x-.5,p[1]-y-.5)-p[2];if(k<b){b=k;o=p}}const i=(y*W+x)*4;im.data[i]=x<SX+SW+20?o[3]:0;im.data[i+1]=255*(o[4]+(o[5]-o[4])*Math.min(1,b/o[2]+1));im.data[i+3]=255}}
+  g.putImageData(im,0,0);return c}
+// A coin on nothing, 60 units wide.
+function money(){INK='#452e24';seed(5);coin(30,30,25);const c=document.createElement('canvas');c.width=c.height=60*D;const g=c.getContext('2d');g.drawImage(C.canvas,0,0);g.drawImage(G.canvas,0,0);return c}
 
 // Icon sheet, large.
 function scene7(){INK='#452e24';deck();const sw=1530,X0=35;B.save();card(X0,22,sw,856,0,'#fbf5ea');B.restore();

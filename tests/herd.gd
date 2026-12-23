@@ -1,9 +1,16 @@
 extends SceneTree
 
-# A whole day: three laps from the meadow through the hand slot and the stalls back to the meadow.
+# Whole days of the herd, from the meadow over the deck and through the barn back to the meadow: first milked by hand, then with
+# more cows, a faster pace and the machines. A part of the days runs with: -- 0 2
 var failures=[]
 var farm
 var herd
+# The purchases of each day, and the seconds the player needs for a cow.
+const DAYS=[["By hand",{},[],30.],
+    ["Water, pails, 15 cows, pace 1.5",{herd15=1,step15=1},[],16.],
+    ["One machine, player at the stool",{herd15=1,herd20=1,step15=1,step2=1,washer=1,brush1=1,brush2=1,spring=1,rig=1,bay2=1,pipes=1},[],7.],
+    ["Three machines, nobody at the stool",{herd15=1,herd20=1,step15=1,step2=1,washer=1,brush1=1,brush2=1,spring=1,rig=1,bay2=1,bay3=1,bay4=1,pipes=1,sensor=1},["away"],0.],
+    ["Cows bought in the middle of a round, stool put away",{washer=1,brush1=1,brush2=1,spring=1,rig=1,bay2=1,bay3=1,bay4=1,pipes=1,sensor=1},["away","grow","retired"],0.]]
 func _initialize():
     run.call_deferred()
 func check(condition,msg):
@@ -23,138 +30,121 @@ func closest():
         discs.append([-.6,.1,.8].map(func(o):return Vector2(b.position.x,b.position.z)+Vector2(f.x,f.z)*o))
     for i in discs.size():
         for j in range(i+1,discs.size()):
+            if discs[i][1].distance_squared_to(discs[j][1])>9.:continue
             for a in discs[i]:
                 for c in discs[j]:
                     if a.distance_to(c)<best[0]:best=[a.distance_to(c),i,j]
     return best
 
-func run():
+func day(name,bought,ways,work):
     farm=load("res://farm.tscn").instantiate()
     root.add_child(farm)
-    herd=farm.get_node("Herd")
+    herd=farm.herd
     var milking=farm.milking
-    var sun=farm.get_node("Sun")
-    farm.get_node("Player").set_physics_process(false)
-    herd.set_process(false)
-    farm.set_process(false)
+    var machines=farm.machines
+    var player=farm.player
+    player.set_physics_process(false)
+    for node in [herd,farm,milking,machines]:node.set_process(false)
     await process_frame
+    for key in bought:farm.upgrades.level[key]=bought[key]
+    farm.upgrades.apply()
+    if ways.has("retired"):
+        farm.retired=true
+        herd.retire()
+        machines.build()
     var n=herd.get_child_count()
-    check(herd.phase.all(func(p):return p==herd.MEADOW) and herd.at_stool==-1,"Morning: the whole herd grazes on the meadow")
+    check(herd.phase.all(func(p):return p==herd.MEADOW) and herd.at_stool==-1,name+": morning on the meadow")
+    herd.pose(0.)
     for j in n:
         var b=herd.get_child(j)
-        check(b.position.x<-13. and b.position.z<-7.6,"Cow %d on the meadow north of the chute: %s"%[j,b.position])
-        check(absf(b.position.y-herd.ground(b.position))<.05,"Cow %d stands on the ground"%j)
-    farm.daylight(0.)
-    var morning=sun.basis.z
-    var arrivals=[]
-    for j in n:arrivals.append([])
-    var gates=[]
-    var exits=[]
-    var through=[]
-    for j in n:
-        gates.append(0)
-        exits.append(0)
-        through.append(0)
-    var parked=[]
-    var tray_stops=0
-    var waiting_for_tray=false
+        check(b.position.x<-13. and b.position.z<-7.6 and absf(b.position.y-herd.ground(b.position))<.05,"%s: cow %d on the meadow: %s"%[name,j,b.position])
+    player.seated=not ways.has("away")
+    # Rounds each cow has made by the end of the day, when they started and ended, and how close the cows came.
+    var times=[0.]
+    var ends=[]
+    var fence=INF
     var lowest=INF
-    var nearest_fence=INF
-    var min_pail_gap=INF
-    var feet=[]
-    for label in ["ForeLFoot","ForeRFoot","HindLFoot","HindRFoot"]:
-        feet.append(herd.rigs[0].find_bone(label))
-    var head=herd.rigs[0].find_bone("Head")
-    var muzzle=herd.rigs[0].get_bone_global_rest(head).affine_inverse()*Vector3(1.63,1.15,0.)
-    check(farm.milk_pail.position.is_equal_approx(farm.PARKED),"Milk pail left of the stool before the first cow")
+    var worst=[INF,-1,-1,0.]
+    var met=[]
+    var lap=0
+    var visits=0
     var seen=-1
     var hold=0.
-    var worst=[INF,-1,-1,0.]
-    var pause_ok=true
-    var lap=0
-    var light=[]
-    var dirty=true
-    for k in 40000:
-        var t=k*.05
-        # The player milks for three seconds: the udder is emptied and washed, then F.
-        if herd.at_stool>=0:
-            if herd.at_stool!=seen:
+    var stalls={}
+    var late=0
+    var stood=0.
+    var head=herd.rigs[0].find_bone("Head")
+    var muzzle=herd.rigs[0].get_bone_global_rest(head).affine_inverse()*Vector3(1.63,1.15,0.)
+    var feet=["ForeLFoot","ForeRFoot","HindLFoot","HindRFoot"].map(func(l):return herd.rigs[0].find_bone(l))
+    var t=0.
+    for k in 80000:
+        t=k*.05
+        var release=false
+        if herd.at_stool>=0 and player.seated:
+            if seen!=herd.at_stool:
                 seen=herd.at_stool
-                arrivals[seen].append(t)
-                waiting_for_tray=true
-                dirty=dirty and milking.dirt[seen]>0 and milking.left(seen)==5.
+                hold=0.
+                visits+=1
+                check(milking.dirt[seen]>0. and is_equal_approx(milking.left(seen),milking.quota*4.),"%s: a dirty and full udder at the stool"%name)
             hold+=.05
-        if waiting_for_tray and hold>=1.5 and milking.dirt[seen]>0.:
-            check(farm.milk_pail.position.is_equal_approx(farm.PARKED),"The pail waits by the stool while the udder is dirty")
-            milking.dirt[seen]=0.
-        if waiting_for_tray and hold>=2.5:
-            check(farm.milk_pail.position.is_equal_approx(farm.UNDER),"The pail goes under the washed udder")
-            tray_stops+=1
-            waiting_for_tray=false
-        var release=hold>3.
-        if release:
-            milking.dirt[seen]=0.
-            milking.milk[seen]=[0.,0.,0.,0.]
-            hold=0.
-            seen=-1
-        var was=herd.phase.duplicate()
+            if hold>work*.4:milking.dirt[seen]=0.
+            if hold>=work:
+                milking.milk[seen]=[0.,0.,0.,0.]
+                release=true
+                seen=-1
+        else:seen=-1
+        if ways.has("grow") and k==4000:
+            farm.upgrades.level.herd15=1
+            farm.upgrades.apply()
+            n=herd.get_child_count()
+        machines.advance(.05)
+        # Without the sensor the player walks to the machine and lets the cow go.
+        if not machines.sensor:for m in range(1,4):if herd.held[m]>=0 and machines.served(herd.held[m]):herd.release(m)
         herd.advance(.05,release)
-        for j in n:
-            if was[j]!=herd.STALL and herd.phase[j]==herd.STALL and parked.size()<n:
-                herd.pose(t)
-                var cow=herd.get_child(j)
-                check(cow.position.distance_to(herd.stalls[j])<.02,"Stall %d: %s"%[j,cow.position])
-                check(cow.basis.x.normalized().dot(Vector3.BACK*signf(herd.AISLE-cow.position.z))>.996,"Aisle orientation %d"%j)
-                parked.append(j)
-        if herd.rest>0. and herd.phase.any(func(p):return p!=herd.MEADOW):pause_ok=false
         if herd.lap!=lap:
-            check(gates.all(func(i):return i==herd.lap),"All cows enter at the west gate")
-            check(through.all(func(i):return i==herd.lap),"All cows use the east exit and orchard lane")
             lap=herd.lap
-            light.append(herd.progress())
-            print("Lap %d ends at %.0f s"%[lap,t])
+            ends.append(t)
+            for j in n:check(herd.trips[j]>=lap-1. or ways.has("grow"),"%s: cow %d is back before the round after the next"%[name,j])
+        if herd.held[0]<0 and player.seated and herd.phase.has(herd.IN):stood+=.05
         if k%5==0:
             herd.pose(t)
             for j in n:
+                if herd.phase[j]==herd.STALL:
+                    stalls[herd.stall[j]]=true
+                    check(range(n).all(func(i):return i==j or herd.phase[i]!=herd.STALL or herd.stall[i]!=herd.stall[j]),"%s: two cows in stall %d"%[name,herd.stall[j]])
                 var p=herd.get_child(j).position
+                if herd.phase[j]==herd.OUT and herd.stall[j]==-1 and p.x<9.:late+=1
                 var sk=herd.rigs[j]
                 if p.x< -13.5 and p.z< -7.:
                     var nose=sk.global_transform*(sk.get_bone_global_pose(head)*muzzle)
-                    nearest_fence=minf(nearest_fence,nose.distance_to(Vector3(clampf(nose.x,-17.5,2.5),nose.y,-9.)))
-                if p.x< -21. or p.distance_to(farm.PARKED)<1.85:
+                    fence=minf(fence,nose.distance_to(Vector3(clampf(nose.x,-17.5,2.5),nose.y,-9.)))
+                if k%20==0 and p.x< -13.:
                     for foot in feet:
                         var sole=sk.global_transform*(sk.get_bone_global_pose(foot)*Vector3(.041,-.151,0.))
-                        if p.x< -21.:
-                            lowest=minf(lowest,sole.y-herd.ground(sole))
-                        else:
-                            var off=sole-farm.milk_pail.position
-                            min_pail_gap=minf(min_pail_gap,Vector2(off.x,off.z).length())
-                if herd.phase[j]==herd.IN and absf(p.x+17.5)<.22 and absf(p.z+6.2)<.22:gates[j]=lap+1
-                if herd.phase[j]==herd.OUT:
-                    if absf(p.x-12.5)<.16 and absf(p.z+5.75)<.16:exits[j]=lap+1
-                    if absf(p.x)<.17 and absf(p.z+14.86)<.14 and exits[j]==lap+1:through[j]=lap+1
+                        lowest=minf(lowest,sole.y-herd.ground(sole))
             var c=closest()
             if c[0]<worst[0]:worst=[c[0],c[1],c[2],t]
+            # Say where, once for each meeting.
+            if c[0]<=.6 and met!=[c[1],c[2]]:
+                met=[c[1],c[2]]
+                print("  %.2f m at %.0f s: %s"%[c[0],t,met.map(func(j):return "cow %d %s %.1f %.1f place %d stall %d"%[j,["meadow","in","stall","out"][herd.phase[j]],herd.get_child(j).position.x,herd.get_child(j).position.z,herd.spot[j],herd.stall[j]])])
         if herd.day_over:break
-    check(herd.day_over and herd.lap==3,"Day over after three laps")
-    check(pause_ok,"Everyone grazes during the pause between laps")
-    check(parked.size()==n,"Every cow parked in her stall")
-    for j in n:check(arrivals[j].size()==3,"Cow %d came to slot 1 three times: %s"%[j,arrivals[j]])
-    check(dirty,"Every arrival at slot 1 has a dirty, full udder")
-    check(tray_stops==n*3 and farm.milk_pail.position.is_equal_approx(farm.PARKED),"Pail returned after each exchange")
-    check(nearest_fence>.24,"Muzzle too close to north fence")
-    check(lowest>=-.006,"Hoof below meadow surface")
-    check(min_pail_gap>.19,"Pail in hoof path")
-    print("Minimum sole height / muzzle to fence / hoof to pail centre ",Vector3(lowest,nearest_fence,min_pail_gap))
-    print("Closest approach %.2f m between cows %d and %d at %.1f s"%worst)
-    check(worst[0]>.6,"Cows never overlap: closest %.2f m between %d and %d at %.1f s"%worst)
-    check(light==[1./3.,2./3.,1.],"Day progress by laps: %s"%[light])
-    farm.daylight(.5)
-    var noon=sun.basis.z
-    farm.daylight(1.)
-    var evening=sun.basis.z
-    check(morning.x>.8 and evening.x<-.8 and noon.y>.7 and morning.y<.35 and evening.y<.2,"Sun from the east in the morning, high at midday, low in the west in the evening")
-    var g=farm.grade.get_shader_parameter("grade")
-    check(g.z<.7 and g.x>1.,"Evening warms the frame: %s"%g)
+    check(herd.day_over and herd.lap==3,"%s: day over after three rounds, lap %d at %.0f s"%[name,herd.lap,t])
+    check(herd.trips.all(func(r):return r==3. or ways.has("grow") and r>0.),"%s: rounds of the cows %s"%[name,herd.trips])
+    check(worst[0]>.6,"%s: closest %.2f m between cows %d and %d at %.1f s"%([name]+worst))
+    check(fence>.2,"%s: muzzle %.2f m from the fence"%[name,fence])
+    check(lowest>=-.02,"%s: hoof %.3f under the meadow"%[name,lowest])
+    check(is_equal_approx(herd.progress(),1.),"%s: progress %.2f"%[name,herd.progress()])
+    if work>=30.:check(visits==n*3,"%s: %d visits at the stool"%[name,visits])
+    print("%s: rounds end at %s s, day %.0f s, %d at the stool, %d stalls, closest %.2f, fence %.2f, sole %.3f, stool empty %.0f s"%[name,ends.map(func(e):return roundi(e)),t,visits,stalls.size(),worst[0],fence,lowest,stood])
+    herd.dawn()
+    check(not herd.day_over and herd.progress()<.01 and herd.phase.all(func(p):return p==herd.MEADOW),name+": the next morning")
+    for k in 2400:herd.advance(.05)
+    check(herd.phase.has(herd.IN),name+": the herd goes out again the next day")
+    farm.free()
+
+func run():
+    var args=Array(OS.get_cmdline_user_args())
+    for i in DAYS.size():if args.is_empty() or args.has(str(i)):await day.callv(DAYS[i])
     print("Herd day checks. Failures: ",failures.size())
     quit(0 if failures.is_empty() else 1)

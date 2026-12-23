@@ -244,31 +244,18 @@ func tip_out(place,point,right,aloft,color,splash,done):
             done.call()},
         {time=.65,to={"raise":0.,"tip":0.,"askew":0.},free=true}])
 
-# Turn the tap of the collecting tray.
-func drain():
-    var tap=game.machines.VAT+Vector3(-.3,.34,.31)
-    var hold=[null,func(i):hands.fist(i,tap,Vector3.RIGHT)]
-    play([{time=.5,stand=by(tap,.55),face=tap,reach=[null,tap],grip=hold},
-        {time=.8,reach=[null,tap],grip=hold,each=func(u):game.machines.ebb=1.-u,end=func():
-            game.sell()
-            game.machines.ebb=1.},
-        {time=.55,free=true}])
-
-# Take a cup from the claw and put it on teat q of the cow on slot k.
-func cup(k,q):
+# Take all four cups from the post and put them on the cow at the stool, or back with off.
+func cups(off=false):
     var m=game.machines
-    var low=m.claws[k].global_position+Vector3(0.,.06,.05)
-    var teat=game.milking.tip(m.herd.held[k],q)
-    m.loose=[k,q,low]
-    var hold=[null,func(i):hands.fist(i,m.loose[2] if m.loose else teat,Vector3.DOWN)]
-    play([{time=.35,stand=Vector3(low.x+.12,0.,-5.04),face=teat-Vector3.UP*.1,reach=[null,teat],grip=hold},
-        {time=.35,reach=[null,teat],grip=hold,each=func(u):m.loose[2]=low.lerp(teat,smoothstep(0.,1.,u)),end=func():
-            m.loose=null
-            m.attach(k,true)},
-        {time=.4,free=true}])
+    var hold=[null,func(i):hands.fist(i,m.bundle(),Vector3.DOWN)]
+    # She does not bend to the udder, or the cow would fill the view.
+    return [{time=.35,grip=hold},{time=.55,grip=hold,each=func(u):m.carried=1.-u if off else u,end=func():m.cups[0]=[] if off else [0,1,2,3]}]
 
-# Two pats on the flank tell the cow on slot k to go. On the stool the milk pail comes out from under her first. With up the player
-# gets up at the end.
+func attach():
+    play(cups()+[{time=.35,back=true}])
+
+# Two pats on the flank tell the cow on slot k to go. On the stool the milk pail comes out from under her first, the intake goes by
+# itself meanwhile. With up the player gets up at the end.
 func pat(k,done,up=false):
     var cow=game.herd.get_child(game.herd.held[k])
     var eye=cow.to_local(player.eyes.global_position)
@@ -290,9 +277,10 @@ func pat(k,done,up=false):
     if up:beats[-1].end=func():player.toggle_seat.call_deferred()
     else:beats[-1].free=true
     var herd=game.herd
+    if k==0 and game.machines.cups[0]:beats=cups(true)+beats
     if k==0 and herd.tray>0.:
         herd.clearing=true
-        beats.push_front({time=herd.HUSH+.92,follow=true,end=func():
+        if not game.machines.pipes:beats.push_front({time=herd.HUSH+.92,follow=true,end=func():
             herd.tray=0.
             herd.tray_moved.emit(0.)})
     play(beats)

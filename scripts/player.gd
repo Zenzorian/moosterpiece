@@ -29,6 +29,8 @@ var base=hips
 var lean=0.
 var stoop=0.
 var crouch=0.
+# Set by upgrades: Shift makes the player run.
+var sprint=false
 var boots=preload("res://scripts/boots.gd").new()
 
 func _ready():
@@ -141,7 +143,7 @@ func _input(event):
     if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
         Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
     if Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED or get_parent().moves.busy():return
-    if event is InputEventMouseMotion and (fixed() or get_parent().milking.scrubbing()) and event.button_mask&MOUSE_BUTTON_MASK_LEFT:
+    if event is InputEventMouseMotion and fixed() and event.button_mask&MOUSE_BUTTON_MASK_LEFT:
         get_parent().milking.work(event.relative)
     elif event is InputEventMouseMotion and not fixed():
         rotate_y(-event.relative.x*.0023)
@@ -185,8 +187,11 @@ func _physics_process(dt):
     var dir=Vector3.ZERO
     if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
         dir=Vector3(held(KEY_D,KEY_RIGHT)-held(KEY_A,KEY_LEFT),0,held(KEY_S,KEY_DOWN)-held(KEY_W,KEY_UP))
-    travel(basis*dir.normalized()*(4.5 if Input.is_key_pressed(KEY_SHIFT) else 2.65),dt)
+    travel(basis*dir.normalized()*pace(),dt)
     settle(dt)
+
+func pace():
+    return 4.5 if sprint and Input.is_key_pressed(KEY_SHIFT) else 2.65
 
 func travel(dir,dt):
     velocity.x=dir.x

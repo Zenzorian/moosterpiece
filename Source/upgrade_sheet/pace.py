@@ -1,42 +1,150 @@
-# Rough model of an active player. All seconds are per cow; prices in coins, a litre costs 5.
-import sys
-B=[ # branch, name, price, effect
-("Дойка","Быстрая рука I",20,dict(press=20)),("Мытьё","2 смачивания",40,dict(dips=2,percow=3)),("Дойка","Тянуть не нужно",50,{}),
-("Сбор","Ведро 16 л",60,dict(pail=16)),("Дойка","Быстрая рука II",70,dict(press=16)),("Стадо","Шаг x1,5",100,dict(gap=9)),
-("Дойка","Две руки",130,dict(press=10)),("Мытьё","1 смачивание",120,dict(dips=1,percow=4)),("Молоко","Тёплые руки +10%",150,dict(b=.1)),
-("Молоко","Надой 8 л",300,{'yield':8}),("Дойка","Ритм I",180,dict(press=8.5)),("Мытьё","Тряпка моется сама",220,dict(cloth=1)),
-("Сбор","Ведро 24 л",220,dict(pail=24)),("Дойка","Ритм II",280,dict(press=7)),("Молоко","Классика +10%",300,dict(b=.1)),
-("Стадо","Шаг x2",350,dict(gap=6)),("Дойка","Достаточно держать",400,{}),
-("Дойка","Аппарат 1",600,dict(press=6)),("Стадо","15 коров",800,dict(n=15)),("Мытьё","Автомойка 1",600,dict(auto=1)),
-("Молоко","Фильтр +10%",500,dict(b=.1)),("Дойка","Аппарат 2",600,dict(press=5)),("Молоко","Надой 12 л",1100,{'yield':12}),
-("Мытьё","Автомойка 2",600,dict(percow=6)),("Дойка","Аппарат 3",800,dict(press=4)),("Мытьё","Автомойка 3",800,dict(percow=8)),
-("Сбор","Трубы",1500,dict(pipes=1)),("Стадо","Датчик",900,dict(gap=3)),("Дойка","Станок, слот 2",2200,dict(k=1)),
-("Молоко","Охлаждение +10%",1300,dict(b=.1)),("Стадо","20 коров",2200,dict(n=20)),("Дойка","Станок, слот 3",3000,dict(k=2)),
-("Мытьё","Своя вода",1800,dict(own=1)),("Молоко","Своя этикетка +10%",2000,dict(b=.1)),("Дойка","Станок, слот 4",4000,dict(k=3))]
-def run(spacing,show):
-    s=dict(dips=3,cloth=0,auto=0,own=0,percow=2,press=24,pail=10,pipes=0,gap=12,k=0,n=10,b=1.);s['yield']=5
-    def cyc():
-        wash=0 if s['auto'] else (0 if s['cloth'] else .8*s['dips'])+(6,8,11)[s['dips']-1]
-        water=0 if s['own'] else 35/s['percow']
-        haul=0 if s['pipes'] else 20/max(1,int(s['pail']/s['yield']))
-        return max(spacing[s['k']],s['gap']+(wash+s['press']*s['yield']/5)/(1+s['k'])+water+haul)
-    t=m=last=0;i=c=0;day=1;rows=[];dl=[];t0=0
-    while i<len(B):
-        t+=cyc();c+=1;m+=5*s['yield']*s['b']
-        if c%s['n']==0:
-            t+=60
-            if c//s['n']==3:
-                dl.append((t-t0)/60);t0=t;day+=1;c=0
-            else:t+=60
-        while i<len(B) and m>=B[i][2]:
-            m-=B[i][2]
-            for a,v in B[i][3].items():s[a]=s[a]+v if a=="b" else v
-            rows.append((t/60,(t-last)/60,day,*B[i][:3]));last=t;i+=1
-    if show:
-        for r in rows:print("%4.0f +%4.1f д%2d %-7s %-20s %5d"%r)
-        g=[r[1] for r in rows];print("days",[round(x) for x in dl])
-        print("max gap %.0f, first hour purchases %d"%(max(g),sum(r[0]<60 for r in rows)))
-    e=5*s['yield']*s['b']*60/(cyc()+180/s['n']/3*1.33)
-    print("last purchase %d:%02d, total %d, end income %.0f/min"%(t//3600,t%3600//60,sum(b[2] for b in B),e))
-run([31,24,19,16],True)
-print("если коровы идут так же редко, как сейчас:");run([31]*4,False)
+# A playthrough of the upgrade tree: when each purchase is made, how long the player waits for it and how the income grows.
+#   python3 pace.py          the tree accepted on 23.12.2026: quick machines, cows that come oftener, short breaks, new prices
+#   python3 pace.py old      the prices of 22.12.2026 and the herd as it walked then
+# G was measured in the game on 23.12.2026 (scripts/herd.gd run headless, tests/moves.gd), D is a target of the design,
+# in the game since 23.12.2026, P is a guess about the player. A day of seven cows comes out within 1.5 % of the real herd.
+import copy,math,sys
+STROKE=.25                                   # G litres per stroke of one hand
+FLOW={1:28.,1.5:21.,2:17.5}                  # G mean seconds between cows that nobody holds up
+GAP={1:6.2,1.5:4.2,2:3.3}                    # G from letting a cow go until the next one stands
+FIRST={1:52.,1.5:35.,2:28.}                  # G from the start of a round to the first cow
+TAIL,PAUSE,NIGHT=140.,60.,60.                # G last cow gone until all are back, grazing between rounds; the evening is a guess
+WALK,RUN=2.65,4.5
+WATER=(35.8,9.46,6)                          # G metres, seconds of the actions, number of them: stool, bed, trough, stool
+MILK=(29.6,7.41,5)                           #   stool, tank, stool
+RINSE,TRAY,PAT=2.65,1.4,2.88                 # G
+AUTO=5.5;OWN=1.75           # G a machine that milks, washer with its own water, seconds a cow
+PLAYER=dict(fast=dict(act=.25,pull=.35,click=.12,wipe=2.5),mean=dict(act=.5,pull=.55,click=.2,wipe=4.),slow=dict(act=1.,pull=.8,click=.35,wipe=6.5))  # P
+# key, branch, name, price, needs
+T=[("q1","Дойка","Быстрая рука I",20,[]),("q2","Дойка","Быстрая рука II",120,["q1"]),("np","Дойка","Тянуть не нужно",60,[]),("two","Дойка","Две руки",150,["np"]),
+("r1","Дойка","Ритм I",200,["two"]),("r2","Дойка","Ритм II",350,["r1"]),("hold","Дойка","Достаточно держать",300,["two"]),
+("a1","Дойка","Аппарат 1",600,["hold"]),("a2","Дойка","Аппарат 2",700,["a1"]),("a3","Дойка","Аппарат 3",900,["a2"]),
+("k1","Дойка","Станок, слот 2",2000,["a3","w1"]),("k2","Дойка","Станок, слот 3",3400,["k1"]),("k3","Дойка","Станок, слот 4",4500,["k2"]),
+("cl","Мытьё","Тряпка моется сама",40,[]),("d2","Мытьё","2 смачивания",150,["cl"]),("d1","Мытьё","1 смачивание",280,["d2"]),
+("w1","Мытьё","Автомойка 1",550,["d1"]),("w2","Мытьё","Автомойка 2",700,["w1"]),("w3","Мытьё","Автомойка 3",1000,["w2"]),("own","Мытьё","Своя вода",2400,["w3"]),
+("b1","Мытьё","Ведро для воды, 4",60,[]),("b2","Мытьё","Ведро для воды, 6",300,["b1"]),
+("run","Сбор","Спринт",30,[]),("p1","Сбор","Ведро 16 л",80,[]),("p2","Сбор","Ведро 24 л",280,["p1"]),("pipe","Сбор","Трубы",1400,["p2"]),
+("n1","Стадо","15 коров",900,[]),("n2","Стадо","20 коров",3400,["n1"]),("s1","Стадо","Шаг ×1,5",160,[]),("s2","Стадо","Шаг ×2",450,["s1"]),("sen","Стадо","Датчик",900,["s2"]),
+("y1","Молоко","Надой 8 л",500,[]),("y2","Молоко","Надой 12 л",2200,["y1"]),("c1","Молоко","Тёплые руки",180,[]),("c2","Молоко","Классика",450,["c1"]),
+("c3","Молоко","Фильтр",850,["c2"]),("c4","Молоко","Охлаждение",2400,["c3"]),("c5","Молоко","Своя этикетка",3800,["c4"])]
+NAME={x[0]:x[2] for x in T};BRANCH={x[0]:x[1] for x in T};NEED={x[0]:x[4] for x in T};PRICE={x[0]:x[3] for x in T}
+class Farm:
+    # slots: how much closer the cows come with every machine; 1. is the game of today.
+    def __init__(s,player="mean",slots=(1.,1.,1.,1.),tail=TAIL,pause=PAUSE,yields=(5,8,12),extra=None):
+        s.o=set();s.p=PLAYER[player];s.slots=slots;s.tail=tail;s.pause=pause;s.yields=yields;s.x=extra or {}
+        s.water=0;s.pail=0.
+    def n(s):return 20 if "n2" in s.o else 15 if "n1" in s.o else 10
+    def litres(s):return s.yields[2 if "y2" in s.o else 1 if "y1" in s.o else 0]
+    def coin(s):return 5.*(1+.1*sum(c in s.o for c in("c1","c2","c3","c4","c5")))
+    def pace(s):return 2 if "s2" in s.o else 1.5 if "s1" in s.o else 1
+    def cap(s):return 24. if "p2" in s.o else 16. if "p1" in s.o else 10.
+    def cows(s):return 6 if "b2" in s.o else 4 if "b1" in s.o else 2
+    def k(s):return sum(c in s.o for c in("k1","k2","k3"))
+    def trip(s,way):return way[0]/(RUN if "run" in s.o else WALK)+way[1]+way[2]*s.p["act"]
+    def wash(s):
+        o,p=s.o,s.p
+        if "own" in o:return .4+OWN*.8
+        if "w1" in o:return .4+.8*s.x.get("wash",[6.,4.5,3.])[("w2" in o)+("w3" in o)]
+        dips=1 if "d1" in o else 2 if "d2" in o else 3
+        return dips*(RINSE+(0 if "cl" in o else p["act"]))+p["wipe"]/[2.,1.5,1.][dips-1]+p["act"]
+    def milk(s,l):
+        o,p=s.o,s.p
+        if "a1" in o:return s.x.get("cups",4*1.1+1.5)+p["act"]+s.x.get("pump",[6.,5.,4.])[("a2" in o)+("a3" in o)]*(l/s.litres())
+        strokes=l/STROKE;q=("q1" in o)+("q2" in o)
+        if "two" in o:
+            beat=[1.,.85,.7][("r1" in o)+("r2" in o)]*(1.4-.2*q)
+            return strokes/2*(beat+(0 if "hold" in o else max(0.,p["click"]-.2)))
+        slow=[1.,.83,.67][q]
+        return strokes*(((.67 if "np" in o else p["pull"]+.34)*slow)+p["click"])+.6
+    def send(s):return .3 if "sen" in s.o else PAT+s.p["act"]
+def play(f,day,buy,limit=60*60*15):
+    """One round after another. buy(t) is called whenever milk is sold."""
+    t=0.;laps=0;f.rate=[]
+    f.sold=0.
+    def sell(at):
+        c=f.pail*f.coin();f.pail=0.;f.sold+=c;f.rate.append((at,c));buy(at,c)
+    while t<limit:
+        start=t;clock=t+(f.trip(WATER) if f.water==0 and "own" not in f.o else 0.)
+        f.water=f.cows()
+        gone=-1e9;i=0;come=t+FIRST[f.pace()]
+        while i<f.n():
+            k=f.k();flow=FLOW[f.pace()]*f.slots[k]
+            stand=max(come,gone+GAP[f.pace()]);at=max(stand,clock)
+            litres=f.litres()
+            if k:
+                # Machines wash and milk by themselves, side by side. The player brings water, carries the pail and sends the cows.
+                done=at+(f.wash()+.8+AUTO)/k+(0 if "sen" in f.o else 1.+f.p["act"]);hand=0.
+                if "own" not in f.o:
+                    f.water-=1
+                    if f.water<=0:f.water=f.cows();hand+=f.trip(WATER)
+                f.pail+=litres
+                if "pipe" in f.o:sell(done)
+                elif f.pail>=f.cap()-.01:
+                    trip=f.trip(MILK);hand+=trip;sell(done+trip/2)
+                gone=done-GAP[f.pace()]*(1-1/k);clock=max(clock,done-GAP[f.pace()])+hand
+            else:
+                if f.water<=0:at+=f.trip(WATER);f.water=f.cows()
+                at=max(stand+f.wash(),at) if "w1" in f.o else at+f.wash()
+                at+=TRAY;f.water-=1
+                while litres>1e-6:
+                    room=f.cap()-f.pail
+                    if "pipe" not in f.o and room<1e-6:
+                        trip=f.trip(MILK);sell(at+trip/2);at+=trip;continue
+                    part=litres if "pipe" in f.o else min(room,litres)
+                    at+=f.milk(part);f.pail+=part;litres-=part
+                    if "pipe" in f.o:sell(at)
+                gone=at+f.send();clock=gone
+            come+=flow;i+=1
+        # The milk and the water are seen to while the cows walk home.
+        if f.pail>0:sell(gone+f.trip(MILK)/2)
+        f.water=f.cows()
+        laps+=1;t=gone+f.tail+f.pause+(NIGHT if laps%3==0 else 0.)
+        if day(t,laps,start):break
+    return t
+def income(f,rounds=1):
+    """Coins a minute with what is bought now."""
+    g=copy.copy(f);g.o=set(f.o);g.water=g.cows();g.pail=0.
+    end=play(g,lambda t,l,s:l>=3,lambda t,c:None)
+    return g.sold/end*60
+def open_(f):return [k for k in PRICE if k not in f.o and all(n in f.o for n in NEED[k])]
+def choose(f,price,how):
+    """cheap: the lowest price. smart: what pays back soonest, but cheap things at once."""
+    c=open_(f)
+    if how=="cheap":return min(c,key=lambda k:price[k])
+    now=income(f);best=None
+    for k in c:
+        f.o.add(k);gain=income(f)-now;f.o.discard(k)
+        w=price[k]/max(gain,.01*now)
+        if best is None or w<best[0]:best=(w,k)
+    return best[1]
+def through(player="mean",how="cheap",price=PRICE,after=0.,**kw):
+    f=Farm(player,**kw);log=[];purse=[0.];aim=[None];last=[0.];days=[]
+    def buy(t,c):
+        purse[0]+=c
+        while len(f.o)<len(PRICE):
+            if aim[0] is None:aim[0]=choose(f,price,how)
+            k=aim[0]
+            if purse[0]<price[k]-1e-6:return
+            was=income(f);purse[0]-=price[k];f.o.add(k);now=income(f);aim[0]=None
+            log.append(dict(k=k,t=t/60,gap=(t-last[0])/60,price=price[k],was=was,now=now,back=price[k]/(now-was) if now-was>.05 else math.inf));last[0]=t
+    def day(t,l,s):
+        if l%3==0:days.append(t/60)
+        return len(f.o)==len(PRICE)
+    end=play(f,day,buy)
+    return dict(log=log,days=days,end=log[-1]["t"],rate=f.rate,f=f)
+# The prices of 22.12.2026.
+OLD=dict(q1=20,q2=70,np=50,two=130,r1=180,r2=280,hold=400,a1=600,a2=600,a3=800,k1=2200,k2=3000,k3=4000,
+    d2=40,d1=120,cl=220,w1=600,w2=600,w3=800,own=1800,b1=60,b2=220,run=30,p1=60,p2=220,pipe=1500,
+    n1=800,n2=2200,s1=100,s2=350,sen=900,y1=300,y2=1100,c1=150,c2=300,c3=500,c4=1300,c5=2000)
+# D: with one, two and three machines the time between cows is 23, 39 and 48 % shorter, the machines beat the hands, the next round begins a minute after
+# the last cow is let go instead of 200 s.
+CHANGES=dict(slots=(1.,.77,.61,.52),tail=45.,pause=15.,extra=dict(cups=2.5,pump=[6.,4.5,3.],wash=[3.,2.,1.]))
+if __name__=="__main__":
+    old="old" in sys.argv[1:];price=OLD if old else PRICE;kw={} if old else CHANGES
+    r=through("mean","cheap",price,**kw)
+    for x in r["log"]:print("%4.0f min +%4.1f  %-7s %-20s %5d   %5.1f -> %5.1f a min   %s"%(x["t"],x["gap"],BRANCH[x["k"]],NAME[x["k"]],x["price"],x["was"],x["now"],"brings nothing" if x["back"]==math.inf else "back in %.0f min"%x["back"]))
+    print("%d purchases, %d coins"%(len(price),sum(price.values())))
+    for how in("cheap","smart"):
+        for who in PLAYER:
+            r=through(who,how,price,**kw);e=r["end"]
+            print("%-5s first, %s player: last purchase %d:%02d, day %d, longest wait %.0f min"%(how,who,e//60,e%60,len(r["days"])+1,max(x["gap"] for x in r["log"])))

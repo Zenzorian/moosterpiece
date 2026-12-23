@@ -2,7 +2,6 @@ extends Node3D
 
 enum Fill {EMPTY,FRESH,MUDDY}
 const PRICE=5.
-# Seconds the water falls from a pail.
 # Seconds in which a stream runs dry, as in shaders/flow.gdshader.
 const EBB=.35
 # The inside of a pail: the height of its rim and its radius. The water in the wash pail stands at BRIM.
@@ -26,14 +25,12 @@ const PAIL_SCALE=Vector3(.655,.56,.655)
 const PARKED=Vector3(-8.82,0.,-5.05)
 const UNDER=Vector3(-8.858,.565,-5.9)
 var spot=PARKED
-# The bail of a pail: the height of its ends, its length, how it leans in the mesh and how it lies on the far rim, 0 is upright.
+# The bail of a pail: the height of its ends, its length and how it lies on the far rim, 0 is upright.
 const EARS=.29
 const BAIL=.206
-const MADE=1.17
 const LIES=-1.15
-# As far as it can lean back before it lies on the cloth, and how much wider its legs are than in the mesh to pass outside the rim.
+# As far as it can lean back before it lies on the cloth.
 const STOPS=1.08
-const CLEAR=.014
 # The grip of a pail in the hand, seen from the middle between the shoulders: on a hanging arm, before the body where the other hand
 # dips the cloth, tipped over a flower bed and over the hopper of the tank. tests/figure.gd checks the reach.
 const HANG=Vector3(.27,-.50,-.20)
@@ -54,9 +51,6 @@ var laid=false
 var lift=0.
 var carried=null
 var milk_pail:MeshInstance3D
-# The wash pail with the cloth over its rim, and without it while the cloth is in the hand.
-@onready var draped=pail.mesh
-var bare:ArrayMesh
 var milking
 var moves
 var machines
@@ -70,6 +64,7 @@ var scene=null
 var murk=0.
 var purse=preload("res://scripts/notes.gd").new()
 var show_hints=true
+var day=1
 var contents=Fill.EMPTY
 var wet=[0.,0.,0.]
 # What runs from a pail or a cloth: whether it does, what splashes where it lands and in which color, the seconds of its fall, the
@@ -92,6 +87,7 @@ var pool=MeshInstance3D.new()
 var hints=preload("res://scripts/notes.gd").new()
 
 func _ready():
+    herd.day_ended.connect(night)
     var ui=CanvasLayer.new()
     add_child(ui)
     for sheets in [hints,purse]:ui.add_child(sheets)
@@ -100,29 +96,13 @@ func _ready():
     hints.grow_vertical=Control.GROW_DIRECTION_BEGIN
     purse.alignment=FlowContainer.ALIGNMENT_END
     purse.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE,Control.PRESET_MODE_MINSIZE,28)
-    # The bail is a loose part: it gets a node of its own, with the round ears it turns on.
-    var parts=split(draped,func(b):return b.position.y>.28 and b.position.z>-.004 and b.size.y<.06 or b.size.x<.02 and b.size.y>.03 and absf(b.get_center().x)>.18)
-    # The cloth hung over the bail, now it lies on the rim.
-    draped=tinted(parts[0],func(c):return c,func(c,p):return Vector3(p.x,.3+(p.y-.3)*.6,p.z) if p.y>.3 and c.to_html(false) in ["fff0c8","b44637"] else p)
-    pail.mesh=draped
     pail.scale=WASH_SCALE
-    var bail=MeshInstance3D.new()
-    bail.name="Bail"
-    bail.mesh=tinted(parts[1],func(c):return c,func(_c,p):
-        var wide=absf(p.x)
-        var high=(Basis(Vector3.RIGHT,-MADE)*(p-Vector3.UP*EARS)).y
-        # The ears stay in the wall and get longer, the grip keeps its length.
-        var out=lerpf(.25,1.,clampf((wide-.178)/.0105,0.,1.)) if high<.035 and wide<.1885 else smoothstep(.062,.13,wide)
-        return p+Vector3.RIGHT*signf(p.x)*out*CLEAR)
-    bail.material_override=pail.material_override
-    pail.add_child(bail)
     milk_pail=pail.duplicate()
     milk_pail.name="Milk pail"
-    # The wash cloth with its hem comes off the rim. The milk pail is steel instead of turquoise.
-    bare=split(draped,func(b):return b.position.y>.18 and b.position.z>.005)[0]
-    milk_pail.mesh=tinted(bare,func(c):return Color(.6,.65,.7).lerp(Color(.93,.94,.95),c.v) if c.g-c.r>.15 else c)
+    # The milk pail is steel instead of turquoise and has no cloth on its rim.
+    milk_pail.mesh=tinted(pail.mesh,func(c):return Color(.6,.65,.7).lerp(Color(.93,.94,.95),c.v) if c.g>c.r*1.6 else c)
     milk_pail.get_node("Fresh water").mesh=tinted(fresh,func(c):return Color("fbf6ea"))
-    milk_pail.get_node("Muddy water").queue_free()
+    for n in ["Muddy water","Cloth"]:milk_pail.get_node(n).queue_free()
     milk_pail.scale=PAIL_SCALE
     # The bails lie on the far side, or they would hide the milk.
     for p in [pail,milk_pail]:swing(p,LIES)
@@ -174,46 +154,15 @@ func _ready():
         bed.get_child(1).material_override=mat
     set_level(Fill.EMPTY)
 
-# Copy a painted mesh with new vertex colors; move gives a vertex a new place.
-func tinted(mesh,paint,move=null):
+# Copy a painted mesh with new vertex colors.
+func tinted(mesh,paint):
     var arrays=mesh.surface_get_arrays(0)
     var colors=arrays[Mesh.ARRAY_COLOR]
-    var places=arrays[Mesh.ARRAY_VERTEX]
-    for i in colors.size():
-        if move:places[i]=move.call(colors[i],places[i])
-        colors[i]=paint.call(colors[i])
+    for i in colors.size():colors[i]=paint.call(colors[i])
     arrays[Mesh.ARRAY_COLOR]=colors
-    arrays[Mesh.ARRAY_VERTEX]=places
     var out=ArrayMesh.new()
     out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
     return out
-
-# Take the parts of a mesh that hang together and whose box pick wants out of it. Returns what is left and what was taken.
-func split(mesh,pick):
-    var arrays=mesh.surface_get_arrays(0)
-    var places=arrays[Mesh.ARRAY_VERTEX]
-    var index=arrays[Mesh.ARRAY_INDEX]
-    # Every vertex points at another one of its part, the last of them at itself.
-    var first={}
-    var link=PackedInt32Array()
-    for i in places.size():link.append(first.get_or_add(places[i].snappedf(.0005),i))
-    var root=func(i):
-        while link[i]!=i:
-            link[i]=link[link[i]]
-            i=link[i]
-        return i
-    for i in range(0,index.size(),3):for k in [1,2]:link[root.call(index[i+k])]=root.call(index[i])
-    var boxes={}
-    for i in places.size():
-        var r=root.call(i)
-        boxes[r]=boxes.get(r,AABB(places[i],Vector3.ZERO)).expand(places[i])
-    var kept=[PackedInt32Array(),PackedInt32Array()]
-    for i in index:kept[int(pick.call(boxes[root.call(i)]))].append(i)
-    return kept.map(func(list):
-        arrays[Mesh.ARRAY_INDEX]=list
-        var out=ArrayMesh.new()
-        out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-        return out)
 
 func set_level(value):
     contents=value
@@ -259,13 +208,11 @@ func dock_at(point,ahead=null):
 
 # Turn the bail on the ears of a pail, 0 is upright.
 func swing(held,angle):
-    var ears=Vector3(0.,EARS,0.)
-    var turn=Basis(Vector3.RIGHT,angle-MADE)
-    held.get_node("Bail").transform=Transform3D(turn,ears-turn*ears)
+    held.get_node("Bail").transform=Transform3D(Basis(Vector3.RIGHT,angle),Vector3(0.,EARS,0.))
 
 # The wooden grip of a pail, now and when it stands at a place.
 func grip(held):
-    return held.get_node("Bail").to_global(Vector3(0.,EARS+BAIL*cos(MADE),BAIL*sin(MADE)))
+    return held.get_node("Bail").to_global(Vector3(0.,BAIL,0.))
 
 func lying(held,at):
     return at+Vector3(0.,EARS+BAIL*cos(LIES),BAIL*sin(LIES))*held.scale
@@ -357,10 +304,36 @@ func soak():
     if spread[soaking]==0.:beds[soaking].get_child(1).material_override.set_shader_parameter("spot",target)
     soaking=-1
 
+# The whole herd is home for the third time: it gets dark, and the next day begins.
+func night():
+    var ui=CanvasLayer.new()
+    ui.layer=2
+    var dark=ColorRect.new()
+    dark.color=Color("1c120e")
+    dark.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    var word=Label.new()
+    word.text="День %d"%(day+1)
+    word.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+    word.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+    word.add_theme_font_size_override("font_size",64)
+    word.add_theme_color_override("font_color",Color("fff0c8"))
+    add_child(ui)
+    ui.add_child(dark)
+    dark.add_child(word)
+    for n in [dark,word]:n.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    dark.modulate.a=0.
+    var t=ui.create_tween()
+    t.tween_property(dark,"modulate:a",1.,1.6).set_delay(2.5)
+    t.tween_callback(func():
+        day+=1
+        herd.dawn()).set_delay(.6)
+    t.tween_property(dark,"modulate:a",0.,1.6).set_delay(1.4)
+    t.tween_callback(ui.queue_free)
+
 func near(point,r=1.65):
     return Vector2(point.x,point.z).distance_to(Vector2(player.position.x,player.position.z))<=r
 
-# Every machine works without hands, so nothing is left to do at the stool.
+# The machines work without hands, so nothing is left to do at the stool.
 func hands_free():
     return upgrades.automatic() and not retired
 
@@ -370,25 +343,23 @@ func stow():
 
 func interact(use):
     if scene or moves.busy():return ""
-    var j=milking.cow()
-    var at=milking.slot()
-    if (player.seated or at>0 and carried==pail) and j>=0 and milking.dirt[j]>0 and milking.soak==0. and contents==Fill.FRESH and carried!=milk_pail and not machines.wash:
-        if use:
-            dip()
-            if player.seated:moves.rinse()
-        return "R   Смочить тряпку"
+    if player.seated:
+        var j=herd.at_stool
+        if j>=0 and milking.dirt[j]>0 and milking.soak==0. and contents==Fill.FRESH and not machines.wash and not machines.basin:
+            if use:
+                dip()
+                moves.rinse()
+            return "R   Смочить тряпку"
+        if machines.ready_for_cups():
+            if use:moves.attach()
+            return "R   Надеть стаканы"
+        return ""
     if not carried:
-        if player.seated:return ""
-        var cup=machines.attach(at,false)
-        if cup:
-            if use:moves.cup(at,machines.bare(at))
-            return cup
-        # The nearest thing in reach: [point, hint, action]. A pail that is not worth a walk stays where it is and has no action, clean
-        # water is only carried to cows washed by hand on the machine slots.
+        # The nearest thing in reach: [point, hint, action]. A pail that is not worth a walk stays where it is and has no action.
         var things=[[rack,"R   Взять "+["ведро для воды","ведро с чистой водой","ведро с грязной водой"][contents],moves.take.bind(pail)]]
-        if contents==Fill.FRESH and (machines.wash or not herd.halt[1]):things=[[rack,"Вода в ведре чистая, менять не нужно"]]
-        if machines.collect==0:things.append([spot,"R   Взять ведро для молока",moves.take.bind(milk_pail)] if milking.pail>0 else [spot,"Ведро для молока пустое, нести нечего"])
-        if machines.collect==1 and milking.pail>0:things.append([machines.VAT,"R   Слить лоток в резервуар   +%d"%roundi(milking.pail*price()),moves.drain])
+        if contents==Fill.FRESH:things=[[rack,"Вода в ведре чистая, менять не нужно"]]
+        if machines.spring and contents!=Fill.MUDDY:things=[[rack,"У автомойки своя вода, ведро не нужно"]]
+        if not machines.pipes:things.append([spot,"R   Взять ведро для молока",moves.take.bind(milk_pail)] if milking.pail>0 else [spot,"Ведро для молока пустое, нести нечего"])
         if hands_free():things.append([player.seat.position,"R   Убрать табурет в угол",moves.stow])
         var flat=Vector2(player.position.x,player.position.z)
         things=things.filter(func(a):return near(a[0]))
@@ -454,7 +425,7 @@ func _process(dt):
         elif player.can_rest():text="E   Присесть под яблоней"
         elif player.seated:text=milking.hint()+"\n"+("E   Встать и отпустить корову     " if player.parting() else "E   Встать     ")+("F   Следующая корова     " if herd.at_stool>=0 else "")+text
         elif player.can_sit():text="E   Сесть     "+text
-        elif milking.slot()>0:text=machines.state(milking.slot())[1]+"\n"+text
+        elif milking.slot()>0 and herd.held[milking.slot()]>=0:text=machines.state(milking.slot())[1]+"\n"+text
         if scene:text=""
         elif hands_free() and not player.seated and not text:text="Всё делают аппараты. Табурет у помоста больше не нужен"
     hints.text=text

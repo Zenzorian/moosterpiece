@@ -5,7 +5,7 @@ extends Node3D
 # A dirty udder is washed by one hand with the cloth: it dips in the pail, both hands wring it out, then it lies on the skin and
 # follows the mouse. In the actions of moves.gd they do what the beat says.
 
-enum Job {FLOAT,CARRY,LIFT,WASH,WRING,TRAY,MILK,ACT}
+enum Job {FLOAT,CARRY,LIFT,WASH,WRING,TRAY,MILK,PUMP,ACT}
 # Seconds a hand needs to fly to another job.
 const REACH=.35
 # From the shoulder to the wrist, a little less than scripts/figure.gd has.
@@ -99,12 +99,12 @@ func _process(dt):
     var moves=game.moves
     var eyes=player.eyes.global_transform
     var j=milking.cow()
-    var busy=player.seated and j>=0 and milking.slot()==0 and milking.dirt[j]==0. and milking.left(j)>.001 and milking.herd.walk[j]<=.001
+    var busy=player.seated and not game.machines.rig and j>=0 and milking.slot()==0 and milking.dirt[j]==0. and milking.left(j)>.001 and milking.herd.walk[j]<=.001
     # The free hand washes when the other one holds the pail.
     var side=0 if game.carried else 1
     out=move_toward(out,1. if milking.rag and job[side]==Job.WASH and reached[side]==1. else 0.,dt/.3)
     cloth.visible=out>0.
-    game.pail.mesh=game.bare if out>0. else game.draped
+    game.pail.get_node("Cloth").visible=out==0.
     time+=dt
     gaze=gaze.slerp(Quaternion.from_euler(Vector3(player.eyes.rotation.x*.6,player.rotation.y,0.)),1.-exp(-dt*16.))
     for hand in 2:
@@ -116,6 +116,7 @@ func _process(dt):
         elif hand==side and (milking.rag or out>0.):now=Job.WASH
         elif tray():now=Job.TRAY
         elif busy:now=Job.MILK
+        elif hand==1 and game.machines.pumping():now=Job.PUMP
         if now!=job[hand]:
             last[hand]=job[hand]
             job[hand]=now
@@ -137,9 +138,10 @@ func _process(dt):
             Job.WASH:wash(hand,j,dt)
             Job.WRING:wring(hand,1.)
             Job.TRAY:
-                var out=(brim(hand)-game.milk_pail.global_position).slide(Vector3.UP).normalized()
-                palm(hand,brim(hand),out,(player.global_position-game.milk_pail.global_position).slide(out)*-1.+Vector3.DOWN*.5)
+                # The arm comes from its own elbow, below and behind the shoulder.
+                palm(hand,brim(hand),(player.global_basis.x*(hand*2.-1.)-Vector3.UP*.14).normalized(),brim(hand)-player.shoulder(hand)+Vector3.UP*.2)
             Job.MILK:place(hand,j)
+            Job.PUMP:fist(hand,game.machines.hold(),Vector3.FORWARD)
             _:moves.grip[hand].call(hand)
         if reached[hand]<1.:
             model(hand).global_transform=(eyes*left[hand]).interpolate_with(model(hand).global_transform,smoothstep(0.,1.,reached[hand]))
@@ -183,18 +185,19 @@ func palm(hand,point,out,along):
 # On the stool the milk pail is moved by both hands.
 func tray():
     var herd=milking.herd
-    return player.seated and not game.scene and (herd.hush>0. or herd.tray>0. and herd.tray<1.)
+    return player.seated and not game.scene and not game.machines.pipes and (herd.hush>0. or herd.tray>0. and herd.tray<1.)
 
-# Where a hand holds the milk pail below its rim, on the near side.
+# Where a hand holds the milk pail, below its ears: each on its own side, or the elbows would cross before the body.
 func brim(hand):
     var pail=game.milk_pail
-    var near=(player.global_position-pail.global_position).slide(Vector3.UP).normalized()
-    return pail.global_position+near.rotated(Vector3.UP,(hand*2.-1.)*.95)*.183*pail.scale.x+Vector3.UP*.25*pail.scale.y
+    return pail.global_position+(player.global_basis.x*(hand*2.-1.)*.172+player.global_basis.z*.035)*pail.scale.x+Vector3.UP*.16*pail.scale.y
 
-# What the hands of a sitting player reach for by themselves, null for nothing: the milk pail, and the wash pail to put the cloth back.
+# What the hands of a sitting player reach for by themselves, null for nothing: the milk pail, the wash pail to put the cloth back, and
+# the pump.
 func wanted():
     var list=[brim(0),brim(1)] if tray() else [null,null]
     if player.seated and out>0. and not milking.rag:list[1]=game.pail.global_position+Vector3.UP*.3
+    elif game.machines.pumping():list[1]=game.machines.hold()
     return list
 
 # The share of the dip on the stool, or 0.

@@ -1,190 +1,177 @@
 extends Node
-# Upgrade branches and the Tab menu. Each stage has three levels; buying the third opens the next stage.
+# The skill tree: what is bought, what it costs and what it changes. scripts/sheet.gd draws it, Tab opens it.
 
-# Price by stage and level. Level 1 of the hand stage is owned from the start.
-const COST=[[0,40,90],[300,500,800],[1500,2500,4000]]
-const BRANCHES=[
-    {key="wash",name="Мытьё вымени",stages=["Руками","Автомойка, воду меняете сами","Автоматическое устройство"],steps=[
-        ["3 смачивания на корову, ведра хватает на 2 коровы","2 смачивания на корову, ведра хватает на 3 коровы","1 смачивание на корову, ведра хватает на 4 коровы"],
-        ["Моет за 6 с, ведра хватает на 4 коровы","Моет за 4,5 с, ведра хватает на 6 коров","Моет за 3 с, ведра хватает на 8 коров"],
-        ["Своя вода, моет за 2,5 с","Моет за 1,75 с","Моет за 1 с"]]},
-    {key="milk",name="Дойка",stages=["Руками","Аппарат, стаканы надеваете сами","Аппарат надевается сам"],steps=[
-        ["По одному соску, тянуть мышью вниз","Тянуть не нужно: нажатие доит оба соска пары","Удержание кнопки доит без остановки"],
-        ["Доит корову за 16 с","Доит корову за 12 с","Доит корову за 8 с"],
-        ["Доит корову за 7 с","Доит корову за 5,5 с","Доит корову за 4 с"]]},
-    {key="collect",name="Сбор молока",stages=["Ведро в резервуар","Лоток автосбора","Аппарат сам доит и собирает"],steps=[
-        ["Ведро на 10 л","Ведро на 16 л","Ведро на 24 л"],
-        ["Лоток на 40 л","Лоток на 60 л","Лоток на 80 л"],
-        ["Сам сливает 1 л в секунду","Сам сливает 2 л в секунду","Сам сливает 4 л в секунду"]]},
-    {key="swap",name="Смена коровы",stages=["Кнопка","Датчик, корова меняется сама"],steps=[
-        ["Корова идёт шагом","Коровы идут в 1,5 раза быстрее","Коровы идут в 2 раза быстрее"],
-        ["Отпускает через 3 с","Отпускает через 1,5 с","Отпускает сразу"]]},
-]
-# Purchases outside the stages: a price for each level, the state at each level and what the next one gives.
-const BONUSES=[
-    {key="hands",name="Тёплые руки",cost=[150],now=["нет","есть"],text=["Молоко дороже на 10%, корова не переминается"]},
-    {key="classic",name="Классика в коровнике",cost=[200],now=["нет","есть"],text=["Молоко дороже на 10%, коровы качают головой"]},
-    {key="yields",name="Надой",cost=[150,400],now=["5 л с коровы","8 л с коровы","12 л с коровы"],text=["Корова даёт 8 л","Корова даёт 12 л"]},
-]
+# key: the name, the price, the skills that have to be bought first and what it gives. A skill without a price is there from the start,
+# a stem of the plant begins with it. TRIM are the skills that only make another one better: they sit on side shoots of it, the stages
+# of one improvement one behind the other. The order is the number of the cell in art/SkillCells.png, see Source/upgrade_sheet/sheet.js.
+# Source/upgrade_sheet/pace.py has the same prices.
+const SKILLS={
+    hand={name="Одна рука",cost=0,need=[],text="Зажмите кнопку и тяните мышь вниз"},
+    pull={name="Тянуть не нужно",cost=60,need=[],text="Нажмите и отпустите: рука сама идёт вниз"},
+    quick1={name="Быстрая рука 1",cost=20,need=[],text="Рука движется быстрее"},
+    quick2={name="Быстрая рука 2",cost=120,need=["quick1"],text="Рука движется ещё быстрее"},
+    both={name="Две руки",cost=150,need=["pull"],text="Одно нажатие ведёт левую руку, потом правую"},
+    steady={name="Достаточно держать",cost=300,need=["both"],text="Держите кнопку, руки доят по очереди сами"},
+    rhythm1={name="Ритм 1",cost=200,need=["both"],text="Руки сменяют друг друга быстрее"},
+    rhythm2={name="Ритм 2",cost=350,need=["rhythm1"],text="Руки сменяют друг друга ещё быстрее"},
+    rig={name="Доильный аппарат",cost=600,need=["steady"],text="Наденьте стаканы и качайте: корова пуста за 6 с"},
+    pump1={name="Быстрый насос 1",cost=700,need=["rig"],text="С аппаратом корова пуста за 4,5 с"},
+    pump2={name="Быстрый насос 2",cost=900,need=["pump1"],text="С аппаратом корова пуста за 3 с"},
+    bay2={name="Станок 2",cost=2000,need=["pump2","washer"],text="Моет и доит сам, коровы идут чаще"},
+    bay3={name="Станок 3",cost=3400,need=["bay2"],text="Ещё один станок, коровы идут ещё чаще"},
+    bay4={name="Станок 4",cost=4500,need=["bay3"],text="Последний станок на помосте"},
+    cloth={name="Тряпка и ведро",cost=0,need=[],text="3 смачивания на корову, воды хватает на 2 коровы"},
+    water4={name="Вода на 4 коровы",cost=60,need=[],text="Ведра для воды хватает на 4 коровы вместо 2"},
+    water6={name="Вода на 6 коров",cost=300,need=["water4"],text="Ведра для воды хватает на 6 коров"},
+    basin={name="Тряпка моется сама",cost=40,need=[],text="Сухую тряпку рука полощет сама, R больше не нужна"},
+    dip2={name="2 смачивания",cost=150,need=["basin"],text="Тряпку смачивают 2 раза на корову, трёт она быстрее"},
+    dip1={name="1 смачивание",cost=280,need=["dip2"],text="Одно смачивание на корову, трёт она ещё быстрее"},
+    washer={name="Автомойка",cost=550,need=["dip1"],text="Щётка моет вымя за 3 с, воду меняете вы"},
+    brush1={name="Быстрая щётка 1",cost=700,need=["washer"],text="Автомойка моет за 2 с"},
+    brush2={name="Быстрая щётка 2",cost=1000,need=["brush1"],text="Автомойка моет за 1 с"},
+    spring={name="Своя вода",cost=2400,need=["brush2"],text="Автомойке больше не нужно ведро"},
+    pail={name="Ведро 10 л",cost=0,need=[],text="Молоко носят ведром в резервуар"},
+    sprint={name="Спринт",cost=30,need=[],text="Бежать, удерживая Shift"},
+    pail16={name="Ведро 16 л",cost=80,need=[],text="Ведро для молока на 16 л вместо 10"},
+    pail24={name="Ведро 24 л",cost=280,need=["pail16"],text="Ведро для молока на 24 л"},
+    pipes={name="Трубы",cost=1400,need=["pail24"],text="Молоко само уходит в резервуар"},
+    herd10={name="10 коров",cost=0,need=[],text="За круг к табурету подходят 10 коров"},
+    step15={name="Шаг коров ×1,5",cost=160,need=[],text="Коровы идут в полтора раза быстрее"},
+    step2={name="Шаг коров ×2",cost=450,need=["step15"],text="Коровы идут вдвое быстрее, чем вначале"},
+    sensor={name="Датчик",cost=900,need=["step2"],text="Подоенная корова уходит сама"},
+    herd15={name="15 коров",cost=900,need=[],text="В стаде 15 коров вместо 10"},
+    herd20={name="20 коров",cost=3400,need=["herd15"],text="В стаде 20 коров"},
+    milk5={name="Надой 5 л",cost=0,need=[],text="Корова даёт 5 л молока"},
+    milk8={name="Надой 8 л",cost=500,need=[],text="Корова даёт 8 л вместо 5"},
+    milk12={name="Надой 12 л",cost=2200,need=["milk8"],text="Корова даёт 12 л"},
+    warm={name="Тёплые руки",cost=180,need=[],text="Молоко дороже на 10 %, корова не переминается"},
+    music={name="Классика в коровнике",cost=450,need=["warm"],text="Молоко дороже на 10 %, коровы качают головой"},
+    filter={name="Фильтр",cost=850,need=["music"],text="Молоко дороже на 10 %"},
+    cool={name="Охлаждение",cost=2400,need=["filter"],text="Молоко дороже на 10 %"},
+    label={name="Своя этикетка",cost=3800,need=["cool"],text="Молоко дороже на 10 %"},
+}
+const TRIM=["pull","quick1","quick2","steady","rhythm1","rhythm2","pump1","pump2","water4","water6","dip2","dip1","brush1","brush2","spring","sprint","pail16","pail24","step15","step2","sensor","milk8","milk12","warm","cool","label"]
+# Each of these makes the milk dearer by BONUS.
+const CARE=["warm","music","filter","cool","label"]
 const BONUS=.1
-# Hand stage effects for levels 1..3.
+# How long a movement of a hand takes with a quick hand, and the beat of two hands with a rhythm.
+const QUICK=[1.,.83,.67]
+const BEAT=[1.,.85,.7]
+# The strength of the cloth and the dips for a cow.
 const RUB=[1.,1.5,2.]
-# Dips of the cloth per pail of water: two, three and four cows.
-const DIPS=[6,6,4]
+const DIPS=[3,2,1]
+# Cows per pail of water, washed by hand or by the autowasher.
+const WATER=[2,4,6]
 const PAIL=[10.,16.,24.]
 const PACE=[1.,1.5,2.]
 const YIELD=[5.,8.,12.]
-# Machine effects for stages 2 and 3, levels 1..3: seconds per udder, cows per pail of water, seconds per cow,
-# tray litres, litres per second into the tank, seconds before the sensor lets the cow go.
-const WASH=[[6.,4.5,3.],[2.5,1.75,1.]]
-const WATER=[4,6,8]
-const SUCK=[[16.,12.,8.],[7.,5.5,4.]]
-const TRAY=[40.,60.,80.]
-const FLOW=[1.,2.,4.]
-const SENSE=[3.,1.5,0.]
+const HERD=[10,15,20]
+# Seconds between two cows by their pace, and how much closer they come with every machine.
+const FLOW=[28.,21.,17.5]
+const CLOSER=[1.,.77,.61,.52]
+# Seconds the autowasher takes for an udder and the player for a cow with the milking machine.
+const WASH=[3.,2.,1.]
+const PUMP=[6.,4.5,3.]
 
 @onready var game=get_parent()
+# 1 for a skill that is bought.
 var level={}
-var menu:CenterContainer
-var title:Label
-var rows:GridContainer
-var slots:Label
+var menu:Control
 
 func _ready():
-    for b in BRANCHES:level[b.key]=1
-    for b in BONUSES:level[b.key]=0
+    for key in SKILLS:level[key]=0
     var ui=CanvasLayer.new()
     add_child(ui)
-    menu=CenterContainer.new()
+    menu=preload("res://scripts/sheet.gd").new()
+    menu.tree=self
     ui.add_child(menu)
-    menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    menu.theme=Theme.new()
-    menu.theme.default_font_size=22
-    menu.theme.set_color("font_color","Label",Color("fff9dc"))
-    var panel=PanelContainer.new()
-    var box=StyleBoxFlat.new()
-    box.bg_color=Color("452e24e8")
-    box.set_corner_radius_all(10)
-    box.set_content_margin_all(26)
-    panel.add_theme_stylebox_override("panel",box)
-    menu.add_child(panel)
-    var list=VBoxContainer.new()
-    list.add_theme_constant_override("separation",18)
-    panel.add_child(list)
-    title=Label.new()
-    title.add_theme_font_size_override("font_size",34)
-    list.add_child(title)
-    slots=Label.new()
-    list.add_child(slots)
-    rows=GridContainer.new()
-    rows.columns=4
-    rows.add_theme_constant_override("h_separation",24)
-    rows.add_theme_constant_override("v_separation",10)
-    list.add_child(rows)
     menu.hide()
     apply()
 
-# Index 0..2 of the hand stage level, which picks the effect.
-func hand(key):
-    return mini(level[key],3)-1
+func has(key):
+    return level[key]>0 or SKILLS[key].cost==0
 
 func price(key):
-    var n=level[key]
-    for b in BONUSES:if b.key==key:return b.cost[n] if n<b.cost.size() else -1
-    for b in BRANCHES:if b.key==key and n<b.stages.size()*3:return COST[n/3][n%3]
-    return -1
+    return -1 if has(key) else SKILLS[key].cost
 
-# Stage 0..2 of a branch and the level 0..2 within it.
-func stage(key):
-    return (level[key]-1)/3
+func open(key):
+    return SKILLS[key].need.all(has)
 
-func step(key):
-    return (level[key]-1)%3
-
-# Slots 2..4 open once all hand labour is at level 3.
-func slots_open():
-    return BRANCHES.all(func(b):return level[b.key]>=3)
-
-# Milking machines stand on slots 2..4, so they wait for the slots.
-func locked(key):
-    return key=="milk" and level[key]>=3 and not slots_open()
-
-# Every branch has reached its last stage: no hand work is left.
-func automatic():
-    return BRANCHES.all(func(b):return level[b.key]>(b.stages.size()-1)*3)
+# The skill that has to be bought first, or "".
+func missing(key):
+    for k in SKILLS[key].need:if not has(k):return k
+    return ""
 
 func can_buy(key):
-    return price(key)>=0 and not locked(key) and game.money>=price(key)
+    return price(key)>=0 and open(key) and game.money>=price(key)
 
 func buy(key):
     if not can_buy(key):return false
     game.money-=price(key)
-    level[key]+=1
+    level[key]=1
     apply()
-    refresh()
+    menu.refresh()
     return true
 
+# How many of these skills are bought: the stage of an improvement.
+func count(keys):
+    return keys.reduce(func(n,k):return n+level[k],0)
+
+# Nothing is left to do by hand.
+func automatic():
+    return ["bay4","spring","pipes","sensor"].all(has)
+
 func bonus():
-    return BONUS*(level.hands+level.classic)
+    return BONUS*count(CARE)
 
 func apply():
-    game.milking.rub=RUB[hand("wash")]
-    game.milking.dips=DIPS[hand("wash")]
-    game.milking.enrich(YIELD[level.yields])
-    game.milking.grip=hand("milk")
+    var milking=game.milking
+    var herd=game.herd
     var m=game.machines
-    m.wash=stage("wash")
-    m.milk=stage("milk")
-    m.collect=stage("collect")
-    m.sensor=stage("swap")>0
-    m.open=slots_open()
-    if m.wash:m.wash_time=WASH[m.wash-1][step("wash")]
-    m.water=WATER[step("wash")]
-    if m.milk:m.milk_time=SUCK[m.milk-1][step("milk")]
-    m.flow=FLOW[step("collect")]
-    m.delay=SENSE[step("swap")]
-    # The pail stays under the cow once there is a tray: the pipe drains it.
-    if m.collect and game.carried==game.milk_pail:game.carry(null)
-    game.milking.capacity=[PAIL[hand("collect")],TRAY[step("collect")],TRAY[2]][m.collect]
-    for k in range(1,4):game.herd.halt[k]=m.milk>0
+    milking.pulled=not has("pull")
+    milking.both=has("both")
+    milking.steady=has("steady")
+    var quick=count(["quick1","quick2"])
+    milking.brisk=(1.-quick/7. if milking.both else QUICK[quick])*BEAT[count(["rhythm1","rhythm2"])]
+    var dips=count(["dip2","dip1"])
+    milking.rub=RUB[dips]
+    m.water=WATER[count(["water4","water6"])]
+    milking.dips=DIPS[dips]*m.water
+    milking.enrich(YIELD[count(["milk8","milk12"])])
+    milking.capacity=PAIL[count(["pail16","pail24"])]
+    game.player.sprint=has("sprint")
+    m.basin=has("basin")
+    m.wash=has("washer")
+    m.spring=has("spring")
+    m.sensor=has("sensor")
+    m.care=CARE.map(has)
+    m.bays=count(["bay2","bay3","bay4"])
+    m.wash_time=WASH[count(["brush1","brush2"])]
+    m.rig=has("rig")
+    m.rig_time=PUMP[count(["pump1","pump2"])]
+    # The pipes take the milk pail away with what is in it, machines.gd pays for that. What the player does with it comes to its end first.
+    if has("pipes") and not m.pipes:
+        if game.milk_pail in [game.carried,game.moves.bucket]:game.moves.finish()
+        if game.carried==game.milk_pail:game.carry(null)
+        m.pipes=true
+        herd.tray=0.
+        herd.tray_moved.emit(0.)
+        game.milk_pail.hide()
+        game.milk_pail.get_node("Solid/Box").set_deferred("disabled",true)
+    for k in range(1,4):herd.halt[k]=k<=m.bays
     m.build()
-    game.herd.pace=PACE[hand("swap")]
-    game.herd.warm=level.hands>0
-    game.herd.music=level.classic>0
-
-func refresh():
-    title.text="Прокачка        Деньги  %d        Tab  закрыть"%game.money
-    slots.text="Слоты 2–4 открыты" if slots_open() else "Слоты 2–4 откроются, когда весь ручной труд будет на уровне 3"
-    for c in rows.get_children():
-        rows.remove_child(c)
-        c.queue_free()
-    for b in BRANCHES:
-        var n=level[b.key]
-        var next="Всё куплено" if n>=b.stages.size()*3 else ("Новый этап · "+b.stages[n/3] if n%3==0 else b.steps[n/3][n%3])
-        row([b.name,"%s · ур. %d"%[b.stages[(n-1)/3],(n-1)%3+1],next],b.key)
-    for b in BONUSES:row([b.name,b.now[level[b.key]],b.text[mini(level[b.key],b.text.size()-1)]],b.key)
-
-func row(texts,key):
-    for i in 3:
-        var label=Label.new()
-        label.text=texts[i]
-        if i:
-            label.custom_minimum_size.x=[0,280,440][i]
-            label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-        rows.add_child(label)
-    var button=preload("res://scripts/paper_button.gd").new()
-    var cost=price(key)
-    button.text="Куплено" if cost<0 else ("Нужны слоты 2–4 · %d" if locked(key) else "Купить · %d")%cost
-    button.disabled=not can_buy(key)
-    button.focus_mode=Control.FOCUS_NONE
-    button.pressed.connect(buy.bind(key))
-    rows.add_child(button)
+    var step=count(["step15","step2"])
+    herd.pace=PACE[step]
+    herd.gap=FLOW[step]*CLOSER[m.bays]
+    herd.warm=has("warm")
+    herd.music=has("music")
+    herd.grow(HERD[count(["herd15","herd20"])])
 
 func toggle():
     menu.visible=not menu.visible
     game.player.enabled=not menu.visible
     Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if menu.visible else Input.MOUSE_MODE_CAPTURED
-    if menu.visible:refresh()
+    if menu.visible:menu.refresh()
 
 func _input(event):
     if game.scene==null and event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode==KEY_TAB or menu.visible and event.physical_keycode==KEY_ESCAPE):

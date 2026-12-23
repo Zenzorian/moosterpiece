@@ -69,26 +69,59 @@ func run():
     await stage(Vector3(-4.16,.03,4.31),PI)
     await act("Sit down on the bench",player.toggle_seat,func():return player.resting)
     await act("Get up from the bench",player.toggle_seat,func():return not player.resting)
+    # With the pipes an intake comes under the udder by itself, the player only sits there. It goes when the player gets up or pats the cow.
     farm.money=1000000
     var up=farm.upgrades
-    for branch in ["wash","milk","collect","swap"]:for i in 3:up.buy(branch)
-    up.buy("milk")
+    for key in ["pail16","pail24","pipes"]:up.buy(key)
+    await stage(Vector3(-8.2,.03,-3.9),.2)
+    await act("Sit down with the pipes",player.toggle_seat,func():return player.seated)
     farm.herd.release(0)
-    for i in 4000:if farm.herd.held[1]<0:farm.herd.advance(.05,false)
-    farm.herd.pose(0.)
-    m.dirt[farm.herd.held[1]]=0.
-    await stage(Vector3(-6.3,.03,-4.4),0.)
+    while farm.herd.at_stool<0 or not farm.machines.standing(farm.herd.at_stool):await physics_frame
+    j=farm.herd.at_stool
     await wait(60)
-    await act("Put on a cup",func():farm.interact(true),func():return farm.machines.cups[1].size()==1 and farm.machines.loose==null)
-    up.buy("collect")
-    m.pail=10.
-    await stage(Vector3(-10.5,.03,-3.5),0.)
-    await act("Drain the tray",func():farm.interact(true),func():return m.pail<1.)
-    for branch in up.BRANCHES:while up.buy(branch.key):pass
+    m.dirt[j]=0.
+    await act("The intake goes under the udder",func():pass,func():return farm.herd.tray==1. and farm.machines.intake.visible and player.stoop==0.,1.6,.3)
+    await act("Get up, the intake goes away",player.toggle_seat,func():return not player.seated and farm.herd.at_stool==j,0.,.3)
+    await wait(30)
+    check(farm.herd.tray==0.,"The intake is away: %.2f"%farm.herd.tray)
+    await act("Sit down, it comes back",player.toggle_seat,func():return player.seated)
+    await wait(60)
+    check(farm.herd.tray==1.,"The intake is back: %.2f"%farm.herd.tray)
+    var early=[]
+    farm.herd.tray_moved.connect(func(_share):if farm.herd.distance[j]>0.:early.append(farm.herd.tray))
+    m.milk[j]=[0.,0.,0.,0.]
+    await act("The intake goes during the pat",player.send,func():return farm.herd.at_stool<0 and farm.herd.tray==0.,0.,.3)
+    await wait(20)
+    check(farm.herd.distance[j]>0. and early.is_empty(),"It is away before her first step")
+    await act("Get up from the stool",player.toggle_seat,func():return not player.seated)
+    # The milking machine at the stool: the cups go on and come off in one go, the right hand works the pump.
+    for key in ["basin","dip2","dip1","washer","pull","both","steady","rig"]:up.buy(key)
+    await stage(Vector3(-8.2,.03,-3.9),.2)
+    await act("Sit down at the machine",player.toggle_seat,func():return player.seated)
+    farm.herd.release(0)
+    while farm.herd.at_stool<0 or not farm.machines.standing(farm.herd.at_stool):await physics_frame
+    j=farm.herd.at_stool
+    m.dirt[j]=0.
+    await wait(60)
+    # Like on the teats the hand is farther than the arm: a lean that would close the gap fills the view with the udder.
+    await act("Put on the cups",func():farm.interact(true),func():return farm.machines.cups[0].size()==4 and farm.machines.carried==1.,0.,.42)
+    # The button is held: the hand goes with the handle.
+    var off=0.
+    for i in 150:
+        await wait(1)
+        farm.machines.pump(1./60.)
+        if i>50:off=maxf(off,hands.model(1).global_position.distance_to(farm.machines.hold()))
+        await frame("Pump",i)
+    check(hands.job[1]==hands.Job.PUMP and off<.14,"The right hand works the pump, %.3f m from the grip"%off)
+    m.milk[j]=[0.,0.,0.,0.]
+    await act("The cups come off, then a pat",player.send,func():return farm.herd.at_stool<0 and farm.machines.cups[0].is_empty() and farm.machines.carried==0.,0.,.42)
+    await act("Get up from the machine",player.toggle_seat,func():return not player.seated)
+    for key in up.SKILLS:if not key.begins_with("herd"):while up.buy(key):pass
     await stage(Vector3(-8.1,.03,-3.8),.2)
     await act("Take the stool to the corner",func():farm.interact(true),func():return farm.retired and farm.scene==null and player.enabled,10.,.2)
     # The effects of the actions, see scripts/effects.gd, and none stays behind.
     for kind in ["splash","wave","plop","patter","dust"]:check(shown.has(kind),"Effect shown: "+kind)
+    for n in [farm.machines,farm.milking,farm.herd]:n.set_process(false)
     await wait(130)
     check(farm.effects.get_child_count()==0,"The effects are gone: %d"%farm.effects.get_child_count())
     print("\nChecked the moves. Failures: ",failures.size())
@@ -114,6 +147,7 @@ func act(label,begin,done,seconds=0.,spare=SPARE):
     var when=[0.,0.]
     var jump=0.
     var spin=0.
+    var cross=0.
     var length=0
     begin.call()
     check(seconds>0. or farm.moves.beat,"%s: begins"%label)
@@ -123,6 +157,8 @@ func act(label,begin,done,seconds=0.,spare=SPARE):
         elif i>length+20:break
         var miss=figure.pose(player,hands,player.bow)
         for k in 2:
+            # The arm behind a hand on the milk pail runs beside the body, not across it.
+            if hands.job[k]==hands.Job.TRAY and hands.reached[k]==1.:cross=maxf(cross,-(hands.model(k).global_basis.z.normalized().dot(player.global_basis.x))*(k*2.-1.))
             # On the udder the hands are farther than the arms, see DECISIONS.md.
             if hands.job[k]==hands.Job.MILK or hands.job[k]==hands.Job.WASH and farm.milking.soak<.3 and farm.milking.rag:continue
             if miss[k]>far[k]:
@@ -139,6 +175,7 @@ func act(label,begin,done,seconds=0.,spare=SPARE):
     check(done.call(),"%s: done"%label)
     check(rad_to_deg(spin)*60.<360. and jump*60.<6.,"%s: a calm view"%label)
     check(maxf(far[0],far[1])<spare,"%s: the arms reach: %.3f, %.3f"%[label,far[0],far[1]])
+    check(cross<.2,"%s: the elbows stay out: %.2f"%[label,cross])
     check(hands.tray() or player.stoop<.01 and player.crouch<.01,"%s: upright again: %.2f"%[label,player.stoop])
 
 # For the films.

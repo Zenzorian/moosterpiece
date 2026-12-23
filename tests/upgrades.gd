@@ -1,9 +1,25 @@
 extends SceneTree
 
-# Upgrade tree: prices and stage locks, hand stage effects, care bonuses seen in the herd, the Tab menu.
+# The skill tree: prices and what grows from what, the skills of the hands, the care bonuses seen in the herd, the yield and the pails.
 var failures=[]
 func _initialize():
     run.call_deferred()
+func tap(key):
+    for down in [true,false]:
+        var e=InputEventKey.new()
+        e.physical_keycode=key
+        e.pressed=down
+        root.push_input(e)
+        await process_frame
+func click(at):
+    for down in [true,false]:
+        var e=InputEventMouseButton.new()
+        e.position=at
+        e.global_position=at
+        e.button_index=MOUSE_BUTTON_LEFT
+        e.pressed=down
+        root.push_input(e,true)
+        await process_frame
 func check(condition,msg):
     if not condition:
         failures.append(msg)
@@ -23,6 +39,20 @@ func scrub(farm,dirt):
     var n=0
     while farm.milking.dirt[0]>0. and n<20:
         farm.milking.dip()
+        n+=1
+        sweep(farm.milking,0)
+    return n
+# Times the hand rinses the cloth by itself while the cow at the stool is washed.
+func rinses(farm):
+    farm.milking.refresh(0)
+    farm.milking.dirt[0]=1.
+    farm.milking.cloth=0.
+    farm.set_level(farm.Fill.FRESH)
+    var n=0
+    while farm.milking.dirt[0]>0. and n<20:
+        farm.milking.advance(.05)
+        if not farm.moves.busy():return -1
+        farm.moves.finish()
         n+=1
         sweep(farm.milking,0)
     return n
@@ -60,8 +90,24 @@ func sweep(milking,j,pixels=20.):
     milking.advance(milking.SOAK)
     var way=0.
     while milking.cloth>0. and milking.dirt[j]>0. and way<20000.:
-        milking.work(Vector2(pixels if int(way/320.)%2 else -pixels,(2. if int(way/1600.)%2 else -2.)*pixels/20.))
+        milking.work(Vector2(pixels if int(way/480.)%2 else -pixels,(2. if int(way/2400.)%2 else -2.)*pixels/20.))
         way+=pixels
+func buy(up,key):
+    check(up.buy(key),"Buy "+key)
+# Seconds until an udder with so much in every quarter is empty, the button held for down seconds and up for the rest of a beat.
+func empty(milking,down,up,litres=.5):
+    milking.milk[0]=[litres,litres,litres,litres]
+    milking.release()
+    milking.advance(1.)
+    milking.pail=0.
+    var n=0
+    var beat=down+up
+    while milking.left(0)>.001 and n<6000:
+        if up==0. or fmod(n/60.,beat)<down:milking.hold(1./60.)
+        else:milking.release()
+        milking.advance(1./60.)
+        n+=1
+    return n/60.
 func run():
     var farm=load("res://farm.tscn").instantiate()
     root.add_child(farm)
@@ -70,99 +116,163 @@ func run():
     var milking=farm.milking
     var up=farm.upgrades
     player.set_physics_process(false)
-    herd.set_process(false)
+    for n in [herd,farm,milking,farm.machines]:n.set_process(false)
     await process_frame
+    # The tree itself: 38 purchases, every need is a skill, and nothing needs itself.
+    var all=up.SKILLS.values().filter(func(k):return k.cost>0).size()
+    var sum=up.SKILLS.values().reduce(func(s,k):return s+k.cost,0)
+    check(all==38 and sum==36760,"38 purchases for 36 760 coins: %d for %d"%[all,sum])
+    for key in up.SKILLS:
+        var k=up.SKILLS[key]
+        check(k.text and k.need.all(func(n):return up.SKILLS.has(n)),"Skill "+key)
+        check(k.cost>0 or not key in up.TRIM and up.has(key) and not up.can_buy(key),"There from the start: "+key)
+    check(up.TRIM.all(func(key):return up.SKILLS.has(key)) and up.SKILLS.keys().filter(func(key):return up.SKILLS[key].cost==0).size()==5,"Five stems, each begins with a skill of its own")
+    # Everything can be bought one after the other as soon as it is open.
+    var left=up.SKILLS.keys()
+    var reached={}
+    while left:
+        var next=left.filter(func(k):return up.SKILLS[k].need.all(func(n):return reached.has(n)))
+        check(next.size()>0,"Closed for ever: %s"%[left])
+        if next.is_empty():break
+        for k in next:
+            reached[k]=true
+            left.erase(k)
     # Cows start on the meadow: bring the first one to the stool and let the queue fill behind her.
+    player.position=Vector3(-8.2,.03,-3.9)
+    player.toggle_seat()
+    farm.moves.finish()
+    check(player.seated,"On the stool")
     while herd.at_stool<0:herd.advance(.05,false)
     for i in 1200:herd.advance(.05,false)
-    check(up.level.milk==1 and up.level.hands==0 and up.price("wash")==40 and farm.price()==5.,"Hand stage level 1 owned, nothing bought")
-    check(not up.buy("wash") and up.level.wash==1,"No money, no upgrade")
-    check(dips(farm)==6,"Base wash water turns muddy on the sixth dip")
+    # The look goes to the udder as it does in the game once the cow stands.
+    player.rotation.y=player.udder().x
+    player.eyes.rotation.x=player.udder().y
+    player.sight()
+    check(herd.at_stool==0 and herd.get_child_count()==10 and up.level.values().all(func(l):return l==0) and farm.price()==5.,"Ten cows, nothing bought")
+    check(not up.buy("quick1") and up.level.quick1==0,"No money, no skill")
+    # Washing.
+    check(dips(farm)==6,"Water for two cows, three dips each")
     var base=rubbed(milking)
     farm.money=1000
-    check(up.buy("wash") and farm.money==960 and up.level.wash==2,"Buy washing level 2")
-    check(base>1. and absf(rubbed(milking)/base-1.5)<.01,"Washing level 2 rubs 1.5 times faster")
-    check(dips(farm)==6 and scrub(farm,.55)==2 and scrub(farm,1.)==2,"Washing level 2: two dips a cow, three cows a pail")
-    check(up.buy("wash") and dips(farm)==4 and scrub(farm,.55)==1 and scrub(farm,1.)==1,"Washing level 3: one dip a cow, four cows a pail")
-    check(up.price("wash")==300 and up.can_buy("wash"),"Autowasher opens at 300 after washing level 3")
+    # The basin rinses the cloth by itself, but it needs water. The dips grow from it.
+    check(not up.buy("dip2") and up.missing("dip2")=="basin" and up.missing("dip1")=="dip2","Two dips grow from the basin, one dip from two")
+    check(up.buy("basin") and farm.money==960 and up.level.basin==1,"Buy the basin")
+    milking.refresh(0)
+    milking.cloth=0.
+    milking.soak=0.
+    farm.set_level(farm.Fill.EMPTY)
+    milking.rag=false
+    milking.advance(.05)
+    check(farm.machines.tub.visible and milking.cloth==0. and not milking.rag and not farm.moves.busy(),"No water, no wet cloth")
+    check(rinses(farm)==3,"The hand rinses the cloth by itself, three times a cow")
+    buy(up,"dip2")
+    check(base>1. and absf(rubbed(milking)/base-1.5)<.01,"Two dips rub 1.5 times faster")
+    check(dips(farm)==4 and scrub(farm,.55)==2 and scrub(farm,1.)==2 and rinses(farm)==2,"Two dips a cow, still two cows a pail")
+    buy(up,"dip1")
+    check(dips(farm)==2 and scrub(farm,.55)==1 and scrub(farm,1.)==1 and rinses(farm)==1,"One dip a cow, still two cows a pail")
+    buy(up,"water4")
+    check(dips(farm)==4 and up.price("water4")==-1 and up.price("water6")==300,"The bigger water pail lasts for four cows")
+    farm.money=10000
+    buy(up,"water6")
+    check(dips(farm)==6,"And for six")
+    # Milking: the mouse pulls one hand.
     milking.dirt[0]=0.
     # The pail goes under the clean udder.
-    for i in 15:herd.advance(.05,false)
+    for i in 60:herd.advance(.05,false)
     press(milking,2.,milking.PULL)
-    check(is_equal_approx(milking.milk[0][0],1.) and milking.milk[0][1]==1.25 and is_equal_approx(milking.pail,.25),"Level 1: one teat per press")
-    up.buy("milk")
-    for i in 16:milking.hold(1./60.)
-    check(absf(milking.pull[0]-.5)<.05 and milking.pull[1]==milking.pull[0],"Level 2 pulls both teats of the pair")
+    check(is_equal_approx(milking.milk[0][0],1.) and milking.milk[0][1]==1.25 and is_equal_approx(milking.pail,.25),"At first one teat a press, the mouse pulls")
     press(milking,2.)
-    check(is_equal_approx(milking.milk[0][0],.75) and is_equal_approx(milking.milk[0][1],1.) and is_equal_approx(milking.pail,.75),"Level 2: one press milks both near teats once")
+    check(is_equal_approx(milking.pail,.25),"Without the mouse no milk")
+    buy(up,"pull")
+    press(milking,2.)
+    check(is_equal_approx(milking.milk[0][0],.75) and milking.milk[0][1]==1.25 and is_equal_approx(milking.pail,.5),"The hand goes down by itself, once a press")
+    milking.capacity=99.
+    var one=empty(milking,.55,.12)
+    buy(up,"quick1")
+    buy(up,"quick2")
+    var quick=empty(milking,.4,.05)
+    check(absf(one-8.*.67)<1.2 and quick<one*.88,"A quick hand: %.1f s instead of %.1f s"%[quick,one])
+    # Two hands: one press leads the left, then the right hand, on both near teats.
+    buy(up,"both")
+    milking.milk[0]=[1.25,1.25,1.25,1.25]
+    milking.pail=0.
+    milking.release()
+    milking.active=0
+    milking.advance(1.)
+    press(milking,3.)
+    check(is_equal_approx(milking.milk[0][milking.at[0]],1.) and is_equal_approx(milking.milk[0][milking.at[1]],1.) and is_equal_approx(milking.pail,.5),"One press, two hands: %s"%[milking.milk[0]])
     # Clicks of any length give no more than whole strokes in the same time.
-    var had=milking.milk.duplicate(true)
-    var whole=milking.SQUIRT*2./(1./milking.HOLD)
-    for frames in [1,2,4,9]:
+    var whole=milking.SQUIRT*10./((milking.SHUT+milking.TURNS)*milking.brisk)
+    for frames in [1,2,4,9,30]:
+        milking.release()
+        milking.advance(1.)
         milking.milk[0]=[99.,99.,0.,0.]
         milking.pail=0.
-        milking.capacity=99.
         for i in 600:
             if i%(frames+1)<frames:milking.hold(1./60.)
             else:milking.release()
             milking.advance(1./60.)
-        check(milking.pail<=whole*10.*1.02,"Clicks of %d frames: %.2f l in 10 s, whole strokes give %.2f"%[frames,milking.pail,whole*10.])
-        milking.release()
-        milking.advance(milking.OPEN)
-    milking.milk=had
-    milking.pail=.75
-    milking.capacity=10.
-    up.buy("milk")
+        check(milking.pail<=whole*1.03,"Clicks of %d frames: %.2f l in 10 s, whole strokes give %.2f"%[frames,milking.pail,whole])
+    var clicks=empty(milking,1.02,.12)
+    buy(up,"steady")
+    var steady=empty(milking,1.,0.)
+    check(absf(steady-8.*(milking.SHUT+milking.TURNS)*milking.brisk)<1.5 and steady<clicks,"A held button is enough: %.1f s instead of %.1f s"%[steady,clicks])
+    buy(up,"rhythm1")
+    buy(up,"rhythm2")
+    var beat=empty(milking,1.,0.)
+    check(absf(beat/steady-.7)<.08,"With the rhythm the hands take turns faster: %.1f s"%beat)
     milking.dirt[0]=.5
-    press(milking,1.)
-    check(milking.dirt[0]==.5 and is_equal_approx(milking.pail,.75),"Holding does not wash")
-    milking.dirt[0]=0.
-    press(milking,1.25)
-    check(is_equal_approx(milking.pail,1.75) and is_equal_approx(milking.milk[0][0],.25),"Level 3: a held button strokes again by itself, %.2f l"%milking.pail)
-    check(not up.can_buy("milk") and up.price("milk")==300,"Milking machine waits for slots 2..4")
-    check(milking.capacity==10.,"Base pail 10 l")
-    up.buy("collect")
-    check(milking.capacity==16.,"Collect level 2: 16 l pail")
-    up.buy("collect")
-    milking.pail=23.9
-    check(milking.capacity==24. and is_equal_approx(milking.squeeze(0,1),.1) and not milking.ready_pail(),"Collect level 3: 24 l pail fills up")
     milking.pail=0.
+    press(milking,1.)
+    check(milking.dirt[0]==.5 and milking.pail==0.,"Holding does not wash")
+    milking.dirt[0]=0.
+    # The pail.
+    up.apply()
+    check(milking.capacity==10.,"Base pail 10 l")
+    buy(up,"pail16")
+    check(milking.capacity==16.,"16 l pail")
+    buy(up,"pail24")
+    milking.milk[0]=[1.25,1.25,1.25,1.25]
+    milking.pail=23.9
+    check(milking.capacity==24. and is_equal_approx(milking.squeeze(0,1),.1) and not milking.ready_pail(),"24 l pail fills up")
+    milking.pail=0.
+    # Cows: they walk faster to the stool.
     var slow=0
     herd.advance(0.,true)
     while herd.at_stool<0 and slow<400:
         herd.advance(.05,false)
         slow+=1
-    up.buy("swap")
-    up.buy("swap")
+    buy(up,"step15")
+    buy(up,"step2")
     var fast=0
     herd.advance(0.,true)
     while herd.at_stool<0 and fast<400:
         herd.advance(.05,false)
         fast+=1
-    check(herd.at_stool==2 and fast<slow*.55,"Swap level 3: next cow comes twice as fast, %d vs %d steps"%[fast,slow])
-    check(up.can_buy("swap") and up.price("swap")==300 and up.can_buy("milk"),"All hand labour done: cow sensor and milking machine open")
+    check(herd.at_stool==2 and fast<slow*.55,"The next cow comes twice as fast, %d vs %d steps"%[fast,slow])
     for i in 40:herd.advance(.05,false)
     var rig=herd.rigs[2]
     check(shuffle(herd,rig)>.02,"Cold hands: the cow at the stool shifts her hind legs")
     check(shuffle(herd,herd.rigs[5])<.00001,"Cows away from the stool stand still")
     herd.pose(.5)
     var head=rig.get_bone_pose_rotation(rig.find_bone("Head"))
-    up.toggle()
-    check(up.menu.visible and not player.enabled and up.rows.get_child_count()==28,"Tab menu: four branches, two bonuses and the yield")
-    check(up.rows.get_child(3).text=="Купить · 300" and not up.rows.get_child(3).disabled,"Autowasher on sale in the menu")
-    check(up.rows.get_child(1).text=="Руками · ур. 3" and up.rows.get_child(2).text=="Новый этап · Автомойка, воду меняете сами","Washing row shows level and next stage")
-    var font=up.title.get_theme_font("font")
-    check(font.get_font_name()=="Marck Script" and up.rows.get_children().all(func(c):return Array(c.text.split("")).all(func(x):return font.has_char(x.unicode_at(0)))),"The menu is set in Marck Script and no letter is missing")
-    up.rows.get_child(19).pressed.emit()
-    check(up.level.hands==1 and up.rows.get_child(19).text=="Куплено" and farm.money==330,"Buy warm hands from the menu")
+    farm.money=5000
+    buy(up,"warm")
     check(herd.warm and is_equal_approx(farm.price(),5.5),"Warm hands: +10% milk price")
     check(shuffle(herd,rig)<.00001,"Warm hands: the cow stands still")
-    up.buy("classic")
-    check(herd.music and is_equal_approx(farm.price(),6.) and farm.money==130,"Music: another +10%")
+    buy(up,"music")
+    check(herd.music and is_equal_approx(farm.price(),6.),"Music: another +10%")
     herd.pose(.5)
     check(rig.get_bone_pose_rotation(rig.find_bone("Head")).angle_to(head)>.05,"Music: heads sway")
-    up.toggle()
-    check(not up.menu.visible and player.enabled,"Tab closes the menu")
+    check(farm.machines.extras.mesh==null,"Nothing stands at the tank yet")
+    buy(up,"filter")
+    buy(up,"cool")
+    farm.money=5000
+    buy(up,"label")
+    check(is_equal_approx(farm.price(),7.5) and farm.machines.extras.mesh!=null,"Filter, cooler and label: +50% in all, they stand at the tank")
+    player.toggle_seat()
+    farm.moves.finish()
+    farm.money=100
     milking.pail=8.
     player.position=Vector3(-9.4,.03,-5.)
     farm.interact(true)
@@ -170,19 +280,59 @@ func run():
     player.position=Vector3(-14.3,.03,11.)
     farm.interact(true)
     farm.moves.finish()
-    check(farm.money==178,"8 l paid at 6: %d"%farm.money)
+    check(farm.money==160,"8 l paid at 7.5: %d"%farm.money)
     # Yield: 5, 8 and 12 l, a half milked udder keeps its share.
-    farm.money=550
-    up.refresh()
-    check(up.rows.get_child(25).text=="5 л с коровы" and up.rows.get_child(27).text=="Купить · 150","Yield on sale in the menu")
+    farm.money=2700
     milking.refresh(5)
     milking.milk[5][0]=.625
-    check(up.buy("yields") and is_equal_approx(milking.milk[5][0],1.) and is_equal_approx(milking.left(5),7.),"Yield level 2: the udder keeps its share")
+    check(up.buy("milk8") and is_equal_approx(milking.milk[5][0],1.) and is_equal_approx(milking.left(5),7.),"8 l: the udder keeps its share")
     milking.refresh(5)
-    check(milking.left(5)==8.,"Yield level 2: 8 l")
-    check(up.buy("yields") and farm.money==0 and up.price("yields")==-1,"Yield level 3 is the last")
+    check(milking.left(5)==8.,"8 l of milk")
+    check(up.buy("milk12") and farm.money==0 and up.price("milk12")==-1,"12 l")
     milking.refresh(5)
-    up.refresh()
-    check(milking.left(5)==12. and up.rows.get_child(25).text=="12 л с коровы" and up.rows.get_child(27).text=="Куплено","Yield level 3: 12 l")
+    check(milking.left(5)==12.,"12 l of milk")
+    # More cows: every one of them with an own coat, dirt and milk, on a place of her own.
+    farm.money=4330
+    buy(up,"herd15")
+    check(herd.get_child_count()==15 and milking.dirt.size()==15 and milking.left(14)==12. and herd.spot.size()==15,"15 cows")
+    buy(up,"herd20")
+    var coats=herd.get_children().map(func(c):return c.get_node("Rig/Hide").material_override)
+    check(herd.get_child_count()==20 and milking.milk.size()==20 and coats.all(func(c):return coats.count(c)==1 and c.get_shader_parameter("grime")!=null),"20 cows, each with her own coat")
+    var shift=InputEventKey.new()
+    shift.keycode=KEY_SHIFT
+    shift.pressed=true
+    Input.parse_input_event(shift)
+    Input.flush_buffered_events()
+    check(player.pace()==2.65,"Shift does nothing before the sprint is bought")
+    check(up.buy("sprint") and farm.money==0 and player.pace()==4.5,"The sprint is bought for 30")
+    # The painted sheet: the cell of every skill is on the map under its own number, a click on it chooses the skill.
+    var map=load("res://art/SkillCells.png").get_image()
+    var keys=up.SKILLS.keys()
+    check(up.menu.CELLS.size()==keys.size(),"A cell for every skill")
+    for i in keys.size():
+        var at=up.menu.cell(keys[i])
+        check(map.get_pixelv(at).r8==i+1 and up.menu.under(up.menu.corner+at*up.menu.k)==keys[i],"The cell of "+keys[i])
+    farm.money=0
+    up.level.dip1=0
+    up.level.quick2=0
+    # Opened with Tab, a real click on a cell. The headless window is only 64 pixels wide.
+    root.size=Vector2i(1440,810)
+    await tap(KEY_TAB)
+    check(up.menu.visible and not player.enabled,"Tab opens the sheet")
+    await click(up.menu.corner+up.menu.cell("quick2")*up.menu.k)
+    check(up.menu.chosen=="quick2","A click chooses a skill")
+    check(up.menu.states[keys.find("quick1")+1]==up.menu.BOUGHT and up.menu.states[keys.find("quick2")+1]==up.menu.DEAR and up.menu.states[keys.find("hand")+1]==up.menu.BOUGHT,"One stage of two is in bloom, and so is what is there from the start")
+    await click(up.menu.corner+up.menu.cell("dip1")*up.menu.k)
+    check(up.menu.button.disabled and up.menu.states[keys.find("dip1")+1]==up.menu.DEAR,"No money: a pale cell")
+    farm.money=280
+    await process_frame
+    check(not up.menu.button.disabled and up.menu.states[keys.find("dip1")+1]==up.menu.OPEN,"Money enough: a golden cell")
+    await click(up.menu.button.position+up.menu.button.size*.5)
+    check(up.has("dip1") and farm.money==0 and up.menu.button.disabled and up.menu.states[keys.find("dip1")+1]==up.menu.BOUGHT,"The button buys the chosen skill")
+    check(up.menu.before[keys.find("dip1")+1]==up.menu.OPEN and up.menu.bloom[keys.find("dip1")+1]<.2 and up.menu.bloom[keys.find("hand")+1]==1.,"Only the bought cell blooms")
+    for i in 120:await process_frame
+    check(up.menu.bloom[keys.find("dip1")+1]==1.,"It is in full bloom two seconds later")
+    await tap(KEY_ESCAPE)
+    check(not up.menu.visible and player.enabled,"Esc closes the sheet")
     print("Upgrade checks. Failures: ",failures.size())
     quit(0 if failures.is_empty() else 1)

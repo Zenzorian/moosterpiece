@@ -17,17 +17,26 @@ func render():
     farm.purse.text="Деньги  1300\nTab   Прокачка"
     await view(cam,"UiHint",Vector3(-8.73,1.6,-2.),Vector3(-8.83,.9,-5.88),57)
     farm.hints.text=""
-    farm.money=260
-    farm.upgrades.level.milk=3
-    farm.upgrades.level.hands=1
-    farm.upgrades.menu.show()
-    farm.upgrades.refresh()
+    farm.purse.text=""
+    # The upgrade sheet: the first day, the middle of the game, almost everything bought.
+    var up=farm.upgrades
+    farm.money=70
+    up.menu.show()
+    up.menu.refresh()
     await view(cam,"UiMenu",Vector3(-8.73,1.6,-2.),Vector3(-8.83,.9,-5.88),57)
-    # The longest names and descriptions: every branch at the end of its second stage.
-    for b in farm.upgrades.BRANCHES:farm.upgrades.level[b.key]=4
-    farm.upgrades.refresh()
-    await view(cam,"UiMenuLong",Vector3(-8.73,1.6,-2.),Vector3(-8.83,.9,-5.88),57)
-    farm.upgrades.menu.hide()
+    for key in ["pull","both","basin","dip2","sprint","pail16","step15","quick1","water4"]:up.level[key]=1
+    farm.money=1240
+    up.menu.choose("rhythm1")
+    await create_timer(1.).timeout
+    await view(cam,"UiMenuMiddle",Vector3(-8.73,1.6,-2.),Vector3(-8.83,.9,-5.88),57)
+    for key in up.SKILLS:up.level[key]=1
+    for key in ["label","bay2","bay3","bay4"]:up.level[key]=0
+    up.level.pump2=0
+    farm.money=120
+    up.menu.choose("bay2")
+    await create_timer(1.).timeout
+    await view(cam,"UiMenuLate",Vector3(-8.73,1.6,-2.),Vector3(-8.83,.9,-5.88),57)
+    up.menu.hide()
     var ui=CanvasLayer.new()
     root.add_child(ui)
     var back=ColorRect.new()
@@ -36,7 +45,7 @@ func render():
     ui.add_child(back)
     for i in 4:for j in 2:
         var b=preload("res://scripts/paper_button.gd").new()
-        b.text=["Купить","Открыть слоты 2–4 · Buy"][j]
+        b.text=["Купить","Длинная надпись · Buy"][j]
         b.position=Vector2(60+j*260,60+i*110)
         b.disabled=i==3
         back.add_child(b)

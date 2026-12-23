@@ -7,7 +7,7 @@ func run():
     # "-- machines" measures the farm with the whole upgrade tree bought.
     if "machines" in OS.get_cmdline_user_args():
         scene.money=100000
-        for i in 9:for b in scene.upgrades.BRANCHES:scene.upgrades.buy(b.key)
+        for i in 3:for key in scene.upgrades.SKILLS:scene.upgrades.buy(key)
     scene.get_node("Player").set_physics_process(false)
     Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
     var cam=scene.get_node("Player/Eyes")
