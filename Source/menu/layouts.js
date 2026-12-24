@@ -1,1 +1,0 @@
-const boxes=[[1100.0,682.0,300.0,100.0],[1100.0,682.0,300.0,100.0],[1100.0,682.0,300.0,100.0],[1100.0,682.0,300.0,100.0],[1100.0,682.0,300.0,100.0]], logos=["Daisies","Sign","Bell","Ribbon","Hazel","Brush","Moo","Signature","Artist","Impasto","Gouache","OilSpots","DryBrush","Autograph","ThickOil","Matte","Flourish","Wide"], initial=18
