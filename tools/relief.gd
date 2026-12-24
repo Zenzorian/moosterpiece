@@ -16,6 +16,16 @@ func swell(y):
 func mound(x,z,r):
     return .5*smoothstep(-.1,.45,bumps.get_noise_2d(x,z))*smoothstep(28.,42.,r)*(1.-smoothstep(80.,120.,r))
 
+# The ground under the boots. The player turns back STRAY metres behind the fence, tests/check.gd walks 12.5 m behind it.
+func near_fence(faces):
+    var plot=load("res://scripts/player.gd").YARD.grow(14.)
+    var out=PackedVector3Array()
+    for i in range(0,faces.size(),3):
+        var a=Vector2(faces[i].x,faces[i].z)
+        if Rect2(a,Vector2.ZERO).expand(Vector2(faces[i+1].x,faces[i+1].z)).expand(Vector2(faces[i+2].x,faces[i+2].z)).intersects(plot):
+            out.append_array(faces.slice(i,i+3))
+    return out
+
 func moo_height(x,z):
     var u=clampf(x+255.5,0.,510.99)
     var v=clampf(z+255.5,0.,510.99)
@@ -65,7 +75,7 @@ func _initialize():
     m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,ar)
     write(m,GROUND)
     var shape=load("res://meshes/soil.res")
-    shape.set_faces(m.get_faces())
+    shape.set_faces(near_fence(m.get_faces()))
     write(shape,"res://meshes/soil.res")
     var low=INF
     for k in kept:low=minf(low,v[k].y)

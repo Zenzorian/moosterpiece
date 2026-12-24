@@ -53,7 +53,7 @@
 [ext_resource type="ArrayMesh" path="res://meshes/tree_18.res" id="44_audbl"]
 [ext_resource type="ArrayMesh" path="res://meshes/tree_19.res" id="45_wenvi"]
 [ext_resource type="ArrayMesh" path="res://meshes/west_gate.res" id="46_qvhtu"]
-[ext_resource type="ArrayMesh" path="res://meshes/wind_in_the_grass.res" id="47_5nyys"]
+[ext_resource type="PackedScene" path="res://meshes/wind_in_the_grass.res" id="47_5nyys"]
 [ext_resource type="ArrayMesh" path="res://meshes/barn_fittings.res" id="48_vx7mq"]
 [ext_resource type="ArrayMesh" path="res://meshes/brush_crock.res" id="49_rw7l8"]
 [ext_resource type="ArrayMesh" path="res://meshes/north_border.res" id="50_6jgyr"]
@@ -929,7 +929,8 @@ shader_parameter/paper = ExtResource("64_4ic2f")
 
 [sub_resource type="Sky" id="Sky_qug31"]
 sky_material = SubResource("ShaderMaterial_0omll")
-process_mode = 3
+process_mode = 2
+radiance_size = 0
 
 [sub_resource type="ShaderMaterial" id="ValleyFocus"]
 render_priority = -100
@@ -950,10 +951,6 @@ background_mode = 2
 sky = SubResource("Sky_qug31")
 ambient_light_source = 1
 reflected_light_source = 1
-ssao_enabled = true
-ssao_radius = 0.54
-ssao_intensity = 2.85
-ssao_light_affect = 0.62
 glow_enabled = true
 glow_levels/1 = 0.12
 glow_levels/2 = 0.56
@@ -1567,10 +1564,7 @@ mesh = ExtResource("46_qvhtu")
 transform = Transform3D(-1.1920929e-07, 0, 1.0000001, 0, 1, 0, -1.0000001, 0, -1.1920929e-07, 0.8000002, 0.7, 0)
 shape = SubResource("BoxShape3D_6jgrb")
 
-[node name="Wind in the grass" type="MeshInstance3D" parent="Valley" unique_id=77454475]
-material_override = ExtResource("2_j16sn")
-cast_shadow = 0
-mesh = ExtResource("47_5nyys")
+[node name="Wind in the grass" parent="Valley" unique_id=77454475 instance=ExtResource("47_5nyys")]
 
 [node name="Garden" type="Node3D" parent="." unique_id=307655210]
 

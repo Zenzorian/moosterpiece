@@ -168,7 +168,38 @@ func lawn():
         for i in roundi(3.4+shade*3.):
             blade(p+radial(r(0.,TAU))*r(.01,.1),radial(i*2.4+x+1.),r(MEDIUM.x,MEDIUM.y)*(.92+.45*shade)*tall,r(.25,.75),tint*r(.84,1.1),true)
     finish(false)
-    write(item.mesh,"res://meshes/wind_in_the_grass.res")
+    plots(item.mesh)
+
+# The lawn in squares: the renderer skips the ones behind the camera. No lighter versions, they show up close.
+const PLOT=6.
+func plots(mesh):
+    var a=mesh.surface_get_arrays(0)
+    var v=a[Mesh.ARRAY_VERTEX]
+    var ix=a[Mesh.ARRAY_INDEX]
+    var cells={}
+    for i in range(0,ix.size(),3):
+        var p=v[ix[i]]
+        cells.get_or_add(Vector2i(floori(p.x/PLOT),floori(p.z/PLOT)),[]).append_array(ix.slice(i,i+3))
+    var whole=yard
+    yard=Node3D.new()
+    yard.name="Wind in the grass"
+    for c in cells:
+        start("Plot %d %d"%[c.x,c.y])
+        var map={}
+        for i in cells[c]:
+            if not map.has(i):
+                map[i]=vertices.size()
+                var st=a[Mesh.ARRAY_TEX_UV][i]
+                var tag=a[Mesh.ARRAY_TEX_UV2][i]
+                vert(v[i],a[Mesh.ARRAY_NORMAL][i],a[Mesh.ARRAY_COLOR][i],tag.x,st.x,st.y,tag.y)
+            indices.append(map[i])
+        finish(false)
+    var packed=PackedScene.new()
+    var code=packed.pack(yard)
+    if code==OK:write(packed,"res://meshes/wind_in_the_grass.res")
+    else:status=code
+    yard.free()
+    yard=whole
 
 func near_grass():
     mark_footprints()
