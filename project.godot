@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="Moosterpiece"
-run/main_scene="res://farm.tscn"
+run/main_scene="res://menu.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 
 [display]

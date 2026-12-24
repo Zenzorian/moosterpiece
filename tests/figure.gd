@@ -82,7 +82,7 @@ func take(label):
             farm.milking.grasp=[1.,1.]
             await wait(90)
         "Bench":
-            player.position=Vector3(-4.16,.03,4.31)
+            player.position=player.bench.to_global(Vector3(0.,.03,.94))
             await wait(5)
             player.toggle_seat()
             farm.moves.finish()

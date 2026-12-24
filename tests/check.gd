@@ -143,8 +143,8 @@ func check_all():
     check(not farm.carried,"Return bucket")
     print("Walking tools and porch complete")
     await walk(-5.63,.34)
-    await walk(-5.62,4.31)
-    await walk(-4.16,4.31)
+    var path=player.bench.to_global(Vector3(0.,0.,.94))
+    await walk(path.x,path.z)
     var before=player.position
     player.toggle_seat()
     farm.moves.finish()

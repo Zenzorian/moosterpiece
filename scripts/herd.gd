@@ -90,6 +90,8 @@ var bone={}
 var done=[]
 var went=[]
 var clock=0.
+# In the opening view the cows graze normally until the first round is called.
+var grazing_only=false
 # Stops on slots 1..4; milking machines open slots 2..4. held[k] is the cow waiting on slot k.
 var halt=[true,false,false,false]
 var held=[-1,-1,-1,-1]
@@ -476,7 +478,7 @@ func advance(dt,call_next=false):
     if rest>0.:
         rest-=dt
         if rest<=0.:begin()
-    elif not day_over:
+    elif not day_over and not grazing_only:
         call_next_cow()
         if lap<LAPS and served():
             lap+=1

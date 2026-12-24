@@ -58,7 +58,8 @@ func toggle_seat():
         $Capsule.set_deferred("disabled",resting)
         velocity=Vector3.ZERO
         global_position=bench.to_global(Vector3(0.,0.,.074)) if resting else standing
-        if resting:rotation.y=PI+.45
+        # The seat faces along its local +Z. Turn a little towards the grazing herd.
+        if resting:rotation.y=bench.global_rotation.y+PI-.53
         base=Vector3(0.,.45+Body.SITTING,-Body.EYES.z) if resting else Vector3(0.,UPRIGHT,0.)
         eyes.rotation.x=deg_to_rad(-3 if resting else -7)
         sight()

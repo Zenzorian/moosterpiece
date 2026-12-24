@@ -3176,6 +3176,15 @@ mesh = SubResource("AirQuad")
 
 [node name="Courtyard" parent="." instance=ExtResource("yard")]
 
+[node name="Reading bench" parent="Courtyard" index="2"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4.686, 0, 2.506)
+
+[node name="Windfalls" parent="Courtyard" index="3"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4.686, 0, 2.506)
+
+[node name="Woodland border" parent="Courtyard" index="4"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -3.99, 0, 2.67)
+
 [node name="Alpine meadow" parent="." unique_id=1982344547 instance=ExtResource("mountains")]
 
 [node name="Canvas" type="CanvasLayer" parent="."]
@@ -3189,3 +3198,5 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[editable path="Courtyard"]

@@ -66,7 +66,7 @@ func run():
     await act("Pour the milk into the tank",func():farm.interact(true),func():return m.pail==0. and farm.money==25)
     await stage(Vector3(-9.3,.03,-4.1),0.)
     await act("Put the milk pail down",func():farm.interact(true),func():return farm.carried==null)
-    await stage(Vector3(-4.16,.03,4.31),PI)
+    await stage(player.bench.to_global(Vector3(0.,.03,.94)),player.bench.global_rotation.y)
     await act("Sit down on the bench",player.toggle_seat,func():return player.resting)
     await act("Get up from the bench",player.toggle_seat,func():return not player.resting)
     # With the pipes an intake comes under the udder by itself, the player only sits there. It goes when the player gets up or pats the cow.

@@ -32,7 +32,8 @@ func render():
     await shot(0.,"Crate",Vector3(.85,1.47,-4.74),Vector3(2.22,.61,-3.4))
     await shot(0.,"CrateTop",Vector3(1.94,1.96,-3.87),Vector3(2.26,.42,-3.45))
     await shot(0.,"House",Vector3(9.92,.94,6.14),Vector3(9.16,.17,7.46))
-    await shot(0.,"Bench",Vector3(-3.51,.91,4.16),Vector3(-4.14,.45,3.41))
+    var bench=farm.player.bench
+    await shot(0.,"Bench",bench.to_global(Vector3(.64,.91,.79)),bench.to_global(Vector3(.014,.45,.044)))
     await shot(0.,"Bicycle",Vector3(-2.16,.85,9.76),Vector3(-2.16,.594,12.08),37)
     await shot(45.6,"Fence",Vector3(-16.23,1.39,-7.45),Vector3(-14.78,.86,-9.18),49)
     await shot(49.,"Passing",Vector3(-8.27,1.17,-4.46),Vector3(-8.84,.79,-5.78),44)

@@ -20,6 +20,9 @@ float cover(float d){return smoothstep(-.5,.5,d);}
 float tooth(vec2 p){return n2(vec2(p.x+p.y*.2,p.y)/4.)*1.1+n2(p/1.75+37.)*.55;}
 void over(inout vec4 c,vec3 ink,float a){float o=a+c.a*(1.-a);c.rgb=mix(c.rgb*c.a,ink,a)/max(o,.0001);c.a=o;}
 
+varying float opacity;
+void vertex(){opacity=COLOR.a;}
+
 void fragment(){
     bool pressed=mode==1||mode==4,hover=mode==2,off=mode==3;
     float lift=pressed?2.5:hover?-2.:0.;
@@ -58,5 +61,5 @@ void fragment(){
     float line=smoothstep(.4,-.4,abs(inner)-1.8*(.35+.4*n(along*.05+4.)));
     if(off)line*=1.-smoothstep(7.5,8.5,mod(along,13.));
     over(c,off?vec3(.545,.478,.4):PENCIL,line*(off?.6:.9)*(.85+.15*h(floor(along*1.5)+floor(inner*2.)*7.)));
-    COLOR=c;
+    COLOR=vec4(c.rgb,c.a*opacity);
 }

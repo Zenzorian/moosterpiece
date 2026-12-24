@@ -26,10 +26,11 @@ func render():
     await view(cam,"South",Vector3(-3.5,1.59,9.79),Vector3(-3.,2.68,17.),61)
     await view(cam,"Platform",Vector3(-1.4,1.66,-4.),Vector3(-8.41,1.39,-4.46),61)
     await view(cam,"Corner",Vector3(1.78,1.67,-2.68),Vector3(-5.2,1.3,3.86),61)
-    await view(cam,"Bench",Vector3(-2.98,1.46,5.54),Vector3(-4.32,.958,3.28),52)
+    var bench=scene.player.bench
+    await view(cam,"Bench",bench.to_global(Vector3(1.17,1.46,2.17)),bench.to_global(Vector3(-.16,.958,-.09)),52)
     await view(cam,"Apple",Vector3(-10.87,1.63,-.52),Vector3(-3.04,2.14,2.37),62)
     await view(cam,"Bicycle",Vector3(-1.18,1.37,9.88),Vector3(-2.26,.79,12.12),46)
-    await view(cam,"Shade",Vector3(-4.154,1.18,3.44),Vector3(-1.08,.89,9.84),62)
+    await view(cam,"Shade",bench.to_global(Vector3(0,1.18,.074)),scene.herd.pasture(3)+Vector3.UP,62)
     await view(cam,"Dairy",Vector3(-12.75,1.56,7.68),Vector3(-16.38,1.05,11.04),42)
     await view(cam,"Hay",Vector3(-1.38,1.61,-1.635),Vector3(2.57,1.21,-3.368),58)
     quit()
