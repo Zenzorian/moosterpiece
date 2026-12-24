@@ -492,7 +492,7 @@ func hint():
     return "ЛКМ   "+("Качать: " if game.machines.rig else "Доить: ")+how+"     "+("Молоко уходит в резервуар" if game.machines.pipes else "Ведро %.1f / %d л"%[pail,capacity])
 
 func _process(dt):
-    down=game.player.seated and not game.moves.busy() and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+    down=game.player.seated and not game.moves.busy() and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and Input.is_action_pressed("milk")
     if down:hold(dt)
     else:release()
     advance(dt)

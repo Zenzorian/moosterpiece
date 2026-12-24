@@ -37,7 +37,7 @@ var stoop=0.
 var crouch=0.
 # 1 is a full breath, -1 all of it let out.
 var breath=0.
-# Set by upgrades: Shift makes the player run.
+# Set by upgrades: the player can run.
 var sprint=false
 var boots=preload("res://scripts/boots.gd").new()
 
@@ -146,25 +146,28 @@ func settle(dt):
 
 func _input(event):
     if not enabled:return
-    if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+    if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_ESCAPE:
+        get_parent().controls.toggle()
+        return
+    if Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
         Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
-    if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
-        Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+        return
     if Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED or get_parent().moves.busy():return
-    if event is InputEventMouseMotion and fixed() and event.button_mask&MOUSE_BUTTON_MASK_LEFT:
+    if event is InputEventMouseMotion and fixed() and Input.is_action_pressed("milk"):
         get_parent().milking.work(event.relative)
     elif event is InputEventMouseMotion and not fixed():
         rotate_y(-event.relative.x*.0023)
         eyes.rotation.x=clampf(eyes.rotation.x-event.relative.y*.0023,-1.45,1.45)
         sight()
-    if event is InputEventKey and event.pressed and not event.echo:
-        match event.physical_keycode:
-            KEY_E:
-                if parting():send(true)
-                else:toggle_seat()
-            KEY_F:send()
-            KEY_R:get_parent().interact(true)
-            KEY_H:get_parent().show_hints=not get_parent().show_hints
+    press(event)
+
+func press(event):
+    if event.is_action_pressed("seat"):
+        if parting():send(true)
+        else:toggle_seat()
+    elif event.is_action_pressed("next"):send()
+    elif event.is_action_pressed("use"):get_parent().interact(true)
+    elif event.is_action_pressed("hints"):get_parent().show_hints=not get_parent().show_hints
 
 # The cow is milked and the pail is full: nothing is left to do here, so getting up lets her go.
 func parting():
@@ -179,8 +182,9 @@ func send(up=false):
     if get_parent().machines.standing(herd.held[k]):get_parent().moves.pat(k,go,up)
     else:go.call()
 
-func held(a,b):
-    return float(Input.is_physical_key_pressed(a) or Input.is_physical_key_pressed(b))
+# Where the keys lead, seen from the player.
+func way():
+    return Vector3(Input.get_axis("left","right"),0.,Input.get_axis("forward","back")).normalized()
 
 func _physics_process(dt):
     var moves=get_parent().moves
@@ -194,8 +198,8 @@ func _physics_process(dt):
         return
     var dir=Vector3.ZERO
     if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
-        dir=Vector3(held(KEY_D,KEY_RIGHT)-held(KEY_A,KEY_LEFT),0,held(KEY_S,KEY_DOWN)-held(KEY_W,KEY_UP))
-    walk(basis*dir.normalized()*pace(),dt)
+        dir=way()
+    walk(basis*dir*pace(),dt)
     settle(dt)
 
 # How far a place is from the fence on the outside.
@@ -220,7 +224,7 @@ func walk(dir,dt):
     travel(dir,dt)
 
 func pace():
-    return 4.5 if sprint and Input.is_key_pressed(KEY_SHIFT) else 2.65
+    return 4.5 if sprint and Input.is_action_pressed("run") else 2.65
 
 func travel(dir,dt):
     velocity.x=dir.x

@@ -299,7 +299,7 @@ func run():
     var coats=herd.get_children().map(func(c):return c.get_node("Rig/Hide").material_override)
     check(herd.get_child_count()==20 and milking.milk.size()==20 and coats.all(func(c):return coats.count(c)==1 and c.get_shader_parameter("grime")!=null),"20 cows, each with her own coat")
     var shift=InputEventKey.new()
-    shift.keycode=KEY_SHIFT
+    shift.physical_keycode=KEY_SHIFT
     shift.pressed=true
     Input.parse_input_event(shift)
     Input.flush_buffered_events()

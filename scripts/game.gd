@@ -64,6 +64,7 @@ var scene=null
 var murk=0.
 var purse=preload("res://scripts/notes.gd").new()
 var show_hints=true
+var controls=preload("res://scripts/controls.gd").new()
 var day=1
 var contents=Fill.EMPTY
 var wet=[0.,0.,0.]
@@ -87,6 +88,8 @@ var pool=MeshInstance3D.new()
 var hints=preload("res://scripts/notes.gd").new()
 
 func _ready():
+    # A test has a script of its own in place of the tree and plays with the first keys.
+    preload("res://scripts/bindings.gd").begin("" if get_tree().get_script() else "user://controls.cfg")
     herd.day_ended.connect(night)
     var ui=CanvasLayer.new()
     add_child(ui)
@@ -124,6 +127,9 @@ func _ready():
     moves=preload("res://scripts/moves.gd").new()
     moves.name="Moves"
     add_child(moves)
+    var top=CanvasLayer.new()
+    add_child(top)
+    top.add_child(controls)
     # The shader makes a stream and four strands of the squares, in the world.
     var sheet=QuadMesh.new()
     sheet.subdivide_width=9
@@ -430,7 +436,7 @@ func _process(dt):
         elif hands_free() and not player.seated and not text:text="Всё делают аппараты. Табурет у помоста больше не нужен"
     hints.text=text
     # The menu has the money in its title.
-    purse.visible=not upgrades.menu.visible
+    purse.visible=not upgrades.menu.visible and not controls.visible
     purse.text="Деньги  %d"%money+("\nTab   Прокачка" if show_hints else "")
     var fill=milking.pail/milking.capacity
     var surface=milk_pail.get_node("Fresh water")

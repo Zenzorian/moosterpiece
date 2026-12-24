@@ -1,8 +1,9 @@
 shader_type canvas_item;
-// A key in pencil: its body, the smaller top and strokes on the slope between them. The mouse has its left button shaded in red.
+// A key in pencil: its body, the smaller top and strokes on the slope between them. The mouse has one of its buttons shaded in red.
 // The noise is that of paper.gdshader, all sizes are in pixels of the drawing.
 uniform vec2 size=vec2(28.);
-uniform bool mouse=false;
+// 0 a key, a mouse with 1 the left, 2 the right, 3 the middle button shaded, above that none.
+uniform int mouse=0;
 uniform float seed=0.;
 const vec3 PENCIL=vec3(.271,.18,.141);
 const vec3 RED=vec3(.72,.2,.14);
@@ -30,13 +31,15 @@ float hatch(vec2 p,float lane){
 void fragment(){
     vec2 p=UV*size;
     vec4 c=vec4(PENCIL,0.);
-    float body=box(p,vec2(1.2),size-1.2,mouse?size.x*.5-1.2:5.5,0.);
-    if(mouse){
+    float body=box(p,vec2(1.2),size-1.2,mouse>0?size.x*.5-1.2:5.5,0.);
+    if(mouse>0){
         vec2 mid=size*vec2(.5,.42);
-        float left=max(max(body+1.4,p.y-mid.y),p.x-mid.x);
-        over(c,RED,max(hatch(p,2.6),.35)*.85*cover(left));
+        float wheel=box(p,vec2(mid.x-3.,3.8),vec2(mid.x+3.,mid.y-1.6),3.,20.);
+        float button=mouse==3?wheel:max(max(body+1.4,p.y-mid.y),mouse==2?mid.x-p.x:p.x-mid.x);
+        if(mouse<4)over(c,RED,max(hatch(p,2.6),mouse==3?.7:.35)*.85*cover(button));
         float line=min(abs(p.y-mid.y-(n(p.x*.2)-.5)*.8),p.y<mid.y?abs(p.x-mid.x-(n(p.y*.2+9.)-.5)*.8):1e3);
-        over(c,PENCIL,smoothstep(1.1,.3,line)*.85*cover(body+.6));
+        over(c,PENCIL,smoothstep(1.1,.3,line)*.85*cover(body+.6)*(mouse==3?1.-cover(wheel):1.));
+        if(mouse==3)over(c,PENCIL,stroke(wheel,1.3,p)*.9);
     }else{
         float top=box(p,vec2(4.2,3.2),size-vec2(4.2,7.),3.5,70.);
         over(c,PENCIL,hatch(p,3.1)*.38*cover(body)*(1.-cover(top)));
