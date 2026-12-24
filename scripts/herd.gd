@@ -6,6 +6,8 @@ extends Node3D
 signal joined(j)
 signal returned(j)
 signal day_ended
+# Cow j puts a hoof down at a place.
+signal stepped(j,at)
 
 const SPACE=3.28
 const RAMP=2.14
@@ -688,6 +690,7 @@ func tread(j,k,body,back,low,shift):
             h.from=Vector3(due.x,foot.x,due.z)
             h.yaw=yaw
             h.grade=foot.y
+            stepped.emit(j,h.from)
         elif h.mode==REST:h.from=h.at-floor_
         h.mode=STANCE
         h.roll=walk[j]*amble[j]*(.5*smoothstep(.7,1.,v)*(.3 if reverse else 1.)-.1*(1.-smoothstep(0.,.1,v)))

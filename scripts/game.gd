@@ -55,6 +55,7 @@ var milking
 var moves
 var machines
 var effects
+var sound
 var upgrades
 var money=0
 var due=0.
@@ -124,6 +125,9 @@ func _ready():
     moves=preload("res://scripts/moves.gd").new()
     moves.name="Moves"
     add_child(moves)
+    sound=preload("res://scripts/sound.gd").new()
+    sound.name="Sound"
+    add_child(sound)
     # The shader makes a stream and four strands of the squares, in the world.
     var sheet=QuadMesh.new()
     sheet.subdivide_width=9
@@ -279,6 +283,7 @@ func earn(litres):
 func sell():
     money+=roundi(milking.pail*price())
     milking.pail=0.
+    sound.play("Coins",machines.HOPPER)
 
 # Let it run from one point to another or stop it, called every frame. splash are the kinds of effects.gd where it lands.
 func pour(on,start,end,tint,wide,splash):
@@ -445,6 +450,7 @@ func _process(dt):
     var landed=since.x>fall and since.y<fall+EBB*.7
     if landed:
         effects.keep(dt*24.,lands,target,Vector3.UP,Color(color,1.))
+        sound.run("Tank" if carried==milk_pail else "Watering",target)
         soak()
     # Milk gathers in the hopper and drains into the tank.
     full=move_toward(full,1. if landed and carried==milk_pail else 0.,dt/.45)

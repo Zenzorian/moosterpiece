@@ -16,7 +16,7 @@ extends Node
 #   follow bend after what the hands take by themselves, see follow()
 #   free   the player may already walk, look round and begin something else
 #   sit    the pose before sitting down or getting up, see sitting()
-#   gentle turn first, then step up softly, or get up from the bench softly
+#   gentle get up from the bench softly
 
 # Walking speed on the way to a thing.
 const PACE=2.
@@ -105,18 +105,13 @@ func next():
 func steer():
     var d=stand-player.global_position
     d.y=0.
-    if d.length()<(.001 if beat.has("gentle") else .015):return Vector3.ZERO
-    if beat.has("gentle"):
-        # The speed at which what is left shrinks as 1-smoothstep.
-        var x=clampf((t-.3)/.7,0.,.98)
-        return (d*6.*x/((1.-x)*(1.+2.*x)*.7*span)).limit_length(PACE*1.6)
+    if d.length()<.015:return Vector3.ZERO
     return (d/maxf((.8-t)*span,1./60.)).limit_length(PACE*1.6)
 
 func advance(dt):
-    var turned=.65 if beat.has("gentle") else 1.
-    var was=smoothstep(0.,turned,t)
+    var was=smoothstep(0.,1.,t)
     t=minf(1.,t+dt/span)
-    var s=smoothstep(0.,turned,t)
+    var s=smoothstep(0.,1.,t)
     # First the steps, then the thing in the hand.
     var late=smoothstep(.25,1.,t) if beat.has("stand") else s
     for p in from:game.set(p,lerp(from[p],beat.to[p],late))
@@ -227,7 +222,8 @@ func put():
     game.dock_at(at)
     play([{time=.65,stand=beside(at),face=at+Vector3.UP*.15,reach=[null,game.lying(pail,at)],to={"down":1.},end=func():
             game.carry(null)
-            game.effects.burst("dust",at)},
+            game.effects.burst("dust",at)
+            game.sound.play("PailPut",at)},
         {time=.5,free=true}])
 
 # The left hand under the bottom of the pail tips it.
@@ -242,7 +238,8 @@ func scoop():
     var place=by(at,.56)
     var ahead=(at-place).normalized()
     game.dock_at(at+Vector3.UP*.74,ahead)
-    play([{time=.6,stand=place,face=at+Vector3.UP*.35,reach=[null,at+Vector3.UP*.9],grip=[under,null],to={"down":1.,"tip":.9}},
+    play([{time=.6,stand=place,face=at+Vector3.UP*.35,reach=[null,at+Vector3.UP*.9],grip=[under,null],to={"down":1.,"tip":.9},end=func():
+            game.sound.play("Scoop",at+Vector3.UP*POOL)},
         {time=.32,reach=[null,at+Vector3.UP*.6],grip=[under,null],to={"dock":at+ahead*.02+Vector3.UP*.43,"tip":1.5},end=func():
             game.set_level(game.Fill.FRESH)
             for kind in ["splash","wave"]:game.effects.burst(kind,at+Vector3.UP*POOL)
@@ -287,12 +284,18 @@ func pat(k,done,up=false):
     out*=signf(out.dot(player.eyes.global_position-skin))
     var i=0 if game.carried else 1
     var off=[.1]
+    var pats=[0]
     var hold=[null,null]
     hold[i]=func(h):hands.palm(h,skin+out*off[0],out,(Vector3.UP*.7-player.global_basis.x*(h*2.-1.)).slide(out).normalized())
     var reach=[null,null]
     reach[i]=skin
     var beats=[{time=.42,face=skin,reach=reach,grip=hold},
-        {time=.54,reach=reach,grip=hold,each=func(u):off[0]=.1*absf(cos(TAU*u)),end=done},
+        {time=.54,reach=reach,grip=hold,each=func(u):
+            off[0]=.1*absf(cos(TAU*u))
+            # The hand touches her at a quarter and at three quarters.
+            if int(u*2.+.5)>pats[0]:
+                pats[0]=int(u*2.+.5)
+                game.sound.play("Pat",skin),end=done},
         {time=.48,back=true}]
     # A beat cannot begin another action before it is over.
     if up:beats[-1].end=func():player.toggle_seat.call_deferred()

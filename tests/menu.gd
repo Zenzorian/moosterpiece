@@ -88,16 +88,16 @@ func check():
     else:click(menu.buttons[0])
     expect(menu.leaving and not p.resting and farm.moves.busy(),"Rise on Play")
     var start=p.standing
+    var menu_fov=menu.walk_fov
     var previous=eyes.global_position
     var fading=false
-    var walking=false
     var speed=Vector3.ZERO
     var jolt=0.
     for i in 300:
         await process_frame
         if not is_instance_valid(menu):break
         expect(previous.distance_to(eyes.global_position)<.12,"Camera jumped")
-        if farm.moves.beat.has("sit"):expect((-p.global_basis.z).dot(ahead)>.9999,"Getting up square to the bench")
+        expect((-p.global_basis.z).dot(ahead)>.9999,"Getting up square to the bench")
         jolt=maxf(jolt,((eyes.global_position-previous)*60.-speed).length()*60.)
         speed=(eyes.global_position-previous)*60.
         previous=eyes.global_position
@@ -105,18 +105,15 @@ func check():
             expect(menu.page.modulate.a>0. and menu.title.get_global_rect().position.y>top,"Slide and fade")
             fading=true
             await shot("2Fade")
-        if not walking and p.global_position.distance_to(start)<.1:
-            expect(menu.page.modulate.a==0. and not ui.visible,"Paper gone before walking")
-            walking=true
-            await shot("3Stand")
     expect(jolt<8.,"The camera jolts: %.1f m/s2"%jolt)
-    expect(fading and walking and not is_instance_valid(menu),"Opening completed")
+    expect(fading and not is_instance_valid(menu),"Opening completed")
     for i in 8:await process_frame
     expect(current_scene==farm and root.get_camera_3d()==eyes,"Same farm and camera")
     expect(not farm.moves.busy() and p.is_processing_input() and farm.upgrades.is_processing_input() and ui.visible,"Controls restored")
     expect(not p.get_node("Capsule").disabled and eyes.global_position.y>1.45,"Standing with collision")
-    expect(start.distance_to(p.seat.global_position)-p.global_position.distance_to(p.seat.global_position)>1.,"Walk towards work")
+    expect(p.global_position.distance_to(start)<.05 and (-p.global_basis.z).dot(ahead)>.9999,"Stays before the bench, looking ahead")
+    expect(is_equal_approx(eyes.fov,menu_fov),"Field of view of the game")
     expect(not herd.grazing_only and herd.went.has(true),"First round started")
-    await shot("4Work")
+    await shot("3Stand")
     print("Menu checks: ","FAILED" if failed else "OK")
     quit(1 if failed else 0)

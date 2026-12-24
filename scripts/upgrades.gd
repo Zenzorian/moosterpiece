@@ -111,6 +111,7 @@ func buy(key):
     level[key]=1
     apply()
     menu.refresh()
+    game.sound.buy()
     return true
 
 # How many of these skills are bought: the stage of an improvement.

@@ -389,6 +389,8 @@ func stretch():
 # The hands open after a stroke and move over once their pair is empty.
 func advance(dt):
     var j=cow()
+    # Now the hands turn the cloth, see wringing() in hands.gd.
+    if soak>SOAK*.45 and soak-dt<=SOAK*.45:game.sound.play("Wring",game.pail.global_position+Vector3.UP*.4)
     soak=maxf(0.,soak-dt)
     # With the pail in the other hand there is no wringing.
     if game.carried and soak<SOAK*.4:soak=0.
@@ -561,6 +563,11 @@ func pour(dt):
         var out=Vector2(from.x-to.x,from.z-to.z).limit_length(wide)
         to+=Vector3(out.x,0.,out.y)
         var path=from.distance_to(to)
+        # The steel bottom rings until the milk covers it.
+        if head[q]==0.:
+            var deep=smoothstep(.02,.2,fill)
+            if deep<1.:game.sound.play("SquirtEmpty",to,linear_to_db(1.-deep))
+            if deep>0.:game.sound.play("SquirtFull",to,linear_to_db(deep))
         head[q]=minf(head[q]+JET*dt,path)
         if tail[q]>=path:
             head[q]=0.

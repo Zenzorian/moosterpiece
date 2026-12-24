@@ -98,13 +98,9 @@ func play():
         b.focus_mode=FOCUS_NONE
     var player=farm.player
     player.toggle_seat()
-    # One short walk towards the milking deck, starting after the ordinary rise.
-    var work=player.seat.global_position
-    var step=(work-player.standing).slide(Vector3.UP).normalized()*1.4
-    farm.moves.queue.append({time=1.9,gentle=true,stand=player.standing+step,face=work+Vector3.UP*.8})
     var fade=create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
     fade.tween_method(depart,0.,1.,.72)
-    fade.tween_property(player.eyes,"fov",walk_fov,farm.moves.RISE+.6)
+    fade.tween_property(player.eyes,"fov",walk_fov,farm.moves.RISE)
 
 func depart(t):
     drop=150.*t

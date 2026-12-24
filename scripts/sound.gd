@@ -1,0 +1,263 @@
+extends Node
+# The music and the sounds of the farm. Every sound has a bus of its own name in default_bus_layout.tres, its volume is set there or by
+# AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Cow"),-8.). All farm sounds go through the bus Farm. The files are mono and
+# equally loud: left, right and distance come from the place of the source in the world.
+
+# Seconds in which everything comes in when the game opens.
+const RISE=4.
+# How far apart left and right are, 1 is the soft way of the engine.
+const WIDE=1.4
+# Sounds that go on. unit: metres at which a source is as loud as its bus, late: decibels it gains by the evening, at: where the sources are.
+const LOOPS={
+    "Wind":{unit=12.,late=-5.,at=[Vector3(-12.,2.,0.),Vector3(12.,2.,0.)]},
+    "Leaves":{unit=7.,late=-4.,at=[Vector3(-4.3,4.,2.6),Vector3(-8.,5.,-14.),Vector3(5.,5.,-14.),Vector3(-1.,5.,22.)]},
+}
+# Voices that come now and then, each time from another side and with another loudness. files: how many there are, every: seconds from one
+# to the next, from: where, see place(), sing: seconds it goes on, for a file that goes round.
+const CALLS={
+    "Lark":{files=3,every=[42.,100.],unit=26.,late=-12.,from="sky"},
+    "Blackbird":{files=5,every=[24.,66.],unit=11.,late=4.,from="tree"},
+    "Tit":{files=3,every=[42.,108.],unit=9.,late=-8.,from="tree"},
+    "Chaffinch":{files=3,every=[42.,102.],unit=11.,late=-5.,from="tree"},
+    "Sparrow":{files=4,every=[27.,78.],unit=8.,late=-6.,from="roof"},
+    "Cuckoo":{files=2,every=[150.,330.],unit=45.,late=0.,from="wood"},
+    "Dove":{files=3,every=[75.,180.],unit=12.,late=2.,from="roof"},
+    "Cow":{files=6,every=[48.,126.],unit=11.,late=0.,from="herd"},
+    "Cricket":{sing=[7.,18.],every=[5.,13.],unit=6.,late=7.,from="grass"},
+    "Grasshopper":{sing=[7.,15.],every=[9.,19.],unit=7.,late=-5.,from="grass"},
+    "Bee":{sing=[7.,14.],every=[14.,28.],unit=2.5,late=-30.,from="flowers"},
+}
+# What the player and the cows do, play() starts it where it happens. gap: seconds in which it does not come again, far: metres from
+# which nobody hears it.
+const DEEDS={
+    "SquirtEmpty":{files=2,unit=1.,gap=.2},
+    "SquirtFull":{files=1,unit=1.,gap=.2},
+    "Pat":{files=8,unit=1.},
+    "Wring":{files=1,unit=1.},
+    "Scoop":{files=1,unit=1.},
+    "PailPut":{files=2,unit=1.5},
+    "Coins":{files=3,unit=1.},
+    "StoolSit":{files=1,unit=1.},
+    "StoolRise":{files=1,unit=1.},
+    "Sigh":{files=2,unit=1.},
+    "StepGrass":{files=6,unit=1.6},
+    "StepWood":{files=5,unit=1.6},
+    "StepEarth":{files=6,unit=1.6},
+    "HoofGrass":{files=5,unit=3.,far=24.},
+    "HoofWood":{files=4,unit=3.,far=30.},
+    "Bell":{files=4,unit=4.,far=45.,gap=1.2},
+}
+# How often a bell rings when its cow puts a hoof down.
+const RING=.12
+# Streams from a pail, they go on as long as run() is called, and the seconds they fade in.
+const POURS={"Tank":{unit=1.2},"Watering":{unit=1.2}}
+const FADE=.12
+# Decibels a voice is quieter or louder than its bus, and metres it is off its place.
+const SPREAD=[-10.,2.]
+const SHIFT=3.
+# Seconds in which a singing insect comes in and goes.
+const EASE=1.5
+const Soil=preload("res://scripts/terrain_height.gd")
+# Pixels of the shrunk map of the trails to a metre.
+const TRAILS=3.
+const FLOWERS=["Garden/West border","Garden/North border","Garden/West border south","Courtyard/Climbing roses","Courtyard/Woodland border"]
+# Tests without a window end before the sound server lets go of a playing stream. tests/sound_mix.gd asks for the sound.
+var mute=DisplayServer.get_name()=="headless" and not "--sound" in OS.get_cmdline_user_args()
+var music=AudioStreamPlayer.new()
+var loops={}
+var voices={}
+var wait={}
+# The direction the last voice came from, seen from the player.
+var last=0.
+var deeds={}
+var pours={}
+var bought=AudioStreamPlayer.new()
+# Seconds since the start, when each deed was heard last and which of its files that was.
+var clock=0.
+var said={}
+var turn={}
+var trails=preload("res://meshes/trails.res").get_image()
+# For the tests: a deed is heard.
+signal heard(n,at)
+@onready var game=get_parent()
+@onready var trees=game.find_children("Tree ??","Node3D",true,false)
+@onready var roof=game.get_node("Barn/Barn · overlapping slate")
+@onready var barn=roof.global_transform*roof.mesh.get_aabb()
+
+func _ready():
+    music.name="Music"
+    music.bus="Music"
+    music.stream=preload("res://sound/music.ogg")
+    music.stream.loop=true
+    add_child(music)
+    for n in LOOPS:
+        var stream=load("res://sound/farm/%s.ogg"%n.to_lower())
+        stream.loop=true
+        loops[n]=[]
+        for i in LOOPS[n].at.size():
+            var p=source(n,LOOPS[n],stream,LOOPS[n].at[i])
+            loops[n].append(p)
+            # The same file, so each source begins at another point of it and has a slightly other voice.
+            p.pitch_scale=1. if n=="Wind" else 1.+.035*(i-1)
+            if not mute:p.play(stream.get_length()*i/LOOPS[n].at.size())
+    for n in CALLS:
+        if CALLS[n].has("sing"):
+            voices[n]=[load("res://sound/farm/%s.ogg"%n.to_lower())]
+            voices[n][0].loop=true
+        else:voices[n]=range(CALLS[n].files).map(func(i):return load("res://sound/farm/%s_%d.ogg"%[n.to_lower(),i+1]))
+        wait[n]=randf_range(RISE,CALLS[n].every[1])
+    for n in DEEDS:
+        deeds[n]=range(DEEDS[n].files).map(func(i):return load("res://sound/deeds/%s_%d.ogg"%[n.to_snake_case(),i+1]))
+        turn[n]=0
+    for n in POURS:
+        var stream=load("res://sound/deeds/%s.ogg"%n.to_lower())
+        stream.loop=true
+        pours[n]=source(n,POURS[n],stream,Vector3.ZERO)
+        pours[n].volume_linear=0.
+    bought.name="Buy"
+    bought.bus="Buy"
+    bought.stream=preload("res://sound/deeds/buy_1.ogg")
+    add_child(bought)
+    trails.resize(int(224*TRAILS),int(224*TRAILS),Image.INTERPOLATE_NEAREST)
+    game.player.boots.landed.connect(step)
+    game.herd.stepped.connect(hoof)
+    if mute:return
+    music.play()
+    var full=AudioServer.get_bus_volume_linear(0)
+    AudioServer.set_bus_volume_linear(0,0.)
+    create_tween().tween_method(func(v):AudioServer.set_bus_volume_linear(0,v),0.,full,RISE)
+
+func source(n,k,stream,at):
+    var p=AudioStreamPlayer3D.new()
+    p.name=n
+    p.bus=n
+    p.stream=stream
+    p.unit_size=k.unit
+    p.panning_strength=WIDE
+    # Right beside a source it is not louder than at half that distance.
+    p.max_db=6.
+    # The highs stay, crickets and small birds have nothing else.
+    p.attenuation_filter_cutoff_hz=20500.
+    p.position=at
+    add_child(p)
+    return p
+
+# A deed at a place of the world, quiet: decibels off.
+func play(n,at,quiet=0.,pitch=1.):
+    var k=DEEDS[n]
+    if clock-said.get(n,-INF)<k.get("gap",0.) or at.distance_to(game.player.global_position)>k.get("far",INF):return
+    said[n]=clock
+    heard.emit(n,at)
+    # Never the same one twice in a row.
+    if k.files>1:turn[n]=(turn[n]+randi_range(1,k.files-1))%k.files
+    if mute:return
+    var p=source(n,k,deeds[n][turn[n]],at)
+    p.volume_db=quiet+randf_range(-3.,0.)
+    p.pitch_scale=pitch*randf_range(.96,1.04)
+    p.finished.connect(p.queue_free)
+    p.play()
+
+# A pail is poured out, called every frame while it lands at a place.
+func run(n,at):
+    pours[n].position=at
+    said[n]=clock
+
+func buy():
+    if not mute:bought.play()
+
+func step(at,speed):
+    play("Step"+ground(at),at,lerpf(-9.,0.,speed))
+
+func hoof(j,at):
+    var n=ground(at)
+    play("HoofWood" if n=="Wood" else "HoofGrass",at)
+    # Every bell has a voice of its own.
+    if randf()<RING:play("Bell",at+Vector3.UP*1.1,0.,.9+.02*(j*7%11))
+
+# What lies at a place: whatever is above the soil is made of boards.
+func ground(at):
+    if at.y-Soil.height(game.herd.terrain,at.x,at.z)>.06:return "Wood"
+    if barn.has_point(Vector3(at.x,barn.get_center().y,at.z)):return "Earth"
+    var c=trails.get_pixelv((Vector2(at.x,at.z)*TRAILS+trails.get_size()*.5).clamp(Vector2.ZERO,trails.get_size()-Vector2i.ONE))
+    return "Earth" if maxf(c.r,c.g)>.2 else "Grass"
+
+func _process(dt):
+    clock+=dt
+    for n in pours:
+        var p=pours[n]
+        p.volume_linear=move_toward(p.volume_linear,1. if clock-said.get(n,-INF)<dt*1.5 else 0.,dt/FADE)
+        if not mute and p.playing!=(p.volume_linear>0.):p.playing=not p.playing
+    var t=game.herd.progress()
+    for n in loops:
+        for p in loops[n]:p.volume_db=LOOPS[n].late*t
+    # The wind is all around: it goes with the player but does not turn with the head.
+    for i in 2:loops.Wind[i].position=game.player.global_position+LOOPS.Wind.at[i]
+    for n in CALLS:
+        wait[n]-=dt
+        if wait[n]>0.:continue
+        wait[n]=randf_range(CALLS[n].every[0],CALLS[n].every[1])
+        call_out(n,t)
+
+func call_out(n,t=0.):
+    var k=CALLS[n]
+    # Of a few places the one farthest from the side of the last voice.
+    var at=place(k.from)
+    for i in 4:
+        var other=place(k.from)
+        if absf(angle_difference(side(other),last))>absf(angle_difference(side(at),last)):at=other
+    last=side(at)
+    var p=source(n,k,voices[n].pick_random(),at)
+    p.volume_db=k.late*t+randf_range(SPREAD[0],SPREAD[1])
+    p.pitch_scale=randf_range(.96,1.04)
+    if n=="Bee":fly(p)
+    if mute:
+        p.queue_free()
+        return p
+    if k.has("sing"):
+        var full=p.volume_linear
+        p.volume_linear=0.
+        p.play(randf()*p.stream.get_length())
+        var song=p.create_tween()
+        song.tween_property(p,"volume_linear",full,EASE)
+        song.tween_property(p,"volume_linear",0.,EASE).set_delay(randf_range(k.sing[0],k.sing[1]))
+        song.tween_callback(p.queue_free)
+    else:
+        p.finished.connect(p.queue_free)
+        p.play()
+    return p
+
+func side(at):
+    var d=at-game.player.global_position
+    return atan2(d.x,-d.z)
+
+func place(from):
+    var off=Vector3(randf_range(-SHIFT,SHIFT),0.,randf_range(-SHIFT,SHIFT))
+    match from:
+        "sky":return game.player.global_position+around(randf_range(12.,40.))+Vector3.UP*24.
+        "tree":return trees.pick_random().global_position+off+Vector3.UP*randf_range(3.5,6.) if randf()<.8 else LOOPS.Leaves.at[0]
+        "roof":return Vector3(randf_range(barn.position.x,barn.end.x),barn.end.y,randf_range(barn.position.z,barn.end.z))
+        "wood":return around(70.)+Vector3.UP*8.
+        "flowers":return middle(FLOWERS.pick_random())
+        "grass":
+            var at=game.player.global_position+around(randf_range(4.,13.))
+            at.y=.1
+            # Not inside the barn.
+            return at if not barn.has_point(Vector3(at.x,barn.get_center().y,at.z)) else game.player.global_position+Vector3(-9.,.1,0.)
+        "herd":
+            # Every second moo is from the pastures around, or all of them would come from one side.
+            if randf()<.5:return game.player.global_position+around(randf_range(26.,45.))+Vector3.UP*1.4
+            return game.herd.get_child(randi()%game.herd.get_child_count()).global_position+Vector3.UP*1.4
+
+func around(far):
+    return Vector3.FORWARD.rotated(Vector3.UP,randf()*TAU)*far
+
+func middle(path):
+    var bed=game.get_node(path)
+    return bed.global_transform*bed.mesh.get_aabb().get_center()
+
+# A bee goes from one flower bed to another and hangs over it.
+func fly(bee):
+    var to=middle(FLOWERS.pick_random())+Vector3(randf_range(-.6,.6),randf_range(.1,.5),randf_range(-.6,.6))
+    var way=bee.create_tween().set_trans(Tween.TRANS_SINE)
+    way.tween_property(bee,"position",to,maxf(1.5,bee.position.distance_to(to)/1.3))
+    way.tween_callback(fly.bind(bee)).set_delay(randf_range(.5,3.))

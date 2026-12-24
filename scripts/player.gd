@@ -89,6 +89,7 @@ func toggle_seat():
     eyes.rotation.x=look.y if seated else deg_to_rad(-7)
     sight()
     get_parent().moves.sit(was)
+    get_parent().sound.play("StoolSit" if seated else "StoolRise",seat.global_position+Vector3.UP*.4)
 
 # The turn and the nod that keep the udder in the middle of the view on the stool.
 func udder():
@@ -218,6 +219,7 @@ func walk(dir,dt):
         var middle=YARD.get_center()
         var moves=get_parent().moves
         var turn=absf(angle_difference(rotation.y,atan2(global_position.x-middle.x,global_position.z-middle.y)))
+        get_parent().sound.play("Sigh",eyes.global_position-basis.z*.4)
         moves.play([{time=.6,each=func(t):breathe(smoothstep(0.,1.,t))},
             {time=.8,each=func(t):breathe(1.-2.*smoothstep(0.,1.,t))},
             {time=maxf(.72,turn*1.2/moves.SPIN),face=Vector3(middle.x,global_position.y+1.3,middle.y),each=func(t):breathe(smoothstep(0.,1.,t)-1.)}])

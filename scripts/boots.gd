@@ -14,6 +14,8 @@ const BALL=Vector3(0.,0.,-.12)
 # Beside the stool: the pails stand on both sides and the deck is in front.
 const ASTRIDE=Vector3(.33,0.,-.06)
 
+# A boot comes down at a place, speed is 0..1.
+signal landed(at,speed)
 @onready var player=get_parent()
 # Where each boot took off or was put down, and how far it has flown, 0..1.
 var from=[Transform3D.IDENTITY,Transform3D.IDENTITY]
@@ -76,7 +78,9 @@ func _physics_process(dt):
         pose.basis=pose.basis*Basis(Vector3.RIGHT,-lerpf(0.,.8,sqrt(run))*(kick if kick>0. else kick*.35))
         pose.origin.y+=lerpf(.11,.22,run)*sin(PI*pow(t,.8))*clampf(from[i].origin.distance_to(goal.origin)*2.5,.25,1.)
         get_child(i).global_transform=pose
-        if t==1.:from[i]=pose
+        if t==1.:
+            from[i]=pose
+            landed.emit(pose.origin,run)
 
 func lift(i):
     flown[i]=0.

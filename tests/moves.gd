@@ -12,6 +12,8 @@ func run():
     var m=farm.milking
     var shown={}
     farm.effects.child_entered_tree.connect(func(n):shown[str(n.name).rstrip("0123456789")]=true)
+    var heard={}
+    farm.sound.heard.connect(func(n,_at):heard[n]=heard.get(n,0)+1)
     for n in [farm.milking,hands,farm.machines,farm.herd]:n.set_process(true)
     player.set_physics_process(true)
     var fill=farm.Fill
@@ -148,6 +150,10 @@ func run():
     await act("Take the stool to the corner",func():farm.interact(true),func():return farm.retired and farm.scene==null and player.enabled,10.,.2)
     # The effects of the actions, see scripts/effects.gd, and none stays behind.
     for kind in ["splash","wave","plop","patter","dust"]:check(shown.has(kind),"Effect shown: "+kind)
+    # The sounds of the actions, see DEEDS in scripts/sound.gd.
+    print("Heard: ",heard)
+    for n in ["Scoop","PailPut","StoolSit","StoolRise","Wring","Pat","Coins","HoofWood"]:check(heard.has(n),"Heard: "+n)
+    for n in ["Tank","Watering"]:check(farm.sound.said.has(n) and farm.sound.pours[n].volume_linear==0.,"Heard and over: "+n)
     for n in [farm.machines,farm.milking,farm.herd]:n.set_process(false)
     await wait(130)
     check(farm.effects.get_child_count()==0,"The effects are gone: %d"%farm.effects.get_child_count())
