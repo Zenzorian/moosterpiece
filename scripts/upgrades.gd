@@ -1,5 +1,5 @@
 extends Node
-# The skill tree: what is bought, what it costs and what it changes. scripts/sheet.gd draws it, Tab opens it.
+# The skill tree: what is bought, what it costs and what it changes. scripts/sheet.gd draws it. In the texts {run} is the key of that action.
 
 # key: the name, the price, the skills that have to be bought first and what it gives. A skill without a price is there from the start,
 # a stem of the plant begins with it. TRIM are the skills that only make another one better: they sit on side shoots of it, the stages
@@ -31,7 +31,7 @@ const SKILLS={
     brush2={name="Быстрая щётка 2",cost=1000,need=["brush1"],text="Автомойка моет за 1 с"},
     spring={name="Своя вода",cost=2400,need=["brush2"],text="Автомойке больше не нужно ведро"},
     pail={name="Ведро 10 л",cost=0,need=[],text="Молоко носят ведром в резервуар"},
-    sprint={name="Спринт",cost=30,need=[],text="Бежать, удерживая Shift"},
+    sprint={name="Спринт",cost=30,need=[],text="Бежать, удерживая {run}"},
     pail16={name="Ведро 16 л",cost=80,need=[],text="Ведро для молока на 16 л вместо 10"},
     pail24={name="Ведро 24 л",cost=280,need=["pail16"],text="Ведро для молока на 24 л"},
     pipes={name="Трубы",cost=1400,need=["pail24"],text="Молоко само уходит в резервуар"},
@@ -175,6 +175,10 @@ func toggle():
     if menu.visible:menu.refresh()
 
 func _input(event):
-    if game.scene==null and event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode==KEY_TAB or menu.visible and event.physical_keycode==KEY_ESCAPE):
+    if game.scene or game.controls.visible:return
+    var away=event is InputEventKey and event.pressed and event.physical_keycode==KEY_ESCAPE
+    # On the open sheet the left button chooses the cells, whatever else it does.
+    var click=event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT
+    if menu.visible and away or event.is_action_pressed("skills") and not (menu.visible and click):
         toggle()
         get_viewport().set_input_as_handled()

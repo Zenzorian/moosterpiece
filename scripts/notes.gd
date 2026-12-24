@@ -1,12 +1,14 @@
 extends HFlowContainer
 # Short texts over the game, each on a sheet of its own from the paper of the buttons. A new line or five spaces begin another sheet.
-# A sheet that begins with one of KEYS and three spaces shows the key as a drawing.
-const KEYS=["E","F","R","Tab","ЛКМ"]
+# A sheet that begins with one of the MARKS of scripts/bindings.gd and three spaces shows the key of that action as a drawing.
+const Bindings=preload("res://scripts/bindings.gd")
 const STEP=24.
+var stamp=0
 var text="":
     set(value):
-        if value==text:return
+        if value==text and stamp==Bindings.stamp:return
         text=value
+        stamp=Bindings.stamp
         var parts=value.replace("     ","\n").split("\n",false)
         for i in maxi(parts.size(),get_child_count()):
             if i==get_child_count():
@@ -18,8 +20,8 @@ var text="":
             sheet.visible=i<parts.size()
             if not sheet.visible:continue
             var bits=parts[i].strip_edges().split("   ",true,1)
-            var keyed=bits.size()>1 and bits[0] in KEYS
-            sheet.key=bits[0] if keyed else ""
+            var keyed=bits.size()>1 and bits[0] in Bindings.MARKS
+            sheet.key=Bindings.key(Bindings.MARKS[bits[0]]) if keyed else ""
             sheet.text=bits[1] if keyed else parts[i].strip_edges()
             sheet.custom_minimum_size.x=0.
             if keyed:continue

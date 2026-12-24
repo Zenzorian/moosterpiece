@@ -35,6 +35,7 @@ var money=-1
 var paint=ShaderMaterial.new()
 var sheet=ColorRect.new()
 var button=preload("res://scripts/paper_button.gd").new()
+const Bindings=preload("res://scripts/bindings.gd")
 var tab=preload("res://scripts/key.gd").new()
 # Pixels of the screen for one of the page, and where its corner is.
 var k=1.
@@ -57,7 +58,7 @@ func _ready():
     button.focus_mode=FOCUS_NONE
     button.pressed.connect(func():tree.buy(chosen))
     for n in [button,tab]:add_child(n)
-    resized.connect(place)
+    for s in [resized,visibility_changed]:s.connect(place)
     place()
 
 func place():
@@ -68,7 +69,9 @@ func place():
     button.add_theme_font_size_override("font_size",roundi(30.*k))
     button.position=corner+BUTTON.position*k
     button.size=BUTTON.size*k
-    tab.draw_key("Tab",.84*k)
+    # The left button is busy with the cells.
+    var way=Bindings.key("skills")
+    tab.draw_key("Esc" if way=="ЛКМ" else way,.84*k)
     tab.position=corner+Vector2(1196.-wide("Закрыть",24.),129.)*k-Vector2(tab.size.x,tab.size.y*.5)
     queue_redraw()
 
@@ -190,7 +193,7 @@ func note():
     var skill=tree.SKILLS[chosen]
     var n=tree.price(chosen)
     write(skill.name,NOTE.position,minf(42.,42.*NOTE.size.x/wide(skill.name,42.)))
-    draw_multiline_string(get_theme_default_font(),corner+(NOTE.position+Vector2(0.,34.))*k,skill.text,HORIZONTAL_ALIGNMENT_LEFT,NOTE.size.x*k,roundi(TEXT*k),-1,INK)
+    draw_multiline_string(get_theme_default_font(),corner+(NOTE.position+Vector2(0.,34.))*k,skill.text.format({run=Bindings.key("run")}),HORIZONTAL_ALIGNMENT_LEFT,NOTE.size.x*k,roundi(TEXT*k),-1,INK)
     var low=NOTE.position+Vector2(0.,NOTE.size.y)
     var need=tree.missing(chosen)
     if need:
