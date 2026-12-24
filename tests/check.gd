@@ -125,6 +125,12 @@ func check_all():
     await walk(3.95,9.65)
     await walk(-1.12,9.65)
     check(player.position.y<.05,"Back in yard")
+    # Over the porch at an angle, past a post of the rail that used to stop the player dead.
+    var yard_side=player.global_position
+    player.global_position=Vector3(3.6,.15,9.9)
+    for i in 150:player.travel(Vector3.LEFT.rotated(Vector3.UP,.13)*2.65,1./60.)
+    check(player.global_position.x< -1.,"Slides past the post: %s"%player.global_position)
+    player.global_position=yard_side
     await walk(-3.12,4.63)
     await walk(-6.9,10.51)
     check(farm.interact(false).begins_with("Пустое"),"No water from the pump")

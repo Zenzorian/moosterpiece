@@ -28,7 +28,7 @@ func run():
         var end=sound.clock+float(a[0])
         while sound.clock<end:
             if sound.POURS.has(a[5]):sound.run(a[5],at)
-            elif sound.clock-sound.said.get(a[5],-9.)>sound.deeds[a[5]][0].get_length():sound.play(a[5],at)
+            elif sound.clock-sound.said.get(a[5],-9.)>sound.deeds[a[5]].get_stream(0).get_length():sound.play(a[5],at)
             await process_frame
     else:await create_timer(float(a[0]) if a else 10.).timeout
     tape.set_recording_active(false)

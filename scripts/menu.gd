@@ -1,18 +1,21 @@
 extends Control
 
 const PAPER=preload("res://scripts/paper_button.gd")
+# The size of the canvas in project.godot, the engine stretches it to the window.
 const PAGE=Vector2(1440,810)
 const INSET=Vector2(40,28)
 const ACTIONS=["Играть","Настройки","Управление","Выход"]
+const Bindings=preload("res://scripts/bindings.gd")
+# The names in braces are actions of scripts/bindings.gd, their keys stand there.
 const HELP=[
-    ["WASD или стрелки","Идти"],
+    ["{forward} {left} {back} {right}","Идти"],
     ["Мышь","Осмотреться"],
-    ["E","Сесть или встать"],
-    ["R","Взять ведро или смочить тряпку"],
-    ["ЛКМ","Мыть или тянуть вниз для дойки"],
-    ["F","Отпустить корову"],
-    ["Tab","Открыть мастерство"],
-    ["Esc","Освободить курсор"]
+    ["{seat}","Сесть или встать"],
+    ["{use}","Взять ведро или смочить тряпку"],
+    ["{milk}","Мыть или тянуть вниз для дойки"],
+    ["{next}","Отпустить корову"],
+    ["{skills}","Открыть мастерство"],
+    ["Esc","Назначить клавиши"]
 ]
 
 @onready var farm=$"../.."
@@ -68,14 +71,10 @@ func begin():
     Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 
 func fit():
-    var k=minf(size.x/PAGE.x,size.y/PAGE.y)
-    for panel in [page,dialog]:
-        panel.scale=Vector2.ONE*k
-        panel.position=((size-PAGE*k)*.5).round()
+    for panel in [page,dialog]:panel.position=((size-PAGE)*.5).round()
     # Keep the row and signature on the bottom edge, even on a tall screen.
-    if k<=0.:return
-    page.position.y=size.y-(PAGE.y-drop)*k
-    title.position=Vector2((size.x-page.position.x)/k,PAGE.y)-title.size-INSET
+    page.position.y=size.y-PAGE.y+drop
+    title.position=Vector2(size.x-page.position.x,PAGE.y)-title.size-INSET
 
 func button(parent,caption,action):
     var b=PAPER.new()
@@ -151,8 +150,10 @@ func close():
 
 func controls():
     var note=open("Управление",630)
+    var keys={}
+    for a in Bindings.keys:keys[a]=Bindings.key(a)
     for i in HELP.size():
-        label(note,HELP[i][0],48,102+i*51,218,27)
+        label(note,HELP[i][0].format(keys),48,102+i*51,218,27)
         label(note,HELP[i][1],270,102+i*51,490,26)
 
 func settings():

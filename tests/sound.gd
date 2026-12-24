@@ -90,7 +90,11 @@ func deeds(farm):
         check(bus>0 and AudioServer.get_bus_send(bus)=="Farm","%s has its own volume"%n)
     check(AudioServer.get_bus_send(AudioServer.get_bus_index("Buy"))=="Menu","The sheet has its own volume")
     for n in sound.deeds:
-        for s in sound.deeds[n]:check(s and not s.loop and s.get_length()<3.,"%s is short"%n)
+        var all=sound.deeds[n]
+        check(all.streams_count==sound.DEEDS[n].files and all.playback_mode==AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS,"%s has another file each time"%n)
+        for i in all.streams_count:
+            var s=all.get_stream(i)
+            check(s and not s.loop and s.get_length()<3.,"%s is short"%n)
     for place in [[Vector3(-8.39,.56,-5.9),"Wood"],[Vector3(-12.,.35,-5.9),"Wood"],[Vector3(5.,0.,-5.75),"Earth"],[Vector3(-6.,0.,3.),"Earth"],[Vector3(-12.,0.,3.),"Grass"]]:
         check(sound.ground(place[0])==place[1],"%s is %s, not %s"%[place[0],place[1],sound.ground(place[0])])
     var heard=[]
@@ -123,12 +127,7 @@ func deeds(farm):
             m.jet[0]=.05
             m.pour(1./60.)
         check(heard==["SquirtFull" if full else "SquirtEmpty"],"One jet, one sound: %s"%[heard])
-    # Two in a row are not the same, and nobody hears a hoof far away.
-    var last=-1
-    for i in 20:
-        sound.play("Pat",farm.player.global_position)
-        check(sound.turn.Pat!=last,"Another file each time")
-        last=sound.turn.Pat
+    # Nobody hears a hoof far away.
     heard.clear()
     sound.play("HoofGrass",farm.player.global_position+Vector3.RIGHT*60.)
     check(heard.is_empty(),"A far hoof is silent")

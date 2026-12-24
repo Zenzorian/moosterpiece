@@ -72,10 +72,9 @@ var last=0.
 var deeds={}
 var pours={}
 var bought=AudioStreamPlayer.new()
-# Seconds since the start, when each deed was heard last and which of its files that was.
+# Seconds since the start and when each deed was heard last.
 var clock=0.
 var said={}
-var turn={}
 var trails=preload("res://meshes/trails.res").get_image()
 # For the tests: a deed is heard.
 signal heard(n,at)
@@ -102,13 +101,14 @@ func _ready():
             if not mute:p.play(stream.get_length()*i/LOOPS[n].at.size())
     for n in CALLS:
         if CALLS[n].has("sing"):
-            voices[n]=[load("res://sound/farm/%s.ogg"%n.to_lower())]
-            voices[n][0].loop=true
-        else:voices[n]=range(CALLS[n].files).map(func(i):return load("res://sound/farm/%s_%d.ogg"%[n.to_lower(),i+1]))
+            voices[n]=load("res://sound/farm/%s.ogg"%n.to_lower())
+            voices[n].loop=true
+        else:voices[n]=several("farm/"+n.to_lower(),CALLS[n].files)
         wait[n]=randf_range(RISE,CALLS[n].every[1])
     for n in DEEDS:
-        deeds[n]=range(DEEDS[n].files).map(func(i):return load("res://sound/deeds/%s_%d.ogg"%[n.to_snake_case(),i+1]))
-        turn[n]=0
+        deeds[n]=several("deeds/"+n.to_snake_case(),DEEDS[n].files)
+        deeds[n].random_volume_offset_db=1.5
+        deeds[n].random_pitch_semitones=.7
     for n in POURS:
         var stream=load("res://sound/deeds/%s.ogg"%n.to_lower())
         stream.loop=true
@@ -126,6 +126,12 @@ func _ready():
     var full=AudioServer.get_bus_volume_linear(0)
     AudioServer.set_bus_volume_linear(0,0.)
     create_tween().tween_method(func(v):AudioServer.set_bus_volume_linear(0,v),0.,full,RISE)
+
+# The files of one sound: each time another one, never the same twice in a row.
+func several(path,files):
+    var r=AudioStreamRandomizer.new()
+    for i in files:r.add_stream(-1,load("res://sound/%s_%d.ogg"%[path,i+1]))
+    return r
 
 func source(n,k,stream,at):
     var p=AudioStreamPlayer3D.new()
@@ -148,12 +154,11 @@ func play(n,at,quiet=0.,pitch=1.):
     if clock-said.get(n,-INF)<k.get("gap",0.) or at.distance_to(game.player.global_position)>k.get("far",INF):return
     said[n]=clock
     heard.emit(n,at)
-    # Never the same one twice in a row.
-    if k.files>1:turn[n]=(turn[n]+randi_range(1,k.files-1))%k.files
     if mute:return
-    var p=source(n,k,deeds[n][turn[n]],at)
-    p.volume_db=quiet+randf_range(-3.,0.)
-    p.pitch_scale=pitch*randf_range(.96,1.04)
+    var p=source(n,k,deeds[n],at)
+    # The stream itself moves the volume 1.5 dB both ways.
+    p.volume_db=quiet-1.5
+    p.pitch_scale=pitch
     p.finished.connect(p.queue_free)
     p.play()
 
@@ -206,7 +211,7 @@ func call_out(n,t=0.):
         var other=place(k.from)
         if absf(angle_difference(side(other),last))>absf(angle_difference(side(at),last)):at=other
     last=side(at)
-    var p=source(n,k,voices[n].pick_random(),at)
+    var p=source(n,k,voices[n],at)
     p.volume_db=k.late*t+randf_range(SPREAD[0],SPREAD[1])
     p.pitch_scale=randf_range(.96,1.04)
     if n=="Bee":fly(p)

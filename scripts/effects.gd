@@ -19,6 +19,10 @@ const KINDS={
 var quad=QuadMesh.new()
 var paints={}
 
+# The shader takes a tenth of a second when it is first needed: a splash under the ground, while the farm loads.
+func _ready():
+    burst("splash",Vector3.DOWN*3.)
+
 func paint(kind):
     if not paints.has(kind):
         var mat=ShaderMaterial.new()

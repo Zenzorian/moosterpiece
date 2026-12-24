@@ -68,6 +68,9 @@ var intake:MeshInstance3D
 var pool:MeshInstance3D
 var fed=0.
 var solids=[]
+# What the models were built for.
+var built=[]
+var shapes={}
 var glow=[]
 var paint=preload("res://shaders/brush.tres")
 
@@ -174,24 +177,48 @@ func bent(points,r,color):
         parts.append([tube(r,d.length()+r),(points[i]+points[i+1])*.5,color,Basis(Quaternion(Vector3.UP,d.normalized())).get_euler()*180./PI])
     return parts
 
+# A primitive as arrays. They come back from the graphics card, which takes longer than all the rest, so each is asked for once.
+func arrays(mesh):
+    var key=[mesh.size] if mesh is BoxMesh else [mesh.inner_radius,mesh.outer_radius] if mesh is TorusMesh else [mesh.top_radius,mesh.bottom_radius,mesh.height,mesh.radial_segments]
+    if not shapes.has(key):shapes[key]=mesh.get_mesh_arrays()
+    return shapes[key]
+
 # Merge [primitive, position, colour, rotation in degrees] parts into one mesh with vertex colours for the brush shader.
 func model(parts):
-    var st=SurfaceTool.new()
-    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    var points=PackedVector3Array()
+    var normals=PackedVector3Array()
+    var colors=PackedColorArray()
+    var index=PackedInt32Array()
     for p in parts:
         var b=Basis.from_euler(p[3]*PI/180.) if p.size()>3 else Basis.IDENTITY
-        var a=p[0].get_mesh_arrays()
-        for i in a[Mesh.ARRAY_INDEX]:
-            st.set_color(p[2])
-            st.set_uv(Vector2.ZERO)
-            st.set_uv2(Vector2.ZERO)
-            st.set_normal(b*a[Mesh.ARRAY_NORMAL][i])
-            st.add_vertex(b*a[Mesh.ARRAY_VERTEX][i]+p[1])
-    st.index()
-    return st.commit()
+        var a=arrays(p[0])
+        var first=points.size()
+        for i in a[Mesh.ARRAY_INDEX]:index.append(first+i)
+        points.append_array(Transform3D(b,p[1])*a[Mesh.ARRAY_VERTEX])
+        normals.append_array(Transform3D(b,Vector3.ZERO)*a[Mesh.ARRAY_NORMAL])
+        var paints=PackedColorArray()
+        paints.resize(points.size()-first)
+        paints.fill(p[2])
+        colors.append_array(paints)
+    var flat=PackedVector2Array()
+    flat.resize(points.size())
+    var all=[]
+    all.resize(Mesh.ARRAY_MAX)
+    all[Mesh.ARRAY_VERTEX]=points
+    all[Mesh.ARRAY_NORMAL]=normals
+    all[Mesh.ARRAY_COLOR]=colors
+    all[Mesh.ARRAY_TEX_UV]=flat
+    all[Mesh.ARRAY_TEX_UV2]=flat
+    all[Mesh.ARRAY_INDEX]=index
+    var mesh=ArrayMesh.new()
+    mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,all)
+    return mesh
 
-# Rebuild the models after a purchase. Heights are from the deck, which is .56 above the ground.
+# Rebuild the models after a purchase that changes them. Heights are from the deck, which is .56 above the ground.
 func build():
+    var now=[bays,wash,spring,sensor,rig,pipes,basin,care,game.retired]
+    if now==built:return
+    built=now
     for k in 4:
         var parts=[]
         var here=k<=bays if k else not game.retired

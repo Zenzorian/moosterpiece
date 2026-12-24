@@ -311,7 +311,7 @@ func run():
     check(up.menu.CELLS.size()==keys.size(),"A cell for every skill")
     for i in keys.size():
         var at=up.menu.cell(keys[i])
-        check(map.get_pixelv(at).r8==i+1 and up.menu.under(up.menu.corner+at*up.menu.k)==keys[i],"The cell of "+keys[i])
+        check(map.get_pixelv(at).r8==i+1 and up.menu.under(up.menu.corner+at*up.menu.K)==keys[i],"The cell of "+keys[i])
     farm.money=0
     up.level.dip1=0
     up.level.quick2=0
@@ -319,15 +319,15 @@ func run():
     root.size=Vector2i(1440,810)
     await tap(KEY_TAB)
     check(up.menu.visible and not player.enabled,"Tab opens the sheet")
-    await click(up.menu.corner+up.menu.cell("quick2")*up.menu.k)
+    await click(up.menu.corner+up.menu.cell("quick2")*up.menu.K)
     check(up.menu.chosen=="quick2","A click chooses a skill")
     check(up.menu.states[keys.find("quick1")+1]==up.menu.BOUGHT and up.menu.states[keys.find("quick2")+1]==up.menu.DEAR and up.menu.states[keys.find("hand")+1]==up.menu.BOUGHT,"One stage of two is in bloom, and so is what is there from the start")
-    await click(up.menu.corner+up.menu.cell("dip1")*up.menu.k)
+    await click(up.menu.corner+up.menu.cell("dip1")*up.menu.K)
     check(up.menu.button.disabled and up.menu.states[keys.find("dip1")+1]==up.menu.DEAR,"No money: a pale cell")
     farm.money=280
     await process_frame
     check(not up.menu.button.disabled and up.menu.states[keys.find("dip1")+1]==up.menu.OPEN,"Money enough: a golden cell")
-    await click(up.menu.button.position+up.menu.button.size*.5)
+    await click(up.menu.button.get_global_rect().get_center())
     check(up.has("dip1") and farm.money==0 and up.menu.button.disabled and up.menu.states[keys.find("dip1")+1]==up.menu.BOUGHT,"The button buys the chosen skill")
     check(up.menu.before[keys.find("dip1")+1]==up.menu.OPEN and up.menu.bloom[keys.find("dip1")+1]<.2 and up.menu.bloom[keys.find("hand")+1]==1.,"Only the bought cell blooms")
     for i in 120:await process_frame

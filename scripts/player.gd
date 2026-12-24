@@ -46,6 +46,8 @@ func _ready():
     add_child(boots)
     floor_snap_length=.245
     floor_max_angle=deg_to_rad(42.)
+    # Otherwise a body on the floor stops dead at the posts of the porch even when it goes past them at an angle.
+    floor_block_on_wall=false
     sight()
     if DisplayServer.get_name()!="headless" and not OS.get_cmdline_args().has("--script"):
         Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
@@ -159,10 +161,10 @@ func _input(event):
         return
     if Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED or get_parent().moves.busy():return
     if event is InputEventMouseMotion and fixed() and Input.is_action_pressed("milk"):
-        get_parent().milking.work(event.relative)
+        get_parent().milking.work(event.screen_relative)
     elif event is InputEventMouseMotion and not fixed():
-        rotate_y(-event.relative.x*.0023)
-        eyes.rotation.x=clampf(eyes.rotation.x-event.relative.y*.0023,-1.45,1.45)
+        rotate_y(-event.screen_relative.x*.0023)
+        eyes.rotation.x=clampf(eyes.rotation.x-event.screen_relative.y*.0023,-1.45,1.45)
         sight()
     press(event)
 
@@ -237,15 +239,6 @@ func travel(dir,dt):
     velocity.x=dir.x
     velocity.z=dir.z
     velocity.y=-.6 if is_on_floor() else maxf(-25.,velocity.y-19.*dt)
-    # Check the raised step at the porch before moving the capsule.
-    if is_on_floor() and dir.length_squared()>.01 and test_move(global_transform,dir*dt):
-        var raised=global_transform.translated(Vector3.UP*.251)
-        if not test_move(global_transform,Vector3.UP*.251) and not test_move(raised,dir*dt):
-            var hit=KinematicCollision3D.new()
-            if test_move(raised.translated(dir*dt),Vector3.DOWN*.265,hit) and hit.get_normal().y>.92:
-                var rise=.251+hit.get_travel().y
-                if rise>.012 and rise<.24:
-                    global_position.y+=rise+.003
     move_and_slide()
     # The meadow itself goes down to eight metres below the yard.
     if global_position.y< -20.:

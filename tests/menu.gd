@@ -35,20 +35,21 @@ func shot(label):
     expect(root.get_texture().get_image().save_png(file)==OK,file)
 
 func check_row(menu):
-    menu.set_anchors_preset(Control.PRESET_TOP_LEFT)
-    for window in [Vector2(1280,720),Vector2(1024,768),Vector2(2560,1080),Vector2(900,1200)]:
-        menu.size=window
-        menu.position=Vector2.ZERO
+    var first=root.size
+    for window in [Vector2i(1280,720),Vector2i(1024,768),Vector2i(2560,1080),Vector2i(900,1200)]:
+        root.size=window
+        await process_frame
         var signature=menu.title.get_global_rect()
-        var k=menu.page.scale.x
-        expect(((window-signature.end)/k-menu.INSET).length()<1.,"Signature inset at %s"%window)
+        expect(is_equal_approx(minf(menu.size.x/1440.,menu.size.y/810.),1.),"The canvas is stretched at %s: %s"%[window,menu.size])
+        expect((menu.size-signature.end-menu.INSET).length()<1.5,"Signature inset at %s"%window)
         var right=0.
         for b in menu.buttons:
             var area=b.get_global_rect()
             expect(area.position.x>right and area.end.x<signature.position.x,"Overlap at %s"%window)
             expect(absf(area.get_center().y-signature.get_center().y)<1.,"Button row at %s"%window)
             right=area.end.x
-    menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    root.size=first
+    await process_frame
 
 func check():
     var farm=load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
@@ -66,7 +67,7 @@ func check():
     var ahead=p.bench.global_basis.z
     expect((-p.global_basis.z).dot(ahead)>.9999,"Looking square to the bench")
     await process_frame
-    check_row(menu)
+    await check_row(menu)
     for i in 20:await process_frame
     expect(not ui.visible and not p.is_processing_input() and not farm.upgrades.is_processing_input(),"No game input or HUD")
     expect(herd.grazing_only and herd.clock>0. and not herd.went.has(true) and herd.progress()==0.,"Grazing before work")
