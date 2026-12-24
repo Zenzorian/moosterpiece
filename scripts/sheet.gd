@@ -35,6 +35,7 @@ var money=-1
 var paint=ShaderMaterial.new()
 var sheet=ColorRect.new()
 var button=preload("res://scripts/paper_button.gd").new()
+var tab=preload("res://scripts/key.gd").new()
 # Pixels of the screen for one of the page, and where its corner is.
 var k=1.
 var corner=Vector2.ZERO
@@ -55,7 +56,7 @@ func _ready():
     sheet.material=paint
     button.focus_mode=FOCUS_NONE
     button.pressed.connect(func():tree.buy(chosen))
-    add_child(button)
+    for n in [button,tab]:add_child(n)
     resized.connect(place)
     place()
 
@@ -67,6 +68,8 @@ func place():
     button.add_theme_font_size_override("font_size",roundi(30.*k))
     button.position=corner+BUTTON.position*k
     button.size=BUTTON.size*k
+    tab.draw_key("Tab",.84*k)
+    tab.position=corner+Vector2(1196.-wide("Закрыть",24.),129.)*k-Vector2(tab.size.x,tab.size.y*.5)
     queue_redraw()
 
 func state(key):
@@ -150,7 +153,7 @@ func _draw():
     if not tree or states.is_empty():return
     write("Мастерство",Vector2(84.,106.),64.)
     price(money,Vector2(1204.,102.),46.,1.)
-    write("Tab закрыть",Vector2(1204.-wide("Tab закрыть",24.),136.),24.,Color(INK,.7))
+    write("Закрыть",Vector2(1204.-wide("Закрыть",24.),136.),24.,Color(INK,.7))
     for t in TITLES:write(t[0],Vector2(t[1],t[2]),42.,Color(t[3]))
     for i in 4:write(LEGEND[i],Vector2(1336.,477.+i*50.),27.)
     for key in CELLS:tag(key)

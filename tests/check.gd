@@ -56,6 +56,15 @@ func check_all():
     check(farm.interact(true)=="Вода в ведре чистая, менять не нужно" and not farm.moves.beat,"Clean water stays")
     farm.milking.pail=1.
     check(farm.interact(false)=="R   Взять ведро для молока","Milk can be taken beside clean water")
+    farm.hints.text="ЛКМ   Доить     R   Полить цветы     Вода чистая"
+    await process_frame
+    await process_frame
+    for i in 2:
+        var sheet=farm.hints.get_child(i)
+        var d=sheet.drawing
+        check(d.visible and d.position.x==d.position.y and is_equal_approx(d.position.y*2.+d.size.y,sheet.size.y) and sheet.get_theme_stylebox("normal").content_margin_left>d.position.x+d.size.x,"The key has the same air on the left, above and below, the text is beside it")
+    check(farm.hints.get_child(1).text=="Полить цветы" and farm.hints.get_child(2).key=="" and farm.hints.get_child(2).text=="Вода чистая","The key is not in the text")
+    farm.hints.text=""
     farm.milking.pail=0.
     var here=player.position
     player.position=farm.spot+Vector3(-.3,0.,.9)

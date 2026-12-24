@@ -13,7 +13,7 @@ func render():
     farm.herd.pose(0.)
     farm.machines.show_state(0.)
     farm.milking._process(0.)
-    farm.hints.text="E — сесть      R — намылить тряпку\nМоет за 4,5 с, ведра хватает на 6 коров"
+    farm.hints.text="ЛКМ   Доить: зажать и тянуть мышь вниз, потом отпустить     Ведро 4.5 / 10 л\nE   Встать     F   Следующая корова     R   Смочить тряпку"
     farm.purse.text="Деньги  1300\nTab   Прокачка"
     await view(cam,"UiHint",Vector3(-8.73,1.6,-2.),Vector3(-8.83,.9,-5.88),57)
     farm.hints.text=""

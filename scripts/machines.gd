@@ -309,7 +309,7 @@ func state(k):
     if not served(j):
         if k==0:return [2,""]
         return [1,"Станок доит     Осталось %.1f л"%milking.left(j)] if milking.ready_pail() else [2,milking.full()]
-    return [1,"Корова подоена · датчик отпускает"] if sensor else [2,"Корова подоена · F отпустить"]
+    return [1,"Корова подоена · датчик отпускает"] if sensor else [2,"Корова подоена     F   Отпустить"]
 
 func advance(dt):
     for k in 4:

@@ -1,5 +1,7 @@
 extends HFlowContainer
 # Short texts over the game, each on a sheet of its own from the paper of the buttons. A new line or five spaces begin another sheet.
+# A sheet that begins with one of KEYS and three spaces shows the key as a drawing.
+const KEYS=["E","F","R","Tab","ЛКМ"]
 const STEP=24.
 var text="":
     set(value):
@@ -15,7 +17,12 @@ var text="":
             var sheet=get_child(i)
             sheet.visible=i<parts.size()
             if not sheet.visible:continue
-            sheet.text=parts[i].strip_edges()
+            var bits=parts[i].strip_edges().split("   ",true,1)
+            var keyed=bits.size()>1 and bits[0] in KEYS
+            sheet.key=bits[0] if keyed else ""
+            sheet.text=bits[1] if keyed else parts[i].strip_edges()
+            sheet.custom_minimum_size.x=0.
+            if keyed:continue
             # Widths go in steps, so a running counter does not shake its neighbours.
             sheet.custom_minimum_size.x=ceilf(sheet.get_minimum_size().x/STEP)*STEP
 

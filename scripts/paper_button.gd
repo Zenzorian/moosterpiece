@@ -2,7 +2,23 @@ extends Button
 # Button on a torn piece of the upgrade sheet's paper. The label moves with the paper.
 const MARGIN=20.
 const PAPER=preload("res://shaders/paper.gdshader")
+# Between the drawing of a key and the text.
+const GAP=9.
 var paper=ColorRect.new()
+var drawing
+# The key drawn before the text, "" for none. It is as far from the left edge as from the upper and the lower one.
+var key="":
+    set(value):
+        if value==key:return
+        key=value
+        if not drawing:
+            drawing=preload("res://scripts/key.gd").new()
+            add_child(drawing,false,Node.INTERNAL_MODE_FRONT)
+        drawing.visible=key!=""
+        if key:drawing.draw_key(key)
+        var tall=get_theme_font("font").get_height(get_theme_font_size("font_size"))+20.
+        for k in ["normal","hover","pressed","hover_pressed","disabled"]:get_theme_stylebox(k).content_margin_left=(tall-drawing.size.y)*.5+drawing.size.x+GAP if key else 26.
+        queue_redraw()
 
 func _init():
     paper.show_behind_parent=true
@@ -29,3 +45,4 @@ func _init():
 func _draw():
     paper.material.set_shader_parameter("mode",get_draw_mode())
     paper.material.set_shader_parameter("size",size)
+    if key:drawing.position=Vector2.ONE*(size.y-drawing.size.y)*.5

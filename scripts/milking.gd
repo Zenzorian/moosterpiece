@@ -483,13 +483,13 @@ func hint():
     if j<0:return ""
     if dirt[j]>0:
         if game.machines.wash:return game.machines.state(0)[1]
-        if cloth>0:return "ЛКМ + мышь   Мыть вымя"
-        return ["Ведро пустое · зачерпните воду в корыте","Тряпка сухая · R смочить в ведре","Вода грязная · вылейте на клумбу и наберите чистую"][game.contents]
-    if left(j)<.001:return "Корова подоена · F следующая"
+        if cloth>0:return "ЛКМ   Мыть вымя: держать и водить мышью"
+        return ["Ведро пустое · зачерпните воду в корыте","Тряпка сухая","Вода грязная · вылейте на клумбу и наберите чистую"][game.contents]
+    if left(j)<.001:return "Корова подоена"
     if game.machines.rig and game.machines.cups[0].is_empty():return "Аппарат ждёт стаканы"
     if not ready_pail():return full()
-    var how="Держать ЛКМ" if steady or game.machines.rig else "Зажать ЛКМ и тянуть мышь вниз, потом отпустить" if pulled else "Зажать ЛКМ, потом отпустить"
-    return how+("   Качать     " if game.machines.rig else "   Доить     ")+("Молоко уходит в резервуар" if game.machines.pipes else "Ведро %.1f / %d л"%[pail,capacity])
+    var how="держать" if steady or game.machines.rig else "зажать и тянуть мышь вниз, потом отпустить" if pulled else "зажать, потом отпустить"
+    return "ЛКМ   "+("Качать: " if game.machines.rig else "Доить: ")+how+"     "+("Молоко уходит в резервуар" if game.machines.pipes else "Ведро %.1f / %d л"%[pail,capacity])
 
 func _process(dt):
     down=game.player.seated and not game.moves.busy() and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
