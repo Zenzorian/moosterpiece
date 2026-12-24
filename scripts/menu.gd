@@ -27,7 +27,7 @@ var previous
 
 func _ready():
     farm.ready.connect(begin)
-    title.texture=preload("res://art/menu/Wide.png")
+    title.texture=preload("res://art/menu/Logo.png")
     add_child(page)
     page.size=PAGE
     page.add_child(title)
