@@ -69,6 +69,29 @@ func run():
     await stage(Vector3(-4.16,.03,4.31),PI)
     await act("Sit down on the bench",player.toggle_seat,func():return player.resting)
     await act("Get up from the bench",player.toggle_seat,func():return not player.resting)
+    # Three metres behind the fence the player stops and turns to the middle of the yard, on every side, also with a pail.
+    for side in [Vector3(-19.5,.03,-6.2),Vector3(-19.5,.03,5.),Vector3(-5.,.03,14.5),Vector3(19.5,.03,2.),Vector3(-5.,.03,-11.)]:
+        var middle=player.YARD.get_center()
+        var away=Vector3(side.x-middle.x,0.,0.).normalized() if absf(side.x)>17.5 else Vector3(0.,0.,side.z-middle.y).normalized()
+        if side.z==5.:farm.carry(farm.pail)
+        await stage(side,atan2(-away.x,-away.z))
+        player.set_physics_process(false)
+        var n=0
+        while not farm.moves.beat and n<200:
+            player.walk(away*player.pace(),1./60.)
+            await wait(1)
+            n+=1
+        player.set_physics_process(true)
+        var edge=player.outside(player.global_position)
+        check(n>10 and edge>2.9 and edge<3.01,"Stopped %.2f m behind the fence at %s"%[edge,side])
+        var breaths=[]
+        var watch=func():breaths.append(player.breath)
+        process_frame.connect(watch)
+        await act("Sigh and turn back to the yard",func():pass,func():return breaths.max()>.95 and breaths.min()< -.6 and player.breath==0. and player.outside(player.global_position)<3.01 and (-player.global_basis.z).dot((Vector3(middle.x,player.global_position.y,middle.y)-player.global_position).normalized())>.999)
+        process_frame.disconnect(watch)
+        player.walk(-player.global_basis.z*2.65,1./60.)
+        check(not farm.moves.beat,"The way back is free")
+        if farm.carried:farm.carry(null)
     # With the pipes an intake comes under the udder by itself, the player only sits there. It goes when the player gets up or pats the cow.
     farm.money=1000000
     var up=farm.upgrades

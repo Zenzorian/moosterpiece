@@ -17,6 +17,12 @@ const UDDER=Vector3(-8.86,.97,-5.9)
 # The deepest bend: how far the trunk goes forward, and how far the hips go down and back when the knees fold with it.
 const DEEP=1.25
 const SQUAT=Vector3(0.,-.44,.2)
+# The fence round the yard, and how many metres behind it the player turns back.
+const YARD=Rect2(-17.5,-9.,35.,21.5)
+const STRAY=3.
+# A heavy sigh: metres the shoulders and the head go up with the breath and down without it, and how far the head nods with them.
+const HEAVE=.035
+const NOD=.055
 var resting=false
 var standing=Vector3.ZERO
 var seated=false
@@ -29,6 +35,8 @@ var base=hips
 var lean=0.
 var stoop=0.
 var crouch=0.
+# 1 is a full breath, -1 all of it let out.
+var breath=0.
 # Set by upgrades: Shift makes the player run.
 var sprint=false
 var boots=preload("res://scripts/boots.gd").new()
@@ -91,11 +99,11 @@ func fixed():
 func sight():
     hips=base+SQUAT*crouch
     bow=lerpf(lean,DEEP,stoop)
-    eyes.position=hips+Body.eyes(eyes.rotation.x,bow).rotated(Vector3.UP,eyes.rotation.y)
+    eyes.position=hips+Vector3.UP*HEAVE*breath+Body.eyes(eyes.rotation.x,bow).rotated(Vector3.UP,eyes.rotation.y)
 
 # The middle between the shoulders, the hands hang on it.
 func chest():
-    return hips+Body.chest(bow)
+    return hips+Vector3.UP*HEAVE*breath+Body.chest(bow)
 
 # The eyes in a bend with a nod.
 func head(bend,look):
@@ -187,8 +195,29 @@ func _physics_process(dt):
     var dir=Vector3.ZERO
     if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
         dir=Vector3(held(KEY_D,KEY_RIGHT)-held(KEY_A,KEY_LEFT),0,held(KEY_S,KEY_DOWN)-held(KEY_W,KEY_UP))
-    travel(basis*dir.normalized()*pace(),dt)
+    walk(basis*dir.normalized()*pace(),dt)
     settle(dt)
+
+# How far a place is from the fence on the outside.
+func outside(at):
+    var p=Vector2(at.x,at.z)
+    return p.distance_to(p.clamp(YARD.position,YARD.end))
+
+func breathe(to):
+    eyes.rotation.x+=(to-breath)*NOD
+    breath=to
+    sight()
+
+# Too far behind the fence the player stops, takes a deep breath, and with a heavy sigh turns to the middle of the yard.
+func walk(dir,dt):
+    if outside(global_position+dir*dt)>maxf(STRAY,outside(global_position)):
+        var middle=YARD.get_center()
+        var moves=get_parent().moves
+        var turn=absf(angle_difference(rotation.y,atan2(global_position.x-middle.x,global_position.z-middle.y)))
+        moves.play([{time=.6,each=func(t):breathe(smoothstep(0.,1.,t))},
+            {time=maxf(.72,turn*1.2/moves.SPIN),face=Vector3(middle.x,global_position.y+1.3,middle.y),each=func(t):breathe(1.-2.*smoothstep(0.,.6,t)+smoothstep(.55,1.,t))}])
+        dir=Vector3.ZERO
+    travel(dir,dt)
 
 func pace():
     return 4.5 if sprint and Input.is_key_pressed(KEY_SHIFT) else 2.65
