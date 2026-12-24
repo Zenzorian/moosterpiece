@@ -16,11 +16,14 @@ extends Node
 #   follow bend after what the hands take by themselves, see follow()
 #   free   the player may already walk, look round and begin something else
 #   sit    the pose before sitting down or getting up, see sitting()
+#   gentle turn first, then step up softly, or get up from the bench softly
 
 # Walking speed on the way to a thing.
 const PACE=2.
 # How fast the player turns, radians per second on the average.
 const SPIN=3.
+# Seconds to get up from the bench without haste.
+const RISE=2.
 # The water in the trough.
 const POOL=.36
 # Where a player who has taken something looks: not down at the empty place.
@@ -102,13 +105,18 @@ func next():
 func steer():
     var d=stand-player.global_position
     d.y=0.
-    if d.length()<.015:return Vector3.ZERO
+    if d.length()<(.001 if beat.has("gentle") else .015):return Vector3.ZERO
+    if beat.has("gentle"):
+        # The speed at which what is left shrinks as 1-smoothstep.
+        var x=clampf((t-.3)/.7,0.,.98)
+        return (d*6.*x/((1.-x)*(1.+2.*x)*.7*span)).limit_length(PACE*1.6)
     return (d/maxf((.8-t)*span,1./60.)).limit_length(PACE*1.6)
 
 func advance(dt):
-    var was=smoothstep(0.,1.,t)
+    var turned=.65 if beat.has("gentle") else 1.
+    var was=smoothstep(0.,turned,t)
     t=minf(1.,t+dt/span)
-    var s=smoothstep(0.,1.,t)
+    var s=smoothstep(0.,turned,t)
     # First the steps, then the thing in the hand.
     var late=smoothstep(.25,1.,t) if beat.has("stand") else s
     for p in from:game.set(p,lerp(from[p],beat.to[p],late))
@@ -167,8 +175,15 @@ func follow(dt):
 func pose():
     return [player.global_position,player.rotation.y,player.eyes.rotation.x,player.base,player.lean]
 
-func sit(was):
-    play([{time=maxf(1.,absf(angle_difference(was[1],player.rotation.y))/SPIN+.4),sit=[was,pose()]}])
+func sit(was,gentle=false):
+    var now={time=maxf(RISE if gentle else 1.,absf(angle_difference(was[1],player.rotation.y))/SPIN+.4),sit=[was,pose()]}
+    if gentle:now.gentle=true
+    play([now])
+
+# From 0 at a to 1 at b without a jolt at either end.
+func ease_in_out(a,b,u):
+    var x=clampf((u-a)/(b-a),0.,1.)
+    return x*x*x*(x*(x*6.-15.)+10.)
 
 # Sitting down the player steps up first and bends forward on the way down, getting up it is the other way round.
 func sitting(u):
@@ -177,12 +192,18 @@ func sitting(u):
     var down=player.seated or player.resting
     var go=smoothstep(0.,.55,u) if down else smoothstep(.4,1.,u)
     var sink=smoothstep(.3,1.,u) if down else smoothstep(0.,.7,u)
+    var bow=.3*sin(PI*sink)
+    if beat.has("gentle"):
+        # The trunk leans ahead, the weight comes over the feet, then the legs straighten and the trunk with them.
+        go=ease_in_out(.05,.8,u)
+        sink=ease_in_out(.2,1.,u)
+        bow=.3*ease_in_out(0.,.5,u)*(1.-ease_in_out(.4,1.,u))
     player.global_position=a[0].lerp(b[0],go)
     player.rotation.y=lerp_angle(a[1],b[1],go)
     player.eyes.rotation.x=lerpf(a[2],b[2],sink)
     player.base=a[3].lerp(b[3],sink)
     player.lean=lerpf(a[4],b[4],sink)
-    player.stoop=.3*sin(PI*sink)
+    player.stoop=bow
     player.sight()
 
 # A place to stand before a point, on the side the player comes from.

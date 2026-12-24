@@ -63,7 +63,8 @@ func check():
     expect(p.bench.global_basis.z.is_equal_approx(Vector3.LEFT),"West-facing seat")
     expect(p.bench.global_transform.is_equal_approx(farm.get_node("Courtyard/Windfalls").global_transform),"Basket on the bench")
     expect(absf(eyes.global_position.y-1.2)<.025 and eyes.current,"First-person seated view")
-    expect((-eyes.global_basis.z).dot(eyes.global_position.direction_to(herd.pasture(3)))>.96,"Looking at the pasture")
+    var ahead=p.bench.global_basis.z
+    expect((-p.global_basis.z).dot(ahead)>.9999,"Looking square to the bench")
     await process_frame
     check_row(menu)
     for i in 20:await process_frame
@@ -90,10 +91,15 @@ func check():
     var previous=eyes.global_position
     var fading=false
     var walking=false
+    var speed=Vector3.ZERO
+    var jolt=0.
     for i in 300:
         await process_frame
         if not is_instance_valid(menu):break
         expect(previous.distance_to(eyes.global_position)<.12,"Camera jumped")
+        if farm.moves.beat.has("sit"):expect((-p.global_basis.z).dot(ahead)>.9999,"Getting up square to the bench")
+        jolt=maxf(jolt,((eyes.global_position-previous)*60.-speed).length()*60.)
+        speed=(eyes.global_position-previous)*60.
         previous=eyes.global_position
         if not fading and menu.page.modulate.a<.75:
             expect(menu.page.modulate.a>0. and menu.title.get_global_rect().position.y>top,"Slide and fade")
@@ -103,6 +109,7 @@ func check():
             expect(menu.page.modulate.a==0. and not ui.visible,"Paper gone before walking")
             walking=true
             await shot("3Stand")
+    expect(jolt<8.,"The camera jolts: %.1f m/s2"%jolt)
     expect(fading and walking and not is_instance_valid(menu),"Opening completed")
     for i in 8:await process_frame
     expect(current_scene==farm and root.get_camera_3d()==eyes,"Same farm and camera")

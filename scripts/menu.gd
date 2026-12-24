@@ -57,11 +57,9 @@ func begin():
     farm.upgrades.set_process_input(false)
     farm.hints.get_parent().hide()
     farm.herd.grazing_only=true
-    player.global_position=player.bench.to_global(Vector3(0.,.02,.9))
+    player.global_position=player.bench.to_global(Vector3(0.,0.,.9))
     player.toggle_seat()
     farm.moves.finish()
-    # Look through the west gate from the seated eye position.
-    player.rotation.y=player.bench.global_rotation.y+PI-.68
     player.eyes.rotation.x=deg_to_rad(2.)
     player.sight()
     walk_fov=player.eyes.fov
@@ -103,10 +101,10 @@ func play():
     # One short walk towards the milking deck, starting after the ordinary rise.
     var work=player.seat.global_position
     var step=(work-player.standing).slide(Vector3.UP).normalized()*1.4
-    farm.moves.queue.append({time=.95,stand=player.standing+step,face=work+Vector3.UP*.8})
+    farm.moves.queue.append({time=1.9,gentle=true,stand=player.standing+step,face=work+Vector3.UP*.8})
     var fade=create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
     fade.tween_method(depart,0.,1.,.72)
-    fade.tween_property(player.eyes,"fov",walk_fov,1.35)
+    fade.tween_property(player.eyes,"fov",walk_fov,farm.moves.RISE+.6)
 
 func depart(t):
     drop=150.*t

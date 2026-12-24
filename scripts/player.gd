@@ -61,17 +61,20 @@ func can_sit():
 func toggle_seat():
     var was=get_parent().moves.pose()
     if resting or (not seated and can_rest()):
-        if not resting:standing=global_position
+        # She gets up over her feet, straight before the middle of the bench.
+        if not resting:
+            standing=bench.to_global(Vector3(0.,0.,.55))
+            standing.y=global_position.y
         resting=not resting
         $Capsule.set_deferred("disabled",resting)
         velocity=Vector3.ZERO
         global_position=bench.to_global(Vector3(0.,0.,.074)) if resting else standing
-        # The seat faces along its local +Z. Turn a little towards the grazing herd.
-        if resting:rotation.y=bench.global_rotation.y+PI-.53
+        # The seat faces along its local +Z: square to it on the bench and while getting up.
+        rotation.y=bench.global_rotation.y+PI
         base=Vector3(0.,.45+Body.SITTING,-Body.EYES.z) if resting else Vector3(0.,UPRIGHT,0.)
         eyes.rotation.x=deg_to_rad(-3 if resting else -7)
         sight()
-        get_parent().moves.sit(was)
+        get_parent().moves.sit(was,not resting)
         return
     if not seated and not can_sit():return
     if not seated:standing=global_position

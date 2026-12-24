@@ -26,6 +26,8 @@ func place(pos):
     for i in 12:
         player.travel(Vector3.ZERO,1./60.)
         await physics_frame
+func square():
+    return (-player.global_basis.z).dot(player.bench.global_basis.z)>.9999
 func check_all():
     farm=load("res://farm.tscn").instantiate()
     root.add_child(farm)
@@ -150,11 +152,14 @@ func check_all():
     farm.moves.finish()
     await physics_frame
     check(player.resting and not player.seated,"Bench is independent of milking")
+    check(square(),"Sits square to the bench")
+    player.rotation.y+=1.
     check(absf(player.eyes.global_position.y-1.2)<.02,"Bench eye level")
     player.toggle_seat()
     farm.moves.finish()
     await physics_frame
-    check(not player.resting and player.position.is_equal_approx(before) and not player.get_node("Capsule").disabled,"Return to path")
+    check(not player.resting and player.position.distance_to(player.bench.to_global(Vector3(0.,before.y,.55)))<.03 and not player.get_node("Capsule").disabled,"Return to path")
+    check(square(),"Gets up square to the bench")
     print("Apple bench complete")
     await place(Vector3(-25,.12,-9.35))
     await walk(-25.,-3.85)
