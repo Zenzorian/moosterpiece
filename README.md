@@ -189,7 +189,7 @@ GODOT=/Applications/Godot.app/Contents/MacOS/Godot
 "$GODOT" --headless -s res://tools/bark.gd
 "$GODOT" --headless -s res://tools/yard.gd        # только подсолнухи, остальное как есть: -- "Sun border"
 "$GODOT" --headless -s res://tools/borders.gd
-"$GODOT" --headless -s res://tools/parcel.gd
+"$GODOT" --headless -s res://tools/parcel.gd      # травинки газона встанут на новые места: с прошлой сборки двор изменился
 "$GODOT" --headless -s res://tools/vessels.gd   # колонка, корыто, бак для молока и ведро с дужкой; одно из них: -- pump, trough, tank, pail или bail
 "$GODOT" --headless -s res://tools/relief.gd
 python3 Source/upgrade_sheet/render.py           # лист навыков, нужны Pillow и Chrome или Edge, потом --import

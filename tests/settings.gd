@@ -84,10 +84,11 @@ func run():
     # The low quality takes the pass of the air and the far land away and gives them back.
     var air=farm.player.eyes.get_node("Valley air")
     var far=farm.get_node("Alpine meadow").get_children().filter(func(n):return n.name.begins_with("Far "))
+    var spare=farm.get_node("Valley/Wind in the grass").get_children().filter(func(n):return n.name.begins_with("Spare "))
     var sky=farm.daylight_cycle.sky
     var sky_glows=func():return farm.get_node("Summer").environment.glow_enabled
-    var same=func(on):return air.visible==on and far.all(func(n):return n.visible==on) and (sky.get_shader_parameter("far_on")==true)!=on and sky_glows.call()==on and (root.screen_space_aa!=Viewport.SCREEN_SPACE_AA_DISABLED)==on and (farm.sun.directional_shadow_mode==DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS)==on
-    check(far.size()==25 and same.call(true) and o.texts.quality.text=="Высокое","The high quality is the first: %d"%far.size())
+    var same=func(on):return air.visible==on and far.all(func(n):return n.visible==on) and spare.all(func(n):return n.visible==on) and (sky.get_shader_parameter("far_on")==true)!=on and sky_glows.call()==on and (root.screen_space_aa!=Viewport.SCREEN_SPACE_AA_DISABLED)==on and (farm.sun.directional_shadow_mode==DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS)==on
+    check(far.size()==25 and spare.size()==28 and same.call(true) and o.texts.quality.text=="Высокое","The high quality is the first: %d"%far.size())
     o.step("quality",-1)
     check(same.call(false) and sky.get_shader_parameter("far_view")!=null and o.texts.quality.text=="Низкое","The low one has a picture of the far land")
     for pair in [[0.,0.],[.06,.5],[.5,3.],[1.,6.]]:

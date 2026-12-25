@@ -28,6 +28,18 @@ func leaf_cards(farm):
             var tags=mesh.surface_get_arrays(s)[Mesh.ARRAY_TEX_UV2]
             verify(not tags or not Array(tags).any(func(v):return absf(v.x-3.)<.4 or absf(v.x-8.)<.4),"Leaf cards without a cut-out: "+obj.name)
     verify(checked>250,"Lean materials checked: %d"%checked)
+# A blade of the lawn is one triangle, and UV.x knows half of its width: the low quality widens it by that.
+func lawn_blades(farm):
+    var half=[0,0]
+    for n in farm.get_node("Valley/Wind in the grass").get_children():
+        var a=n.mesh.surface_get_arrays(0)
+        var v=a[Mesh.ARRAY_VERTEX]
+        half[int(n.name.begins_with("Spare "))]+=v.size()/3
+        verify(a[Mesh.ARRAY_INDEX].size()==v.size(),"Shared corners in the lawn: "+n.name)
+        for i in range(0,v.size(),300):
+            var d=Vector3(a[Mesh.ARRAY_NORMAL][i].x,0.,a[Mesh.ARRAY_NORMAL][i].z).normalized()
+            verify((v[i]+d*a[Mesh.ARRAY_TEX_UV][i+1].x*2.).distance_to(v[i+1])<.001,"Wrong width of a blade: "+n.name)
+    verify(half[0]>100000 and absi(half[0]-half[1])<100,"Halves of the lawn: "+str(half))
     farm.free()
 func _initialize():
     var farm=load("res://farm.tscn").instantiate()
@@ -143,5 +155,6 @@ func _initialize():
     farm.free()
     land.free()
     leaf_cards(load("res://farm.tscn").instantiate())
+    lawn_blades(load("res://farm.tscn").instantiate())
     print("Vegetation failures ",failures)
     quit(0 if failures==0 else 1)

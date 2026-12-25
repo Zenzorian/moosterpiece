@@ -130,23 +130,18 @@ func obstructed(x,z,spread):
 const LOW=Vector2(.04,.085)
 const MEDIUM=Vector2(.11,.19)
 const WIDTHS=[.01,.019,.032]
-func blade(a,d,height,lean,color,bent):
-    var w=d*WIDTHS.pick_random()*.5
+# One triangle each. UV.x is half of the width with the sign of the side: the low quality makes the blades wider.
+func blade(a,d,height,lean,color):
+    var half=WIDTHS.pick_random()*.5
+    var w=d*half
     var side=d.cross(U)*height*lean
-    var wave=height*.33
     # Nearly the light of the ground: a blade turned from the sun must not read as a dark stroke.
     var norm=(U+d*.3).normalized()
     var i=vertices.size()
-    vert(a-w,norm,color*.8,2)
-    vert(a+w,norm,color*.86,2)
-    if bent:
-        var mid=a+U*height*.58+side*.3
-        vert(mid-w*.78,norm,color*.96,2,0.,0.,wave*.3)
-        vert(mid+w*.78,norm,color,2,0.,0.,wave*.3)
-        quad(i,i+1,i+3,i+2)
-        i+=2
-    vert(a+U*height+side,norm,color*1.13,2,0.,0.,wave)
-    tri(i,i+1,vertices.size()-1)
+    vert(a-w,norm,color*.8,2,-half)
+    vert(a+w,norm,color*.86,2,half)
+    vert(a+U*height+side,norm,color*1.13,2,0.,0.,height*.33)
+    tri(i,i+1,i+2)
 func lawn():
     start("Verge")
     for k in 40600:
@@ -161,16 +156,17 @@ func lawn():
         var p=Vector3(x,-.017,z)
         for i in 10:
             var color=tint.lerp(Color("5c8c33"),.3)*r(.9,1.1)
-            blade(p+radial(r(0.,TAU))*r(.01,.14),radial(i*2.4+x),r(LOW.x,LOW.y)*smoothstep(-.12,.14,clear)+.017,r(.2,.8),color,false)
+            blade(p+radial(r(0.,TAU))*r(.01,.14),radial(i*2.4+x),r(LOW.x,LOW.y)*smoothstep(-.12,.14,clear)+.017,r(.2,.8),color)
         # Only the low ones close to stones, posts and the trodden earth.
         var tall=smoothstep(.05,.4,clear)
         if tall<.3 or obstructed(x,z,4):continue
         for i in roundi(3.4+shade*3.):
-            blade(p+radial(r(0.,TAU))*r(.01,.1),radial(i*2.4+x+1.),r(MEDIUM.x,MEDIUM.y)*(.92+.45*shade)*tall,r(.25,.75),tint*r(.84,1.1),true)
+            blade(p+radial(r(0.,TAU))*r(.01,.1),radial(i*2.4+x+1.),r(MEDIUM.x,MEDIUM.y)*(.92+.45*shade)*tall,r(.25,.75),tint*r(.84,1.1))
     finish(false)
     plots(item.mesh)
 
 # The lawn in squares: the renderer skips the ones behind the camera. No lighter versions, they show up close.
+# Every second blade is in a square of its own, "Spare": daylight.gd hides them on the low quality.
 const PLOT=6.
 func plots(mesh):
     var a=mesh.surface_get_arrays(0)
@@ -179,12 +175,12 @@ func plots(mesh):
     var cells={}
     for i in range(0,ix.size(),3):
         var p=v[ix[i]]
-        cells.get_or_add(Vector2i(floori(p.x/PLOT),floori(p.z/PLOT)),[]).append_array(ix.slice(i,i+3))
+        cells.get_or_add("%s %d %d"%[["Plot","Spare"][i/3%2],floori(p.x/PLOT),floori(p.z/PLOT)],[]).append_array(ix.slice(i,i+3))
     var whole=yard
     yard=Node3D.new()
     yard.name="Wind in the grass"
     for c in cells:
-        start("Plot %d %d"%[c.x,c.y])
+        start(c)
         var map={}
         for i in cells[c]:
             if not map.has(i):
@@ -194,6 +190,7 @@ func plots(mesh):
                 vert(v[i],a[Mesh.ARRAY_NORMAL][i],a[Mesh.ARRAY_COLOR][i],tag.x,st.x,st.y,tag.y)
             indices.append(map[i])
         finish(false)
+        item.material_override=load("res://shaders/lawn.tres")
     var packed=PackedScene.new()
     var code=packed.pack(yard)
     if code==OK:write(packed,"res://meshes/wind_in_the_grass.res")

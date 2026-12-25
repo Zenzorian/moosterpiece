@@ -16,6 +16,10 @@ varying vec3 wn;
 global uniform vec4 farm_evening;
 varying float glaze;
 void vertex(){
+#ifdef LAWN
+    // The low quality has half of the blades, so they are wider. The normal of a blade leans along its width.
+    if(farm_mist.y>.5)VERTEX+=vec3(normalize(NORMAL.xz),0.).xzy*UV.x*.5;
+#endif
     wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
     wn=normalize(MODEL_NORMAL_MATRIX*NORMAL);
     float wave=UV2.y;

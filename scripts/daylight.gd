@@ -31,7 +31,7 @@ var env
 var enabled={"light":true,"sky":true,"air":true,"paper":true,"clouds":true,"lamps":true,"details":true}
 var original=false
 # The low quality: no pass of the valley air over the whole frame, its haze is in the shaders, and the far land is a picture in the sky.
-# The shadows are coarser, and there is neither SMAA nor glow.
+# The shadows are coarser, the lawn has half of its blades, and there is neither SMAA nor glow.
 var low=false
 
 static func ramp(values):
@@ -68,6 +68,7 @@ func quality(poor):
     low=poor
     farm.player.eyes.get_node("Valley air").visible=not low
     for n in farm.get_node("Alpine meadow").get_children():if n.name.begins_with("Far "):n.visible=not low
+    for n in farm.get_node("Valley/Wind in the grass").get_children():if n.name.begins_with("Spare "):n.visible=not low
     if low:sky.set_shader_parameter("far_view",load("res://art/FarValley.webp"))
     sky.set_shader_parameter("far_on",low)
     var usual=ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/size")
