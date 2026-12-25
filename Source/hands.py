@@ -54,7 +54,7 @@ FINGERS=[('Index',(-2.45,8.0,.10),(3.9,2.3,2.0),(.82,.72,.64,.50),(7,21,29),-8),
 THUMB=[V((-1.35,1.6,-.85)),V((-3.25,4.15,-1.85)),V((-4.20,6.60,-2.55)),V((-4.55,8.75,-3.10))]
 THUMB_R=(.95,.86,.74,.52)
 bones=[('Palm',None,V((0,0,0)),V((0,6,0)))]
-SOLID,GONE=-2.6,-8.2 # the wrist is whole above the first height and gone at the second
+SOLID,GONE=-2.6,-8.2 # the wrist is whole above the first height and gone at the second, as in limb() of shaders/skin.gdshaderinc
 blobs=[];nails=[];digits=[]
 for name,base,lengths,radii,angles,spread in FINGERS:
     aim=lambda a:V((sin(radians(spread))*cos(radians(a)),cos(radians(spread))*cos(radians(a)),-sin(radians(a))))
@@ -234,7 +234,7 @@ for y in (3.4,5.6,7.8):
     side=[(row[min(k+1,8)][0]-row[max(k-1,0)][0]).normalized() for k in range(9)]
     wear.append(dress(rings('Lace',[[p+(d.cross(n)*cos(t)*.0042+n*sin(t)*.0026) for t in [2*pi*j/6 for j in range(6)]] for (p,n),d in zip(row,side)]),'e9c987'))
 boot=join(wear);outward(boot)
-solid(boot,2,17.4,23.5)
+solid(boot,2,17.4,23.5) # limb() of shaders/skin.gdshaderinc has the same, scaled by .9
 boot=join([boot]+slices([shin(17.4+.6*k) for k in range(10)],(0,0,1),SKIN))
 boot.scale=(.9,)*3;pick(boot);bpy.ops.object.transform_apply(location=False,rotation=False)
 print('QUADS',len(hand.data.polygons),'BOOT',len(boot.data.polygons),flush=True)

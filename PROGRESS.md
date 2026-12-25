@@ -422,3 +422,9 @@
 - Однотонные коровы: 3 из 10, 5 из 15 и 7 из 20 (`plain` в `hide.gdshader`, список `PLAIN` в `herd.gd`). Пятнышки на вымени пробовали и убрали по решению Павла.
 - Проверки: `check`, `milking`, `herd`, `rig`, `upgrades` (в нём новая проверка доли однотонных), `automation`, `moves`, `figure`, `vegetation`, `daylight`, `menu`, `controls`, `sound`: 0 ошибок.
 - Не проверено: живая игра мышью, Windows.
+
+- Грязь на вымени: налёт пыли, капли и островки трёх фактур (`grubby()` в `hide.gdshader`), тряпка стирает их по той же карте, баланс мойки прежний.
+- Запястья и голени тают плавно, без точек и ступенек (`skin.gdshaderinc`, `skin_melt`, `skin_near`). Включено сглаживание краёв SMAA.
+- Видеокарта на Mac M2, 1440×810, было → стало: помост 18,3 → 19,05 мс, луг 17,6 → 18,3, двор 21,8 → 22,4, табурет 17,1 → 17,8. Почти вся разница — SMAA.
+- Проверки: `daylight`, `check`, `rig`, `herd`, `moves`, `milking`, `upgrades`, `automation`, `sound`, `figure`, `controls`, `menu`, `vegetation`: 0 ошибок. Кадры `atmosphere` сняты.
+- Не проверено: живая игра мышью, Windows.

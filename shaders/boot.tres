@@ -2,7 +2,20 @@
 
 [ext_resource type="Shader" path="res://shaders/skin.gdshader" id="1"]
 [ext_resource type="Texture2D" path="res://art/Gouache.png" id="2"]
+[ext_resource type="Shader" path="res://shaders/skin_melt.gdshader" id="melt"]
+[ext_resource type="Shader" path="res://shaders/skin_near.gdshader" id="near"]
+
+[sub_resource type="ShaderMaterial" id="end"]
+render_priority = 2
+shader = ExtResource("melt")
+shader_parameter/bristle = ExtResource("2")
+
+[sub_resource type="ShaderMaterial" id="depth"]
+render_priority = 1
+next_pass = SubResource("end")
+shader = ExtResource("near")
 
 [resource]
+next_pass = SubResource("depth")
 shader = ExtResource("1")
 shader_parameter/bristle = ExtResource("2")

@@ -4,8 +4,25 @@
 [ext_resource type="Texture2D" path="res://art/Gouache.png" id="2"]
 [ext_resource type="Texture2D" path="res://art/Hand.png" id="3"]
 [ext_resource type="Texture2D" path="res://art/HandRelief.png" id="4"]
+[ext_resource type="Shader" path="res://shaders/skin_melt.gdshader" id="melt"]
+[ext_resource type="Shader" path="res://shaders/skin_near.gdshader" id="near"]
+
+[sub_resource type="ShaderMaterial" id="end"]
+render_priority = 2
+shader = ExtResource("melt")
+shader_parameter/bristle = ExtResource("2")
+shader_parameter/tint = ExtResource("3")
+shader_parameter/relief = ExtResource("4")
+shader_parameter/baked = true
+
+[sub_resource type="ShaderMaterial" id="depth"]
+render_priority = 1
+next_pass = SubResource("end")
+shader = ExtResource("near")
+shader_parameter/baked = true
 
 [resource]
+next_pass = SubResource("depth")
 shader = ExtResource("1")
 shader_parameter/bristle = ExtResource("2")
 shader_parameter/tint = ExtResource("3")

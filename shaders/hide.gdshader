@@ -151,6 +151,69 @@ float moist(vec2 uv){
     }
     return sum;
 }
+// Distance to the seam between jittered cells, 0 on it.
+float gap(vec2 g){
+    vec2 cell=floor(g);
+    float near=9.,next=9.;
+    for(int i=0;i<9;i++){
+        vec2 c=cell+vec2(float(i%3-1),float(i/3-1));
+        float d=length(c+.15+.7*vec2(hash(vec3(c,1.7)),hash(vec3(c,8.3)))-g);
+        next=min(next,max(d,near));
+        near=min(near,d);
+    }
+    return next-near;
+}
+// Splashes in one size: a ball in some of the cells of space leaves a round spot where the skin cuts it. Alpha is the spot, the rest
+// its chance and tone.
+vec3 splash(vec3 p,float cell,float some){
+    p=p/cell+.13*(cloud(p*90.)-.5);
+    vec3 i=floor(p);
+    float key=hash(i+.5),r=mix(.10,.30,hash(i+3.7));
+    vec3 c=.5+.38*(vec3(hash(i+7.1),hash(i+11.9),hash(i+17.3))-.5);
+    return vec3(step(1.-some,key)*(1.-smoothstep(.62,1.,length(fract(p)-c)/r)),r,hash(i+23.1));
+}
+// Dirt from the meadow: a coat of dust with drops and islands of mud on it. stuck says how much of it holds here, -..0..1.
+// Returns the colour and how much it covers, adds the thickness to relief and the wet shine to gloss.
+vec4 grubby(vec3 p,float stuck,float texel,inout float relief,inout float gloss){
+    float near=1.-smoothstep(.0012,.0036,texel);
+    // Turned and bent, or the noise would show its grid.
+    p=mat3(vec3(.80,.36,-.48),vec3(-.52,.81,-.26),vec3(.30,.46,.84))*p;
+    p+=.010*(vec3(cloud(p*31.),cloud(p*31.+9.),cloud(p*31.+17.))-.5);
+    float wide=cloud(p*9.),tone=cloud(p*17.+31.),grit=cloud(p*310.)-.5;
+    // Dust: ochre, grey and rusty by places, thin where the skin is smooth, in grains close by.
+    vec3 dust=mix(vec3(.50,.39,.27),mix(vec3(.47,.43,.38),vec3(.47,.30,.20),smoothstep(.40,.60,tone)),smoothstep(.38,.62,wide));
+    float thin=.62+.75*(cloud(p*24.+3.)-.42)+.45*(cloud(p*75.)-.5)+.65*grit*near;
+    vec4 mud=vec4(dust*(1.+.30*grit*near),clamp(thin*(.36+.64*smoothstep(-.35,.15,stuck))*smoothstep(-.85,-.40,stuck),0.,.88));
+    // Islands. Each has one of the colours and one of the surfaces: dry clay in cracks, crumbs or a wet smear.
+    float shape=cloud(p*23.+7.)*.62+cloud(p*57.)*.26+cloud(p*140.)*.12;
+    float high=shape-.665+.17*clamp(stuck,-.6,.55),land=smoothstep(0.,.018,high);
+    if(land>0.){
+        float sort=cloud(p*8.+19.),hue=cloud(p*13.+53.);
+        float dry=smoothstep(.54,.60,sort),damp=1.-smoothstep(.40,.46,sort),crumbs=(1.-dry)*(1.-damp);
+        vec3 earth=mix(mix(vec3(.30,.21,.135),vec3(.43,.27,.165),smoothstep(.36,.50,hue)),vec3(.33,.31,.165),smoothstep(.56,.66,hue));
+        earth=mix(earth,mix(vec3(.57,.48,.36),vec3(.50,.45,.39),smoothstep(.4,.6,hue)),dry*.85);
+        earth*=mix(1.,.72,damp);
+        float crack=0.;
+        if(dry*near>.01)crack=dry*near*(1.-smoothstep(.03,.14,gap(p.xy*120.+1.1*vec2(cloud(p*60.),cloud(p*60.+5.)))));
+        float crumb=crumbs*(cloud(p*190.)-.5)*near;
+        earth*=(1.+.10*(cloud(p*60.)-.5)+.8*crumb+.12*grit*near)*(1.-.5*crack);
+        // A dark rim where it is thin and damp.
+        earth*=1.-.22*(1.-smoothstep(.01,.05,high))*(1.-.6*dry);
+        relief+=near*land*(.0011+.0035*smoothstep(0.,.10,high)+.0016*crumb-.0012*crack);
+        mud=mix(mud,vec4(earth,mix(.86,.95,dry)),land);
+        gloss=max(gloss,damp*land);
+    }
+    // Drops: big ones that ran down a little, and a spray of small ones.
+    float some=smoothstep(-.55,.10,stuck);
+    for(int k=0;k<2;k++){
+        vec3 drop=splash(p*vec3(1.,k==0?.62:1.,1.)+float(k)*3.1,k==0?.026:.0125,(k==0?.85:.62)*some);
+        vec3 c=mix(mix(vec3(.27,.185,.12),vec3(.44,.29,.18),smoothstep(.2,.6,drop.z)),vec3(.53,.45,.34),smoothstep(.68,.8,drop.z));
+        relief+=near*drop.x*(k==0?.0012:.0005);
+        mud=mix(mud,vec4(c,.90),drop.x*(k==0?1.:near*.9));
+        gloss=max(gloss,drop.x*(1.-smoothstep(.3,.5,drop.z))*.8);
+    }
+    return mud;
+}
 void fragment(){
     vec3 p=rest.xyz*vec3(1.,1.,-1.);
     float kind=rest.w,seed=float(tag-1);
@@ -216,15 +279,7 @@ void fragment(){
             // Granules of the wet skin: the seams between jittered cells.
             float seam=0.;
             if(bare*pores>.01){
-                vec2 g=vec2(p.y,p.z)*250.+1.3*vec2(cloud(p*70.),cloud(p*70.+5.)),cell=floor(g);
-                float near=9.,next=9.;
-                for(int i=0;i<9;i++){
-                    vec2 c=cell+vec2(float(i%3-1),float(i/3-1));
-                    float d=length(c+.15+.7*vec2(hash(vec3(c,1.7)),hash(vec3(c,8.3)))-g);
-                    next=min(next,max(d,near));
-                    near=min(near,d);
-                }
-                seam=(1.-smoothstep(.04,.38,next-near))*pores;
+                seam=(1.-smoothstep(.04,.38,gap(vec2(p.y,p.z)*250.+1.3*vec2(cloud(p*70.),cloud(p*70.+5.)))))*pores;
             }
             relief-=.0007*seam*bare+.0030*folds*groove(p.z,.0034)*bare*(1.-smoothstep(1.140,1.168,p.y));
             // Thin hair lets the skin through round the nose and the lips.
@@ -245,7 +300,7 @@ void fragment(){
         else if(kind<7.5&&(tag==2||tag==5||tag==7))col*=mix(patch,vec3(.84,.79,.76),.19);
         col*=1.+hair*.43+brush*.26;
     }else{col*=1.+fine*.205+brush*.13;}
-    float shine=0.,film=0.,streak=0.;
+    float shine=0.,film=0.,streak=0.,gloss=0.;
     if(udder){
         // Fine creases that deepen as the quarter empties, short hairs higher up and a few veins.
         float crease=cloud(vec3(p.x*48.,p.y*13.,p.z*48.))+.3*cloud(p*vec3(120.,50.,120.));
@@ -265,7 +320,8 @@ void fragment(){
         float blot=texture(bristle,p.xz*1.7+p.y*vec2(.9,-.6)).b-.45;
         vec2 spot=vec2(atan(rest.z,rest.x+.507)/TAU+.5,clamp((p.y-.34)/.62,.01,.99));
         float soil=dirt*texture(grime,spot).r;
-        float mud=smoothstep(-.05,.05,soil*.9-.55+(.55-p.y)*1.2+blot*2.5+fine*.4)*smoothstep(0.,.15,soil);
+        // Above zero is what the player has to wash off: the same number as in scripts/milking.gd, change them together.
+        float stuck=soil*.9-.55+(.55-p.y)*1.2+blot*2.5;
         float water=moist(spot);
         if(water>0.){
             // The brush marks of the painting, drawn out along the way of the cloth.
@@ -279,7 +335,13 @@ void fragment(){
             // The cloth smears the mud before it takes it off.
             col=mix(col,col*vec3(.88,.77,.66),.6*(1.-streak)*film*dirt*smoothstep(.6,1.,water));
         }
-        col=mix(col,vec3(.42,.31,.2)*(1.+fine*.5),mud*.8*(1.-edge_coat));
+        if(soil>.001){
+            float on=smoothstep(0.,.15,soil)*(1.-edge_coat),thick=0.;
+            vec4 mud=grubby(p+seed*vec3(1.7,.9,2.3),stuck+fine*.3,texel,thick,gloss);
+            relief+=thick*on;
+            col=mix(col,mud.rgb*(1.+brush*.16),mud.a*on);
+            gloss*=on;
+        }
     }
     if(abs(kind-3.)<.4){
         // A brown iris with a level pupil, dark towards the rim, and a sliver of white in the corners.
@@ -312,6 +374,10 @@ void fragment(){
         film*=1.-.7*shine;
         glow+=film*vec3(.15,.16,.172)*(smoothstep(-.15,.5,up+.22*(streak-.5))*(.6+.4*streak)+.8*rim);
         wet=film*(.45+.3*streak);
+    }
+    if(gloss>0.){
+        wet=max(wet,.5*gloss);
+        glow+=gloss*vec3(.075,.08,.09)*smoothstep(-.1,.7,(mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL)).y);
     }
     if(abs(kind-4.)<.4)glow+=vec3(.14,.12,.11)*rim*.45;
     // Blood under thin skin keeps the udder warm in the shade.
