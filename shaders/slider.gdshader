@@ -12,7 +12,8 @@ const vec3 PAPER=vec3(1.,.985,.95);
 const float HALF=11.;
 const float ROUND=16.;
 
-float h(float n){return fract(sin(n*127.1+11.7)*43758.5453);}
+// Of whole numbers and in whole numbers: a rounded sine gave the two sides of a cell different values, and the line had a step there.
+float h(float n){uint k=uint(int(n))*1597334677u;k=(k^(k>>15u))*3812015801u;return float((k^(k>>16u))>>8u)/16777216.;}
 float n(float t){float i=floor(t),f=fract(t);return mix(h(i),h(i+1.),f*f*(3.-2.*f));}
 void over(inout vec4 c,vec3 ink,float a){float o=a+c.a*(1.-a);c.rgb=mix(c.rgb*c.a,ink,a)/max(o,.0001);c.a=o;}
 float cover(float d){return smoothstep(.5,-.5,d);}

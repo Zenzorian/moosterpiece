@@ -2,6 +2,7 @@ extends Control
 # The sheet with the keys, from the menu on Esc. Every key is a button in the look of the hints: a click on it, then the new key.
 const Bindings=preload("res://scripts/bindings.gd")
 const Paper=preload("res://scripts/paper_button.gd")
+const Rule=preload("res://scripts/rule.gd")
 const CALM="Щёлкните по листку и нажмите новую клавишу"
 var page=Paper.new()
 var note=Label.new()
@@ -20,7 +21,7 @@ func _ready():
     box.set_anchors_and_offsets_preset(PRESET_CENTER)
     box.grow_horizontal=GROW_DIRECTION_BOTH
     box.grow_vertical=GROW_DIRECTION_BOTH
-    box.resized.connect(func():
+    box.item_rect_changed.connect(func():
         page.position=box.position-Vector2(56.,36.)
         page.size=box.size+Vector2(112.,72.))
     var head=HBoxContainer.new()
@@ -42,12 +43,13 @@ func _ready():
     # Walking has two keys for every way, each set in a column of its own.
     for part in [[walk,0],[walk,1],[["run","seat","next","use"],0],[["milk","skills","hints"],0]]:
         var column=VBoxContainer.new()
-        column.add_theme_constant_override("separation",16)
+        column.add_theme_constant_override("separation",9)
         column.size_flags_horizontal=SIZE_EXPAND_FILL
         grid.add_child(column)
         for a in part[0]:
             var b=button(column,ask)
             rows[b]=[a,part[1]]
+            column.add_child(Rule.new(rows.size()*31.))
     note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
     note.add_theme_font_size_override("font_size",26)
     box.add_child(note)

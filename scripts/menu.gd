@@ -1,6 +1,7 @@
 extends Control
 
 const PAPER=preload("res://scripts/paper_button.gd")
+const Rule=preload("res://scripts/rule.gd")
 # The size of the canvas in project.godot, the engine stretches it to the window.
 const PAGE=Vector2(1440,810)
 const INSET=Vector2(40,28)
@@ -173,6 +174,11 @@ func controls():
     for i in HELP.size():
         label(note,HELP[i][0].format(keys),48,102+i*51,218,27)
         label(note,HELP[i][1],270,102+i*51,490,26)
+        if i==0:continue
+        var line=Rule.new(i*31.)
+        note.add_child(line)
+        line.position=Vector2(48,90+i*51)
+        line.size=Vector2(704,8)
 
 func renew():
     var note=open("Новая игра",330)

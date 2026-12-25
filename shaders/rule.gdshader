@@ -3,7 +3,8 @@ shader_type canvas_item;
 uniform vec2 size=vec2(860.,8.);
 uniform float seed=0.;
 const vec3 PENCIL=vec3(.271,.18,.141);
-float h(float n){return fract(sin(n*127.1+11.7)*43758.5453);}
+// Of whole numbers and in whole numbers: a rounded sine gave the two sides of a cell different values, and the line had a step there.
+float h(float n){uint k=uint(int(n))*1597334677u;k=(k^(k>>15u))*3812015801u;return float((k^(k>>16u))>>8u)/16777216.;}
 float n(float t){float i=floor(t),f=fract(t);return mix(h(i),h(i+1.),f*f*(3.-2.*f));}
 void fragment(){
     vec2 p=UV*size;

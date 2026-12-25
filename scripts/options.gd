@@ -2,6 +2,7 @@ extends Control
 # The sheet of the settings, for the menu on Esc and for the opening menu. A row is a slider or a value between two arrows.
 const Settings=preload("res://scripts/settings.gd")
 const Paper=preload("res://scripts/paper_button.gd")
+const Rule=preload("res://scripts/rule.gd")
 const INK=Color("452e24")
 const RED=Color("ae3924")
 const CALM="Меньше разрешение и ниже качество — быстрее игра"
@@ -25,7 +26,7 @@ func _ready():
     box.set_anchors_and_offsets_preset(PRESET_CENTER)
     box.grow_horizontal=GROW_DIRECTION_BOTH
     box.grow_vertical=GROW_DIRECTION_BOTH
-    box.resized.connect(func():
+    box.item_rect_changed.connect(func():
         page.position=box.position-Vector2(56.,36.)
         page.size=box.size+Vector2(112.,72.))
     var head=line(box)
@@ -35,7 +36,7 @@ func _ready():
     var close=button(head,"Закрыть",hide)
     close.key="Esc"
     for row in [["sound","Общая громкость"],["music","Музыка"],["mode","Режим экрана"],["size","Разрешение"],["quality","Качество графики"],["sync","Вертикальная синхронизация"],["fps","Предел FPS"],["meter","Счётчик FPS"]]:
-        if texts:rule(box)
+        if texts:box.add_child(Rule.new(texts.size()*31.))
         var place=line(box)
         label(place,row[1],30).size_flags_horizontal=SIZE_EXPAND_FILL
         if row[0] in ["sound","music"]:slider(place,row[0])
@@ -60,17 +61,6 @@ func line(box):
     row.add_theme_constant_override("separation",18)
     box.add_child(row)
     return row
-
-# A pencil line between two rows, as wide as they are.
-func rule(box):
-    var r=ColorRect.new()
-    r.custom_minimum_size.y=8.
-    r.mouse_filter=MOUSE_FILTER_IGNORE
-    r.material=ShaderMaterial.new()
-    r.material.shader=preload("res://shaders/rule.gdshader")
-    r.material.set_shader_parameter("seed",texts.size()*31.)
-    r.resized.connect(func():r.material.set_shader_parameter("size",r.size))
-    box.add_child(r)
 
 func label(parent,caption,font):
     var l=Label.new()

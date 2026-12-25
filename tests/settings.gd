@@ -53,6 +53,11 @@ func run():
     menu.buttons[1].grab_focus()
     menu.buttons[1].pressed.emit()
     check(o.visible and not menu.row.visible,"The settings cover the menu")
+    # A window of another shape: the paper stays under the rows, also of the sheet that is closed.
+    for shape in [Vector2i(1280,960),Vector2i(2560,1080),Vector2i(900,1200),Vector2i(1440,810)]:
+        root.size=shape
+        for i in 2:await process_frame
+        for sheet in [o,menu.controls]:check(sheet.page.get_global_rect().get_center().distance_to(root.get_visible_rect().get_center())<1.5,"The paper is in the middle at %s: %s"%[shape,sheet.page.get_global_rect()])
     # The mouse takes the drawn head of a slider and pulls it.
     await process_frame
     var bar=o.sliders.music
