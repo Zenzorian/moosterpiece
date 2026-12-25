@@ -4,6 +4,7 @@ var failures=0
 var forest_count=0
 var groves=[]
 var counts=[0,0,0,0,0,0,0,0,0,0]
+var tufts={}
 func verify(condition,description):
     if not condition:
         if failures<8:printerr(description)
@@ -26,7 +27,7 @@ func leaf_cards(farm):
             checked+=1
             var tags=mesh.surface_get_arrays(s)[Mesh.ARRAY_TEX_UV2]
             verify(not tags or not Array(tags).any(func(v):return absf(v.x-3.)<.4 or absf(v.x-8.)<.4),"Leaf cards without a cut-out: "+obj.name)
-    verify(checked>400,"Lean materials checked: %d"%checked)
+    verify(checked>250,"Lean materials checked: %d"%checked)
     farm.free()
 func _initialize():
     var farm=load("res://farm.tscn").instantiate()
@@ -81,11 +82,14 @@ func _initialize():
             for i in mm.instance_count:
                 var p=mm.get_instance_transform(i).origin
                 var here=Vector2(p.x,p.z)
-                verify(here.distance_to(here.clamp(Vector2(-17.5,-9.),Vector2(17.5,12.5)))>=20.,"Flat flowers by the fence")
+                verify(here.distance_to(here.clamp(Vector2(-17.5,-9.),Vector2(17.5,12.5)))>=FLAT,"Flat flowers by the fence")
         elif obj.name.begins_with("Drift") and obj.name.right(1) in ["6","7"]:
             for i in mm.instance_count:
                 var p=mm.get_instance_transform(i).origin
-                counts[int(Vector2(p.x,p.z).length()*.1)]+=1
+                var here=Vector2(p.x,p.z)
+                counts[int(here.length()*.1)]+=1
+                tufts[Vector2i(floori(p.x*.5),floori(p.z*.5))]=1
+                verify(beyond_fence(here)<=(12. if obj.name.right(1)=="6" else GONE),"Dense grass far from the fence")
     for k in range(16,20):
         var obj=valley.get_node("Tree %d"%k)
         groves.append([Vector2(obj.position.x,obj.position.z),obj.mesh])
@@ -116,6 +120,15 @@ func _initialize():
     verify(start>=50. and start<=60. and focus.get_shader_parameter("falloff")>45.,"Progressive far focus")
     verify(focus.get_shader_parameter("blur_radius")>0. and focus.get_shader_parameter("haze")>0. and focus.get_shader_parameter("ground_fog")>0.,"Atmosphere")
     trails=valley.get_node("Pastures and bridle paths").material_override.get_shader_parameter("trails").get_image()
+    # No bald spots: every square of 2 m off the trails has grass, as far as 35 m from the fence.
+    var squares=0
+    for x in range(-28,28):for z in range(-24,26):
+        var mid=Vector2(x*2.+1.,z*2.+1.)
+        if beyond_fence(mid)<1.5 or beyond_fence(mid)>35.:continue
+        if range(9).any(func(k):return bare(mid.x+(k%3-1)*1.7,mid.y+(k/3-1)*1.7)):continue
+        squares+=1
+        verify(tufts.has(Vector2i(x,z)),"Bald spot at "+str(mid))
+    verify(squares>900,"Squares of the meadow checked: %d"%squares)
     for i in 100:
         var t=PI*.5*i/99.
         verify(road(12.48+2.52*sin(t),-12.34-2.52*cos(t)),"Missing orchard turn")

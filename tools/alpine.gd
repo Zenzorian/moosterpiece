@@ -148,9 +148,11 @@ func card():
         tri(i,i+1,i+2)
         tri(i,i+2,i+3)
     return finish()
-func sprig(count=22):
+func sprig(count=22,spread=WIDE):
     for k in count:
-        var p=radius(k*2.4)*randf_range(.02,.29)-Vector3.UP*.044
+        # Even over the whole spot, or the tufts would stand as hummocks with bald ground between them.
+        # randf_range() and not randf(): it draws twice from the seed, and the trees placed later stay where they are.
+        var p=radius(k*2.4)*spread*sqrt((k+randf_range(0.,1.))/count)-Vector3.UP*.044
         var dir=radius(randf()*TAU)
         var w=dir*(.031 if count>10 else .049)
         var tip=p+Vector3.UP*randf_range(.19,.53)+dir.cross(Vector3.UP)*.13
@@ -255,7 +257,8 @@ func batch(m,places,label,shadows=false,cells=[]):
     obj.extra_cull_margin=.36
     if label.begins_with("Drift"):
         obj.material_override=flat_blooms if label.begins_with("Drift flat") else blades
-        obj.visibility_range_end=103.
+        # The shader folds the grass at 58 m, the flat flowers at 88 m; a cell reaches 10 m from its middle.
+        obj.visibility_range_end=103. if label.begins_with("Drift flat") else 72.
     elif label.begins_with("Fir ridges") or label.begins_with("Woodland"):
         obj.material_override=wood
 
@@ -275,7 +278,54 @@ func shade_root(p,radius_m):
 
 const NEAR=58.
 # Flowers turn into flat cards this far from the paddock fence.
-const FLAT=20.
+const FLAT=10.
+# The grass thins out from the fence without a step: blades to a square metre by the distance from it, none where the
+# player, who stops 3 m outside, never sees them.
+const GONE=62.
+# Tufts to a square metre at the thickest, about 9 m out.
+const MOST=6.5
+# The radius of a full and of a light tuft.
+const WIDE=.42
+const LIGHT=.62
+func blades_at(away):
+    return 130.*exp(-away/14.)*(1.-smoothstep(45.,GONE,away))
+# The share of full tufts, of 22 blades. The others have 9, spread evenly over a wider spot, so that they leave no gaps.
+func full(away):
+    return 1.-smoothstep(0.,12.,away)
+func beyond_fence(p):
+    return p.distance_to(p.clamp(Vector2(-17.5,-9.),Vector2(17.5,12.5)))
+# The yard, the runs of the cows and the trails.
+func bare(x,z):
+    return (x< -11. and abs(z+6.2)<1.23) or (x> -17.68 and x<17.68 and z> -9.16 and z<12.68) or (z< -8.6 and z> -13.2 and abs(x-15.)<1.26) or (x> -20. and x<13. and absf(z+14.86)<1.14) or road(x,z)
+# Follow the local slope at each tuft, leaving the stems upright.
+func lean(tr):
+    var x=tr.origin.x
+    var z=tr.origin.z
+    var dx=(height(x+.19,z)-height(x-.19,z))/.38
+    var dz=(height(x,z+.19)-height(x,z-.19))/.38
+    tr.basis.x.y=tr.basis.x.x*dx+tr.basis.x.z*dz
+    tr.basis.z.y=tr.basis.z.x*dx+tr.basis.z.z*dz
+    return tr
+# Full and light tufts by the 14 m cells of the meadow.
+func grass_cells():
+    var out={}
+    var count=int(4.*80.*80.*MOST)
+    for k in count:
+        # Any beginning of this sequence covers the square evenly, so a cut by the distance leaves neither clumps nor bald spots.
+        var x=(fposmod(k*.7548776662,1.)*2.-1.)*80.+randf_range(-.12,.12)
+        var z=(fposmod(k*.5698402910,1.)*2.-1.)*80.+randf_range(-.12,.12)
+        var away=beyond_fence(Vector2(x,z))
+        var part=full(away)
+        if float(k)/count>blades_at(away)/(22.*part+9.*(1.-part))/MOST or bare(x,z):continue
+        var light=randf()>part
+        var size=randf_range(.67,1.34)
+        # No blade of it may stand on a trail.
+        var r=size*(LIGHT if light else WIDE)
+        if bare(x+r,z) or bare(x-r,z) or bare(x,z+r) or bare(x,z-r):continue
+        var cell=Vector2i(floori(x/14.),floori(z/14.))
+        if not cell in out:out[cell]=[[],[]]
+        out[cell][int(light)].append(lean(place(x,z,size)))
+    return out
 var middle=[[],[]]
 var turn=0
 func plant_tree(group,type,p,h):
@@ -326,7 +376,8 @@ func seed_field():
         var type=2 if i%3 else 1
         if type==1 and p.x< -15 and abs(p.z)<9.:continue
         plant_tree(islands[type],type,p,randf_range(.32,1.4) if type==2 else randf_range(2.3,5.3))
-    # Per-grove bounds let Godot cull whole stands outside the frustum and shadow cascades.
+    # Per-grove bounds let Godot cull whole stands outside the frustum. They cast no shadows: the ground under them is
+    # darkened in root_shade. The trees by the fence get theirs in groves.gd.
     for k in 3:
         var tiles={}
         for tr in islands[k]:
@@ -335,70 +386,48 @@ func seed_field():
             tiles[cell].append(tr)
         for cell in tiles:
             var label=["Fir ridges","Woodland","Mossy rocks"][k]+" %d %d"%[cell.x,cell.y]
-            batch(trees[k],tiles[cell],label,true)
+            batch(trees[k],tiles[cell],label)
     for k in 2:batch(far_tree(k),middle[k],["Middle firs","Middle woods"][k])
-    # Scatter in overlapping altitude bands. Switch to lighter clumps over a broad area.
     seed(24802)
-    var light=sprig(9)
-    var palette=[Color("fff2cb"),Color("fbb53a"),Color("ee5732"),Color("ab8ae6"),Color("7399ef"),Color("ff8a9d")]
-    for l in 11:
-        var q=radius(l*2.4)*randf_range(.04,.41)
-        var tip=q+Vector3.UP*randf_range(.32,.57)
-        var w=radius(l*1.798)*.064
-        var f=w.cross(Vector3.UP)
-        face(q-w*.11-Vector3.UP*.056,q+w*.11-Vector3.UP*.056,tip+w*.08,tip-w*.08,Color("829c43"),Vector3.UP,2,.035)
-        face(tip-w,tip-f,tip+w+Vector3.UP*.042,tip+f,palette[l%6],Vector3.UP,2,.041)
-    var wash=finish()
+    var light=sprig(9,LIGHT)
     var flat=card()
+    var lawn=grass_cells()
     for ix in range(-7,7):
         for iz in range(-7,7):
             var patches=[]
-            for k in 10:patches.append([])
+            for k in 9:patches.append([])
             var cells=[]
             var base=Vector2(ix+.5,iz+.5)*14.
             if base.length()>108.:continue
-            for j in 2910:
+            var tile=lawn.get(Vector2i(ix,iz),[[],[]])
+            patches[6]=tile[0]
+            patches[7]=tile[1]
+            for j in 1146:
                 var x=(ix+randf())*14.
                 var z=(iz+randf())*14.
                 var dist=Vector2(x,z).length()
-                if dist>99.:continue
-                if x< -11. and abs(z+6.2)<1.23:continue
-                if x> -17.68 and x<17.68 and z> -9.16 and z<12.68:continue
-                if z< -8.6 and z> -13.2 and abs(x-15.)<1.26:continue
-                if x> -20. and x<13. and absf(z+14.86)<1.14:continue
-                if road(x,z):continue
+                if dist>99. or bare(x,z):continue
                 var bed=n(.18*x,.29*z)*.68+.31*n(.71*x,.64*z)
                 var zone=dist+n(.088*x,.094*z)*8.+bed*3.
                 var fade=1.-smoothstep(24.,87.,zone)
-                if randf()>fade*fade:continue
-                var coarse=randf()<smoothstep(24.,54.,zone)
-                var patch=-1
+                var away=beyond_fence(Vector2(x,z))
+                # The flowers thin out with the grass.
+                if randf()>fade*fade*(.3+.7*exp(-away/14.)):continue
+                if bed<=-.225 or randf()>=.685+bed:continue
+                var a=n(.127*x+41,.23*z)+randf_range(-.167,.167)
+                var patch=0 if a<-.38 else 3 if a<-.16 else 4 if a<-.048 else 1 if a<.24 else 2 if a<.45 else 5
+                if randf()<.24:patch=0
                 var size=1.
-                if j<1764:
-                    patch=7 if coarse else 6
-                elif bed>-.225 and randf()<.685+bed:
-                    var a=n(.127*x+41,.23*z)+randf_range(-.167,.167)
-                    patch=0 if a<-.38 else 3 if a<-.16 else 4 if a<-.048 else 1 if a<.24 else 2 if a<.45 else 5
-                    if randf()<.24:patch=0
-                    var style=patch
-                    if coarse:patch=8 if randf()<.53 else -1
-                    var here=Vector2(x,z)
-                    if patch>=0 and here.distance_to(here.clamp(Vector2(-17.5,-9.),Vector2(17.5,12.5)))>FLAT:
-                        patch=9
-                        size=TALL[style]
-                        cells.append(CELL[style]/Vector2(4,2))
-                if patch<0:continue
-                var tr=place(x,z,randf_range(.67,1.34)*(.79+.21*fade))
-                # Follow the local slope at each tuft, leaving the stems upright.
-                var dx=(height(x+.19,z)-height(x-.19,z))/.38
-                var dz=(height(x,z+.19)-height(x,z-.19))/.38
-                tr.basis.x.y=tr.basis.x.x*dx+tr.basis.x.z*dz
-                tr.basis.z.y=tr.basis.z.x*dx+tr.basis.z.z*dz
-                patches[patch].append(tr.scaled_local(Vector3.ONE*size))
-            for k in 9:
-                var m=grass if k==6 else light if k==7 else wash if k==8 else blooms[k]
+                if away>FLAT:
+                    # A card is a whole bunch: by the fence it must not tower over the flowers it replaces.
+                    size=TALL[patch]*lerpf(.7,1.,smoothstep(FLAT,30.,away))
+                    cells.append(CELL[patch]/Vector2(4,2))
+                    patch=8
+                patches[patch].append(lean(place(x,z,randf_range(.67,1.34)*(.79+.21*fade))).scaled_local(Vector3.ONE*size))
+            for k in 8:
+                var m=grass if k==6 else light if k==7 else blooms[k]
                 batch(m,patches[k],"Drift %d %d %d"%[ix,iz,k])
-            batch(flat,patches[9],"Drift flat %d %d"%[ix,iz],false,cells)
+            batch(flat,patches[8],"Drift flat %d %d"%[ix,iz],false,cells)
 func _initialize():
     land.name="Alpine meadow"
     seed(736)

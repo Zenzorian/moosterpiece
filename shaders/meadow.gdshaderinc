@@ -50,7 +50,12 @@ void vertex(){
                 // Flat flowers pick their cell of the atlas, zero for the others.
                 UV+=INSTANCE_CUSTOM.xy;
                 float rank=fract(sin(dot(base.xz,vec2(21.41,27.13)))*1541.781);
+                // The flat flowers are cheap and carry the colour of the meadow, so they stay longer than the grass.
+#ifdef LEAVES
                 float end=47.+41.*rank;
+#else
+                float end=30.+28.*rank;
+#endif
                 float loss=smoothstep(end-21.,end,distance(CAMERA_POSITION_WORLD,base));
                 delta=(base-wp)*loss;
                 wave=max(.0,VERTEX.y)*.175*(1.-loss);

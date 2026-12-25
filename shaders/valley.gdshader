@@ -40,38 +40,22 @@ vec3 oil(vec2 uv,float lod,float size,vec2 viewport){
     vec2 g = vec2(luma(uv+vec2(e.x,0.),broad)-luma(uv-vec2(e.x,0.),broad),
         luma(uv+vec2(0.,e.y),broad)-luma(uv-vec2(0.,e.y),broad));
     vec2 along = normalize(vec2(-g.y,g.x)+vec2(.012,.007));
-    vec2 a = along*size*1.35*px;
-    vec2 b = vec2(-along.y,along.x)*size*.85*px;
-    vec3 sum = vec3(0.);
-    float total = 0.;
-    // Four 3x3 quadrants share the centre and their axes. Read the 5x5
-    // footprint once (25 taps), preserving the original means and variances.
+    vec2 a = along*size*2.*px;
+    vec2 b = vec2(-along.y,along.x)*size*1.27*px;
+    // Four 2x2 quadrants share the centre and their axes: 9 taps in all. With 3x3 quadrants, 25 taps, it looked the same.
     vec3 center=pigment(uv,lod);
     vec3 axis[4];
-    vec3 squares[4];
-    for(int i=0;i<4;i++){
-        vec2 offset=i<2?a:b;
-        if(i%2==1)offset=-offset;
-        vec3 x=pigment(uv+offset,lod);
-        vec3 y=pigment(uv+offset*2.,lod);
-        axis[i]=x+y;
-        squares[i]=x*x+y*y;
-    }
+    axis[0]=pigment(uv+a,lod);
+    axis[1]=pigment(uv-a,lod);
+    axis[2]=pigment(uv+b,lod);
+    axis[3]=pigment(uv-b,lod);
+    vec3 sum = vec3(0.);
+    float total = 0.;
     for(int q=0;q<4;q++){
-        int x=q%2, y=2+q/2;
-        vec2 sa=x==0?a:-a;
-        vec2 sb=y==2?b:-b;
-        vec3 m=center+axis[x]+axis[y];
-        vec3 v=center*center+squares[x]+squares[y];
-        for(int i=1;i<=2;i++){
-            for(int j=1;j<=2;j++){
-                vec3 c=pigment(uv+sa*float(i)+sb*float(j),lod);
-                m+=c;
-                v+=c*c;
-            }
-        }
-        m /= 9.;
-        v = abs(v/9.-m*m);
+        vec3 s=axis[q%2], t=axis[2+q/2];
+        vec3 o=pigment(uv+(q%2==0?a:-a)+(q<2?b:-b),lod);
+        vec3 m=(center+s+t+o)*.25;
+        vec3 v=abs((center*center+s*s+t*t+o*o)*.25-m*m);
         float w = 1./(1.+pow(1400.*(v.r+v.g+v.b),3.));
         sum += m*w;
         total += w;
