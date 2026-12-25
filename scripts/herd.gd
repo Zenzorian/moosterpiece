@@ -36,6 +36,8 @@ const SPOTS=[Vector2(-31.95,-12.69),Vector2(-29.81,-9.14),Vector2(-27.67,-12.69)
 const FIRS=7
 const GLADE=10
 const LOOP=.7
+# Cows of one colour, about a third of every herd size: black, tan, chestnut and their mixes.
+const PLAIN=[1,3,7,10,12,15,18]
 # The gap between the firs through which the cows come into the glade.
 const GAP=Vector3(-22.4,0.,-25.5)
 # The stalls of the barn, and where a cow that finds none goes on to the way back.
@@ -181,6 +183,7 @@ func join(j):
     went.append(false)
     rigs.append(get_child(j).get_node("Rig"))
     fit(rigs[j])
+    rigs[j].get_node("Hide").material_override.set_shader_parameter("plain",j in PLAIN)
     stall.append(UNSURE)
     spot.append(j)
     wander.append(j*2.1)

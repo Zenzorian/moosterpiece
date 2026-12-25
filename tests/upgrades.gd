@@ -298,6 +298,11 @@ func run():
     buy(up,"herd20")
     var coats=herd.get_children().map(func(c):return c.get_node("Rig/Hide").material_override)
     check(herd.get_child_count()==20 and milking.milk.size()==20 and coats.all(func(c):return coats.count(c)==1 and c.get_shader_parameter("grime")!=null),"20 cows, each with her own coat")
+    var plain=range(20).filter(func(j):return coats[j].get_shader_parameter("plain"))
+    check(plain==herd.PLAIN,"Cows of one colour: %s"%[plain])
+    for size in [10,15,20]:
+        var share=plain.filter(func(j):return j<size).size()/float(size)
+        check(share>.25 and share<.4,"One colour in a herd of %d: %.2f"%[size,share])
     var shift=InputEventKey.new()
     shift.physical_keycode=KEY_SHIFT
     shift.pressed=true

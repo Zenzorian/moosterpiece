@@ -6,6 +6,8 @@ uniform sampler2D fur : filter_linear_mipmap, repeat_enable;
 uniform vec3 patch;
 uniform vec3 leather;
 uniform int tag;
+// A cow of one colour, no white on the coat.
+uniform bool plain=false;
 // Udder state: dirt 0..1, milk per quarter 0..1 and teat stretch in the order near-rear, near-front, far-rear, far-front,
 // how far the wall of the near and of the far pair has cleared, and the tilt of the milk.
 uniform float dirt=0.;
@@ -183,7 +185,7 @@ void fragment(){
         float blaze=mix(.066,.036,smoothstep(1.2,1.42,p.x))-abs(p.z+.012*sin(p.y*19.+seed*2.))+.05*(cloud(o*11.)-.5)+.017*sin(2.36*seed);
         blaze+=(tag==4||tag==6?.055:0.)+.12*smoothstep(1.45,1.54,p.x+.35*(1.13-p.y));
         field=mix(field,blaze*1.6,smoothstep(1.07,1.19,p.x));
-        field=field*(1.+5.*tail)+fine*.018+hair*.03;
+        field=plain?-1.:field*(1.+5.*tail)+fine*.018+hair*.03;
         col*=mix(patch,vec3(.951,.93,.873),smoothstep(-.012,.012,field));
         col*=1.+.13*(cloud(p*4.)-.5)+brush*.19+fine*.10+hair*.33;
         // Ribs show faintly behind the shoulder.
