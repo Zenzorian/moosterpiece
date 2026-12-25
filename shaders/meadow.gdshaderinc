@@ -23,7 +23,8 @@ void vertex(){
     wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
     wn=normalize(MODEL_NORMAL_MATRIX*NORMAL);
     float wave=UV2.y;
-    if((plant>0 && plant<4) || wave>0.){
+    // A compressed zero is not quite zero.
+    if((plant>0 && plant<4) || wave>.001){
         vec3 base=MODEL_MATRIX[3].xyz;
         float front=dot(wp.xz,vec2(.735,-.337))-TIME*1.91;
         // A gust strengthens the wind alone: the far plants shrink by the same delta.
