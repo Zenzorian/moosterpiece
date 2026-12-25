@@ -1,0 +1,105 @@
+extends RefCounted
+# The sound and the screen the player has chosen, the file they are kept in and what they change in the engine. scripts/options.gd
+# shows them. The first values are those of project.godot.
+# window: height of the window. full: height the farm is drawn at on the whole screen, 0 is that of the screen. fps: 0 is no limit.
+const FIRST={sound=1.,music=1.,mode=0,window=720,full=0,sync=true,fps=120}
+const MODES=[Window.MODE_WINDOWED,Window.MODE_FULLSCREEN,Window.MODE_EXCLUSIVE_FULLSCREEN]
+const HEIGHTS=[540,720,900,1080,1440,2160]
+const RATES=[30,60,90,120,144,165,240,0]
+static var values=FIRST.duplicate()
+# "" keeps nothing and changes nothing by itself: the tests have a window of their own.
+static var path=""
+
+static func begin(file):
+    path=file
+    values=FIRST.duplicate()
+    if not path:return
+    var saved=ConfigFile.new()
+    if saved.load(path)==OK:
+        for k in FIRST:
+            var v=saved.get_value("settings",k,FIRST[k])
+            if fits(k,v):values[k]=v
+    for k in ["sound","music","sync","fps","mode"]:apply(k)
+
+static func fits(k,v):
+    if typeof(v)!=typeof(FIRST[k]):return false
+    match k:
+        "sound","music":return v>=0. and v<=1.
+        "mode":return v>=0 and v<MODES.size()
+        "window":return v in HEIGHTS
+        "full":return v==0 or v in HEIGHTS
+        "fps":return v in RATES
+    return true
+
+# Changes one setting at once and keeps it. Returns whether the file is written.
+static func put(k,v):
+    values[k]=v
+    apply(k)
+    if not path:return true
+    var file=ConfigFile.new()
+    for n in values:file.set_value("settings",n,values[n])
+    return file.save(path)==OK
+
+static func restore():
+    var kept=true
+    for k in FIRST:if values[k]!=FIRST[k]:kept=put(k,FIRST[k])
+    return kept
+
+# The ear hears loudness in steps of a ratio, so half of the slider is a quarter of the amplitude.
+static func loud(k):
+    return values[k]*values[k]
+
+static func apply(k):
+    match k:
+        "sound":AudioServer.set_bus_volume_linear(0,loud(k))
+        "music":AudioServer.set_bus_volume_linear(AudioServer.get_bus_index("Music"),loud(k))
+        "fps":Engine.max_fps=values.fps
+        "sync":DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if values.sync else DisplayServer.VSYNC_DISABLED)
+        _:screen()
+
+static func screen_size():
+    return DisplayServer.screen_get_size(Engine.get_main_loop().root.current_screen)
+
+# On the whole screen the engine keeps the resolution of the monitor, so a lower one means that the farm is drawn smaller and
+# stretched. The texts stay sharp.
+static func screen():
+    if Engine.is_embedded_in_editor():return
+    var window=Engine.get_main_loop().root
+    if window.mode!=MODES[values.mode]:
+        window.mode=MODES[values.mode]
+        # macOS leaves the whole screen with an animation and forgets the size it gets meanwhile.
+        if values.mode==0 and OS.get_name()=="macOS":Engine.get_main_loop().create_timer(1.).timeout.connect(screen)
+    var share=minf(1.,float(values.full)/screen_size().y) if values.mode and values.full else 1.
+    window.scaling_3d_mode=Viewport.SCALING_3D_MODE_FSR if share<1. else Viewport.SCALING_3D_MODE_BILINEAR
+    window.scaling_3d_scale=share
+    if values.mode==0 and window.size!=wide(values.window):
+        window.size=wide(values.window)
+        window.move_to_center()
+
+static func wide(height):
+    return Vector2i(height*16/9,height)
+
+# The resolution belongs to the way the game is shown: a window has its own.
+static func size_key():
+    return "full" if values.mode else "window"
+
+static func choices(k):
+    match k:
+        "mode":return range(MODES.size())
+        "sync":return [false,true]
+        "fps":return RATES
+    var room=screen_size()
+    if k=="full":return HEIGHTS.filter(func(h):return h<room.y)+[0]
+    # A window that is there already stays in the list even if the screen has become too small for it.
+    return HEIGHTS.filter(func(h):return wide(h).x<=room.x and h<=room.y or h==values.window)
+
+static func says(k):
+    var v=values[k]
+    match k:
+        "sound","music":return "%d%%"%roundi(v*100.)
+        "mode":return ["В окне","Окно без рамки","Полный экран"][v]
+        "sync":return "Включена" if v else "Выключена"
+        "fps":return str(v) if v else "Без предела"
+        "window":return "%d x %d"%[wide(v).x,v]
+    var room=screen_size()
+    return "%d x %d"%([roundi(float(room.x)*v/room.y),v] if v and v<room.y else [room.x,room.y])

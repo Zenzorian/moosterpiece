@@ -9,6 +9,7 @@ const RIM=.325
 const ROUND=.17
 const BRIM=.24
 const MUD=Color(.529,.326,.212)
+const Saves=preload("res://scripts/saves.gd")
 @onready var player=$Player
 @onready var herd=$Herd
 @onready var pail=$"Platform/Wash pail"
@@ -65,9 +66,12 @@ var scene=null
 var murk=0.
 var purse=preload("res://scripts/notes.gd").new()
 var show_hints=true
-var controls=preload("res://scripts/controls.gd").new()
+var pause=preload("res://scripts/pause.gd").new()
 var day=1
 var daylight_cycle
+# Whether this is a saved game that goes on, and the seconds since the last writing.
+var saved=false
+var unsaved=0.
 var contents=Fill.EMPTY
 var wet=[0.,0.,0.]
 # What runs from a pail or a cloth: whether it does, what splashes where it lands and in which color, the seconds of its fall, the
@@ -90,8 +94,13 @@ var pool=MeshInstance3D.new()
 var hints=preload("res://scripts/notes.gd").new()
 
 func _ready():
-    # A test has a script of its own in place of the tree and plays with the first keys.
-    preload("res://scripts/bindings.gd").begin("" if get_tree().get_script() else "user://controls.cfg")
+    # A test has a script of its own in place of the tree and plays with the first keys. On the way back to the opening menu the farm
+    # loads again, but the keys and the screen are set already.
+    var test=get_tree().get_script()!=null
+    if test or not Saves.path:
+        preload("res://scripts/bindings.gd").begin("" if test else "user://controls.cfg")
+        preload("res://scripts/settings.gd").begin("" if test else "user://settings.cfg")
+    if not test:Saves.path="user://farm.save"
     herd.day_ended.connect(night)
     var ui=CanvasLayer.new()
     add_child(ui)
@@ -133,8 +142,10 @@ func _ready():
     sound.name="Sound"
     add_child(sound)
     var top=CanvasLayer.new()
+    # Over the opening menu, which shows the settings too.
+    top.layer=6
     add_child(top)
-    top.add_child(controls)
+    top.add_child(pause)
     # The shader makes a stream and four strands of the squares, in the world.
     var sheet=QuadMesh.new()
     sheet.subdivide_width=9
@@ -166,6 +177,12 @@ func _ready():
     set_level(Fill.EMPTY)
     daylight_cycle=preload("res://scripts/daylight.gd").new(self)
     daylight_cycle.update(0.)
+    var kept=null if Saves.anew else Saves.read()
+    saved=kept!=null
+    if saved:Saves.fill(self,kept)
+
+func _notification(what):
+    if what==NOTIFICATION_WM_CLOSE_REQUEST:Saves.write(self)
 
 # Copy a painted mesh with new vertex colors.
 func tinted(mesh,paint):
@@ -335,7 +352,8 @@ func night():
     t.tween_property(dark,"modulate:a",1.,1.6).set_delay(2.5)
     t.tween_callback(func():
         day+=1
-        herd.dawn()).set_delay(.6)
+        herd.dawn()
+        Saves.write(self)).set_delay(.6)
     t.tween_property(dark,"modulate:a",0.,1.6).set_delay(1.4)
     t.tween_callback(ui.queue_free)
 
@@ -421,6 +439,10 @@ func interact(use):
     return ["Пустое ведро · к корыту с водой","Чистая вода · к табурету","Грязная вода · к клумбе"][contents]
 
 func _process(dt):
+    unsaved+=dt
+    if unsaved>Saves.EVERY:
+        unsaved=0.
+        Saves.write(self)
     daylight_cycle.update(dt)
     for i in beds.size():
         wet[i]=maxf(0.,wet[i]-dt)
@@ -439,7 +461,7 @@ func _process(dt):
         elif hands_free() and not player.seated and not text:text="Всё делают аппараты. Табурет у помоста больше не нужен"
     hints.text=text
     # The menu has the money in its title.
-    purse.visible=not upgrades.menu.visible and not controls.visible
+    purse.visible=not upgrades.menu.visible
     purse.text="Деньги  %d"%money+("\nTab   Прокачка" if show_hints else "")
     var fill=milking.pail/milking.capacity
     var surface=milk_pail.get_node("Fresh water")

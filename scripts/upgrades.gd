@@ -175,7 +175,7 @@ func toggle():
     if menu.visible:menu.refresh()
 
 func _input(event):
-    if game.scene or game.controls.visible:return
+    if game.scene:return
     var away=event is InputEventKey and event.pressed and event.physical_keycode==KEY_ESCAPE
     # On the open sheet the left button chooses the cells, whatever else it does.
     var click=event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT

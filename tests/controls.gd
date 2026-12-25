@@ -28,7 +28,7 @@ func hold(code,down=true):
     Input.flush_buffered_events()
 # Changes a key as the player does: a click on its button, then the new key.
 func give(action,i,code):
-    var c=farm.controls
+    var c=farm.pause.controls
     c.rows.find_key([action,i]).pressed.emit()
     await tap(code)
 # Each action has its keys and no key is there twice.
@@ -47,7 +47,7 @@ func run():
     farm=load("res://farm.tscn").instantiate()
     root.add_child(farm)
     player=farm.player
-    var c=farm.controls
+    var c=farm.pause.controls
     check(Bindings.path=="","A test does not read or write the keys of the player")
     DirAccess.remove_absolute(FILE)
     Bindings.begin(FILE)
@@ -59,7 +59,8 @@ func run():
     farm.hints.text=farm.interact(false)
     check(said()==["R","Взять ведро для воды"],"The first key: %s"%[said()])
     await tap(KEY_ESCAPE)
-    check(c.visible and not player.enabled,"Esc opens the keys")
+    farm.pause.buttons[2].pressed.emit()
+    check(c.visible and paused,"The menu on Esc opens the keys")
     check(c.rows.size()==15 and whole(),"Every key of every action is on the sheet")
     await tap(KEY_TAB)
     check(c.visible and not farm.upgrades.menu.visible,"The skills stay closed under the keys")
@@ -143,7 +144,9 @@ func run():
     await give("skills",0,-MOUSE_BUTTON_LEFT)
     check(whole(),"Still a key for everything")
     await tap(KEY_ESCAPE)
-    check(not c.visible and player.enabled,"Esc closes the keys")
+    check(not c.visible and paused,"Esc closes the keys, the menu stays")
+    await tap(KEY_ESCAPE)
+    check(not farm.pause.shade.visible and not paused,"The next Esc goes back to the game")
     player.press(event(KEY_SPACE))
     check(not farm.show_hints,"Space hides the hints")
     # The skills on the left button: it opens the sheet, there it chooses the cells.
@@ -154,7 +157,7 @@ func run():
     await tap(-MOUSE_BUTTON_LEFT)
     check(up.menu.visible,"A click does not close them")
     await tap(KEY_ESCAPE)
-    check(not up.menu.visible and not c.visible,"Esc closes them and no other sheet opens")
+    check(not up.menu.visible and not farm.pause.shade.visible,"Esc closes them and the menu does not open")
     # The next start of the game.
     var kept=Bindings.keys.duplicate(true)
     Bindings.begin("")
@@ -168,11 +171,9 @@ func run():
     Bindings.begin(FILE)
     check(whole() and Bindings.keys.use==[KEY_G] and Bindings.keys.run==[KEY_SHIFT] and Bindings.keys.forward==[KEY_T,KEY_UP],"A spoiled file leaves a key for everything: %s"%Bindings.keys)
     # Back to the first keys, for good.
-    c.toggle()
     c.restore()
     Bindings.begin(FILE)
     check(Bindings.ACTIONS.keys().all(func(a):return Bindings.keys[a]==Bindings.ACTIONS[a].keys),"The first keys are back and kept")
-    c.toggle()
     # What is written on the keys.
     for pair in [[KEY_UP,"↑"],[KEY_SPACE,"Space"],[KEY_CTRL,"Ctrl"],[KEY_KP_5,"Num 5"],[KEY_SLASH,"/"],[-MOUSE_BUTTON_XBUTTON1,"Мышь 4"]]:check(Bindings.label(pair[0])==pair[1],"%s: %s"%[pair[1],Bindings.label(pair[0])])
     DirAccess.remove_absolute(FILE)

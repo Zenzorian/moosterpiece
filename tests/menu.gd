@@ -75,10 +75,16 @@ func check():
     for i in [1,2]:
         click(menu.buttons[i])
         await process_frame
-        expect(menu.dialog.visible and not menu.page.visible,"Open panel")
+        var sheet=farm.pause.options if i==1 else menu.dialog
+        expect(sheet.visible and not menu.page.visible,"Open panel")
+        key(KEY_ENTER)
+        key(KEY_RIGHT)
+        expect(not menu.leaving,"The menu under the panel is asleep")
+        if not sheet.visible:click(menu.buttons[i])
+        await shot("Panel%d"%i)
         key(KEY_ESCAPE)
         await process_frame
-        expect(not menu.dialog.visible and menu.page.visible,"Close panel")
+        expect(not sheet.visible and menu.page.visible and not paused,"Close panel")
     key(KEY_TAB)
     key(KEY_E)
     expect(p.resting and not farm.upgrades.menu.visible,"Gameplay keys blocked")

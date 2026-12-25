@@ -154,7 +154,7 @@ func settle(dt):
 func _input(event):
     if not enabled:return
     if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_ESCAPE:
-        get_parent().controls.toggle()
+        get_parent().pause.toggle()
         return
     if Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
         Input.mouse_mode=Input.MOUSE_MODE_CAPTURED

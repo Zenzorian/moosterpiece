@@ -6,6 +6,7 @@ const PAGE=Vector2(1440,810)
 const INSET=Vector2(40,28)
 const ACTIONS=["Играть","Настройки","Управление","Выход"]
 const Bindings=preload("res://scripts/bindings.gd")
+const Saves=preload("res://scripts/saves.gd")
 # The names in braces are actions of scripts/bindings.gd, their keys stand there.
 const HELP=[
     ["{forward} {left} {back} {right}","Идти"],
@@ -15,7 +16,7 @@ const HELP=[
     ["{milk}","Мыть или тянуть вниз для дойки"],
     ["{next}","Отпустить корову"],
     ["{skills}","Открыть мастерство"],
-    ["Esc","Назначить клавиши"]
+    ["Esc","Меню, настройки и клавиши"]
 ]
 
 @onready var farm=$"../.."
@@ -25,6 +26,8 @@ var walk_fov=0.
 var page=Control.new()
 var title=TextureRect.new()
 var buttons=[]
+# "Новая игра", only beside a saved one.
+var fresh
 var dialog=Control.new()
 var previous
 
@@ -47,11 +50,13 @@ func _ready():
     dialog.hide()
     resized.connect(fit)
     fit()
-    var widths=[275,230,230,165]
+    line_up(buttons,[275,230,230,165],20,[38,31])
+
+func line_up(list,widths,gap,fonts):
     var left=INSET.x
-    for i in 4:
-        place(buttons[i],left+widths[i]*.5,PAGE.y-INSET.y-title.size.y*.5,widths[i],80 if i==0 else 68,38 if i==0 else 31)
-        left+=widths[i]+20
+    for i in list.size():
+        place(list[i],left+widths[i]*.5,PAGE.y-INSET.y-title.size.y*.5,widths[i],80 if i==0 else 68,fonts[0 if i==0 else 1])
+        left+=widths[i]+gap
 
 # This menu is a layer of the farm. The player, camera and herd stay alive after it leaves.
 func begin():
@@ -68,7 +73,20 @@ func begin():
     walk_fov=player.eyes.fov
     player.eyes.fov=36.
     farm.milking.hands.gaze=player.global_basis.get_rotation_quaternion()
+    farm.pause.options.visibility_changed.connect(uncover)
     Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+    if farm.saved:
+        buttons[0].text="Продолжить"
+        fresh=button(page,"Новая игра",renew)
+        page.move_child(fresh,buttons[0].get_index()+1)
+        line_up([buttons[0],fresh]+buttons.slice(1),[235,215,205,215,130],12,[32,28])
+    if Saves.broken:
+        label(open("Сохранение не открылось",320),"Начнётся новая игра.\nСтарый файл не стёрт: "+Saves.broken.get_file(),0,110,800,28)
+        Saves.broken=""
+    # After "Новая игра" the farm has loaded without the file.
+    if Saves.anew:
+        Saves.anew=false
+        play.call_deferred()
 
 func fit():
     for panel in [page,dialog]:panel.position=((size-PAGE)*.5).round()
@@ -156,37 +174,31 @@ func controls():
         label(note,HELP[i][0].format(keys),48,102+i*51,218,27)
         label(note,HELP[i][1],270,102+i*51,490,26)
 
+func renew():
+    var note=open("Новая игра",330)
+    label(note,"Ферма начнётся с первого дня.\nСохранённая игра будет стёрта.",0,104,800,28)
+    for b in note.get_children():if b is Button:place(b,270,267,220,64,30)
+    place(button(note,"Начать заново",restart),530,267,260,64,30)
+
+func restart():
+    Saves.anew=true
+    get_tree().reload_current_scene()
+
+# The sheet of the menu on Esc.
 func settings():
-    var note=open("Настройки",420)
-    var screen=button(note,"",toggle_screen)
-    var sync=button(note,"",toggle_sync)
-    screen.name="Screen"
-    sync.name="Sync"
-    show_modes(note)
-    place(screen,400,145,500,68,30)
-    place(sync,400,235,500,68,30)
+    page.hide()
+    farm.pause.options.show()
 
-func show_modes(note):
-    var full=get_window().mode in [Window.MODE_FULLSCREEN,Window.MODE_EXCLUSIVE_FULLSCREEN]
-    var sync=DisplayServer.window_get_vsync_mode()!=DisplayServer.VSYNC_DISABLED
-    note.get_node("Screen").text="Режим экрана  ·  "+("полный экран" if full else "в окне")
-    note.get_node("Sync").text="Вертикальная синхронизация  ·  "+("вкл." if sync else "выкл.")
-
-func toggle_screen():
-    var window=get_window()
-    window.mode=Window.MODE_WINDOWED if window.mode in [Window.MODE_FULLSCREEN,Window.MODE_EXCLUSIVE_FULLSCREEN] else Window.MODE_FULLSCREEN
-    show_modes(dialog.get_child(0))
-
-func toggle_sync():
-    var off=DisplayServer.window_get_vsync_mode()==DisplayServer.VSYNC_DISABLED
-    DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if off else DisplayServer.VSYNC_DISABLED)
-    show_modes(dialog.get_child(0))
+func uncover():
+    if farm.pause.options.visible or leaving:return
+    page.show()
+    buttons[1].grab_focus()
 
 func leave():
     get_tree().quit()
 
 func _unhandled_key_input(event):
-    if leaving or not event.pressed or event.echo:return
+    if leaving or farm.pause.options.visible or not event.pressed or event.echo:return
     if dialog.visible:
         if event.is_action_pressed("ui_cancel"):close()
         else:return

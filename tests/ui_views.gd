@@ -1,6 +1,6 @@
 extends "res://tests/views.gd"
 
-# The font and the paper button: the Tab menu, a hint over the game, the sheet of the keys, and the four states of the button.
+# The font and the paper button: the Tab menu, a hint over the game, the menu on Esc with its sheets, and the four states of the button.
 func render():
     var farm=load("res://farm.tscn").instantiate()
     root.add_child(farm)
@@ -38,8 +38,13 @@ func render():
     await view(cam,"UiMenuLate",Vector3(-8.73,1.6,-2.),Vector3(-8.83,.9,-5.88),57)
     up.menu.hide()
     # The keys: the first ones, one of them asked for, then long names and every button of the mouse, there and in the hints.
-    var c=farm.controls
-    c.toggle()
+    var c=farm.pause.controls
+    farm.pause.toggle()
+    await view(cam,"UiPause",Vector3(-8.73,1.6,-2.),Vector3(-8.83,.9,-5.88),57)
+    farm.pause.options.show()
+    await view(cam,"UiSettings",Vector3(-8.73,1.6,-2.),Vector3(-8.83,.9,-5.88),57)
+    farm.pause.options.hide()
+    c.show()
     await view(cam,"UiKeys",Vector3(-8.73,1.6,-2.),Vector3(-8.83,.9,-5.88),57)
     c.ask(c.rows.find_key(["next",0]))
     await view(cam,"UiKeysAsk",Vector3(-8.73,1.6,-2.),Vector3(-8.83,.9,-5.88),57)
@@ -57,6 +62,8 @@ func render():
     c._input(taken)
     await view(cam,"UiKeysChanged",Vector3(-8.73,1.6,-2.),Vector3(-8.83,.9,-5.88),57)
     c.hide()
+    farm.pause.toggle()
+    Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
     farm.hints.text="ЛКМ   Доить: зажать и тянуть мышь вниз, потом отпустить     Ведро 4.5 / 10 л\nE   Встать     F   Следующая корова     R   Смочить тряпку"
     farm.purse.text="Деньги  1300\nTab   Прокачка"
     farm.purse.show()

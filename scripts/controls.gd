@@ -1,5 +1,5 @@
 extends Control
-# The sheet with the keys, Esc opens and closes it. Every key is a button in the look of the hints: a click on it, then the new key.
+# The sheet with the keys, from the menu on Esc. Every key is a button in the look of the hints: a click on it, then the new key.
 const Bindings=preload("res://scripts/bindings.gd")
 const Paper=preload("res://scripts/paper_button.gd")
 const CALM="Щёлкните по листку и нажмите новую клавишу"
@@ -11,10 +11,6 @@ var waiting
 
 func _ready():
     set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-    var shade=ColorRect.new()
-    shade.color=Color("3a2018",.55)
-    add_child(shade)
-    shade.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
     page.mouse_filter=MOUSE_FILTER_IGNORE
     add_child(page)
     var box=VBoxContainer.new()
@@ -36,7 +32,7 @@ func _ready():
     title.add_theme_font_size_override("font_size",56)
     head.add_child(title)
     button(head,restore).text="Вернуть исходные"
-    var close=button(head,toggle)
+    var close=button(head,hide)
     close.key="Esc"
     close.text="Закрыть"
     var grid=HBoxContainer.new()
@@ -56,6 +52,7 @@ func _ready():
     note.add_theme_font_size_override("font_size",26)
     box.add_child(note)
     for l in [title,note]:l.add_theme_color_override("font_color",Color("452e24"))
+    visibility_changed.connect(show_keys.bind(CALM))
     hide()
 
 func button(parent,action):
@@ -66,13 +63,6 @@ func button(parent,action):
     b.pressed.connect(action.bind(b) if action==ask else action)
     parent.add_child(b)
     return b
-
-func toggle():
-    visible=not visible
-    var game=get_node("../..")
-    game.player.enabled=not visible
-    Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if visible else Input.MOUSE_MODE_CAPTURED
-    show_keys(CALM)
 
 func show_keys(say):
     waiting=null
@@ -102,7 +92,7 @@ func _input(event):
         get_viewport().set_input_as_handled()
         if event.pressed and not event.echo and event.physical_keycode==KEY_ESCAPE:
             if waiting:show_keys(CALM)
-            else:toggle()
+            else:hide()
             return
     if not waiting or not code:return
     # A click on another button is a change of mind, not a key.

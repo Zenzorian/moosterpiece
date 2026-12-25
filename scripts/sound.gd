@@ -86,6 +86,8 @@ signal heard(n,at)
 func _ready():
     music.name="Music"
     music.bus="Music"
+    # It goes on in the menu on Esc.
+    music.process_mode=PROCESS_MODE_ALWAYS
     music.stream=preload("res://sound/music.ogg")
     music.stream.loop=true
     add_child(music)
@@ -123,9 +125,9 @@ func _ready():
     game.herd.stepped.connect(hoof)
     if mute:return
     music.play()
-    var full=AudioServer.get_bus_volume_linear(0)
+    var settings=preload("res://scripts/settings.gd")
     AudioServer.set_bus_volume_linear(0,0.)
-    create_tween().tween_method(func(v):AudioServer.set_bus_volume_linear(0,v),0.,full,RISE)
+    create_tween().tween_method(func(v):AudioServer.set_bus_volume_linear(0,v*settings.loud("sound")),0.,1.,RISE)
 
 # The files of one sound: each time another one, never the same twice in a row.
 func several(path,files):
