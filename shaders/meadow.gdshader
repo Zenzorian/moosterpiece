@@ -23,7 +23,6 @@ void vertex(){
     float wave=UV2.y;
     if((plant>0 && plant<4) || wave>0.){
         vec3 base=MODEL_MATRIX[3].xyz;
-        float d=distance(CAMERA_POSITION_WORLD,wp);
         float front=dot(wp.xz,vec2(.735,-.337))-TIME*1.91;
         // A gust strengthens the wind alone: the far plants shrink by the same delta.
         float gust=1.+.48*smoothstep(.86,.998,sin(front*.078-TIME*.14));
@@ -32,6 +31,8 @@ void vertex(){
         vec3 delta=vec3(0.);
         if(plant==1 || plant==3){
             if(plant==3)base=vec3(-3.99,0.,2.67);
+            // Distance from the middle of the yard, not from the camera: the crowns must not change as the player walks.
+            float d=length(base.xz);
             float h=max(0.,wp.y-base.y);
             float angle=dot(base.xz,vec2(.412,-.231))-TIME*1.29;
             float sway=sin(angle)+.36*sin(angle*1.83);

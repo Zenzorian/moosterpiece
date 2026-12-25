@@ -175,6 +175,7 @@ GODOT=/Applications/Godot.app/Contents/MacOS/Godot
 "$GODOT" --headless -s res://tools/relief.gd
 python3 Source/upgrade_sheet/render.py           # лист навыков, нужны Pillow и Chrome или Edge, потом --import
 "$GODOT" -s res://tools/alpine.gd
+"$GODOT" -s res://tools/groves.gd              # сразу после alpine.gd: подробные кроны у деревьев ближе 20 м от ограды
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/cumulus.py
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P Source/herd.py
 "$GODOT" --headless -s res://tools/bake_cow.gd

@@ -3143,6 +3143,7 @@ light_angular_distance = 1.1
 shadow_enabled = true
 shadow_bias = 0.043
 shadow_normal_bias = 0.74
+directional_shadow_blend_splits = true
 directional_shadow_max_distance = 58.0
 
 [node name="Player" type="CharacterBody3D" parent="." unique_id=446736681]

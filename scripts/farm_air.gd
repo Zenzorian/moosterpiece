@@ -76,9 +76,8 @@ func paint(t,sun,details):
     show_motes(flies,smoothstep(.91,1.,t) if details else 0.)
 
 # Two kinds cross the sky from any side, each in its own time: lone birds low over the yard and wedges high above it.
-const SPAN=120.
-const KINDS=[{"birds":[1,1],"size":1.5,"height":[11.,17.],"aside":18.,"pace":8.,"rest":[15.,50.]},
-    {"birds":[5,21],"size":2.7,"height":[22.,34.],"aside":35.,"pace":11.,"rest":[50.,120.]}]
+const KINDS=[{"birds":[1,1],"size":1.5,"height":[11.,17.],"aside":18.,"span":120.,"pace":8.,"rest":[15.,50.]},
+    {"birds":[5,21],"size":2.7,"height":[44.,68.],"aside":60.,"span":220.,"pace":11.,"rest":[50.,120.]}]
 var flocks=[]
 # Their own chance: the seeded one of the game stays as it is.
 var chance=RandomNumberGenerator.new()
@@ -128,7 +127,7 @@ func gather(f):
         node.multimesh.set_instance_transform(i,Transform3D(Basis.from_scale(Vector3.ONE*kind.size),place))
     node.rotation=Vector3(0.,chance.randf()*TAU,0.)
     var aside=chance.randf_range(-kind.aside,kind.aside)
-    f.course=Vector3(-6.,0.,0.)+node.basis.orthonormalized()*Vector3(aside,chance.randf_range(kind.height[0],kind.height[1]),-SPAN)
+    f.course=Vector3(-6.,0.,0.)+node.basis.orthonormalized()*Vector3(aside,chance.randf_range(kind.height[0],kind.height[1]),-kind.span)
     f.flight=0.
     node.show()
 
@@ -140,9 +139,9 @@ func fly(f,dt):
         gather(f)
     f.flight+=dt*f.kind.pace
     # Out of nothing and back again, both ends are far beyond the fence.
-    node.scale=Vector3.ONE*clampf(minf(f.flight,SPAN*2.-f.flight)/15.,.01,1.)
+    node.scale=Vector3.ONE*clampf(minf(f.flight,f.kind.span*2.-f.flight)/15.,.01,1.)
     node.position=f.course+node.basis.z.normalized()*f.flight
-    if f.flight>SPAN*2.:
+    if f.flight>f.kind.span*2.:
         node.hide()
         f.rest=chance.randf_range(f.kind.rest[0],f.kind.rest[1])
 

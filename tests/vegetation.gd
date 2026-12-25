@@ -2,6 +2,7 @@ extends "res://tools/alpine.gd"
 # Verify the saved transforms in the graphics backend against the terrain triangles.
 var failures=0
 var forest_count=0
+var groves=[]
 var counts=[0,0,0,0,0,0,0,0,0,0]
 func verify(condition,description):
     if not condition:
@@ -55,6 +56,13 @@ func _initialize():
                 ground_check(tr,roots)
                 var here=Vector2(tr.origin.x,tr.origin.z)
                 verify(here.distance_to(here.clamp(Vector2(-17.5,-9.),Vector2(17.5,12.5)))>5.,"Extra tree inside bark zone")
+        if obj.name.begins_with("Woodland"):
+            for i in mm.instance_count:
+                var p=mm.get_instance_transform(i).origin
+                var here=Vector2(p.x,p.z)
+                var grove=obj.name.begins_with("Woodland grove")
+                verify(grove or here.distance_to(here.clamp(Vector2(-17.5,-9.),Vector2(17.5,12.5)))>=20.,"Coarse crown by the fence")
+                if grove:groves.append([here,mm.mesh])
         if obj.name.begins_with("Drift flat"):
             verify(mm.mesh.get_faces().size()==12,"Flat flowers "+obj.name)
             for i in mm.instance_count:
@@ -65,6 +73,12 @@ func _initialize():
             for i in mm.instance_count:
                 var p=mm.get_instance_transform(i).origin
                 counts[int(Vector2(p.x,p.z).length()*.1)]+=1
+    for k in range(16,20):
+        var obj=valley.get_node("Tree %d"%k)
+        groves.append([Vector2(obj.position.x,obj.position.z),obj.mesh])
+    verify(groves.size()==25,"Groves by the fence")
+    for i in groves.size():
+        for j in i:verify(groves[i][1]!=groves[j][1] or groves[i][0].distance_to(groves[j][0])>10.,"Twin trees side by side")
     # The near ground covers the rim of the far land without a gap or a visible step.
     var rim=0
     for k in 8:
