@@ -81,6 +81,12 @@ func run():
     check(Engine.max_fps==30 and o.arrows.fps[0].disabled and not o.arrows.fps[1].disabled,"30 is the first one")
     o.step("sync",-1)
     check(not Settings.values.sync and o.texts.sync.text=="Выключена","No vertical sync")
+    # The counter of frames: hidden at first, seen under the menu too.
+    check(not farm.meter.is_visible_in_tree() and o.texts.meter.text=="Выключен","No counter at first")
+    o.step("meter",1)
+    for i in 3:await process_frame
+    check(farm.meter.is_visible_in_tree() and farm.meter.text=="FPS  %d"%Engine.get_frames_per_second() and o.texts.meter.text=="Включён","The counter works while the game stands: %s"%farm.meter.text)
+    check(o.page.get_global_rect().size.y<=root.get_visible_rect().size.y,"The sheet fits the screen: %s"%o.page.get_global_rect())
     # The low quality takes the pass of the air and the far land away and gives them back.
     var air=farm.player.eyes.get_node("Valley air")
     var far=farm.get_node("Alpine meadow").get_children().filter(func(n):return n.name.begins_with("Far "))
@@ -100,7 +106,7 @@ func run():
     Settings.begin(FILE)
     check(Settings.values==kept and Engine.max_fps==30,"The file brings the choice back: %s"%Settings.values)
     var bad=ConfigFile.new()
-    for pair in [["sound",7.],["music","loud"],["mode",9],["window",-3],["full",1],["quality",2],["sync",1],["fps",-60]]:bad.set_value("settings",pair[0],pair[1])
+    for pair in [["sound",7.],["music","loud"],["mode",9],["window",-3],["full",1],["quality",2],["sync",1],["fps",-60],["meter",1]]:bad.set_value("settings",pair[0],pair[1])
     bad.save(FILE)
     Settings.begin(FILE)
     check(Settings.values==Settings.FIRST,"A spoiled file changes nothing: %s"%Settings.values)

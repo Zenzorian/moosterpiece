@@ -42,6 +42,7 @@ func render():
     farm.pause.toggle()
     await view(cam,"UiPause",Vector3(-8.73,1.6,-2.),Vector3(-8.83,.9,-5.88),57)
     farm.pause.options.show()
+    farm.pause.options.step("meter",1)
     await view(cam,"UiSettings",Vector3(-8.73,1.6,-2.),Vector3(-8.83,.9,-5.88),57)
     farm.pause.options.hide()
     c.show()

@@ -18,7 +18,7 @@ func _ready():
     page.focus_mode=FOCUS_NONE
     add_child(page)
     var box=VBoxContainer.new()
-    box.add_theme_constant_override("separation",8)
+    box.add_theme_constant_override("separation",4)
     box.custom_minimum_size.x=860.
     add_child(box)
     box.set_anchors_and_offsets_preset(PRESET_CENTER)
@@ -33,7 +33,7 @@ func _ready():
     button(head,"Вернуть исходные",func():show_values(Settings.restore()))
     var close=button(head,"Закрыть",hide)
     close.key="Esc"
-    for row in [["sound","Общая громкость"],["music","Музыка"],["mode","Режим экрана"],["size","Разрешение"],["quality","Качество графики"],["sync","Вертикальная синхронизация"],["fps","Предел FPS"]]:
+    for row in [["sound","Общая громкость"],["music","Музыка"],["mode","Режим экрана"],["size","Разрешение"],["quality","Качество графики"],["sync","Вертикальная синхронизация"],["fps","Предел FPS"],["meter","Счётчик FPS"]]:
         if texts:rule(box)
         var place=line(box)
         label(place,row[1],30).size_flags_horizontal=SIZE_EXPAND_FILL

@@ -67,6 +67,7 @@ var murk=0.
 var purse=preload("res://scripts/notes.gd").new()
 var show_hints=true
 var pause=preload("res://scripts/pause.gd").new()
+var meter=preload("res://scripts/meter.gd").new()
 var day=1
 var daylight_cycle
 # Whether this is a saved game that goes on, and the seconds since the last writing.
@@ -146,6 +147,10 @@ func _ready():
     top.layer=6
     add_child(top)
     top.add_child(pause)
+    var corner=CanvasLayer.new()
+    corner.layer=100
+    add_child(corner)
+    corner.add_child(meter)
     # The shader makes a stream and four strands of the squares, in the world.
     var sheet=QuadMesh.new()
     sheet.subdivide_width=9
