@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, ambient_light_disabled, specular_disabled;
+#include "daylight.gdshaderinc"
 // The wash cloth under the hand. Its middle is the palm, +Z runs to the wrist, +Y away from the udder.
 uniform sampler2D bristle : filter_linear_mipmap, repeat_enable;
 // Heights of the skin under the cloth in metres, sampled by scripts/hands.gd, and how closely the cloth lies on it.
@@ -51,9 +52,11 @@ void fragment(){
     vec3 ambient=col*(vec3(.60,.625,.71)+.088*n.y)+vec3(.05,.045,.04)*rim;
     EMISSION=pow(max(vec3(.001),ambient),vec3(2.2));
     ALBEDO=max(vec3(0.),pow(col*vec3(1.16,1.061,1.026)+.02,vec3(2.2))-EMISSION);
+    EMISSION*=farm_fill;
+    ALBEDO*=passing_cloud(MODEL_MATRIX[3].xz,TIME);
 }
 void light(){
     float l=clamp(dot(NORMAL,LIGHT)*.74+.32,0.,1.);
     l+=.5*wet*pow(max(0.,dot(NORMAL,normalize(LIGHT+VIEW))),24.);
-    DIFFUSE_LIGHT+=vec3((.47*l+.27*smoothstep(.08,.42,l)+.26*smoothstep(.45,.88,l))*ATTENUATION);
+    DIFFUSE_LIGHT+=vec3((.47*l+.27*smoothstep(.08,.42,l)+.26*smoothstep(.45,.88,l))*ATTENUATION)*LIGHT_COLOR/PI;
 }

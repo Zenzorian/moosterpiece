@@ -8,6 +8,8 @@ uniform float focus_distance = 56.;
 uniform float falloff = 59.;
 uniform float blur_radius = 1.2;
 uniform float haze = .92;
+uniform vec3 air_color=vec3(.163,.355,.674);
+uniform float mist_amount=0.;
 uniform float ground_fog = .1;
 // Oil paint fades in from paint_start to paint_full metres.
 uniform float paint_start = 7.;
@@ -42,16 +44,30 @@ vec3 oil(vec2 uv,float lod,float size,vec2 viewport){
     vec2 b = vec2(-along.y,along.x)*size*.85*px;
     vec3 sum = vec3(0.);
     float total = 0.;
+    // Four 3x3 quadrants share the centre and their axes. Read the 5x5
+    // footprint once (25 taps), preserving the original means and variances.
+    vec3 center=pigment(uv,lod);
+    vec3 axis[4];
+    vec3 squares[4];
+    for(int i=0;i<4;i++){
+        vec2 offset=i<2?a:b;
+        if(i%2==1)offset=-offset;
+        vec3 x=pigment(uv+offset,lod);
+        vec3 y=pigment(uv+offset*2.,lod);
+        axis[i]=x+y;
+        squares[i]=x*x+y*y;
+    }
     for(int q=0;q<4;q++){
-        vec2 sa = q%2==0?a:-a;
-        vec2 sb = q<2?b:-b;
-        vec3 m = vec3(0.);
-        vec3 v = vec3(0.);
-        for(int i=0;i<3;i++){
-            for(int j=0;j<3;j++){
-                vec3 c = pigment(uv+sa*float(i)+sb*float(j),lod);
-                m += c;
-                v += c*c;
+        int x=q%2, y=2+q/2;
+        vec2 sa=x==0?a:-a;
+        vec2 sb=y==2?b:-b;
+        vec3 m=center+axis[x]+axis[y];
+        vec3 v=center*center+squares[x]+squares[y];
+        for(int i=1;i<=2;i++){
+            for(int j=1;j<=2;j++){
+                vec3 c=pigment(uv+sa*float(i)+sb*float(j),lod);
+                m+=c;
+                v+=c*c;
             }
         }
         m /= 9.;
@@ -84,7 +100,13 @@ void fragment(){
     float drift = textureLod(currents,world.xz*.009+TIME*vec2(.0009,-.00037),2.).b;
     float hollow = 1.-smoothstep(-4.,9.,world.y+7.-14.*drift);
     float bank = ground_fog*hollow*smoothstep(45.,140.,d)*(1.-smoothstep(300.,900.,d))*(.41+1.12*drift);
-    vec3 mist = mix(vec3(.163,.355,.674),vec3(.55,.7,.8),bank);
+    vec3 mist = mix(air_color,vec3(.55,.7,.8),bank);
+    // A shallow veil beyond the work area, strongest over the west pasture.
+    float low=1.-smoothstep(.12,1.95,world.y+(.5-drift)*1.9);
+    float field=smoothstep(8.,29.,d)*(1.-smoothstep(45.,180.,d));
+    float outside=smoothstep(13.,23.,max(-world.x,abs(world.z)*1.15));
+    float veil=mist_amount*outside*field*low*(.45+.9*drift);
+    base=mix(base,air_color*.78+vec3(.19,.15,.12),veil);
     ALBEDO = mix(base,mist,1.-(1.-air)*(1.-bank));
     ALPHA = 1.;
 }

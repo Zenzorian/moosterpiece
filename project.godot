@@ -20,9 +20,24 @@ theme/custom_font="res://fonts/MarckScript-Regular.ttf"
 3d/physics_engine="Jolt Physics"
 
 [rendering]
-anti_aliasing/quality/msaa_3d=1
+anti_aliasing/quality/msaa_3d=0
 anti_aliasing/quality/use_taa=true
 lights_and_shadows/directional_shadow/size=4096
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=2
 textures/default_filters/anisotropic_filtering_level=3
 environment/defaults/default_clear_color=Color(0.51,0.71,0.83,1)
+
+[shader_globals]
+
+farm_fill={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+farm_cloud={
+"type": "float",
+"value": 0.0
+}
+farm_evening={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}

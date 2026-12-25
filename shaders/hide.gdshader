@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, ambient_light_disabled, specular_disabled;
+#include "daylight.gdshaderinc"
 uniform sampler2D bristle : filter_linear_mipmap, repeat_enable;
 uniform sampler2D fur : filter_linear_mipmap, repeat_enable;
 uniform vec3 patch;
@@ -321,9 +322,11 @@ void fragment(){
     EMISSION=pow(max(vec3(.001),mix(ambient+glow,air,haze)),vec3(2.2));
     ALBEDO=max(vec3(0.),pow(max(vec3(.001),mix(col*vec3(1.16,1.061,1.026)+glow+.025,air,haze)),vec3(2.2))-EMISSION);
     stroke=.28*brush+.13*hair;
+    EMISSION*=farm_fill;
+    ALBEDO*=passing_cloud(wp.xz,TIME);
 }
 void light(){
     float l=clamp(dot(NORMAL,LIGHT)*.74+.32+stroke,0.,1.);
     l+=1.6*wet*pow(max(0.,dot(NORMAL,normalize(LIGHT+VIEW))),46.);
-    DIFFUSE_LIGHT+=vec3((.47*l+.27*smoothstep(.08,.42,l)+.26*smoothstep(.45,.88,l))*ATTENUATION);
+    DIFFUSE_LIGHT+=vec3((.47*l+.27*smoothstep(.08,.42,l)+.26*smoothstep(.45,.88,l))*ATTENUATION)*LIGHT_COLOR/PI;
 }

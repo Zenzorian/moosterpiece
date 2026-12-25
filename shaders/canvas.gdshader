@@ -2,6 +2,7 @@ shader_type canvas_item;
 render_mode unshaded;
 uniform sampler2D screen : hint_screen_texture, filter_linear, repeat_disable;
 uniform sampler2D paper : repeat_enable, filter_linear_mipmap;
+uniform bool finish=false;
 uniform float toning : hint_range(0.,1.) = .86;
 uniform float surface : hint_range(0.,1.) = .64;
 uniform float detail : hint_range(0.,1.) = .33;
@@ -22,6 +23,7 @@ vec3 palette(vec3 c){
     mid=mix(mid,lifted,shade*.82);
     float foliage=smoothstep(.01,.17,c.g-c.b)*smoothstep(-.09,.105,c.g-c.r);
     mid+=foliage*vec3(-.026,-.013,.031);
+    if(finish)mid=mix(mid,vec3(dot(mid,LUMA)),.085*foliage);
     mid+=vec3(.043,.014,-.033)*warm*(1.-.52*warm);
     mid+=vec3(.014,.006,-.004)*smoothstep(.22,.56,y);
     // Round the shoulder of the curve instead of flattening the cloud tops.
@@ -59,6 +61,7 @@ void fragment(){
     // Fixed paper tooth, also at rest. UI is drawn afterwards.
     float tooth=fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00584))))-.5;
     float fibre=.076*canvas.r+.014*canvas.g+.013*tooth;
+    if(finish)fibre*=.78-.48*smoothstep(.65,.99,y);
     c+=surface*fibre*(.64+1.48*y*(1.-y));
     COLOR=vec4(clamp(c,0.,1.),1.);
 }

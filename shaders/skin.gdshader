@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, ambient_light_disabled, specular_disabled;
+#include "daylight.gdshaderinc"
 // The player's hands and boots: lit like meadow.gdshader, but the strokes stay on the model when it moves.
 uniform sampler2D bristle : filter_linear_mipmap, repeat_enable;
 // Tint and shape of the skin, baked by Source/skin.py. The tint is stored at 0.8 of its value.
@@ -53,9 +54,11 @@ void fragment(){
     EMISSION=lin(ambient);
     ALBEDO=max(vec3(0.),lin(lit)-EMISSION);
     glaze=brush*.2+fine*.08;
+    EMISSION*=farm_fill;
+    ALBEDO*=passing_cloud(wp.xz,TIME);
 }
 void light(){
     float l=clamp(dot(NORMAL,LIGHT)*.73+.29+glaze,0.,1.);
     float stroke=baked?smoothstep(0.,.9,l):.43*l+.28*smoothstep(.15,.29,l)+.29*smoothstep(.57,.76,l);
-    DIFFUSE_LIGHT+=vec3(stroke*ATTENUATION);
+    DIFFUSE_LIGHT+=vec3(stroke*ATTENUATION)*LIGHT_COLOR/PI;
 }

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, ambient_light_disabled, specular_disabled;
+#include "daylight.gdshaderinc"
 uniform sampler2D bristle : filter_linear_mipmap, repeat_enable;
 uniform sampler2D leaf : filter_linear_mipmap, repeat_disable;
 // 1 orchard and forest, 2 meadow instances, 3 courtyard tree (split into several meshes).
@@ -13,6 +14,8 @@ uniform sampler2D trails : filter_linear_mipmap_anisotropic, repeat_disable, hin
 varying vec3 wp;
 varying vec3 wn;
 
+// x time, y porch and barn lights, z dew, w enabled (including unlit windows).
+global uniform vec4 farm_evening;
 varying float glaze;
 void vertex(){
     wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
@@ -22,7 +25,9 @@ void vertex(){
         vec3 base=MODEL_MATRIX[3].xyz;
         float d=distance(CAMERA_POSITION_WORLD,wp);
         float front=dot(wp.xz,vec2(.735,-.337))-TIME*1.91;
-        float swell=.63+.37*sin(front*.38+sin(.46*TIME));
+        // A gust strengthens the wind alone: the far plants shrink by the same delta.
+        float gust=1.+.48*smoothstep(.86,.998,sin(front*.078-TIME*.14));
+        float swell=(.63+.37*sin(front*.38+sin(.46*TIME)))*gust;
         float flutter=sin(front+sin(TIME*1.3+wp.z))+.32*cos(front*2.74-wp.z);
         vec3 delta=vec3(0.);
         if(plant==1 || plant==3){
@@ -30,7 +35,7 @@ void vertex(){
             float h=max(0.,wp.y-base.y);
             float angle=dot(base.xz,vec2(.412,-.231))-TIME*1.29;
             float sway=sin(angle)+.36*sin(angle*1.83);
-            float bend=h*smoothstep(.36,3.9,h);
+            float bend=h*smoothstep(.36,3.9,h)*gust;
             delta=vec3(.023*sway,-.0017*abs(sway),.012*sin(angle+.75))*bend;
             // Coherent branch motion includes stems and fruit. Only the leaves flutter.
             delta+=vec3(.034,.009,-.021)*smoothstep(1.22,3.06,h)*sin(front*.69+wp.y*.63);
@@ -129,7 +134,16 @@ void fragment(){
     if(abs(mode-5.)<.4)ambient=COLOR.rgb*1.23;
     vec3 q=wp-vec3(7.5,2.72,-5.75);
     q.x-=2.32*clamp(round(q.x/2.32),-1.,1.);
-    ambient+=(paint+.18)*vec3(.375,.21,.073)*pow(max(0.,1.-dot(q.xz,q.xz)*.128),2.)*clamp(-q.y*2.,0.,1.);
+    float lamp=mix(1.,.12+2.1*farm_evening.y,farm_evening.w);
+    float pool=max(0.,1.-dot(q.xz,q.xz)*.128);
+    ambient+=(paint+.18)*vec3(.375,.21,.073)*pool*pool*clamp(-q.y*2.,0.,1.)*lamp;
+    // The porch and barn entrance have a soft wash on the timber and ground.
+    if(plant==0 && farm_evening.y>0.){
+        vec3 delta=wp-(wp.z>0.?vec3(1.56,1.68,9.65):vec3(2.1,2.34,-5.75));
+        delta.y*=.69;
+        float spot=max(0.,1.-dot(delta,delta)*.236);
+        ambient+=vec3(.58,.32,.095)*spot*spot*farm_evening.y;
+    }
     vec3 lit=paint*(1.064+.06*n.y)*vec3(1.025,.972,.843)+vec3(.044,.032,.02);
     if(abs(mode-5.)<.4)lit=ambient;
     // Project soft gaps in the apple canopy along the sun direction.
@@ -144,9 +158,38 @@ void fragment(){
     EMISSION=lin(ambient);
     ALBEDO=max(vec3(0.),lin(lit)-EMISSION)*sunlit;
     glaze=brush*.36+fine*.12;
+    EMISSION*=farm_fill;
+    if(plant==0 && abs(mode-5.)<.4 && farm_evening.w>0.){
+        // Separate panes and bulbs are already tagged in the baked meshes.
+        if(wp.z>6. && wp.x>3.){
+            float center=clamp(round((wp.x-7.5)/3.26),-1.,1.);
+            float pane=wp.x-(7.5+3.26*center);
+            if(wp.x>12.)pane=wp.z-10.;
+            float open_at=.88+.032*(1.+center);
+            float on=smoothstep(open_at,open_at+.036,farm_evening.x);
+            float edge=abs(pane)+.045*sin(TIME*1.1+wp.y*2.1+center);
+            float cloth=smoothstep(.31,.35,edge+.10*abs(wp.y-1.58));
+            float fold=.5+.5*cos(edge*45.);
+            vec3 glass=vec3(.105,.225,.273)+.055*(wp.y-1.);
+            vec3 room=vec3(1.94,1.02,.34)*(.80+.24*(wp.y-1.3));
+            EMISSION=mix(glass*farm_fill,room,on)*mix(1.,.47+.31*fold,cloth);
+        }else{
+            EMISSION=mix(vec3(.39,.34,.23)*farm_fill,vec3(3.6,1.95,.54),farm_evening.y);
+        }
+    }
+    // Mode 2 is the lawn of the yard.
+    if(farm_evening.z>0. && (plant==2 || abs(mode-2.)<.4)){
+        // A drop in one cell of twenty. They light up and go out as the player walks past.
+        vec2 cell=uv*26.;
+        float key=fract(52.982*fract(dot(floor(cell),vec2(.06711,.00584))));
+        key=fract(key+dot(CAMERA_POSITION_WORLD,vec3(.31,.17,.23)));
+        float dew=smoothstep(.27,.06,length(fract(cell)-.5))*smoothstep(.93,.97,key);
+        EMISSION+=vec3(.62,.72,.84)*dew*farm_evening.z*(1.-smoothstep(3.,11.,d));
+    }
+    ALBEDO*=passing_cloud(wp.xz,TIME);
 }
 void light(){
     float l=clamp(dot(NORMAL,LIGHT)*.73+.29+glaze,0.,1.);
     float stroke=.43*l+.28*smoothstep(.15,.29,l)+.29*smoothstep(.57,.76,l);
-    DIFFUSE_LIGHT+=vec3(stroke*ATTENUATION);
+    DIFFUSE_LIGHT+=vec3(stroke*ATTENUATION)*LIGHT_COLOR/PI;
 }

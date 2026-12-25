@@ -67,6 +67,7 @@ var purse=preload("res://scripts/notes.gd").new()
 var show_hints=true
 var controls=preload("res://scripts/controls.gd").new()
 var day=1
+var daylight_cycle
 var contents=Fill.EMPTY
 var wet=[0.,0.,0.]
 # What runs from a pail or a cloth: whether it does, what splashes where it lands and in which color, the seconds of its fall, the
@@ -163,6 +164,8 @@ func _ready():
         mat.set_shader_parameter("bristle",preload("res://art/Gouache.png"))
         bed.get_child(1).material_override=mat
     set_level(Fill.EMPTY)
+    daylight_cycle=preload("res://scripts/daylight.gd").new(self)
+    daylight_cycle.update(0.)
 
 # Copy a painted mesh with new vertex colors.
 func tinted(mesh,paint):
@@ -266,14 +269,9 @@ func cloud(amount):
     if murk>=.999:set_level(Fill.MUDDY)
     else:pail.get_node("Fresh water").mesh=tinted(fresh,func(c):return c.lerp(MUD,murk*.75))
 
-# Time of day from day progress 0..1: a low morning sun in the east, the tuned afternoon light at midday,
-# a low sun in the west in the evening. The painted shaders ignore light colour, so the warmth goes into the frame grade.
+# Fixed times for the visual tests and the lighting preview.
 func daylight(t):
-    var k=smoothstep(0.,.5,t) if t<.5 else smoothstep(.5,1.,t)
-    var a=deg_to_rad(lerpf(20.,142.7,k) if t<.5 else lerpf(142.7,172.,k))
-    var e=deg_to_rad(lerpf(15.,51.6,k) if t<.5 else lerpf(51.6,9.,k))
-    sun.basis=Basis.looking_at(-Vector3(cos(a)*cos(e),sin(e),sin(a)*cos(e)))
-    grade.set_shader_parameter("grade",Vector3(.95,.985,1.06).lerp(Vector3.ONE,smoothstep(0.,.35,t)).lerp(Vector3(1.03,.79,.6),smoothstep(.6,1.,t)))
+    daylight_cycle.apply(clampf(t,0.,1.))
 
 # Milk price with the care bonuses.
 func price():
@@ -423,7 +421,7 @@ func interact(use):
     return ["Пустое ведро · к корыту с водой","Чистая вода · к табурету","Грязная вода · к клумбе"][contents]
 
 func _process(dt):
-    daylight(herd.progress())
+    daylight_cycle.update(dt)
     for i in beds.size():
         wet[i]=maxf(0.,wet[i]-dt)
         spread[i]=move_toward(spread[i],12. if wet[i]>0. else 0.,dt*(.5 if wet[i]>0. else 2.))
