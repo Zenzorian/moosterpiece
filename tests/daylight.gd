@@ -35,6 +35,20 @@ func run():
     light.local_air.hoof(0,trail)
     light.local_air.hoof(0,trail)
     check(puffs[0]==1,"Dust under a hoof: %d"%puffs[0])
+    var air=light.local_air
+    air.active=true
+    for f in air.flocks:
+        var counts=[]
+        for i in 12:
+            f.rest=0.
+            air.fly(f,.01)
+            counts.append(f.node.multimesh.visible_instance_count)
+            check(f.node.visible and f.node.position.y>10.,"Birds in the sky")
+            for j in 31:
+                if f.node.visible:air.fly(f,1.)
+            check(not f.node.visible and f.rest>=f.kind.rest[0],"The sky rests after the birds")
+        check(counts.min()>=f.kind.birds[0] and counts.max()<=f.kind.birds[1],"The size of a flock: %s"%[counts])
+        check(f.kind.birds[1]==1 or counts.max()-counts.min()>3,"Wedges of different sizes: %s"%[counts])
     check(light.valley.get_shader_parameter("mist_amount")==0.,"Midday mist")
     farm.daylight(0.)
     check(light.valley.get_shader_parameter("mist_amount")>.0,"Dawn mist")

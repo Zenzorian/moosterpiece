@@ -75,9 +75,13 @@ func paint(t,sun,details):
     show_motes(smoke,(1.-smoothstep(.02,.34,t)+smoothstep(.71,.99,t)) if details else 0.)
     show_motes(flies,smoothstep(.91,1.,t) if details else 0.)
 
-# One tiny mesh for a loose flock. A pass lasts about 16 s, followed by a long rest.
-var flock=MeshInstance3D.new()
-var flight=0.
+# Two kinds cross the sky from any side, each in its own time: lone birds low over the yard and wedges high above it.
+const SPAN=120.
+const KINDS=[{"birds":[1,1],"size":1.5,"height":[11.,17.],"aside":18.,"pace":8.,"rest":[15.,50.]},
+    {"birds":[5,21],"size":2.7,"height":[22.,34.],"aside":35.,"pace":11.,"rest":[50.,120.]}]
+var flocks=[]
+# Their own chance: the seeded one of the game stays as it is.
+var chance=RandomNumberGenerator.new()
 var active=false
 var last_puff=-10.
 var seeds
@@ -85,30 +89,65 @@ var leaves
 func birds():
     var mesh=SurfaceTool.new()
     mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
-    var positions=[Vector3.ZERO,Vector3(2.2,-.45,-2.3),Vector3(-1.73,.61,-3.4)]
-    for j in positions.size():
-        for side in [-1.,1.]:
-            for p in [Vector2(0,.28),Vector2(.15,.06),Vector2(0,-.25),
-                      Vector2(.06,.09),Vector2(.46,-.17),Vector2(.105,-.12),
-                      Vector2(0.,-.09),Vector2(.033,-.18),Vector2(.114,-.36)]:
-                mesh.set_uv(Vector2(j,p.x/.46))
-                mesh.add_vertex(positions[j]+Vector3(p.x*side,p.x*.08,p.y))
-    flock.mesh=mesh.commit()
-    flock.extra_cull_margin=1.6
-    flock.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    # Half a bird from above: the neck and the body, the tail, the wing to the elbow and to the tip. The last two are the body from the side.
+    for side in [-1.,1.]:
+        for p in [Vector3(0.,0.,.4),Vector3(.045,0.,.1),Vector3(0.,0.,-.22),
+                  Vector3(0.,0.,-.15),Vector3(.075,0.,-.33),Vector3(0.,0.,-.3),
+                  Vector3(.02,0.,.15),Vector3(.23,.035,.2),Vector3(.21,.03,.04),
+                  Vector3(.02,0.,.15),Vector3(.21,.03,.04),Vector3(.02,0.,-.04),
+                  Vector3(.23,.035,.2),Vector3(.58,.01,.02),Vector3(.21,.03,.04),
+                  Vector3(0.,0.,.4),Vector3(0.,.05*side,.08),Vector3(0.,0.,-.25)]:
+            mesh.set_uv(Vector2(0.,p.x/.58))
+            mesh.add_vertex(p*Vector3(side,1.,1.))
+    var shape=mesh.commit()
     var mat=ShaderMaterial.new()
     mat.shader=preload("res://shaders/birds.gdshader")
-    flock.material_override=mat
-    flock.hide()
-    add_child(flock)
+    for kind in KINDS:
+        var flock=MultiMeshInstance3D.new()
+        flock.multimesh=MultiMesh.new()
+        flock.multimesh.transform_format=MultiMesh.TRANSFORM_3D
+        flock.multimesh.mesh=shape
+        flock.multimesh.instance_count=kind.birds[1]
+        flock.extra_cull_margin=1.6
+        flock.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        flock.material_override=mat
+        flock.hide()
+        add_child(flock)
+        flocks.append({"kind":kind,"node":flock,"flight":0.,"rest":kind.rest[0],"course":Vector3.ZERO})
+
+func gather(f):
+    var kind=f.kind
+    var node=f.node
+    # Small wedges come more often than large ones.
+    var n=int(lerpf(kind.birds[0],kind.birds[1]+.999,pow(chance.randf(),1.4)))
+    node.multimesh.visible_instance_count=n
+    for i in n:
+        var row=(i+1)/2
+        var side=1. if i%2 else -1.
+        var place=Vector3(side*row*2.5,0.,-row*2.2)+Vector3(chance.randf_range(-.5,.5),chance.randf_range(-.4,.4),chance.randf_range(-.5,.5))
+        node.multimesh.set_instance_transform(i,Transform3D(Basis.from_scale(Vector3.ONE*kind.size),place))
+    node.rotation=Vector3(0.,chance.randf()*TAU,0.)
+    var aside=chance.randf_range(-kind.aside,kind.aside)
+    f.course=Vector3(-6.,0.,0.)+node.basis.orthonormalized()*Vector3(aside,chance.randf_range(kind.height[0],kind.height[1]),-SPAN)
+    f.flight=0.
+    node.show()
+
+func fly(f,dt):
+    var node=f.node
+    if not node.visible:
+        if active:f.rest-=dt
+        if f.rest>0.:return
+        gather(f)
+    f.flight+=dt*f.kind.pace
+    # Out of nothing and back again, both ends are far beyond the fence.
+    node.scale=Vector3.ONE*clampf(minf(f.flight,SPAN*2.-f.flight)/15.,.01,1.)
+    node.position=f.course+node.basis.z.normalized()*f.flight
+    if f.flight>SPAN*2.:
+        node.hide()
+        f.rest=chance.randf_range(f.kind.rest[0],f.kind.rest[1])
 
 func _process(dt):
-    flight=fmod(flight+dt,87.)
-    flock.visible=active and flight<17.
-    if flock.visible:
-        flock.position=Vector3(-30.+flight*.58,10.8+sin(flight*.7),-61.+flight*7.7)
-        # Out of nothing and back within a second and a half, both ends are sixty metres away.
-        flock.scale=Vector3.ONE*clampf(minf(flight,17.-flight)/1.5,.01,1.)
+    for f in flocks:fly(f,dt)
 
 func hoof(j,at):
     var farm=get_parent()

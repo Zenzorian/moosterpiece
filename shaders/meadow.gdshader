@@ -179,12 +179,12 @@ void fragment(){
     }
     // Mode 2 is the lawn of the yard.
     if(farm_evening.z>0. && (plant==2 || abs(mode-2.)<.4)){
-        // A drop in one cell of twenty. They light up and go out as the player walks past.
-        vec2 cell=uv*26.;
+        // A drop in one cell of thirty. It does not depend on the camera, and one smaller than a pixel fades instead of flickering.
+        vec2 cell=uv*17.;
         float key=fract(52.982*fract(dot(floor(cell),vec2(.06711,.00584))));
-        key=fract(key+dot(CAMERA_POSITION_WORLD,vec3(.31,.17,.23)));
-        float dew=smoothstep(.27,.06,length(fract(cell)-.5))*smoothstep(.93,.97,key);
-        EMISSION+=vec3(.62,.72,.84)*dew*farm_evening.z*(1.-smoothstep(3.,11.,d));
+        float grain=length(fwidth(cell));
+        float dew=smoothstep(.16+grain,.16-grain,length(fract(cell)-.5))*step(.967,key)*(1.-smoothstep(.09,.3,grain));
+        EMISSION+=vec3(.42,.49,.57)*dew*farm_evening.z*(1.-smoothstep(2.,6.,d));
     }
     ALBEDO*=passing_cloud(wp.xz,TIME);
 }

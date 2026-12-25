@@ -2,12 +2,12 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
 global uniform vec3 farm_fill;
 void vertex(){
-    // Three gliding swallows. UV stores the bird index and distance to the wing root.
-    float time=TIME+UV.x*.28;
-    float flap=smoothstep(.1,.54,sin(time*2.6));
-    VERTEX.y+=UV.y*(.074+.15*flap*sin(time*28.));
-    VERTEX.y+=.41*sin(time*1.58+UV.x);
-    VERTEX.x+=.68*cos(time*.96+UV.x);
+    // Every bird of the wedge flaps and sways on its own. UV.y is the distance to the wing root.
+    float own=float(INSTANCE_ID)*1.7;
+    float flap=smoothstep(-.5,.3,sin(TIME*.9+own));
+    VERTEX.y+=UV.y*(.05+.26*flap*sin(TIME*11.+own));
+    VERTEX.y+=.16*sin(TIME*1.1+own);
+    VERTEX.x+=.12*cos(TIME*.7+own);
 }
 void fragment(){
     ALBEDO=vec3(.078,.095,.133)*farm_fill;
