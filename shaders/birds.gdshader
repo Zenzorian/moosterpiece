@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
-global uniform vec3 farm_fill;
+#include "daylight.gdshaderinc"
 void vertex(){
     // Every bird of the wedge flaps and sways on its own. UV.y is the distance to the wing root.
     float own=float(INSTANCE_ID)*1.7;
@@ -10,5 +10,6 @@ void vertex(){
     VERTEX.x+=.12*cos(TIME*.7+own);
 }
 void fragment(){
+    FOG=valley_air((INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz,length(VERTEX),TIME);
     ALBEDO=vec3(.078,.095,.133)*farm_fill;
 }

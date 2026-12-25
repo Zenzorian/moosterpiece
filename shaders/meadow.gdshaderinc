@@ -70,6 +70,7 @@ void fragment(){
     vec3 n=normalize(wn);
     NORMAL=mat3(VIEW_MATRIX)*n;
     float d=length(CAMERA_POSITION_WORLD-wp);
+    FOG=valley_air(wp,d,TIME);
     vec2 uv=vec2(wp.x-.62*wp.z,wp.y-.72*wp.z-.23*wp.x);
 #ifdef MODE
     float mode=MODE;

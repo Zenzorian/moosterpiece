@@ -18,6 +18,7 @@ void vertex(){
 }
 
 void fragment(){
+    FOG=valley_air((INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz,length(VERTEX),TIME);
     vec4 t=texture(atlas,UV);
     // Vertex colour is stored halved.
     ALBEDO=t.rgb*COLOR.rgb*2.*tint;

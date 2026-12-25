@@ -30,6 +30,9 @@ var valley
 var env
 var enabled={"light":true,"sky":true,"air":true,"paper":true,"clouds":true,"lamps":true,"details":true}
 var original=false
+# The low quality: no pass of the valley air over the whole frame, its haze is in the shaders, and the far land is a picture in the sky.
+# The shadows are coarser, and there is neither SMAA nor glow.
+var low=false
 
 static func ramp(values):
     var g=Gradient.new()
@@ -59,6 +62,22 @@ func _init(scene):
     env=farm.get_node("Summer").environment
     sky=env.sky.sky_material
     valley=farm.player.eyes.get_node("Valley air").mesh.material
+
+func quality(poor):
+    if poor==low:return
+    low=poor
+    farm.player.eyes.get_node("Valley air").visible=not low
+    for n in farm.get_node("Alpine meadow").get_children():if n.name.begins_with("Far "):n.visible=not low
+    if low:sky.set_shader_parameter("far_view",load("res://art/FarValley.webp"))
+    sky.set_shader_parameter("far_on",low)
+    var usual=ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/size")
+    RenderingServer.directional_shadow_atlas_set_size(usual/2 if low else usual,true)
+    farm.sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if low else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+    # With the border nearer the small things past it lose their shadows.
+    farm.sun.directional_shadow_split_1=.3 if low else .1
+    farm.get_tree().root.screen_space_aa=Viewport.SCREEN_SPACE_AA_DISABLED if low else ProjectSettings.get_setting("rendering/anti_aliasing/quality/screen_space_aa")
+    env.glow_enabled=not low
+    apply(maxf(last,0.))
 
 func update(dt):
     var target=farm.herd.progress()
@@ -116,6 +135,12 @@ func apply(t):
     valley.set_shader_parameter("air_color",rgb(air.sample(t).srgb_to_linear()) if atmosphere else Vector3(.163,.355,.674))
     valley.set_shader_parameter("haze",haze.sample(t) if atmosphere else .92)
     valley.set_shader_parameter("mist_amount",fog.sample(t)*(1.+.5*weather) if atmosphere else 0.)
+    var hour=HOURS.rfind_custom(func(h):return h<=t)
+    hour=mini(hour,HOURS.size()-2)
+    sky.set_shader_parameter("far_hour",hour+inverse_lerp(HOURS[hour],HOURS[hour+1],t))
+    var tone=valley.get_shader_parameter("air_color")
+    RenderingServer.global_shader_parameter_set("farm_air",Vector4(tone.x,tone.y,tone.z,valley.get_shader_parameter("haze")))
+    RenderingServer.global_shader_parameter_set("farm_mist",Vector2(valley.get_shader_parameter("mist_amount"),float(low)))
     env.glow_intensity=glow.sample(t) if tint else .37
     paper.set_shader_parameter("finish",tint)
     paper.set_shader_parameter("detail",.25 if tint else .33)

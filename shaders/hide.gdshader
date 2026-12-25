@@ -215,6 +215,7 @@ vec4 grubby(vec3 p,float stuck,float texel,inout float relief,inout float gloss)
     return mud;
 }
 void fragment(){
+    FOG=valley_air((INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz,length(VERTEX),TIME);
     vec3 p=rest.xyz*vec3(1.,1.,-1.);
     float kind=rest.w,seed=float(tag-1);
     vec2 st=p.xy+vec2(.35,.77)*p.z;

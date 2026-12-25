@@ -412,7 +412,7 @@ func seed_field():
                 var fade=1.-smoothstep(24.,87.,zone)
                 var away=beyond_fence(Vector2(x,z))
                 # The flowers thin out with the grass.
-                if randf()>fade*fade*(.3+.7*exp(-away/14.)):continue
+                if randf()>.5*fade*fade*(.3+.7*exp(-away/14.)):continue
                 if bed<=-.225 or randf()>=.685+bed:continue
                 var a=n(.127*x+41,.23*z)+randf_range(-.167,.167)
                 var patch=0 if a<-.38 else 3 if a<-.16 else 4 if a<-.048 else 1 if a<.24 else 2 if a<.45 else 5

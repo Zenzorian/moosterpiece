@@ -177,6 +177,8 @@ func _ready():
     set_level(Fill.EMPTY)
     daylight_cycle=preload("res://scripts/daylight.gd").new(self)
     daylight_cycle.update(0.)
+    add_to_group("farm")
+    quality()
     var kept=null if Saves.anew else Saves.read()
     saved=kept!=null
     if saved:Saves.fill(self,kept)
@@ -289,6 +291,9 @@ func cloud(amount):
 # Fixed times for the visual tests and the lighting preview.
 func daylight(t):
     daylight_cycle.apply(clampf(t,0.,1.))
+
+func quality():
+    daylight_cycle.quality(preload("res://scripts/settings.gd").values.quality==0)
 
 # Milk price with the care bonuses.
 func price():

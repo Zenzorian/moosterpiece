@@ -81,13 +81,25 @@ func run():
     check(Engine.max_fps==30 and o.arrows.fps[0].disabled and not o.arrows.fps[1].disabled,"30 is the first one")
     o.step("sync",-1)
     check(not Settings.values.sync and o.texts.sync.text=="Выключена","No vertical sync")
+    # The low quality takes the pass of the air and the far land away and gives them back.
+    var air=farm.player.eyes.get_node("Valley air")
+    var far=farm.get_node("Alpine meadow").get_children().filter(func(n):return n.name.begins_with("Far "))
+    var sky=farm.daylight_cycle.sky
+    var sky_glows=func():return farm.get_node("Summer").environment.glow_enabled
+    var same=func(on):return air.visible==on and far.all(func(n):return n.visible==on) and (sky.get_shader_parameter("far_on")==true)!=on and sky_glows.call()==on and (root.screen_space_aa!=Viewport.SCREEN_SPACE_AA_DISABLED)==on and (farm.sun.directional_shadow_mode==DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS)==on
+    check(far.size()==25 and same.call(true) and o.texts.quality.text=="Высокое","The high quality is the first: %d"%far.size())
+    o.step("quality",-1)
+    check(same.call(false) and sky.get_shader_parameter("far_view")!=null and o.texts.quality.text=="Низкое","The low one has a picture of the far land")
+    for pair in [[0.,0.],[.06,.5],[.5,3.],[1.,6.]]:
+        farm.daylight(pair[0])
+        check(is_equal_approx(sky.get_shader_parameter("far_hour"),pair[1]),"Its state of the day at %.2f: %s"%[pair[0],sky.get_shader_parameter("far_hour")])
     if DisplayServer.get_name()!="headless":await screens(o)
     # The next start.
     var kept=Settings.values.duplicate()
     Settings.begin(FILE)
     check(Settings.values==kept and Engine.max_fps==30,"The file brings the choice back: %s"%Settings.values)
     var bad=ConfigFile.new()
-    for pair in [["sound",7.],["music","loud"],["mode",9],["window",-3],["full",1],["sync",1],["fps",-60]]:bad.set_value("settings",pair[0],pair[1])
+    for pair in [["sound",7.],["music","loud"],["mode",9],["window",-3],["full",1],["quality",2],["sync",1],["fps",-60]]:bad.set_value("settings",pair[0],pair[1])
     bad.save(FILE)
     Settings.begin(FILE)
     check(Settings.values==Settings.FIRST,"A spoiled file changes nothing: %s"%Settings.values)
@@ -96,6 +108,8 @@ func run():
     o.show_values()
     Settings.begin(FILE)
     check(Settings.values==Settings.FIRST and Engine.max_fps==120 and loudness("Master")==1.,"The first settings are back and kept")
+    farm.quality()
+    check(same.call(true),"And the high quality with them")
     Settings.path="user://no such folder/settings.cfg"
     o.step("fps",1)
     check("не записан" in o.note.text and Engine.max_fps==144,"The sheet says when the file is not written")

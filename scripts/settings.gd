@@ -1,8 +1,8 @@
 extends RefCounted
 # The sound and the screen the player has chosen, the file they are kept in and what they change in the engine. scripts/options.gd
 # shows them. The first values are those of project.godot.
-# window: height of the window. full: height the farm is drawn at on the whole screen, 0 is that of the screen. fps: 0 is no limit.
-const FIRST={sound=1.,music=1.,mode=0,window=720,full=0,sync=true,fps=120}
+# quality: 0 is low, 1 is high, see quality() in scripts/daylight.gd. window: height of the window. full: height the farm is drawn at on the whole screen, 0 is that of the screen. fps: 0 is no limit.
+const FIRST={sound=1.,music=1.,mode=0,window=720,full=0,quality=1,sync=true,fps=120}
 const MODES=[Window.MODE_WINDOWED,Window.MODE_FULLSCREEN,Window.MODE_EXCLUSIVE_FULLSCREEN]
 const HEIGHTS=[540,720,900,1080,1440,2160]
 const RATES=[30,60,90,120,144,165,240,0]
@@ -29,6 +29,7 @@ static func fits(k,v):
         "window":return v in HEIGHTS
         "full":return v==0 or v in HEIGHTS
         "fps":return v in RATES
+        "quality":return v in [0,1]
     return true
 
 # Changes one setting at once and keeps it. Returns whether the file is written.
@@ -54,6 +55,7 @@ static func apply(k):
         "sound":AudioServer.set_bus_volume_linear(0,loud(k))
         "music":AudioServer.set_bus_volume_linear(AudioServer.get_bus_index("Music"),loud(k))
         "fps":Engine.max_fps=values.fps
+        "quality":Engine.get_main_loop().call_group("farm","quality")
         "sync":DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if values.sync else DisplayServer.VSYNC_DISABLED)
         _:screen()
 
@@ -87,6 +89,7 @@ static func choices(k):
     match k:
         "mode":return range(MODES.size())
         "sync":return [false,true]
+        "quality":return [0,1]
         "fps":return RATES
     var room=screen_size()
     if k=="full":return HEIGHTS.filter(func(h):return h<room.y)+[0]
@@ -99,6 +102,7 @@ static func says(k):
         "sound","music":return "%d%%"%roundi(v*100.)
         "mode":return ["В окне","Окно без рамки","Полный экран"][v]
         "sync":return "Включена" if v else "Выключена"
+        "quality":return ["Низкое","Высокое"][v]
         "fps":return str(v) if v else "Без предела"
         "window":return "%d x %d"%[wide(v).x,v]
     var room=screen_size()

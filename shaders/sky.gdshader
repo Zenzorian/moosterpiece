@@ -13,6 +13,34 @@ uniform vec3 middle;
 uniform vec3 zenith;
 uniform vec3 highlights;
 uniform vec3 lowlight;
+// The low quality shows the land past 143 m as a picture from tools/far_view.gd, seven states of the day one under another.
+uniform bool far_on=false;
+uniform float far_hour=0.;
+uniform sampler2D far_view : source_color, filter_linear, repeat_enable;
+// The numbers of the tool: the point it was painted from, the tangent of the elevation at the top and the height of a row in pixels.
+const vec3 FAR_EYE=vec3(0.,1.6,1.75);
+const float FAR_TOP=.34;
+const float FAR_ROW=444.;
+const float FAR_WIDE=6144.;
+// The picture moves with the player as if all of it stood this far. By the true distance of each point the trees would lean.
+const float FAR_REACH=300.;
+vec3 far_valley(vec3 sky_color,vec3 ray,vec3 eye){
+    float side=length(ray.xz);
+    vec2 dir=ray.xz/side;
+    vec2 off=eye.xz-FAR_EYE.xz;
+    float b=dot(off,dir);
+    float t=sqrt(b*b+FAR_REACH*FAR_REACH-dot(off,off))-b;
+    vec2 at=off+dir*t;
+    float y=(FAR_TOP-(eye.y-FAR_EYE.y+ray.y/side*t)/FAR_REACH)*FAR_WIDE/TAU;
+    if(y<.5)return sky_color;
+    vec2 uv=vec2(atan(at.y,at.x)/TAU,min(y,FAR_ROW-.5)/(FAR_ROW*8.));
+    float land=textureLod(far_view,uv+vec2(0.,7./8.),0.).r;
+    if(land<.004)return sky_color;
+    float hour=min(floor(far_hour),5.);
+    vec3 before=textureLod(far_view,uv+vec2(0.,hour/8.),0.).rgb;
+    vec3 after=textureLod(far_view,uv+vec2(0.,(hour+1.)/8.),0.).rgb;
+    return mix(sky_color,mix(before,after,far_hour-hour),land);
+}
 // The atlas holds three painted banks one above another: 30, 45 and 90 degrees of elevation.
 // Each wraps in longitude and has its own wind speed. Zero is the farthest bank.
 vec3 bank(vec3 sky_color, float u, float elevation, float layer, float bottom, float top, float opacity, float sun) {
@@ -65,5 +93,6 @@ void sky(){
     sky_color = bank(sky_color,u,elevation,0.,684.,0.,.86,sun);
     sky_color = bank(sky_color,u,elevation,1.,1708.,684.,.95,sun);
     sky_color = bank(sky_color,u,elevation,2.,3756.,1708.,1.,sun);
+    if(far_on && ray.y<.35)sky_color=far_valley(sky_color,ray,POSITION);
     COLOR = sky_color;
 }

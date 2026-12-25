@@ -4,7 +4,7 @@ const Settings=preload("res://scripts/settings.gd")
 const Paper=preload("res://scripts/paper_button.gd")
 const INK=Color("452e24")
 const RED=Color("ae3924")
-const CALM="Меньше разрешение — быстрее игра. На весь экран надписи остаются чёткими"
+const CALM="Меньше разрешение и ниже качество — быстрее игра"
 var page=Paper.new()
 var note=Label.new()
 # By the name of a row: the text of the value, and the slider or the two arrows.
@@ -18,7 +18,7 @@ func _ready():
     page.focus_mode=FOCUS_NONE
     add_child(page)
     var box=VBoxContainer.new()
-    box.add_theme_constant_override("separation",11)
+    box.add_theme_constant_override("separation",8)
     box.custom_minimum_size.x=860.
     add_child(box)
     box.set_anchors_and_offsets_preset(PRESET_CENTER)
@@ -33,7 +33,7 @@ func _ready():
     button(head,"Вернуть исходные",func():show_values(Settings.restore()))
     var close=button(head,"Закрыть",hide)
     close.key="Esc"
-    for row in [["sound","Общая громкость"],["music","Музыка"],["mode","Режим экрана"],["size","Разрешение"],["sync","Вертикальная синхронизация"],["fps","Предел FPS"]]:
+    for row in [["sound","Общая громкость"],["music","Музыка"],["mode","Режим экрана"],["size","Разрешение"],["quality","Качество графики"],["sync","Вертикальная синхронизация"],["fps","Предел FPS"]]:
         if texts:rule(box)
         var place=line(box)
         label(place,row[1],30).size_flags_horizontal=SIZE_EXPAND_FILL
@@ -48,7 +48,7 @@ func _ready():
     note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
     note.add_theme_font_size_override("font_size",24)
     note.add_theme_color_override("font_color",INK)
-    note.custom_minimum_size.y=48.
+    note.custom_minimum_size.y=40.
     note.vertical_alignment=VERTICAL_ALIGNMENT_BOTTOM
     box.add_child(note)
     visibility_changed.connect(func():if visible:show_values())
