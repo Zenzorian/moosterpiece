@@ -40,8 +40,14 @@ var breath=0.
 # Set by upgrades: the player can run.
 var sprint=false
 var boots=preload("res://scripts/boots.gd").new()
+# Where the last two ticks of the physics left the body, and where it was shown last.
+var was=Vector3.INF
+var now=Vector3.INF
+var shown=Vector3.INF
 
 func _ready():
+    # The body is shown before moves.gd, the pail and the hands, which follow it.
+    process_priority=-2
     boots.name="Boots"
     add_child(boots)
     floor_snap_length=.245
@@ -151,7 +157,7 @@ func settle(dt):
     base.y=lerpf(base.y,maxf(top,UPRIGHT-SINK)+.055*boots.push,1.-exp(-dt*3.))
     sight()
 
-func _input(event):
+func _unhandled_input(event):
     if not enabled:return
     if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_ESCAPE:
         get_parent().pause.toggle()
@@ -193,21 +199,46 @@ func send(up=false):
 func way():
     return Vector3(Input.get_axis("left","right"),0.,Input.get_axis("forward","back")).normalized()
 
+# Whoever puts the player somewhere else, sitting down or loading, does it at once.
+func placed():
+    if global_position==shown:return
+    was=global_position
+    now=was
+
+func standing_free():
+    return not (seated or resting or not enabled or get_parent().moves.beat.has("sit"))
+
+# The physics moves the body in its ticks. Between them it is shown on the way from the last place to the new one, or with more frames
+# than ticks the view would stand and jump.
+func _process(dt):
+    if not is_physics_processing():return
+    placed()
+    global_position=was.lerp(now,Engine.get_physics_interpolation_fraction())
+    shown=global_position
+    if standing_free():settle(dt)
+
 func _physics_process(dt):
+    placed()
+    was=now
+    global_position=now
+    tread(dt)
+    now=global_position
+    shown=now
+    if was.distance_to(now)>1.:was=now
+
+func tread(dt):
     var moves=get_parent().moves
     # The cow has come: back to her udder.
     if fixed() and not moves.beat and Vector2(angle_difference(rotation.y,udder().x),eyes.rotation.x-udder().y).length()>.002:
         moves.play([{time=.6,back=true,follow=true}])
-    if seated or resting or not enabled or moves.beat.has("sit"):return
+    if not standing_free():return
     if moves.busy():
         travel(moves.steer(),dt)
-        settle(dt)
         return
     var dir=Vector3.ZERO
     if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
         dir=way()
     walk(basis*dir*pace(),dt)
-    settle(dt)
 
 # How far a place is from the fence on the outside.
 func outside(at):

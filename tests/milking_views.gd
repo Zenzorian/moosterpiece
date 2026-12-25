@@ -39,7 +39,7 @@ func render():
     root.add_child(farm)
     var player=farm.get_node("Player")
     player.set_physics_process(false)
-    player.set_process_input(false)
+    player.set_process_unhandled_input(false)
     farm.get_node("Herd").set_process(false)
     Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
     var cam=farm.get_node("Player/Eyes")

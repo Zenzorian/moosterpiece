@@ -51,7 +51,7 @@ func run():
     herd=farm.herd
     for n in [herd,farm,farm.milking,farm.machines]:n.set_process(false)
     player.set_physics_process(false)
-    player.set_process_input(false)
+    player.set_process_unhandled_input(false)
     farm.hints.get_parent().hide()
     farm.milking.hands.hide()
     player.boots.hide()

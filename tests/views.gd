@@ -19,7 +19,7 @@ func render():
     scene.get_node("Player").set_physics_process(false)
     scene.get_node("Herd").set_process(false)
     scene.show_hints=false
-    scene.get_node("Player").set_process_input(false)
+    scene.get_node("Player").set_process_unhandled_input(false)
     Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
     await process_frame
     await process_frame

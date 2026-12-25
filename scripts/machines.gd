@@ -354,7 +354,7 @@ func advance(dt):
         claw[k]=move_toward(claw[k],1. if full and brush[k]==0. else 0.,dt/.4)
         if dirty and brush[k]==1.:
             milking.dirt[j]=maxf(0.,milking.dirt[j]-dt/wash_time)
-            milking.drench(j)
+            if randf()<dt*60.:milking.drench(j)
             game.effects.keep(dt*6.,["plop"],brushes[k].global_position+Vector3.UP*.1)
             if milking.dirt[j]==0. and not spring:game.cloud(1./water)
         if full and claw[k]==1.:

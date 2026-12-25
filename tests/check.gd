@@ -41,6 +41,8 @@ func check_all():
     # Cows start on the meadow: the walk below washes at the stool, so bring the first cow there.
     while herd.at_stool<0:herd.advance(.05,false)
     check(farm.tank.position.is_equal_approx(Vector3(-16.25,0,11.25)),"Southwest tank offset")
+    for n in farm.find_children("*","CollisionShape3D",true,false):
+        check(n.global_basis.get_scale().is_equal_approx(Vector3.ONE),"No shape of the physics is scaled: %s"%farm.get_path_to(n))
     var pump=farm.get_node("Details/Hand pump and stone basin")
     check(pump.position.is_equal_approx(Vector3(-6.7,0,11.5)),"Pump by south fence")
     check(is_equal_approx(pump.position.z,farm.trough.position.z),"Water line")
@@ -130,6 +132,20 @@ func check_all():
     player.global_position=Vector3(3.6,.15,9.9)
     for i in 150:player.travel(Vector3.LEFT.rotated(Vector3.UP,.13)*2.65,1./60.)
     check(player.global_position.x< -1.,"Slides past the post: %s"%player.global_position)
+    # With fewer ticks of the physics than frames she is still shown on her way in every frame.
+    Engine.physics_ticks_per_second=15
+    player.global_position=Vector3(-3.,.03,3.)
+    player.set_physics_process(true)
+    farm.moves.play([{time=2.,stand=Vector3(-6.,.03,3.)}])
+    var stops=0
+    for i in 40:
+        var last=player.global_position
+        await process_frame
+        if i>4 and player.global_position.distance_to(last)<.01:stops+=1
+    check(stops==0,"The walk is smooth between the ticks: %d of 35 frames stand"%stops)
+    farm.moves.finish()
+    player.set_physics_process(false)
+    Engine.physics_ticks_per_second=60
     player.global_position=yard_side
     await walk(-3.12,4.63)
     await walk(-6.9,10.51)

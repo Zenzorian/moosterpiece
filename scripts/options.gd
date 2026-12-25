@@ -5,6 +5,7 @@ const Paper=preload("res://scripts/paper_button.gd")
 const INK=Color("452e24")
 const RED=Color("ae3924")
 const CALM="Меньше разрешение и ниже качество — быстрее игра"
+const TORN="Без вертикальной синхронизации картинка в движении рвётся"
 var page=Paper.new()
 var note=Label.new()
 # By the name of a row: the text of the value, and the slider or the two arrows.
@@ -119,7 +120,7 @@ func show_values(kept=true):
             var at=list.find(Settings.values[k])
             arrows[row][0].disabled=at<=0
             arrows[row][1].disabled=at==list.size()-1
-    note.text=CALM if kept else "Файл не записан, настройки действуют до конца игры"
+    note.text=(CALM if Settings.values.sync else TORN) if kept else "Файл не записан, настройки действуют до конца игры"
 
 func _input(event):
     if visible and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_ESCAPE:

@@ -7,7 +7,7 @@ func render():
     farm.get_node("Player").set_physics_process(false)
     farm.get_node("Herd").set_process(false)
     farm.show_hints=false
-    farm.get_node("Player").set_process_input(false)
+    farm.get_node("Player").set_process_unhandled_input(false)
     Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
     await process_frame
     await process_frame

@@ -10,7 +10,7 @@ func run():
     a.remove_at(a.find("--sound"))
     var farm=load("res://farm.tscn").instantiate()
     root.add_child(farm)
-    farm.player.set_process_input(false)
+    farm.player.set_process_unhandled_input(false)
     if a.size()>3:
         farm.player.global_position=Vector3(float(a[1]),.03,float(a[2]))
         farm.player.rotation.y=deg_to_rad(float(a[3]))

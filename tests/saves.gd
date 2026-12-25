@@ -159,7 +159,7 @@ func menus():
     menu.close()
     await process_frame
     await begin(farm,menu)
-    check(farm.money==777 and farm.player.is_processing_input(),"The game goes on")
+    check(farm.money==777 and farm.player.is_processing_unhandled_input(),"The game goes on")
     farm.money=888
     farm.unsaved=Saves.EVERY
     await process_frame

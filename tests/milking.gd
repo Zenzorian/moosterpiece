@@ -216,5 +216,24 @@ func run():
                     sweep(milking,1,motion)
                 check(milking.dirt[1]==0. and dips==3,"Dirt %.2f, motion %d: three dips, took %d"%[dirt,motion,dips])
             check(farm.contents==farm.Fill.MUDDY,"The water is muddy after two cows")
+    # The same hands give the same milk on a slow and on a fast computer.
+    var flow=[]
+    milking.brisk=.5
+    milking.pulled=false
+    milking.both=true
+    milking.steady=true
+    herd.tray=1.
+    for fps in [20,60,300]:
+        milking.down=false
+        milking.work_on(1.)
+        milking.milk[1]=[50.,50.,50.,50.]
+        milking.pail=0.
+        milking.capacity=100.
+        milking.down=true
+        for i in 10*fps:
+            milking.work_on(1./fps)
+            hands._process(1./fps)
+        flow.append(milking.pail)
+    check(flow.min()>5. and flow.max()-flow.min()<=.25,"Milk in 10 s at 20, 60 and 300 frames a second: %s"%[flow])
     print("Milking checks. Failures: ",failures.size())
     quit(0 if failures.is_empty() else 1)

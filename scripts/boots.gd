@@ -25,14 +25,30 @@ var cycle=-1.
 # How hard the legs push the body up from the ground, -1..1: in the second half of the way on it.
 var push=0.
 
+# The boots after the last two ticks of the physics. Between them they are shown on the way, like the body in player.gd.
+var was=[Transform3D.IDENTITY,Transform3D.IDENTITY]
+var now=[Transform3D.IDENTITY,Transform3D.IDENTITY]
+
 func _ready():
+    # The player stands on them.
+    process_priority=-3
     top_level=true
     for side in 2:
         var model=preload("res://meshes/boot.glb").instantiate()
         add_child(model)
         for m in model.find_children("*","MeshInstance3D",true,false):m.material_override=preload("res://shaders/boot.tres")
 
+func _process(_dt):
+    if is_physics_processing():for i in 2:get_child(i).global_transform=was[i].interpolate_with(now[i],Engine.get_physics_interpolation_fraction())
+
 func _physics_process(dt):
+    for i in 2:get_child(i).global_transform=now[i]
+    was=now
+    tread(dt)
+    now=[get_child(0).global_transform,get_child(1).global_transform]
+    for i in 2:if was[i].origin.distance_to(now[i].origin)>1.:was[i]=now[i]
+
+func tread(dt):
     var speed=Vector3(player.velocity.x,0.,player.velocity.z)
     var run=clampf(speed.length()/4.5,0.,1.)
     # Seconds from step to step, in the air and on the ground: 160 steps a minute at 2.65 m/s, 176 at 4.5.

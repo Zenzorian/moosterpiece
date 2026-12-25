@@ -773,7 +773,7 @@ func pose(time):
         var made=steps[j]-course[j].y
         if absf(made)>.004:
             var bend=angle_difference(course[j].x,body.rotation.y)/made
-            veer[j]=lerpf(veer[j],clampf(bend,-1.6,1.6) if absf(made)<.3 else 0.,.25)
+            veer[j]=lerpf(veer[j],clampf(bend,-1.6,1.6) if absf(made)<.3 else 0.,1.-exp(-absf(made)*24.))
             course[j]=Vector2(body.rotation.y,steps[j])
         animate(j,time,beat,back,pitch,1. if phase[j]==MEADOW else 0.)
 

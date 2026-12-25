@@ -18,6 +18,7 @@ window/stretch/aspect="expand"
 theme/custom_font="res://fonts/MarckScript-Regular.ttf"
 
 [physics]
+common/physics_jitter_fix=0.0
 3d/physics_engine="Jolt Physics"
 
 [rendering]

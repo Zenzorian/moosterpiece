@@ -68,6 +68,8 @@ var purse=preload("res://scripts/notes.gd").new()
 var show_hints=true
 var pause=preload("res://scripts/pause.gd").new()
 var meter=preload("res://scripts/meter.gd").new()
+# From the player to a flower bed. A child of the player, so it does not hit them.
+var sight=RayCast3D.new()
 var day=1
 var daylight_cycle
 # Whether this is a saved game that goes on, and the seconds since the last writing.
@@ -119,6 +121,9 @@ func _ready():
     milk_pail.get_node("Fresh water").mesh=tinted(fresh,func(c):return Color("fbf6ea"))
     for n in ["Muddy water","Cloth"]:milk_pail.get_node(n).queue_free()
     milk_pail.scale=PAIL_SCALE
+    for p in [pail,milk_pail]:solid(p)
+    sight.enabled=false
+    player.add_child(sight)
     # The bails lie on the far side, or they would hide the milk.
     for p in [pail,milk_pail]:swing(p,LIES)
     herd.tray_moved.connect(move_tray)
@@ -242,6 +247,14 @@ func dock_at(point,ahead=null):
     laid=ahead==null
     dock=point+(Vector3.UP*EARS*carried.scale.y if laid else Vector3.ZERO)
     facing=0. if laid else atan2(-ahead.x,-ahead.z)
+
+# The physics does not like scaled shapes: the box of a pail gets its real size instead.
+func solid(held):
+    var box=held.get_node("Solid/Box")
+    box.get_parent().scale=Vector3.ONE/held.scale
+    box.position*=held.scale
+    box.shape=box.shape.duplicate()
+    box.shape.size*=held.scale
 
 # Turn the bail on the ears of a pail, 0 is upright.
 func swing(held,angle):
@@ -427,8 +440,10 @@ func interact(use):
             var diff=edge-player.position
             diff.y=0
             if diff.length()>=best:continue
-            var ray=PhysicsRayQueryParameters3D.create(player.position+Vector3.UP*.85,edge+Vector3.UP*.68,1,[player.get_rid()])
-            if not get_world_3d().direct_space_state.intersect_ray(ray).is_empty():continue
+            sight.global_position=player.position+Vector3.UP*.85
+            sight.target_position=edge+Vector3.UP*.68-sight.global_position
+            sight.force_raycast_update()
+            if sight.is_colliding():continue
             which=i
             best=diff.length()
             pour_point=edge.move_toward(beds[i].position,.29)

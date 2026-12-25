@@ -19,7 +19,7 @@ func render():
     for floating in ["Milking/Hands","Player/Boots"]:farm.get_node(floating).hide()
     cam=farm.get_node("Player/Eyes")
     farm.player.set_physics_process(false)
-    farm.player.set_process_input(false)
+    farm.player.set_process_unhandled_input(false)
     h=farm.herd
     h.set_process(false)
     farm.set_process(false)

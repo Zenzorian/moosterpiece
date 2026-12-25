@@ -32,7 +32,9 @@ func load_farm():
     player=farm.get_node("Player")
     hands=farm.milking.hands
     player.set_physics_process(false)
-    player.set_process_input(false)
+    # The test moves the body tick by tick, so the boots are not smoothed between the ticks either.
+    player.boots.set_process(false)
+    player.set_process_unhandled_input(false)
     farm.herd.set_process(false)
     for n in [farm.milking,hands,farm.machines]:n.set_process(false)
     farm.machines.show_state(0.)

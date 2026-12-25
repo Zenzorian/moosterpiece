@@ -6,7 +6,7 @@ func render():
     for floating in ["Milking/Hands","Player/Boots"]:farm.get_node(floating).hide()
     var cam=farm.get_node("Player/Eyes")
     farm.get_node("Player").set_physics_process(false)
-    farm.get_node("Player").set_process_input(false)
+    farm.get_node("Player").set_process_unhandled_input(false)
     farm.get_node("Herd").set_process(false)
     farm.set_process(false)
     farm.hints.text=""

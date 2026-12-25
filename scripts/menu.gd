@@ -61,7 +61,7 @@ func line_up(list,widths,gap,fonts):
 # This menu is a layer of the farm. The player, camera and herd stay alive after it leaves.
 func begin():
     var player=farm.player
-    player.set_process_input(false)
+    player.set_process_unhandled_input(false)
     farm.upgrades.set_process_input(false)
     farm.hints.get_parent().hide()
     farm.herd.grazing_only=true
@@ -127,7 +127,7 @@ func depart(t):
 func _process(_dt):
     if not leaving or farm.moves.busy():return
     farm.herd.grazing_only=false
-    farm.player.set_process_input(true)
+    farm.player.set_process_unhandled_input(true)
     farm.upgrades.set_process_input(true)
     farm.hints.get_parent().show()
     if DisplayServer.get_name()!="headless":Input.mouse_mode=Input.MOUSE_MODE_CAPTURED

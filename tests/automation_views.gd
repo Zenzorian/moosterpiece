@@ -30,7 +30,7 @@ func render():
     for floating in ["Milking/Hands","Player/Boots"]:farm.get_node(floating).hide()
     var cam=farm.player.eyes
     farm.player.set_physics_process(false)
-    farm.player.set_process_input(false)
+    farm.player.set_process_unhandled_input(false)
     for n in [herd,farm,m,farm.milking]:n.set_process(false)
     farm.hints.text=""
     Input.mouse_mode=Input.MOUSE_MODE_VISIBLE

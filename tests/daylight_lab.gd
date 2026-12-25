@@ -22,7 +22,7 @@ func run():
     root.add_child(farm)
     farm.set_process(false)
     farm.player.set_physics_process(false)
-    farm.player.set_process_input(false)
+    farm.player.set_process_unhandled_input(false)
     farm.upgrades.set_process_input(false)
     farm.hints.get_parent().hide()
     farm.milking.hands.hide()

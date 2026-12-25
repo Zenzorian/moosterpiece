@@ -69,7 +69,7 @@ func check():
     await process_frame
     await check_row(menu)
     for i in 20:await process_frame
-    expect(not ui.visible and not p.is_processing_input() and not farm.upgrades.is_processing_input(),"No game input or HUD")
+    expect(not ui.visible and not p.is_processing_unhandled_input() and not farm.upgrades.is_processing_input(),"No game input or HUD")
     expect(herd.grazing_only and herd.clock>0. and not herd.went.has(true) and herd.progress()==0.,"Grazing before work")
     await shot("1Menu")
     for i in [1,2]:
@@ -116,7 +116,7 @@ func check():
     expect(fading and not is_instance_valid(menu),"Opening completed")
     for i in 8:await process_frame
     expect(current_scene==farm and root.get_camera_3d()==eyes,"Same farm and camera")
-    expect(not farm.moves.busy() and p.is_processing_input() and farm.upgrades.is_processing_input() and ui.visible,"Controls restored")
+    expect(not farm.moves.busy() and p.is_processing_unhandled_input() and farm.upgrades.is_processing_input() and ui.visible,"Controls restored")
     expect(not p.get_node("Capsule").disabled and eyes.global_position.y>1.45,"Standing with collision")
     expect(p.global_position.distance_to(start)<.05 and (-p.global_basis.z).dot(ahead)>.9999,"Stays before the bench, looking ahead")
     expect(is_equal_approx(eyes.fov,menu_fov),"Field of view of the game")

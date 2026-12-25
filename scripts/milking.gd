@@ -495,10 +495,17 @@ func hint():
 
 func _process(dt):
     down=game.player.seated and not game.moves.busy() and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and Input.is_action_pressed("milk")
-    if down:hold(dt)
-    else:release()
-    advance(dt)
+    work_on(dt)
     show_state(dt)
+
+# A stroke is a row of short parts and each ends with the step it is in. Long frames made those steps long and the milk slower, so a
+# frame is cut into parts of at most 1/240 s.
+func work_on(dt):
+    var n=ceili(dt*240.)
+    for i in n:
+        if down:hold(dt/n)
+        else:release()
+        advance(dt/n)
 
 func show_state(dt):
     clock+=dt

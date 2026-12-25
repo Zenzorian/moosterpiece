@@ -1,9 +1,11 @@
 extends RefCounted
 # The sound and the screen the player has chosen, the file they are kept in and what they change in the engine. scripts/options.gd
 # shows them. The first values are those of project.godot.
-# quality: 0 is low, 1 is high, see quality() in scripts/daylight.gd. window: height of the window. full: height the farm is drawn at on the whole screen, 0 is that of the screen. fps: 0 is no limit. meter: scripts/meter.gd shows the frames per second.
-const FIRST={sound=1.,music=1.,mode=0,window=720,full=0,quality=1,sync=true,fps=120,meter=false}
+# quality: 0 is low, 1 is high, see quality() in scripts/daylight.gd. window: height of the window. full: height the farm is drawn at on the whole screen, 0 is that of the screen. sync: a place in SYNCS. fps: 0 is no limit. meter: scripts/meter.gd shows the frames per second.
+const FIRST={sound=1.,music=1.,mode=0,window=720,full=0,quality=1,sync=2,fps=120,meter=false}
 const MODES=[Window.MODE_WINDOWED,Window.MODE_FULLSCREEN,Window.MODE_EXCLUSIVE_FULLSCREEN]
+# Without sync a moving picture tears. The fast one shows the last whole frame at every turn of the monitor and does not hold the game back.
+const SYNCS=[DisplayServer.VSYNC_DISABLED,DisplayServer.VSYNC_MAILBOX,DisplayServer.VSYNC_ENABLED]
 const HEIGHTS=[540,720,900,1080,1440,2160]
 const RATES=[30,60,90,120,144,165,240,0]
 static var values=FIRST.duplicate()
@@ -30,6 +32,7 @@ static func fits(k,v):
         "full":return v==0 or v in HEIGHTS
         "fps":return v in RATES
         "quality":return v in [0,1]
+        "sync":return v>=0 and v<SYNCS.size()
     return true
 
 # Changes one setting at once and keeps it. Returns whether the file is written.
@@ -58,7 +61,7 @@ static func apply(k):
         "quality":Engine.get_main_loop().call_group("farm","quality")
         # The counter looks at its value itself.
         "meter":pass
-        "sync":DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if values.sync else DisplayServer.VSYNC_DISABLED)
+        "sync":DisplayServer.window_set_vsync_mode(SYNCS[values.sync])
         _:screen()
 
 static func screen_size():
@@ -90,7 +93,8 @@ static func size_key():
 static func choices(k):
     match k:
         "mode":return range(MODES.size())
-        "sync","meter":return [false,true]
+        "meter":return [false,true]
+        "sync":return range(SYNCS.size())
         "quality":return [0,1]
         "fps":return RATES
     var room=screen_size()
@@ -103,7 +107,7 @@ static func says(k):
     match k:
         "sound","music":return "%d%%"%roundi(v*100.)
         "mode":return ["В окне","Окно без рамки","Полный экран"][v]
-        "sync":return "Включена" if v else "Выключена"
+        "sync":return ["Выключена","Быстрая","Включена"][v]
         "meter":return "Включён" if v else "Выключен"
         "quality":return ["Низкое","Высокое"][v]
         "fps":return str(v) if v else "Без предела"

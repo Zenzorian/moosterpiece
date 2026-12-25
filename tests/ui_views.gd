@@ -6,7 +6,7 @@ func render():
     root.add_child(farm)
     var cam=farm.player.eyes
     farm.player.set_physics_process(false)
-    farm.player.set_process_input(false)
+    farm.player.set_process_unhandled_input(false)
     for n in [farm.herd,farm,farm.machines,farm.milking]:n.set_process(false)
     Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
     await process_frame
