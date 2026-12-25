@@ -9,6 +9,7 @@ func photo(label):
 func run():
     DirAccess.make_dir_recursive_absolute("res://previews/daylight/options")
     DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+    Engine.max_fps=0
     RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(),true)
     var farm=load("res://farm.tscn").instantiate()
     root.add_child(farm)

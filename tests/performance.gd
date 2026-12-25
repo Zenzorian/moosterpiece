@@ -30,6 +30,7 @@ func measure(label):
         Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)/1e6])
 func run():
     DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+    Engine.max_fps=0
     RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(),true)
     var menu="menu" in OS.get_cmdline_user_args()
     var t=Time.get_ticks_msec()
