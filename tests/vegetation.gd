@@ -15,6 +15,19 @@ func ground_check(pos,points):
         if v.y<=height(v.x,v.z):sunk+=1
     verify(sunk>0,"No ground contact at "+str(pos.origin))
     forest_count+=1
+# Leaf cards (UV2.x 3 or 8) under a shader without LEAVES would show as whole rectangles.
+func leaf_cards(farm):
+    var checked=0
+    for obj in farm.find_children("*","GeometryInstance3D",true,false):
+        var mesh=obj.multimesh.mesh if obj is MultiMeshInstance3D else obj.mesh if obj is MeshInstance3D else null
+        for s in mesh.get_surface_count() if mesh else 0:
+            var m=obj.material_override if obj.material_override else mesh.surface_get_material(s)
+            if not m is ShaderMaterial or not m.shader.code.contains("meadow.gdshaderinc") or m.shader.code.contains("LEAVES"):continue
+            checked+=1
+            var tags=mesh.surface_get_arrays(s)[Mesh.ARRAY_TEX_UV2]
+            verify(not tags or not Array(tags).any(func(v):return absf(v.x-3.)<.4 or absf(v.x-8.)<.4),"Leaf cards without a cut-out: "+obj.name)
+    verify(checked>400,"Lean materials checked: %d"%checked)
+    farm.free()
 func _initialize():
     var farm=load("res://farm.tscn").instantiate()
     var valley=farm.get_node("Valley")
@@ -116,5 +129,6 @@ func _initialize():
         verify(bed.get_child(1).mesh.get_aabb().position.y<.03,"Soil height")
     farm.free()
     land.free()
+    leaf_cards(load("res://farm.tscn").instantiate())
     print("Vegetation failures ",failures)
     quit(0 if failures==0 else 1)

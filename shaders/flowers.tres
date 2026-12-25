@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://shaders/meadow.gdshader" id="s"]
+[ext_resource type="Shader" path="res://shaders/flowers.gdshader" id="s"]
 [ext_resource type="Texture2D" path="res://art/Flowers.png" id="t"]
 [ext_resource type="Texture2D" path="res://art/Gouache.png" id="n"]
 
@@ -8,4 +8,3 @@
 shader = ExtResource("s")
 shader_parameter/leaf = ExtResource("t")
 shader_parameter/bristle = ExtResource("n")
-shader_parameter/plant = 2

@@ -12,6 +12,7 @@
 
 [ext_resource type="Script" path="res://scripts/game.gd" id="1_sty0e"]
 [ext_resource type="Material" path="res://shaders/brush.tres" id="2_j16sn"]
+[ext_resource type="Material" path="res://shaders/hedge.tres" id="hedge"]
 [ext_resource type="ArrayMesh" path="res://meshes/barn_·_joinery.res" id="3_grvhd"]
 [ext_resource type="ArrayMesh" path="res://meshes/barn_·_overlapping_slate.res" id="4_lay7k"]
 [ext_resource type="ArrayMesh" path="res://meshes/barn_·_timberwork.res" id="5_q5tu5"]
@@ -1326,7 +1327,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, -0.8000002)
 shape = SubResource("BoxShape3D_jq7qq")
 
 [node name="Hedgerows" type="MeshInstance3D" parent="Valley" unique_id=747436237]
-material_override = ExtResource("2_j16sn")
+material_override = ExtResource("hedge")
 mesh = ExtResource("22_3x6m1")
 
 [node name="Pastures and bridle paths" type="MeshInstance3D" parent="Valley" unique_id=1842703434]
@@ -1569,7 +1570,7 @@ shape = SubResource("BoxShape3D_6jgrb")
 [node name="Garden" type="Node3D" parent="." unique_id=307655210]
 
 [node name="Barn fittings" type="MeshInstance3D" parent="Garden" unique_id=1910231000]
-material_override = ExtResource("2_j16sn")
+material_override = ExtResource("hedge")
 mesh = ExtResource("48_vx7mq")
 
 [node name="Brush crock" type="MeshInstance3D" parent="Garden" unique_id=1587772032]
