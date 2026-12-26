@@ -297,7 +297,11 @@ func ready_for_cups():
 func pump(dt):
     var j=herd.at_stool
     if j<0 or cups[0].is_empty() or not milking.ready_pail():return
+    var was=beat
     beat+=dt*STROKES
+    # The handle knocks at the bottom of its swing, at the top the pump draws air.
+    if int(beat+.5)>int(was+.5):game.sound.play("Pump",hold())
+    if int(beat)>int(was):game.sound.play("Puff",hold())
     suck(j,dt/rig_time)
 
 # Draw such a share of a full cow, less if the pail is full.
@@ -311,6 +315,7 @@ func suck(j,share):
         milking.milk[j][q]-=want[q]*part
         if milking.milk[j][q]<.0005:milking.milk[j][q]=0.
     milking.pail+=all*part
+    game.sound.run("Hose",herd.get_child(j).global_position+Vector3.UP*.4)
 
 # The hand works the pump while the cups are on a cow that still has milk.
 func pumping():
@@ -343,6 +348,7 @@ func advance(dt):
         var j=herd.held[k]
         if j!=served_by[k]:
             served_by[k]=j
+            if j>=0:game.sound.play("Snort",game.sound.head(j))
             cups[k]=[]
             if k==0:carried=0.
         var here=standing(j)
@@ -355,17 +361,25 @@ func advance(dt):
         if dirty and brush[k]==1.:
             milking.dirt[j]=maxf(0.,milking.dirt[j]-dt/wash_time)
             if randf()<dt*60.:milking.drench(j)
+            game.sound.run("Washer",brushes[k].global_position)
             game.effects.keep(dt*6.,["plop"],brushes[k].global_position+Vector3.UP*.1)
             if milking.dirt[j]==0. and not spring:game.cloud(1./water)
         if full and claw[k]==1.:
+            if not cups[k]:game.sound.play("CupOn",claws[k].global_position)
             cups[k]=[0,1,2,3]
+            if milking.ready_pail():game.sound.run("Milker",stands[k].global_position)
             suck(j,dt/AUTO)
         if here and served(j):
-            if k:cups[k]=[]
+            if k and cups[k]:
+                cups[k]=[]
+                game.sound.play("CupOff",claws[k].global_position)
             if sensor and brush[k]==0. and claw[k]==0. and not (k==0 and game.moves.busy()):
                 # The cups at the stool let go by themselves.
+                if k==0 and carried==1.:game.sound.play("CupOff",bundle())
                 if k==0:carried=move_toward(carried,0.,dt/.4)
-                if k or carried==0.:herd.release(k)
+                if k or carried==0.:
+                    game.sound.play("Sensor",lamps[k].global_position)
+                    herd.release(k)
     if pipes and milking.pail>0:
         game.earn(milking.pail)
         milking.pail=0.

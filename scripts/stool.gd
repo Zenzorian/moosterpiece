@@ -83,7 +83,10 @@ func advance(dt):
         stand(blend(view,toward(Vector3(-3.,.9,-5.6)),smoothstep(DOWN+1.3,END,t)),down*(1.-smoothstep(DOWN,DOWN+.9,t)))
         seat.global_transform=hands().interpolate_with(CORNER,down)
     shade.color.a=smoothstep(LIFT,DARK-.1,t)*(1.-smoothstep(DARK+.1,DARK+.9,t))
-    if t>=DOWN and t-dt<DOWN:game.effects.burst("dust",CORNER.origin)
+    if t>=.9 and t-dt<.9:game.sound.play("StoolLift",from.origin+Vector3.UP*.3)
+    if t>=DOWN and t-dt<DOWN:
+        game.effects.burst("dust",CORNER.origin)
+        game.sound.play("StoolPut",CORNER.origin)
     if t>=END:finish()
 
 func hands():

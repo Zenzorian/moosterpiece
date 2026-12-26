@@ -134,6 +134,7 @@ func place(b,x,y,w,h,font):
 func play():
     if leaving:return
     leaving=true
+    farm.sound.cue("Away")
     for b in buttons:
         b.mouse_filter=MOUSE_FILTER_IGNORE
         b.focus_mode=FOCUS_NONE

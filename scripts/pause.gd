@@ -51,6 +51,7 @@ func open(on):
 
 func toggle():
     var on=not shade.visible
+    get_node("../..").sound.cue("Away")
     if on:
         kept=Saves.write(get_node("../.."))
         note.text="Игра сохранена" if kept else "Сохранить игру не удалось.\nПроверьте, есть ли место на диске"

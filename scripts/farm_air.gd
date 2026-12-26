@@ -152,6 +152,5 @@ func hoof(j,at):
     var farm=get_parent()
     if not active or farm.herd.clock-last_puff<.94 or farm.herd.walk[j]<.7:return
     if at.distance_squared_to(farm.player.global_position)>144. or farm.sound.ground(at)!="Earth":return
-    if farm.sound.barn.has_point(Vector3(at.x,farm.sound.barn.get_center().y,at.z)):return
     last_puff=farm.herd.clock
     farm.effects.burst("hoof",at)

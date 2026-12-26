@@ -39,6 +39,8 @@ func _init():
         box.content_margin_bottom=10-lift[k]
         add_theme_stylebox_override(k,box)
     add_theme_stylebox_override("focus",StyleBoxEmpty.new())
+    mouse_entered.connect(func():if not disabled:get_tree().call_group("cues","cue","Hover"))
+    pressed.connect(func():get_tree().call_group("cues","cue","Press"))
 
 # The place for the key, on the right for a language that is read from there.
 func pad():

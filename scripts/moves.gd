@@ -213,7 +213,9 @@ func beside(at):
 
 func take(pail):
     var at=game.rest(pail)
-    play([{time=.6,stand=beside(at),face=at+Vector3.UP*.15,reach=[null,game.grip(pail)],bucket=pail,end=func():game.carry(pail,true)},
+    play([{time=.6,stand=beside(at),face=at+Vector3.UP*.15,reach=[null,game.grip(pail)],bucket=pail,end=func():
+            game.carry(pail,true)
+            game.sound.play("PailTake",at)},
         {time=.65,to={"down":0.},free=true}])
 
 func put():
@@ -267,7 +269,10 @@ func cups(off=false):
     var m=game.machines
     var hold=[null,func(i):hands.fist(i,m.bundle(),Vector3.DOWN)]
     # She does not bend to the udder, or the cow would fill the view.
-    return [{time=.35,grip=hold},{time=.55,grip=hold,each=func(u):m.carried=1.-u if off else u,end=func():m.cups[0]=[] if off else [0,1,2,3]}]
+    return [{time=.35,grip=hold,end=func():if off:game.sound.play("CupOff",m.bundle())},
+        {time=.55,grip=hold,each=func(u):m.carried=1.-u if off else u,end=func():
+            m.cups[0]=[] if off else [0,1,2,3]
+            if not off:game.sound.play("CupOn",m.bundle())}]
 
 func attach():
     play(cups()+[{time=.35,back=true}])
@@ -295,7 +300,9 @@ func pat(k,done,up=false):
             # The hand touches her at a quarter and at three quarters.
             if int(u*2.+.5)>pats[0]:
                 pats[0]=int(u*2.+.5)
-                game.sound.play("Pat",skin),end=done},
+                game.sound.play("Pat",skin),end=func():
+            if game.machines.served(game.herd.held[k]):game.sound.play("Hum",game.sound.head(game.herd.held[k]))
+            done.call()},
         {time=.48,back=true}]
     # A beat cannot begin another action before it is over.
     if up:beats[-1].end=func():player.toggle_seat.call_deferred()

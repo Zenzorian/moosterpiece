@@ -24,7 +24,7 @@ func run():
     var sound=farm.sound
     if a.size()>5 and (sound.DEEDS.has(a[5]) or sound.POURS.has(a[5])):
         # What is done, again and again: at the hands, at the feet or three metres away.
-        var at=farm.player.global_position-farm.player.basis.z*(3. if a[5] in ["HoofGrass","HoofWood","Bell"] else .8)+Vector3.UP*(0. if a[5].begins_with("Step") or a[5].begins_with("Hoof") else 1.)
+        var at=farm.player.global_position-farm.player.basis.z*(3. if a[5] in ["HoofGrass","HoofWood","HoofBarn","Bell","Hum","Graze"] else .8)+Vector3.UP*(0. if a[5].begins_with("Step") or a[5].begins_with("Hoof") else 1.)
         var end=sound.clock+float(a[0])
         while sound.clock<end:
             if sound.POURS.has(a[5]):sound.run(a[5],at)

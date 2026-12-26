@@ -134,7 +134,9 @@ func under(at):
 
 func _gui_input(event):
     if event is InputEventMouseMotion:mouse_default_cursor_shape=CURSOR_POINTING_HAND if under(event.position) else CURSOR_ARROW
-    if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and under(event.position):choose(under(event.position))
+    if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and under(event.position):
+        choose(under(event.position))
+        tree.game.sound.cue("Denied" if tree.price(chosen)>=0 and not tree.can_buy(chosen) else "Press")
 
 func number(n):
     var s=str(n)

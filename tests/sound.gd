@@ -88,14 +88,49 @@ func deeds(farm):
     for n in sound.DEEDS.keys()+sound.POURS.keys():
         var bus=AudioServer.get_bus_index(n)
         check(bus>0 and AudioServer.get_bus_send(bus)=="Farm","%s has its own volume"%n)
-    check(AudioServer.get_bus_send(AudioServer.get_bus_index("Buy"))=="Menu","The sheet has its own volume")
+    for n in sound.CUES:
+        var p=sound.cues[n]
+        check(AudioServer.get_bus_index(n)>0 and p.bus==n and AudioServer.get_bus_send(AudioServer.get_bus_index(n))=="Menu","%s has its own volume"%n)
+        check(p.stream.get_stream(0) and p.stream.get_stream(0).get_length()<4. and p.can_process(),"%s is there"%n)
+    # The buttons and Esc are heard also while the menu stops the game.
+    var cues=[]
+    var note=func(n,_at):cues.append(n)
+    sound.heard.connect(note)
+    farm.pause.toggle()
+    for n in sound.CUES:check(sound.cues[n].can_process(),"%s is heard on Esc"%n)
+    var b=preload("res://scripts/paper_button.gd").new()
+    root.add_child(b)
+    b.mouse_entered.emit()
+    b.pressed.emit()
+    b.disabled=true
+    b.mouse_entered.emit()
+    b.free()
+    farm.pause.toggle()
+    check(cues==["Away","Hover","Press","Away"],"The menu is heard: %s"%[cues])
+    # A skill that is too dear or closed, one that can be bought, and the sheet itself.
+    cues.clear()
+    var up=farm.upgrades
+    up.toggle()
+    var click=InputEventMouseButton.new()
+    click.button_index=MOUSE_BUTTON_LEFT
+    click.pressed=true
+    var key=up.SKILLS.keys().filter(func(k):return up.price(k)>0 and up.open(k))[0]
+    click.position=up.menu.corner+up.menu.cell(key)*up.menu.K
+    farm.money=0
+    up.menu._gui_input(click)
+    farm.money=up.price(key)
+    up.menu._gui_input(click)
+    farm.money=0
+    up.toggle()
+    check(cues==["SheetOpen","Denied","Press","SheetClose"],"The sheet is heard: %s"%[cues])
+    sound.heard.disconnect(note)
     for n in sound.deeds:
         var all=sound.deeds[n]
         check(all.streams_count==sound.DEEDS[n].files and all.playback_mode==AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS,"%s has another file each time"%n)
         for i in all.streams_count:
             var s=all.get_stream(i)
             check(s and not s.loop and s.get_length()<3.,"%s is short"%n)
-    for place in [[Vector3(-8.39,.56,-5.9),"Wood"],[Vector3(-12.,.35,-5.9),"Wood"],[Vector3(5.,0.,-5.75),"Earth"],[Vector3(-6.,0.,3.),"Earth"],[Vector3(-12.,0.,3.),"Grass"]]:
+    for place in [[Vector3(-8.39,.56,-5.9),"Wood"],[Vector3(-12.,.35,-5.9),"Wood"],[Vector3(5.,0.,-5.75),"Barn"],[Vector3(-6.,0.,3.),"Earth"],[Vector3(-12.,0.,3.),"Grass"]]:
         check(sound.ground(place[0])==place[1],"%s is %s, not %s"%[place[0],place[1],sound.ground(place[0])])
     var heard=[]
     sound.heard.connect(func(n,_at):heard.append(n))
@@ -138,3 +173,28 @@ func deeds(farm):
     check(sound.pours.Tank.volume_linear==1.,"The milk runs")
     for i in 10:sound._process(1./60.)
     check(sound.pours.Tank.volume_linear==0. and sound.pours.Watering.volume_linear==0.,"The milk has run out")
+    # Two brushes at once: the nearest is heard, whichever comes first.
+    var feet=farm.player.global_position
+    for order in [[1.,5.],[5.,1.]]:
+        sound.clock+=1.
+        for d in order:sound.run("Washer",feet+Vector3.RIGHT*d)
+        check(is_equal_approx(sound.pours.Washer.position.distance_to(feet),1.),"The nearest brush: %s"%[order])
+    # In the barn there is another air, and the wind stays outside.
+    farm.player.global_position=Vector3(5.,.03,-5.75)
+    for i in 60:sound._process(1./60.)
+    var wind=sound.loops.Wind[0].volume_db
+    check(sound.loops.Barn[0].volume_linear==1.,"The air of the barn")
+    farm.player.global_position=Vector3(-14.,.03,0.)
+    for i in 60:sound._process(1./60.)
+    check(sound.loops.Barn[0].volume_linear==0. and sound.loops.Wind[0].volume_db>wind+8.,"Outside is the wind")
+    # Now and then a cow on the meadow takes a bite and a drop falls into the trough.
+    heard.clear()
+    farm.player.global_position=farm.herd.get_child(farm.herd.phase.find(farm.herd.MEADOW)).global_position+Vector3.RIGHT*3.
+    for i in 6000:sound._process(1./60.)
+    farm.player.global_position=farm.trough.global_position+Vector3.RIGHT*2.
+    for i in 6000:sound._process(1./60.)
+    # A cow on the platform breathes beside the player.
+    for i in 40:farm.herd.advance(.05,false)
+    farm.player.global_position=sound.head(farm.herd.at_stool)
+    for i in 6000:sound._process(1./60.)
+    for n in ["Graze","Drip","Breath"]:check(heard.count(n)>3 and heard.count(n)<100,"%s now and then: %d in 300 s"%[n,heard.count(n)])

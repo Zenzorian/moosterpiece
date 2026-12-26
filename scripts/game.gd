@@ -355,6 +355,7 @@ func soak():
 
 # The whole herd is home for the third time: it gets dark, and the next day begins.
 func night():
+    sound.cue("Evening")
     var ui=CanvasLayer.new()
     ui.layer=2
     var dark=ColorRect.new()
@@ -376,6 +377,7 @@ func night():
     t.tween_callback(func():
         day+=1
         herd.dawn()
+        sound.cue("Morning")
         Saves.write(self)).set_delay(.6)
     t.tween_property(dark,"modulate:a",0.,1.6).set_delay(1.4)
     t.tween_callback(ui.queue_free)

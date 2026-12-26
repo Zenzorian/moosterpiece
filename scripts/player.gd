@@ -83,6 +83,7 @@ func toggle_seat():
         eyes.rotation.x=deg_to_rad(-3 if resting else -7)
         sight()
         get_parent().moves.sit(was,not resting)
+        get_parent().sound.play("BenchSit" if resting else "BenchRise",bench.global_position+Vector3.UP*.45)
         return
     if not seated and not can_sit():return
     if not seated:standing=global_position

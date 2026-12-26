@@ -109,9 +109,12 @@ func buy(key):
     if not can_buy(key):return false
     game.money-=price(key)
     level[key]=1
+    var was=game.machines.built
     apply()
     menu.refresh()
-    game.sound.buy()
+    game.sound.cue("Buy")
+    # The first two kinds of care are nothing to put up.
+    if game.machines.built!=was and not key in CARE.slice(0,2):game.sound.play("Build",game.machines.HOPPER if key in CARE else game.herd.station)
     return true
 
 # How many of these skills are bought: the stage of an improvement.
@@ -173,6 +176,7 @@ func toggle():
     game.player.enabled=not menu.visible
     Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if menu.visible else Input.MOUSE_MODE_CAPTURED
     if menu.visible:menu.refresh()
+    game.sound.cue("SheetOpen" if menu.visible else "SheetClose")
 
 func _input(event):
     if game.scene:return

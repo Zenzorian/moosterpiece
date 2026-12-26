@@ -9,6 +9,7 @@ var player
 var milking
 var up
 var m
+var heard={}
 func _initialize():
     run.call_deferred()
 func check(condition,msg):
@@ -22,6 +23,7 @@ func farm_with(money):
         await process_frame
     farm=load("res://farm.tscn").instantiate()
     root.add_child(farm)
+    farm.sound.heard.connect(func(n,_at):heard[n]=true)
     player=farm.player
     herd=farm.herd
     milking=farm.milking
@@ -66,6 +68,9 @@ func run():
     await sold()
     await bays()
     await day()
+    # The sounds of the machines, see scripts/sound.gd.
+    for n in ["CupOn","CupOff","Sensor","Funnel"]:check(heard.has(n),"Heard: "+n)
+    for n in ["Washer","Milker","Hose"]:check(farm.sound.said.has(n),"Heard: "+n)
     print("Automation checks. Failures: ",failures.size())
     quit(0 if failures.is_empty() else 1)
 

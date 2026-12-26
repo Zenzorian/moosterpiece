@@ -20,6 +20,8 @@ const STAY=.9
 # Speed of the streams and radius they must hit in an empty and in a full pail.
 const JET=2.9
 const BASIN=[.055,.1]
+# With less water than this the cloth sounds dry.
+const DAMP=.25
 # Washing: seconds of a dip with the wringing, how much a pixel of motion takes off, the radius of the cloth, the share of the mud in sight that no longer counts,
 # and the share one wet cloth takes off at washing level 1. It grows with the square of rub, so a cow needs three, two and one dips.
 const SOAK=2.64
@@ -322,6 +324,7 @@ func wipe(j,motion):
             going=Vector2((swab-last).dot(Vector3(-out.z,0.,out.x)),swab.y-last.y).normalized()
             # There and back is the same streak.
             if going.x<0.:going=-going
+        game.sound.run("Wipe" if cloth>DAMP else "WipeDry",game.herd.get_child(j).to_global(swab))
         if cloth==0.:continue
         # A cloth rubs at full strength until it is half dry. The mud it takes off dries it, not the way it goes.
         scour(j,motion.length()/n*WIPE*rub*clampf(cloth*2.,.3,1.))
@@ -390,6 +393,7 @@ func stretch():
 func advance(dt):
     var j=cow()
     # Now the hands turn the cloth, see wringing() in hands.gd.
+    if soak>SOAK*.85 and soak-dt<=SOAK*.85:game.sound.play("Dip",game.pail.global_position+Vector3.UP*.25)
     if soak>SOAK*.45 and soak-dt<=SOAK*.45:game.sound.play("Wring",game.pail.global_position+Vector3.UP*.4)
     soak=maxf(0.,soak-dt)
     # With the pail in the other hand there is no wringing.
@@ -443,6 +447,7 @@ func hold(dt):
     shut=true
     # Only closed fingers pull.
     if clasp[active]<1.:
+        if clasp[active]==0.:game.sound.play("Squeeze",tip(j,at[active]))
         clasp[active]=minf(1.,clasp[active]+dt/SHUT)
         return
     drag[active]=maxf(was,move_toward(was,tug,dt/QUICK)) if pulled else minf(1.,was+dt/(TURNS if both else DRAG))
@@ -473,6 +478,7 @@ func squeeze(j,q,amount=SQUIRT):
     if amount<=0 or not ready_pail():return 0.
     amount=minf(amount,capacity-pail)
     milk[j][q]-=amount
+    if milk[j][q]==0.:game.sound.play("LastDrops",tip(j,q))
     pail+=amount
     jet[q]=.05
     return amount
@@ -573,7 +579,8 @@ func pour(dt):
         # The steel bottom rings until the milk covers it.
         if head[q]==0.:
             var deep=smoothstep(.02,.2,fill)
-            if deep<1.:game.sound.play("SquirtEmpty",to,linear_to_db(1.-deep))
+            if piped:game.sound.play("Funnel",to)
+            elif deep<1.:game.sound.play("SquirtEmpty",to,linear_to_db(1.-deep))
             if deep>0.:game.sound.play("SquirtFull",to,linear_to_db(deep))
         head[q]=minf(head[q]+JET*dt,path)
         if tail[q]>=path:

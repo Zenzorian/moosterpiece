@@ -32,6 +32,10 @@ func run():
     player.set_physics_process(false)
     herd.set_process(false)
     await process_frame
+    var heard={}
+    farm.sound.heard.connect(func(n,_at):heard[n]=true)
+    # Before the first frame nothing is heard, see play() in scripts/sound.gd.
+    farm.sound.clock=1.
     # Cows start on the meadow: bring the first one to the stool and let the queue fill behind her.
     while herd.at_stool<0:herd.advance(.05,false)
     for i in 1200:herd.advance(.05,false)
@@ -235,5 +239,7 @@ func run():
             hands._process(1./fps)
         flow.append(milking.pail)
     check(flow.min()>5. and flow.max()-flow.min()<=.25,"Milk in 10 s at 20, 60 and 300 frames a second: %s"%[flow])
+    for n in ["Squeeze","LastDrops","SquirtFull"]:check(heard.has(n),"Heard: "+n)
+    for n in ["Wipe","WipeDry"]:check(farm.sound.said.has(n),"Heard: "+n)
     print("Milking checks. Failures: ",failures.size())
     quit(0 if failures.is_empty() else 1)

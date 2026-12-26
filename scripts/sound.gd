@@ -11,7 +11,12 @@ const WIDE=1.4
 const LOOPS={
     "Wind":{unit=12.,late=-5.,at=[Vector3(-12.,2.,0.),Vector3(12.,2.,0.)]},
     "Leaves":{unit=7.,late=-4.,at=[Vector3(-4.3,4.,2.6),Vector3(-8.,5.,-14.),Vector3(5.,5.,-14.),Vector3(-1.,5.,22.)]},
+    # The air of the barn, only for a player who is inside.
+    "Barn":{unit=12.,late=0.,at=[Vector3.ZERO]},
 }
+# Decibels the wind and the leaves lose behind the walls, and the seconds from outside to inside.
+const MUFFLE=9.
+const DOOR=.8
 # Voices that come now and then, each time from another side and with another loudness. files: how many there are, every: seconds from one
 # to the next, from: where, see place(), sing: seconds it goes on, for a file that goes round.
 const CALLS={
@@ -46,11 +51,55 @@ const DEEDS={
     "HoofGrass":{files=5,unit=3.,far=24.},
     "HoofWood":{files=4,unit=3.,far=30.},
     "Bell":{files=4,unit=4.,far=45.,gap=1.2},
+    "Dip":{files=1,unit=1.},
+    "PailTake":{files=1,unit=1.5},
+    "Squeeze":{files=3,unit=1.,gap=.2},
+    "LastDrops":{files=1,unit=1.,gap=.2},
+    "Funnel":{files=3,unit=1.,gap=.2},
+    "Tray":{files=1,unit=1.},
+    "Intake":{files=1,unit=1.},
+    "CupOn":{files=1,unit=1.5,far=24.},
+    "CupOff":{files=4,unit=1.5,far=24.},
+    "Sensor":{files=1,unit=2.,far=24.},
+    "Build":{files=1,unit=4.},
+    "BenchSit":{files=1,unit=1.},
+    "BenchRise":{files=1,unit=1.},
+    "StoolLift":{files=1,unit=1.},
+    "StoolPut":{files=1,unit=1.},
+    "Slosh":{files=4,unit=1.},
+    "StepBarn":{files=7,unit=1.6},
+    "HoofBarn":{files=5,unit=3.,far=24.},
+    "Hum":{files=1,unit=3.,gap=6.},
+    "Graze":{files=2,unit=2.5,far=20.,gap=.8},
+    "Drip":{files=4,unit=1.5,far=16.,gap=1.},
+    "Creak":{files=2,unit=1.,gap=.9},
+    "Pump":{files=3,unit=1.},
+    "Puff":{files=2,unit=1.},
+    "Snort":{files=1,unit=2.,far=16.},
+    "Breath":{files=2,unit=1.5,far=8.,gap=4.},
+}
+# How often a second one of the grazing cows takes a bite, most of them too far away to be heard, and a drop falls into the trough.
+const GRAZE=.8
+const DRIP=.2
+# The same for a breath of a cow that stands on the platform.
+const BREATH=.5
+# The interface and the signs of the day, cue() plays them on both ears. off: semitones the pitch may be off.
+const CUES={
+    "Buy":{files=1,off=0.},
+    "Hover":{files=1,off=1.},
+    "Press":{files=2,off=.7},
+    "Away":{files=1,off=.5},
+    "SheetOpen":{files=1,off=0.},
+    "SheetClose":{files=1,off=0.},
+    "Denied":{files=1,off=.5},
+    "Morning":{files=1,off=0.},
+    "Evening":{files=1,off=0.},
 }
 # How often a bell rings when its cow puts a hoof down.
 const RING=.12
-# Streams from a pail, they go on as long as run() is called, and the seconds they fade in.
-const POURS={"Tank":{unit=1.2},"Watering":{unit=1.2}}
+# Streams from a pail, the cloth on the udder, the brushes of the autowasher, the milking machines and the milk in their hoses. They go on as long as run() is called, and the seconds
+# they fade in. hold: seconds they wait for the next call, the mouse does not move in every frame.
+const POURS={"Tank":{unit=1.2},"Watering":{unit=1.2},"Wipe":{unit=1.,hold=.1},"WipeDry":{unit=1.,hold=.1},"Washer":{unit=2.},"Milker":{unit=2.},"Hose":{unit=1.2}}
 const FADE=.12
 # Decibels a voice is quieter or louder than its bus, and metres it is off its place.
 const SPREAD=[-10.,2.]
@@ -71,7 +120,10 @@ var wait={}
 var last=0.
 var deeds={}
 var pours={}
-var bought=AudioStreamPlayer.new()
+var cues={}
+# How far the player is inside the barn, 0..1, and when the milk pail or the intake was last on its way.
+var indoors=0.
+var slid=0.
 # Seconds since the start and when each deed was heard last.
 var clock=0.
 var said={}
@@ -116,13 +168,21 @@ func _ready():
         stream.loop=true
         pours[n]=source(n,POURS[n],stream,Vector3.ZERO)
         pours[n].volume_linear=0.
-    bought.name="Buy"
-    bought.bus="Buy"
-    bought.stream=preload("res://sound/deeds/buy_1.ogg")
-    add_child(bought)
+    for n in CUES:
+        cues[n]=AudioStreamPlayer.new()
+        cues[n].name=n
+        cues[n].bus=n
+        cues[n].stream=several("deeds/"+n.to_snake_case(),CUES[n].files)
+        cues[n].stream.random_pitch_semitones=CUES[n].off
+        # The menu on Esc stops the game.
+        cues[n].process_mode=PROCESS_MODE_ALWAYS
+        add_child(cues[n])
+    # The buttons do not know the farm.
+    add_to_group("cues")
     trails.resize(int(224*TRAILS),int(224*TRAILS),Image.INTERPOLATE_NEAREST)
     game.player.boots.landed.connect(step)
     game.herd.stepped.connect(hoof)
+    game.herd.tray_moved.connect(slide)
     if mute:return
     music.play()
     var settings=preload("res://scripts/settings.gd")
@@ -153,6 +213,8 @@ func source(n,k,stream,at):
 # A deed at a place of the world, quiet: decibels off.
 func play(n,at,quiet=0.,pitch=1.):
     var k=DEEDS[n]
+    # Before the first frame a saved farm is put together and the opening menu seats the player on the bench.
+    if clock==0.:return
     if clock-said.get(n,-INF)<k.get("gap",0.) or at.distance_to(game.player.global_position)>k.get("far",INF):return
     said[n]=clock
     heard.emit(n,at)
@@ -164,41 +226,71 @@ func play(n,at,quiet=0.,pitch=1.):
     p.finished.connect(p.queue_free)
     p.play()
 
-# A pail is poured out, called every frame while it lands at a place.
+# A pail is poured out, called every frame while it lands at a place. Of a few places in one frame the nearest is heard.
 func run(n,at):
+    var feet=game.player.global_position
+    if said.get(n)==clock and pours[n].position.distance_to(feet)<at.distance_to(feet):return
     pours[n].position=at
     said[n]=clock
 
-func buy():
-    if not mute:bought.play()
+func cue(n):
+    heard.emit(n,Vector3.ZERO)
+    if not mute:cues[n].play()
+
+# The milk pail or the intake sets out for the udder or comes back.
+func slide(_share):
+    var tray=game.herd.tray
+    if clock-slid>.3 and tray>0. and tray<1. and game.carried!=game.milk_pail:
+        play("Intake" if game.machines.pipes else "Tray",game.machines.intake.global_position if game.machines.pipes else game.milk_pail.global_position)
+    slid=clock
 
 func step(at,speed):
     play("Step"+ground(at),at,lerpf(-9.,0.,speed))
+    if game.carried:play("Creak",game.carried.global_position+Vector3.UP*.3,lerpf(-9.,0.,speed))
+    var full=game.contents!=game.Fill.EMPTY if game.carried==game.pail else game.milking.pail>1.
+    if game.carried and full:play("Slosh",game.carried.global_position,lerpf(-9.,0.,speed))
 
 func hoof(j,at):
     var n=ground(at)
-    play("HoofWood" if n=="Wood" else "HoofGrass",at)
+    play("Hoof"+(n if n!="Earth" else "Grass"),at)
     # Every bell has a voice of its own.
     if randf()<RING:play("Bell",at+Vector3.UP*1.1,0.,.9+.02*(j*7%11))
 
 # What lies at a place: whatever is above the soil is made of boards.
 func ground(at):
     if at.y-Soil.height(game.herd.terrain,at.x,at.z)>.06:return "Wood"
-    if barn.has_point(Vector3(at.x,barn.get_center().y,at.z)):return "Earth"
+    if within(at):return "Barn"
     var c=trails.get_pixelv((Vector2(at.x,at.z)*TRAILS+trails.get_size()*.5).clamp(Vector2.ZERO,trails.get_size()-Vector2i.ONE))
     return "Earth" if maxf(c.r,c.g)>.2 else "Grass"
+
+# The nose of a cow on the platform.
+func head(j):
+    return game.herd.get_child(j).to_global(Vector3(1.2,1.3,0.))
+
+func within(at):
+    return barn.has_point(Vector3(at.x,barn.get_center().y,at.z))
 
 func _process(dt):
     clock+=dt
     for n in pours:
         var p=pours[n]
-        p.volume_linear=move_toward(p.volume_linear,1. if clock-said.get(n,-INF)<dt*1.5 else 0.,dt/FADE)
+        p.volume_linear=move_toward(p.volume_linear,1. if clock-said.get(n,-INF)<maxf(dt*1.5,POURS[n].get("hold",0.)) else 0.,dt/FADE)
         if not mute and p.playing!=(p.volume_linear>0.):p.playing=not p.playing
     var t=game.herd.progress()
     for n in loops:
-        for p in loops[n]:p.volume_db=LOOPS[n].late*t
+        for p in loops[n]:p.volume_db=LOOPS[n].late*t-MUFFLE*indoors
+    indoors=move_toward(indoors,float(within(game.player.global_position)),dt/DOOR)
+    loops.Barn[0].volume_linear=indoors
+    loops.Barn[0].position=game.player.eyes.global_position
     # The wind is all around: it goes with the player but does not turn with the head.
     for i in 2:loops.Wind[i].position=game.player.global_position+LOOPS.Wind.at[i]
+    if randf()<dt*DRIP:play("Drip",game.trough.global_position+Vector3.UP*game.moves.POOL)
+    if randf()<dt*BREATH:
+        var j=game.herd.held.pick_random()
+        if game.machines.standing(j):play("Breath",head(j))
+    if randf()<dt*GRAZE:
+        var j=randi()%game.herd.get_child_count()
+        if game.herd.phase[j]==game.herd.MEADOW:play("Graze",game.herd.get_child(j).to_global(Vector3(1.2,.2,0.)))
     for n in CALLS:
         wait[n]-=dt
         if wait[n]>0.:continue
@@ -249,7 +341,7 @@ func place(from):
             var at=game.player.global_position+around(randf_range(4.,13.))
             at.y=.1
             # Not inside the barn.
-            return at if not barn.has_point(Vector3(at.x,barn.get_center().y,at.z)) else game.player.global_position+Vector3(-9.,.1,0.)
+            return at if not within(at) else game.player.global_position+Vector3(-9.,.1,0.)
         "herd":
             # Every second moo is from the pastures around, or all of them would come from one side.
             if randf()<.5:return game.player.global_position+around(randf_range(26.,45.))+Vector3.UP*1.4
