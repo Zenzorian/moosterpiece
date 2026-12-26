@@ -35,6 +35,8 @@ var base=hips
 var lean=0.
 var stoop=0.
 var crouch=0.
+# How far from its point the last bend() leaves a hand.
+var short=0.
 # 1 is a full breath, -1 all of it let out.
 var breath=0.
 # Set by upgrades: the player can run.
@@ -142,6 +144,7 @@ func bend(points,place):
                 if points[i]!=null:miss=maxf(miss,(place*(middle+Vector3((i*2.-1.)*Body.SHOULDER.x,0.,0.))).distance_to(points[i])-arm)
             if miss<least-.002:
                 least=miss
+                short=miss
                 best=bend
             if miss==0.:return best
     return best
@@ -178,7 +181,7 @@ func _unhandled_input(event):
 func press(event):
     if event.is_action_pressed("seat"):
         if parting():send(true)
-        else:toggle_seat()
+        elif not get_parent().petting.begin():toggle_seat()
     elif event.is_action_pressed("next"):send()
     elif event.is_action_pressed("use"):get_parent().interact(true)
     elif event.is_action_pressed("hints"):get_parent().show_hints=not get_parent().show_hints

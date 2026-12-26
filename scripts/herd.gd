@@ -93,6 +93,11 @@ var limbs=[]
 var bone={}
 var done=[]
 var went=[]
+# The cow the player pets or -1, metres until she stands, how much each one shows it, 0..1, and how, see scripts/petting.gd.
+var petted=-1
+var coast=0.
+var fond=[]
+var answer=[]
 var clock=0.
 # In the opening view the cows graze normally until the first round is called.
 var grazing_only=false
@@ -172,7 +177,8 @@ func _ready():
 # A cow comes to the herd, at the place with her number.
 func join(j):
     phase.append(MEADOW)
-    for a in [distance,walk,attention,timer,veer,clear]:a.append(0.)
+    for a in [distance,walk,attention,timer,veer,clear,fond]:a.append(0.)
+    answer.append({})
     course.append(Vector2.ZERO)
     steps.append(j*.39)
     amble.append(.25)
@@ -319,6 +325,12 @@ func release(k,served=true):
     if held[k]>=0:done[held[k]]=served
     held[k]=-1
 
+# She stops for the player until petted is -1 again.
+func pet(j,pose):
+    petted=j
+    answer[j]=pose
+    coast=.1*pace if walk[j]>0. else 0.
+
 # The hand slot closes for good; a cow waiting there walks on to the machines.
 func retire():
     halt[0]=false
@@ -431,6 +443,15 @@ func space(j):
         if off>0. and off<best:best=off
     return maxf(0.,best-SPACE)
 
+# How far a cow on the way back may go for the next one there, who may stand still because she is petted. From the exit on all go the same way.
+func queue(j):
+    var best=INF
+    for i in get_child_count():
+        if i==j or phase[i]!=OUT or distance[i]<clear[i]:continue
+        var off=distance[i]-clear[i]-distance[j]+clear[j]
+        if off>0. and off<best:best=off
+    return maxf(0.,best-SPACE)
+
 # Nobody walks beside the stall or comes along before the cow is out of it.
 func quiet(j):
     var x=berth(j).x
@@ -497,7 +518,7 @@ func advance(dt,call_next=false):
         match phase[j]:
             MEADOW:
                 # Graze a while, then take a few slow steps.
-                var stepping=clampf(sin(clock*.21+j*1.7)*3.,0.,1.)
+                var stepping=clampf(sin(clock*.21+j*1.7)*3.,0.,1.) if j!=petted else 0.
                 wander[j]+=dt*GRAZE*stepping/.7
                 moved=dt*GRAZE*stepping
                 walk[j]=move_toward(walk[j],.35*stepping,dt*4.)
@@ -513,6 +534,7 @@ func advance(dt,call_next=false):
                     var lead=minf(distance[a],turn(a))
                     limit=minf(limit,lead-SPACE if slot<1 else SLOTS[slot-1])
                 if old<turn(j):limit=minf(limit,old+space(j))
+                if j==petted:limit=minf(limit,old+coast)
                 if j!=departing and not held.has(j) and old<limit:
                     var halt_at=limit
                     for k in 4:if old<SLOTS[k] and SLOTS[k]-old<.5 and stops(j,k):halt_at=minf(halt_at,SLOTS[k])
@@ -534,9 +556,10 @@ func advance(dt,call_next=false):
             STALL:
                 timer[j]+=dt
                 walk[j]=move_toward(walk[j],0.,dt*4.)
-                if timer[j]>=STAND and quiet(j):leave(j)
+                if timer[j]>=STAND and quiet(j) and j!=petted:leave(j)
             OUT:
-                var left=minf(space(j),route[j].get_baked_length()-old)
+                var left=minf(minf(space(j),queue(j)),route[j].get_baked_length()-old)
+                if j==petted:left=minf(left,coast)
                 if left>0.:distance[j]=old+minf(left,speed(j,SPEED*pace,left+.01)*dt)
                 moved=distance[j]-old
                 walk[j]=move_toward(walk[j],1. if moved>0. else 0.,dt*4.)
@@ -544,6 +567,8 @@ func advance(dt,call_next=false):
                     phase[j]=MEADOW
                     trips[j]+=1.
                     returned.emit(j)
+        if j==petted:coast=maxf(0.,coast-absf(moved))
+        fond[j]=move_toward(fond[j],1. if j==petted else 0.,dt/.8)
         # The first steps are short, the stride grows over a metre; backwards and in a bend the steps are short too.
         still[j]=still[j]+dt if moved==0. else 0.
         var size=.25 if phase[j]==MEADOW else .5 if moved==0. else .6 if moved<0. else clampf(.75/maxf(bend(j),.1),.5,1.)
@@ -560,7 +585,7 @@ func advance(dt,call_next=false):
 # One by one, so that they come to the chute gap seconds apart. While the queue stands the rest go on grazing.
 func call_next_cow():
     var j=following()
-    if j<0 or phase[j]!=MEADOW:return
+    if j<0 or phase[j]!=MEADOW or j==petted:return
     var way=trek(spot[j])
     if clock<due-way:return
     if last>=0 and phase[last]==IN and (distance[last]<ENTRY.x-station.x and walk[last]==0. or distance[last]<ENTRY.x-station.x-way*SPEED*pace+SPACE):return
@@ -569,14 +594,15 @@ func call_next_cow():
     depart(j)
 
 # Whether cow j would meet nobody coming home on her way to the chute. All walk at the same pace, but she starts with small
-# steps and falls up to six metres behind.
+# steps and falls up to six metres behind. Those coming home may have been petted once.
+# shortcut: a cow petted again and again on her way home can meet one who has set out, give both a look ahead if anybody sees it.
 func free_way(j):
     var home=range(get_child_count()).filter(func(i):return phase[i]==OUT and distance[i]>clear[i])
     var at=pasture(spot[j])
     var gone=0.
     for p in corners(spot[j]) if home else []:
         var way=at.distance_to(p[0])
-        for s in ceili(way):for i in home:for late in [0,2,4,6]:
+        for s in ceili(way):for i in home:for late in [-4,-2,0,2,4,6]:
             var off=distance[i]+gone+s+late
             if off<route[i].get_baked_length() and route[i].sample_baked(off).distance_to(at.move_toward(p[0],s))<2.4:return false
         gone+=way
@@ -605,30 +631,35 @@ func animate(j,t,beat,back,pitch,low):
     # Under the music the whole herd sways its heads to one beat.
     var sway=9.*sin(1.7*t) if music else 0.
     t+=j*3.54
+    # A petted cow raises her head from the grass, half closes her eyes, lets her ears hang and turns to the hand or stretches to it.
+    var joy=smoothstep(0.,1.,fond[j])
+    var a=answer[j] if joy>0. else {turn=0.,roll=0.,neck=0.,head=0.,tail=0.}
+    low*=1.-joy
+    var eats=back*(1.-joy)
     var breath=sin(2.3*t)
     s.set_bone_pose_scale(1,Vector3(1,1+.011*breath,1+.023*breath))
     # The head dips as each fore leg takes the weight.
-    var nod=lerpf(-3+1.5*breath,-17+4*sin(t*1.12),maxf(back,low))-3.4*w*cos(2*(beat-2.))
-    var glance=23*smoothstep(0.,1.,attention[j])+5*sin(.73*t)+2*sin(.37*t)+sway+2.5*w*sin(beat)
-    var bent=nod*.55-42.*low-12.*back
+    var nod=lerpf(-3+1.5*breath,-17+4*sin(t*1.12),maxf(eats,low))-3.4*w*cos(2*(beat-2.))
+    var glance=lerpf(23*smoothstep(0.,1.,attention[j]),a.turn,joy)+5*sin(.73*t)+2*sin(.37*t)+sway+2.5*w*sin(beat)
+    var bent=nod*.55-42.*low-12.*eats+a.neck*joy
     rotate_joint(s,"Neck",0,glance*.32,bent)
     # The neck reaches forward to the grass, else the dewlap would fold into the chest.
     s.set_bone_pose_position(bone["Neck"],s.get_bone_rest(bone["Neck"]).origin+Vector3(.08*low,0.,0.))
-    rotate_joint(s,"Head",2*sin(t)+sway*.7,glance*.68,nod*.45+1.6*sin(1.4*t)-5.2-6.*low-10.*back)
+    rotate_joint(s,"Head",2*sin(t)+sway*.7+a.roll*joy,glance*.68,nod*.45+1.6*sin(1.4*t)-5.2-6.*low-10.*eats+a.head*joy)
     var chew=(.5+.5*cos(5.6*t))*clampf(1+2*sin(.78*t),0,1)
     rotate_joint(s,"Jaw",0,1.2*chew,-3.2*chew)
     # The bell hangs straight down whatever the neck does, and swings with the steps.
     rotate_joint(s,"Bell",3*sin(t)+w*8*cos(beat),0,-bent-rad_to_deg(pitch)+w*12*sin(2*beat-.8))
     var blink=absf(fposmod(t+1.1,4.18)-2.09)
     for eye in ["EyeL","EyeR"]:
-        s.set_bone_pose_scale(bone[eye],Vector3(1,.07+.93*smoothstep(0.,.125,blink),1))
+        s.set_bone_pose_scale(bone[eye],Vector3(1,.07+.93*smoothstep(0.,.125,blink)*(1.-.5*joy),1))
     var bounce=3.*w*cos(2*(beat-2.4))
-    rotate_joint(s,"EarL",4*sin(t)+flick(t)+bounce,3*sin(t*.76),0)
-    rotate_joint(s,"EarR",-3*cos(t)+flick(t-1.32)-bounce,4*sin(t),0)
+    rotate_joint(s,"EarL",4*sin(t)+flick(t)*(1.-joy)+bounce-16.*joy,3*sin(t*.76),0)
+    rotate_joint(s,"EarR",-3*cos(t)+flick(t-1.32)*(1.-joy)-bounce+16.*joy,4*sin(t),0)
     var body=get_child(j)
     var on_deck=1.-smoothstep(5.9,7.3,absf(body.position.x-deck.x))
-    var freedom=1.-maxf(on_deck*.55,back*.69)
-    rotate_joint(s,"Tail",swish(t)*freedom+3.*w*sin(beat),0,lerpf(-3.-2.*cos(t),3.,back))
+    var freedom=(1.-maxf(on_deck*.55,back*.69))*(1.-.7*joy)
+    rotate_joint(s,"Tail",swish(t)*freedom+3.*w*sin(beat)+a.tail*joy,0,lerpf(-3.-2.*cos(t),3.,back))
     rotate_joint(s,"Switch",swish(t-.25)*1.4*freedom+4.*w*sin(beat-.9),0,4*sin(t*3.37))
     # Cold hands: the cow at the stool shifts from one hind leg to the other.
     var fidget=0. if warm else attention[j]

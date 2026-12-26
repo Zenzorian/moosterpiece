@@ -1,0 +1,211 @@
+extends RefCounted
+# Petting: any cow in reach that the player looks at, on the meadow, on her way, on the deck or in a stall. The side the player comes from
+# decides what the hand does and how she answers. She stops for it, see herd.pet(), the hand lies on her live skin, bones and all.
+
+# How near the skin has to be, how far to the side of the look, and how high above the feet a hand still gets.
+const NEAR=1.25
+const AHEAD=.85
+const HIGH=1.85
+# Beside the stool the key sits down, unless the player looks past it by this angle.
+const ASIDE=.6
+# Where the player stands before the skin: nobody shuffles about who is near enough already.
+const STAND=[.58,.74]
+# A hand may be so much too short: it has no arm, and she comes nearer herself.
+const SHORT=.1
+# How far the hand is off the skin on its way back to the start of a stroke.
+const LIFT=.07
+# Bent fingers would go into the skin, the palm rises with them: degrees and metres.
+const CLAW=[18.,.022]
+# By side, in the cow's frame on her left, she looks along +X:
+#   path   the ends of a stroke within her body, along from the skin is looked for
+#          (off the middle plane, a ray along that slips through the seam between her halves)
+#   drop   how much lower the path may go for a player who stands below her
+#   slide  the path goes with the player along her body, between these X
+#   look   where the player looks, from the middle of the path
+#   times  strokes and their seconds, rub: the fingers scratch to and fro instead
+#   comes  metres she brings the place nearer to the hand by it
+#   pose   her answer in degrees: turn and roll of the head to the player, neck and head up, tail to the player
+const SIDES={
+    "face":{hint="E   Почесать лоб",path=[Vector3(1.24,1.42,.012),Vector3(1.38,1.28,.012)],from=Vector3(1.,.9,0.),look=Vector3(0.,-.03,0.),
+        times=[4,.6],rub=true,pose={turn=0.,roll=0.,neck=-3.,head=-9.,tail=0.}},
+    "cheek":{hint="E   Почесать щёку",path=[Vector3(1.33,1.24,0.),Vector3(1.22,1.17,0.)],from=Vector3(0.,.1,1.),look=Vector3(.06,.06,0.),
+        times=[4,.6],rub=true,comes=.18,pose={turn=20.,roll=8.,neck=-3.,head=-3.,tail=0.}},
+    "neck":{hint="E   Погладить шею",path=[Vector3(.77,1.25,0.),Vector3(.50,1.05,0.)],from=Vector3(0.,.25,1.),drop=.25,look=Vector3(.05,.08,0.),
+        times=[3,1.],pose={turn=-6.,roll=-5.,neck=7.,head=10.,tail=0.}},
+    "side":{hint="E   Погладить бок",path=[Vector3(.2,1.2,0.),Vector3(-.2,1.17,0.)],from=Vector3(0.,.35,1.),drop=.3,slide=[-.45,.3],look=Vector3(.3,.1,0.),
+        times=[3,1.1],pose={turn=34.,roll=0.,neck=0.,head=-2.,tail=0.}},
+    "rump":{hint="E   Почесать у хвоста",path=[Vector3(-.62,1.4,0.),Vector3(-.76,1.38,0.)],from=Vector3(0.,.5,1.),drop=.4,look=Vector3(0.,-.03,0.),
+        times=[5,.5],rub=true,pose={turn=14.,roll=0.,neck=5.,head=4.,tail=-24.}}}
+# Points of the skin along a stroke.
+const STEPS=9
+
+var game
+var player
+var herd
+
+func _init(farm):
+    game=farm
+    player=farm.player
+    herd=farm.herd
+
+# Which side of her a place in her frame is on.
+func side(p):
+    if p.x>1.05:return "face" if absf(p.z)<.9*(p.x-1.05) else "cheek"
+    return "neck" if p.x>.58 else "side" if p.x>-.85 else "rump"
+
+# The skin under a point of a path, or {}.
+func skin(p,from):
+    return game.milking.body.intersect_ray(p+from,-from.normalized())
+
+# The path for a player at a place, in the cow's frame: its ends, the way out of her and the mirror.
+func path(cow,key):
+    var k=SIDES[key]
+    var p=cow.to_local(player.global_position)
+    var mirror=Vector3(1.,1.,-1. if p.z<0. else 1.)
+    var off=Vector3.ZERO
+    if k.has("slide"):off.x=clampf(p.x,k.slide[0],k.slide[1])
+    if k.has("drop"):off.y=-clampf(k.path[0].y-cow.to_local(player.global_position+Vector3.UP*1.2).y,0.,k.drop)
+    return {ends=[k.path[0]+off,k.path[1]+off],from=k.from*mirror,mirror=mirror.z}
+
+# The cow the player can pet now: her number, the side of her and the path on it, or {}.
+func find():
+    if player.seated or player.resting or not player.enabled or game.scene or game.moves.busy() or player.can_rest():return {}
+    var best={}
+    # The nearest one, or rather the one ahead: a radian aside counts as a metre.
+    var least=INF
+    var ahead=-player.global_basis.z
+    if player.can_sit() and ahead.angle_to((player.seat.global_position-player.global_position).slide(Vector3.UP))<ASIDE:return {}
+    for j in herd.get_child_count():
+        var cow=herd.get_child(j)
+        if cow.global_position.distance_to(player.global_position)>3.2:continue
+        var key=side(cow.to_local(player.global_position))
+        var way=path(cow,key)
+        var hit=skin((way.ends[0]+way.ends[1])*.5,way.from)
+        if not hit:continue
+        var at=cow.to_global(hit.position)
+        var off=at-player.global_position
+        var high=off.y
+        off.y=0.
+        var turn=ahead.angle_to(off) if off.length()>.3 else 0.
+        var score=off.length()+turn
+        if score>least or off.length()>NEAR or high>HIGH or turn>AHEAD:continue
+        # Not through a wall.
+        game.sight.global_position=player.eyes.global_position
+        game.sight.target_position=game.sight.to_local(at)
+        game.sight.force_raycast_update()
+        if game.sight.is_colliding():continue
+        reach(at,stand(at,cow.global_basis*way.from,key))
+        if player.short>SHORT+SIDES[key].get("comes",0.):continue
+        least=score
+        best={j=j,key=key,way=way}
+    return best
+
+# Where the player stands to reach a point of the skin, with the way out of her there.
+func stand(at,out,key):
+    out=out.slide(Vector3.UP).normalized()
+    var off=(player.global_position-at).slide(Vector3.UP)
+    # A player inside of her comes out on that side.
+    if off.normalized().dot(out)<.3 and key!="rump":off=out*maxf(off.length(),STAND[0])
+    var to=at+off.normalized()*clampf(off.length(),STAND[0],STAND[1])
+    to.y=player.global_position.y
+    # The edge of the deck or a rail can be in the way.
+    var stop=KinematicCollision3D.new()
+    if player.test_move(player.global_transform.translated(Vector3.UP*.05),to-player.global_position,stop):to=player.global_position+stop.get_travel()
+    return to
+
+# What the hands reach for in a beat of moves.gd. From a place it also tells player.short.
+func reach(at,from=null):
+    var points=[at,null] if game.carried else [null,at]
+    if from!=null:player.bend(points,Transform3D(Basis(Vector3.UP,atan2(from.x-at.x,from.z-at.z)),from))
+    return points
+
+func hint():
+    var found=find()
+    return SIDES[found.key].hint if found else ""
+
+# Pet the cow in reach. Returns whether there is one.
+func begin():
+    var found=find()
+    if not found:return false
+    var j=found.j
+    var cow=herd.get_child(j)
+    var pose=SIDES[found.key].pose.duplicate()
+    for n in ["turn","roll","tail"]:pose[n]*=found.way.mirror
+    # A cow on her way takes a last step, one that eats raises her head, any other turns it. The hand comes after that.
+    var pause=.9 if herd.phase[j] in [herd.MEADOW,herd.STALL] else .5 if herd.walk[j]>0. or found.key in ["face","cheek","neck"] else 0.
+    herd.pet(j,pose)
+    if pause==0.:
+        game.moves.play(strokes(found))
+        return true
+    var at=cow.to_global((found.way.ends[0]+found.way.ends[1])*.5)
+    game.moves.play([{time=pause,face=at,end=func():game.moves.queue.append_array(strokes(found))}])
+    return true
+
+func strokes(found):
+    var k=SIDES[found.key]
+    var cow=herd.get_child(found.j)
+    var way=found.way
+    var line=[]
+    for i in STEPS:
+        var hit=skin(way.ends[0].lerp(way.ends[1],i/(STEPS-1.)),way.from)
+        if hit:line.append(bind(hit))
+    # The palm is flat: it does not turn with every bump.
+    var mean=line.reduce(func(sum,p):return sum+p.out,Vector3.ZERO)/line.size()
+    for p in line:p.out=(p.out+mean*1.5).normalized()
+    var at=live(cow,line,.5)[0]
+    var place=stand(at,cow.global_basis*way.from,found.key)
+    var hand=0 if game.carried else 1
+    # Where the hand is on the path, 0..1, how far off the skin, and how far the fingers are bent.
+    var now=[0.,0.,0.]
+    var hold=[null,null]
+    hold[hand]=func(h):
+        var spot=live(cow,line,now[0])
+        # The fingers point away from the shoulder and up.
+        var along=(spot[0]-player.shoulder(h)).normalized()+Vector3.UP*.5
+        game.milking.hands.palm(h,spot[0]+spot[1]*now[1],spot[1],along,now[2])
+    # The far end of the path, the elbow bends for the near one.
+    var ends=[live(cow,line,0.)[0],live(cow,line,1.)[0]]
+    var points=reach(ends[int(ends[1].distance_to(place+Vector3.UP)>ends[0].distance_to(place+Vector3.UP))])
+    var face=at+cow.global_basis*k.look
+    var n=k.times[0]
+    return [{time=.45,stand=place,face=face,reach=points,grip=hold,each=func(u):now[1]=.12*(1.-smoothstep(.4,1.,u)),end=func():game.sound.play("Pat",at,-9.)},
+        {time=n*k.times[1],reach=points,grip=hold,each=func(u):
+            var t=u*n
+            if k.has("rub"):
+                now[0]=.5-.5*cos(PI*t)
+                var bent=.5-.5*cos(TAU*2.*t)
+                now[1]=.006+CLAW[1]*bent
+                now[2]=CLAW[0]*bent
+                return
+            # Two thirds of a stroke lie on the hair, then the hand comes back through the air. The last one ends there.
+            var share=fposmod(t,1.) if u<1. else 1.
+            if t>n-1.:share*=.66
+            now[0]=smoothstep(0.,.66,share)-smoothstep(.66,1.,share)
+            now[1]=LIFT*sin(PI*clampf((share-.66)/.34,0.,1.)),
+        end=func():herd.petted=-1},
+        {time=.5,free=true}]
+
+# A point of the skin with the bones that carry it.
+func bind(hit):
+    var a=game.milking.coat
+    var v=a[Mesh.ARRAY_INDEX][hit.face_index*3]
+    var bones=[]
+    for i in 4:if a[Mesh.ARRAY_WEIGHTS][v*4+i]>0.:bones.append([a[Mesh.ARRAY_BONES][v*4+i],a[Mesh.ARRAY_WEIGHTS][v*4+i]])
+    return {at=hit.position,out=hit.normal,bones=bones}
+
+# The place on the line and the way out of the skin there, as she stands now.
+func live(cow,line,u):
+    var n=u*(line.size()-1)
+    var a=carried(cow,line[int(n)])
+    var b=carried(cow,line[mini(int(n)+1,line.size()-1)])
+    return [a[0].lerp(b[0],n-int(n)),a[1].lerp(b[1],n-int(n)).normalized()]
+
+func carried(cow,point):
+    var rig=cow.get_node("Rig")
+    var at=Vector3.ZERO
+    var out=Vector3.ZERO
+    for b in point.bones:
+        var t=rig.global_transform*rig.get_bone_global_pose(b[0])*rig.get_bone_global_rest(b[0]).affine_inverse()
+        at+=t*point.at*b[1]
+        out+=t.basis*point.out*b[1]
+    return [at,out.normalized()]

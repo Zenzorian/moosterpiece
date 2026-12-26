@@ -91,6 +91,8 @@ var body=TriangleMesh.new()
 # The hind leg beside it, the cloth stays in front of it.
 var leg=TriangleMesh.new()
 var bag=TriangleMesh.new()
+# The arrays of her mesh, face for face as in body.
+var coat
 # The cloth is in the hand, seconds until it is out of the pail, where the mouse leads it and where it touches the udder, in cow space.
 var rag=false
 var soak=0.
@@ -193,6 +195,7 @@ func enrich(litres):
 # The cow at rest as triangles, and the skin of her udder in sight from the stool.
 func solids():
     var a=herd.get_child(0).get_node("Rig/Hide").mesh.surface_get_arrays(0)
+    coat=a
     var all=PackedVector3Array()
     var udder=PackedVector3Array()
     var hind=PackedVector3Array()

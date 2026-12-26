@@ -25,8 +25,8 @@ msgid "Бежать"
 msgstr "दौड़ें"
 
 #: scripts/bindings.gd
-msgid "Сесть, встать"
-msgstr "बैठें, उठें"
+msgid "Сесть, погладить"
+msgstr "बैठें, सहलाएँ"
 
 #: scripts/bindings.gd
 msgid "Следующая корова"
@@ -200,6 +200,26 @@ msgstr "उठें और गाय को जाने दें"
 msgid "Сесть"
 msgstr "बैठें"
 
+#: scripts/petting.gd
+msgid "Почесать лоб"
+msgstr "माथा खुजलाएँ"
+
+#: scripts/petting.gd
+msgid "Почесать щёку"
+msgstr "गाल खुजलाएँ"
+
+#: scripts/petting.gd
+msgid "Погладить шею"
+msgstr "गर्दन सहलाएँ"
+
+#: scripts/petting.gd
+msgid "Погладить бок"
+msgstr "बगल सहलाएँ"
+
+#: scripts/petting.gd
+msgid "Почесать у хвоста"
+msgstr "पूँछ के पास खुजलाएँ"
+
 #: scripts/game.gd
 msgid "Всё делают аппараты. Табурет у помоста больше не нужен"
 msgstr "अब सब काम मशीनें करती हैं। चबूतरे के पास का स्टूल नहीं चाहिए"
@@ -265,8 +285,8 @@ msgid "Осмотреться"
 msgstr "चारों ओर देखें"
 
 #: scripts/menu.gd
-msgid "Сесть или встать"
-msgstr "बैठें या उठें"
+msgid "Сесть, встать, погладить корову"
+msgstr "बैठें, उठें, गाय को सहलाएँ"
 
 #: scripts/menu.gd
 msgid "Взять ведро или смочить тряпку"

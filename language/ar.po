@@ -25,8 +25,8 @@ msgid "Бежать"
 msgstr "الركض"
 
 #: scripts/bindings.gd
-msgid "Сесть, встать"
-msgstr "الجلوس والنهوض"
+msgid "Сесть, погладить"
+msgstr "الجلوس والمداعبة"
 
 #: scripts/bindings.gd
 msgid "Следующая корова"
@@ -200,6 +200,26 @@ msgstr "انهض وأطلق البقرة"
 msgid "Сесть"
 msgstr "اجلس"
 
+#: scripts/petting.gd
+msgid "Почесать лоб"
+msgstr "حك الجبين"
+
+#: scripts/petting.gd
+msgid "Почесать щёку"
+msgstr "حك الخد"
+
+#: scripts/petting.gd
+msgid "Погладить шею"
+msgstr "ربّت على العنق"
+
+#: scripts/petting.gd
+msgid "Погладить бок"
+msgstr "ربّت على الجنب"
+
+#: scripts/petting.gd
+msgid "Почесать у хвоста"
+msgstr "حك قرب الذيل"
+
 #: scripts/game.gd
 msgid "Всё делают аппараты. Табурет у помоста больше не нужен"
 msgstr "الآلات تقوم بكل شيء. لم يعد الكرسي بجانب المنصة لازمًا"
@@ -265,8 +285,8 @@ msgid "Осмотреться"
 msgstr "النظر حولك"
 
 #: scripts/menu.gd
-msgid "Сесть или встать"
-msgstr "الجلوس أو النهوض"
+msgid "Сесть, встать, погладить корову"
+msgstr "الجلوس والنهوض ومداعبة البقرة"
 
 #: scripts/menu.gd
 msgid "Взять ведро или смочить тряпку"
