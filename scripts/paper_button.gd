@@ -6,7 +6,7 @@ const PAPER=preload("res://shaders/paper.gdshader")
 const GAP=9.
 var paper=ColorRect.new()
 var drawing
-# The key drawn before the text, "" for none. It is as far from the left edge as from the upper and the lower one.
+# The key drawn before the text, "" for none. It is as far from the side edge as from the upper and the lower one.
 var key="":
     set(value):
         if value==key:return
@@ -16,8 +16,7 @@ var key="":
             add_child(drawing,false,Node.INTERNAL_MODE_FRONT)
         drawing.visible=key!=""
         if key:drawing.draw_key(key)
-        var tall=get_theme_font("font").get_height(get_theme_font_size("font_size"))+20.
-        for k in ["normal","hover","pressed","hover_pressed","disabled"]:get_theme_stylebox(k).content_margin_left=(tall-drawing.size.y)*.5+drawing.size.x+GAP if key else 26.
+        pad()
         queue_redraw()
 
 func _init():
@@ -41,8 +40,22 @@ func _init():
         add_theme_stylebox_override(k,box)
     add_theme_stylebox_override("focus",StyleBoxEmpty.new())
 
+# The place for the key, on the right for a language that is read from there.
+func pad():
+    var tall=get_theme_font("font").get_height(get_theme_font_size("font_size"))+20.
+    var lead=(tall-drawing.size.y)*.5+drawing.size.x+GAP if key else 26.
+    for k in ["normal","hover","pressed","hover_pressed","disabled"]:
+        var box=get_theme_stylebox(k)
+        box.content_margin_left=26. if is_layout_rtl() else lead
+        box.content_margin_right=lead if is_layout_rtl() else 26.
+
+func _notification(what):
+    if what==NOTIFICATION_TRANSLATION_CHANGED and drawing:pad()
+
 # The button redraws itself whenever its state or size changes.
 func _draw():
     paper.material.set_shader_parameter("mode",get_draw_mode())
     paper.material.set_shader_parameter("size",size)
-    if key:drawing.position=Vector2.ONE*(size.y-drawing.size.y)*.5
+    if not key:return
+    var edge=(size.y-drawing.size.y)*.5
+    drawing.position=Vector2(size.x-edge-drawing.size.x if is_layout_rtl() else edge,edge)

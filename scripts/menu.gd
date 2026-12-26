@@ -50,14 +50,34 @@ func _ready():
     dialog.size=PAGE
     dialog.hide()
     resized.connect(fit)
-    fit()
-    line_up(buttons,[275,230,230,165],20,[38,31])
+    arrange()
 
+func arrange():
+    fit()
+    if fresh:line_up([buttons[0],fresh]+buttons.slice(1),[235,215,205,215,130],12,[32,28])
+    else:line_up(buttons,[275,230,230,165],20,[38,31])
+
+# The buttons learn their new texts after this node does.
+func _notification(what):
+    if what==NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():arrange.call_deferred()
+
+# A longer word gets a wider sheet. When the row would reach the title, the others give up their margins, and then all get smaller letters.
 func line_up(list,widths,gap,fonts):
+    var room=PAGE.x-INSET.x*2.-title.size.x-gap*list.size()
+    var sum=func(all):return all.reduce(func(s,w):return s+w)
+    var least=[]
+    var less=-1
+    while not least or sum.call(least)>room:
+        less+=1
+        for i in list.size():list[i].add_theme_font_size_override("font_size",fonts[mini(i,1)]-less)
+        least=list.map(func(b):return b.get_minimum_size().x)
+    var wide=range(list.size()).map(func(i):return maxf(widths[i],least[i]))
+    var share=minf(1.,(room-sum.call(least))/maxf(sum.call(wide)-sum.call(least),1.))
     var left=INSET.x
     for i in list.size():
-        place(list[i],left+widths[i]*.5,PAGE.y-INSET.y-title.size.y*.5,widths[i],80 if i==0 else 68,fonts[0 if i==0 else 1])
-        left+=widths[i]+gap
+        var w=lerpf(least[i],wide[i],share)
+        place(list[i],left+w*.5,PAGE.y-INSET.y-title.size.y*.5,w,80 if i==0 else 68,fonts[mini(i,1)]-less)
+        left+=w+gap
 
 # This menu is a layer of the farm. The player, camera and herd stay alive after it leaves.
 func begin():
@@ -80,9 +100,9 @@ func begin():
         buttons[0].text="Продолжить"
         fresh=button(page,"Новая игра",renew)
         page.move_child(fresh,buttons[0].get_index()+1)
-        line_up([buttons[0],fresh]+buttons.slice(1),[235,215,205,215,130],12,[32,28])
+        arrange()
     if Saves.broken:
-        label(open("Сохранение не открылось",320),"Начнётся новая игра.\nСтарый файл не стёрт: "+Saves.broken.get_file(),0,110,800,28)
+        label(open("Сохранение не открылось",320),tr("Начнётся новая игра.\nСтарый файл не стёрт: %s")%Saves.broken.get_file(),0,110,800,28)
         Saves.broken=""
     # After "Новая игра" the farm has loaded without the file.
     if Saves.anew:
@@ -94,6 +114,7 @@ func fit():
     # Keep the row and signature on the bottom edge, even on a tall screen.
     page.position.y=size.y-PAGE.y+drop
     title.position=Vector2(size.x-page.position.x,PAGE.y)-title.size-INSET
+    if is_layout_rtl():title.position.x=INSET.x-page.position.x
 
 func button(parent,caption,action):
     var b=PAPER.new()
@@ -103,7 +124,9 @@ func button(parent,caption,action):
     parent.add_child(b)
     return b
 
+# The places in this file are for a language that is read from the left, for the others they are turned round.
 func place(b,x,y,w,h,font):
+    if is_layout_rtl():x=b.get_parent_control().size.x-x
     b.add_theme_font_size_override("font_size",font)
     b.size=Vector2(w,h)
     b.position=(Vector2(x,y)-b.size*.5).round()
@@ -146,7 +169,7 @@ func open(caption,height):
     note.size=Vector2(800,height)
     note.position=(PAGE-note.size)*.5
     label(note,caption,0,24,800,42)
-    var back=button(note,"Назад",close)
+    var back=button(note,tr("Назад","menu"),close)
     place(back,400,height-63,220,64,30)
     back.grab_focus()
     return note
@@ -158,8 +181,8 @@ func label(parent,caption,x,y,w,font):
     line.add_theme_color_override("font_color",Color("452e24"))
     if x==0:line.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
     parent.add_child(line)
-    line.position=Vector2(x,y)
     line.size.x=w
+    line.position=Vector2(parent.size.x-x-w if is_layout_rtl() else x,y)
 
 func close():
     dialog.hide()
@@ -170,15 +193,15 @@ func close():
 func controls():
     var note=open("Управление",630)
     var keys={}
-    for a in Bindings.keys:keys[a]=Bindings.key(a)
+    for a in Bindings.keys:keys[a]=tr(Bindings.key(a))
     for i in HELP.size():
         label(note,HELP[i][0].format(keys),48,102+i*51,218,27)
         label(note,HELP[i][1],270,102+i*51,490,26)
         if i==0:continue
         var line=Rule.new(i*31.)
         note.add_child(line)
-        line.position=Vector2(48,90+i*51)
         line.size=Vector2(704,8)
+        line.position=Vector2(48,90+i*51)
 
 func renew():
     var note=open("Новая игра",330)

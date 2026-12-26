@@ -20,7 +20,7 @@ func _ready():
     page.focus_mode=FOCUS_NONE
     add_child(page)
     var box=VBoxContainer.new()
-    box.add_theme_constant_override("separation",4)
+    box.add_theme_constant_override("separation",1)
     box.custom_minimum_size.x=860.
     add_child(box)
     box.set_anchors_and_offsets_preset(PRESET_CENTER)
@@ -35,7 +35,7 @@ func _ready():
     button(head,"Вернуть исходные",func():show_values(Settings.restore()))
     var close=button(head,"Закрыть",hide)
     close.key="Esc"
-    for row in [["sound","Общая громкость"],["music","Музыка"],["mode","Режим экрана"],["size","Разрешение"],["quality","Качество графики"],["sync","Вертикальная синхронизация"],["fps","Предел FPS"],["meter","Счётчик FPS"]]:
+    for row in [["sound","Общая громкость"],["music","Музыка"],["mode","Режим экрана"],["size","Разрешение"],["quality","Качество графики"],["sync","Вертикальная синхронизация"],["fps","Предел FPS"],["meter","Счётчик FPS"],["language","Язык"]]:
         if texts:box.add_child(Rule.new(texts.size()*31.))
         var place=line(box)
         label(place,row[1],30).size_flags_horizontal=SIZE_EXPAND_FILL
@@ -82,6 +82,8 @@ func button(parent,caption,action):
 func arrow(parent,row,way):
     var b=button(parent,"<" if way<0 else ">",step.bind(row,way))
     b.custom_minimum_size.x=64.
+    # From right to left the two change places and the sign turns round.
+    b.text_direction=TEXT_DIRECTION_INHERITED
     if not row in arrows:arrows[row]=[]
     arrows[row].append(b)
 
@@ -95,10 +97,14 @@ func slider(parent,row):
 func key(row):
     return Settings.size_key() if row=="size" else row
 
+# Where the value of a setting is in its list.
+func at(k,list):
+    return list.find(Settings.language() if k=="language" else Settings.values[k])
+
 func step(row,way):
     var k=key(row)
     var list=Settings.choices(k)
-    show_values(Settings.put(k,list[clampi(list.find(Settings.values[k])+way,0,list.size()-1)]))
+    show_values(Settings.put(k,list[clampi(at(k,list)+way,0,list.size()-1)]))
 
 func show_values(kept=true):
     for row in texts:
@@ -107,9 +113,8 @@ func show_values(kept=true):
         if row in sliders:sliders[row].set_value_no_signal(Settings.values[k])
         else:
             var list=Settings.choices(k)
-            var at=list.find(Settings.values[k])
-            arrows[row][0].disabled=at<=0
-            arrows[row][1].disabled=at==list.size()-1
+            arrows[row][0].disabled=at(k,list)<=0
+            arrows[row][1].disabled=at(k,list)==list.size()-1
     note.text=(CALM if Settings.values.sync else TORN) if kept else "Файл не записан, настройки действуют до конца игры"
 
 func _input(event):

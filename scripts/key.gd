@@ -11,6 +11,7 @@ func _init():
     plain.font_names=PackedStringArray(["Arial","Helvetica","Liberation Sans","sans-serif"])
     plain.font_weight=700
     mouse_filter=MOUSE_FILTER_IGNORE
+    layout_direction=LAYOUT_DIRECTION_LTR
     material=ShaderMaterial.new()
     material.shader=preload("res://shaders/key.gdshader")
     letters.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER

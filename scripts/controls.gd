@@ -85,7 +85,7 @@ func restore():
 
 # What a change did, and whether it will last.
 func keep(say):
-    show_keys(say if Bindings.save()==OK else say+". Файл не записан, до конца игры")
+    show_keys(say if Bindings.save()==OK else tr("%s. Файл не записан, до конца игры")%tr(say))
 
 func _input(event):
     if not visible:return
@@ -105,6 +105,5 @@ func _input(event):
     var old=Bindings.keys[row[0]][row[1]]
     var had=Bindings.swap(row[0],row[1],code)
     Bindings.apply()
-    var say="%s: теперь %s"%[Bindings.ACTIONS[row[0]].name,Bindings.label(code)]
-    if had and had!=row[0]:say="Клавиши поменялись. "+say+", %s: %s"%[Bindings.ACTIONS[had].name,Bindings.label(old)]
-    keep(say)
+    var now=[tr(Bindings.ACTIONS[row[0]].name),tr(Bindings.label(code))]
+    keep(tr("Клавиши поменялись. %s: теперь %s, %s: %s")%(now+[tr(Bindings.ACTIONS[had].name),tr(Bindings.label(old))]) if had and had!=row[0] else tr("%s: теперь %s")%now)

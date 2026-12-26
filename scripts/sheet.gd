@@ -11,7 +11,8 @@ const CELLS={hand=[545,605,"u"],pull=[440,650,"l"],quick1=[440,572,"u"],quick2=[
     pail=[660,640,"r"],sprint=[592,525,"u"],pail16=[728,535,"d"],pail24=[725,435,"u"],pipes=[632,300,"r"],
     herd10=[775,770,"r"],step15=[880,745,"d"],step2=[1000,704,"r"],sensor=[1075,630,"u"],herd15=[965,785,"d"],herd20=[1130,765,"d"],
     milk5=[775,640,"r"],milk8=[830,530,"d"],milk12=[815,425,"u"],warm=[868,656,"r"],music=[960,500,"r"],filter=[1085,400,"r"],cool=[1150,298,"d"],label=[1060,245,"d"]}
-const TITLES=[["Дойка",400,222,"bf3a50"],["Мытьё",76,852,"2560a8"],["Сбор",690,240,"b8740c"],["Молоко",880,330,"5f42a8"],["Стадо",1112,690,"b0351c"]]
+# The text, its place, how wide it may be and the colour.
+const TITLES=[["Дойка",400,222,145.,"bf3a50"],["Мытьё",76,852,120.,"2560a8"],["Сбор",690,240,260.,"b8740c"],["Молоко",880,330,170.,"5f42a8"],["Стадо",1112,690,116.,"b0351c"]]
 const LEGEND=["куплено","можно купить","не хватает монет","ещё закрыто"]
 enum {BOUGHT,OPEN,DEAR,CLOSED}
 const INK=Color("452e24")
@@ -22,6 +23,8 @@ const GOLD=Color("f0a818")
 const NOTE=Rect2(1288.,112.,268.,158.)
 # Size of its text.
 const TEXT=26.
+# The height for it.
+const LINES=92.
 # Seconds a bought skill takes to bloom.
 const BLOOM=1.8
 const BUTTON=Rect2(1290.,290.,258.,64.)
@@ -43,6 +46,8 @@ var tab=preload("res://scripts/key.gd").new()
 var corner=Vector2.ZERO
 
 func _ready():
+    # The painted cells stay where they are in every language.
+    layout_direction=LAYOUT_DIRECTION_LTR
     set_anchors_and_offsets_preset(PRESET_FULL_RECT)
     var table=ColorRect.new()
     table.color=Color("3a2018")
@@ -133,13 +138,20 @@ func _gui_input(event):
 
 func number(n):
     var s=str(n)
-    return s if n<10000 else s.left(-3)+" "+s.right(3)
+    # Arabic would change the places of two parts with a common space between them.
+    return s if n<10000 else s.left(-3)+"\u00a0"+s.right(3)
 
+# This and write() translate a whole phrase themselves, one with a number in it comes translated.
 func wide(s,z):
-    return get_theme_default_font().get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,roundi(z)).x
+    return get_theme_default_font().get_string_size(tr(s),HORIZONTAL_ALIGNMENT_LEFT,-1,roundi(z)).x
+
+# The size at which a text is no wider than its room, z at most.
+func fitted(s,z,room):
+    return minf(z,z*room/wide(s,z))
 
 # halo keeps a line that runs behind the text off the letters.
 func write(s,at,z,color=INK,halo=0.):
+    s=tr(s)
     if halo:draw_string_outline(get_theme_default_font(),at,s,HORIZONTAL_ALIGNMENT_LEFT,-1,roundi(z),roundi(halo),PAPER)
     draw_string(get_theme_default_font(),at,s,HORIZONTAL_ALIGNMENT_LEFT,-1,roundi(z),color)
 
@@ -156,11 +168,11 @@ func price(n,at,z,side=0.,halo=0.):
 func _draw():
     if not tree or states.is_empty():return
     draw_set_transform(corner,0.,Vector2.ONE*K)
-    write("Мастерство",Vector2(84.,106.),64.)
+    write("Мастерство",Vector2(84.,106.),fitted("Мастерство",64.,330.))
     price(money,Vector2(1204.,102.),46.,1.)
     write("Закрыть",Vector2(1204.-wide("Закрыть",24.),136.),24.,Color(INK,.7))
-    for t in TITLES:write(t[0],Vector2(t[1],t[2]),42.,Color(t[3]))
-    for i in 4:write(LEGEND[i],Vector2(1336.,477.+i*50.),27.)
+    for t in TITLES:write(t[0],Vector2(t[1],t[2]),fitted(t[0],42.,t[3]),Color(t[4]))
+    for i in 4:write(LEGEND[i],Vector2(1336.,477.+i*50.),fitted(LEGEND[i],27.,225.))
     for key in CELLS:tag(key)
     note()
 
@@ -190,20 +202,36 @@ func tag(key):
     var all=27.*.8+5.+wide(number(n),27.)
     price(n,c+way*r+{d=Vector2(-all*.5,32.),u=Vector2(-all*.5,-20.),l=Vector2(-19.-all,9.),r=Vector2(19.,9.)}[CELLS[key][2]],27.,0.,8.)
 
+func says(key):
+    return tr(tree.SKILLS[key].text).format({run=tr(Bindings.key("run"))})
+
+# The size at which the text of a skill ends above what has to be bought first.
+func small(text):
+    var z=roundi(TEXT)
+    while get_theme_default_font().get_multiline_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,NOTE.size.x,z).y>LINES:z-=1
+    return z
+
 # What the chosen skill gives, its price and what is left after it.
 func note():
     var skill=tree.SKILLS[chosen]
     var n=tree.price(chosen)
-    write(skill.name,NOTE.position,minf(42.,42.*NOTE.size.x/wide(skill.name,42.)))
-    draw_multiline_string(get_theme_default_font(),NOTE.position+Vector2(0.,34.),skill.text.format({run=Bindings.key("run")}),HORIZONTAL_ALIGNMENT_LEFT,NOTE.size.x,roundi(TEXT),-1,INK)
+    # Arabic begins at the right edge of the note.
+    var right=TextServerManager.get_primary_interface().is_locale_right_to_left(TranslationServer.get_locale())
+    var side=func(s,z):return Vector2(NOTE.size.x-wide(s,z) if right else 0.,0.)
+    var name_size=fitted(skill.name,42.,NOTE.size.x)
+    write(skill.name,NOTE.position+side.call(skill.name,name_size),name_size)
+    var text=says(chosen)
+    draw_multiline_string(get_theme_default_font(),NOTE.position+Vector2(0.,34.),text,HORIZONTAL_ALIGNMENT_RIGHT if right else HORIZONTAL_ALIGNMENT_LEFT,NOTE.size.x,small(text),-1,INK)
     var low=NOTE.position+Vector2(0.,NOTE.size.y)
     var need=tree.missing(chosen)
     if need:
-        var s="Сначала: "+tree.SKILLS[need].name
-        write(s,low+Vector2(0.,-35.),minf(23.,23.*NOTE.size.x/wide(s,23.)),RED)
+        var s=tr("Сначала: %s")%tr(tree.SKILLS[need].name)
+        var z=fitted(s,23.,NOTE.size.x)
+        write(s,low+Vector2(0.,-35.)+side.call(s,z),z,RED)
     if n<0:return
-    price(n,low,40.)
+    var room=NOTE.size.x-price(n,low,40.)-14.
     if not need:
         var left=money-n
-        var s="останется "+number(left) if left>=0 else "не хватает "+number(-left)
-        write(s,low+Vector2(NOTE.size.x-wide(s,23.),-3.),23.,INK if left>=0 else RED)
+        var s=tr("останется %s")%number(left) if left>=0 else tr("не хватает %s")%number(-left)
+        var z=fitted(s,23.,room)
+        write(s,low+Vector2(NOTE.size.x-wide(s,z),-3.),z,INK if left>=0 else RED)

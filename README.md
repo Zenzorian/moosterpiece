@@ -138,6 +138,7 @@ GODOT=/Applications/Godot.app/Contents/MacOS/Godot
 "$GODOT" --resolution 1440x810 --fixed-fps 60 -s res://tests/menu.gd # четыре кадра перехода в previews/Opening*.png
 "$GODOT" --headless --fixed-fps 60 -s res://tests/check.gd
 "$GODOT" --headless --fixed-fps 60 -s res://tests/controls.gd           # назначение клавиш, подсказки, файл с выбором
+"$GODOT" --headless --fixed-fps 60 -s res://tests/language.gd           # переводы на все языки, место для них на листах, файл с выбором
 "$GODOT" -s res://tests/settings.gd                                     # меню на Esc и настройки, с --headless без окна и полного экрана
 "$GODOT" --headless --fixed-fps 60 -s res://tests/saves.gd              # сохранение, загрузка, испорченный файл, путь через меню
 "$GODOT" --headless --fixed-fps 60 -s res://tests/milking.gd

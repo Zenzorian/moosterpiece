@@ -1,0 +1,887 @@
+msgid ""
+msgstr ""
+"Language: zh_CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: scripts/bindings.gd
+msgid "Вперёд"
+msgstr "前进"
+
+#: scripts/bindings.gd
+msgid "Влево"
+msgstr "向左"
+
+#: scripts/bindings.gd
+msgid "Назад"
+msgstr "后退"
+
+#: scripts/bindings.gd
+msgid "Вправо"
+msgstr "向右"
+
+#: scripts/bindings.gd
+msgid "Бежать"
+msgstr "奔跑"
+
+#: scripts/bindings.gd
+msgid "Сесть, встать"
+msgstr "坐下、起身"
+
+#: scripts/bindings.gd
+msgid "Следующая корова"
+msgstr "下一头牛"
+
+#: scripts/bindings.gd
+msgid "Действие"
+msgstr "操作"
+
+#: scripts/bindings.gd
+msgid "Доить и мыть"
+msgstr "挤奶和清洗"
+
+#: scripts/bindings.gd
+msgid "Прокачка"
+msgstr "升级"
+
+#: scripts/bindings.gd
+msgid "Подсказки"
+msgstr "提示"
+
+#: scripts/bindings.gd
+msgid "ЛКМ"
+msgstr "左键"
+
+#: scripts/bindings.gd
+msgid "ПКМ"
+msgstr "右键"
+
+#: scripts/bindings.gd
+msgid "СКМ"
+msgstr "中键"
+
+#: scripts/bindings.gd
+msgid "Мышь 4"
+msgstr "鼠标 4"
+
+#: scripts/bindings.gd
+msgid "Мышь 5"
+msgstr "鼠标 5"
+
+#: scripts/controls.gd
+msgid "Щёлкните по листку и нажмите новую клавишу"
+msgstr "点击一张纸条，然后按下新按键"
+
+#: scripts/controls.gd
+msgid "Клавиши"
+msgstr "按键"
+
+#: scripts/controls.gd
+msgid "Вернуть исходные"
+msgstr "恢复默认"
+
+#: scripts/controls.gd
+msgid "Закрыть"
+msgstr "关闭"
+
+#: scripts/controls.gd
+msgid "Нажмите клавишу или кнопку мыши, Esc — оставить как было"
+msgstr "按下按键或鼠标按钮，Esc 保持不变"
+
+#: scripts/controls.gd
+msgid "Какая клавиша?"
+msgstr "哪个键？"
+
+#: scripts/controls.gd
+msgid "Клавиши снова исходные"
+msgstr "按键已恢复默认"
+
+#: scripts/controls.gd
+msgid "%s. Файл не записан, до конца игры"
+msgstr "%s。文件未能保存，仅在本次游戏中有效"
+
+#: scripts/controls.gd
+msgid "%s: теперь %s"
+msgstr "%s：现在是 %s"
+
+#: scripts/controls.gd
+msgid "Клавиши поменялись. %s: теперь %s, %s: %s"
+msgstr "按键已互换。%s：现在是 %s，%s：%s"
+
+#: scripts/game.gd
+msgid "День %d"
+msgstr "第 %d 天"
+
+#: scripts/game.gd
+msgid "Смочить тряпку"
+msgstr "浸湿抹布"
+
+#: scripts/game.gd
+msgid "Надеть стаканы"
+msgstr "套上奶杯"
+
+#: scripts/game.gd
+msgid "Взять ведро для воды"
+msgstr "拿起水桶"
+
+#: scripts/game.gd
+msgid "Взять ведро с грязной водой"
+msgstr "拿起脏水桶"
+
+#: scripts/game.gd
+msgid "Вода в ведре чистая, менять не нужно"
+msgstr "桶里的水很干净，不用换"
+
+#: scripts/game.gd
+msgid "У автомойки своя вода, ведро не нужно"
+msgstr "自动清洗机自带水源，不需要水桶"
+
+#: scripts/game.gd
+msgid "Взять ведро для молока"
+msgstr "拿起奶桶"
+
+#: scripts/game.gd
+msgid "Ведро для молока пустое, нести нечего"
+msgstr "奶桶是空的，没什么可搬"
+
+#: scripts/game.gd
+msgid "Убрать табурет в угол"
+msgstr "把凳子放到角落"
+
+#: scripts/game.gd
+msgid "Вылить молоко в резервуар   +%d"
+msgstr "把牛奶倒进奶罐   +%d"
+
+#: scripts/game.gd
+msgid "Поставить ведро"
+msgstr "放下桶"
+
+#: scripts/game.gd
+msgid "Молоко %s л · к резервуару"
+msgstr "牛奶 %s 升 · 送到奶罐"
+
+#: scripts/game.gd
+msgid "Пустое ведро · к табурету"
+msgstr "空桶 · 送回凳子旁"
+
+#: scripts/game.gd
+msgid "Полить цветы"
+msgstr "浇花"
+
+#: scripts/game.gd
+msgid "Зачерпнуть воду"
+msgstr "舀水"
+
+#: scripts/game.gd
+msgid "Пустое ведро · к корыту с водой"
+msgstr "空桶 · 去水槽"
+
+#: scripts/game.gd
+msgid "Чистая вода · к табурету"
+msgstr "清水 · 送到凳子旁"
+
+#: scripts/game.gd
+msgid "Грязная вода · к клумбе"
+msgstr "脏水 · 去花坛"
+
+#: scripts/game.gd
+msgid "Встать"
+msgstr "起身"
+
+#: scripts/game.gd
+msgid "Присесть под яблоней"
+msgstr "在苹果树下坐坐"
+
+#: scripts/game.gd
+msgid "Встать и отпустить корову"
+msgstr "起身并放走牛"
+
+#: scripts/game.gd
+msgid "Сесть"
+msgstr "坐下"
+
+#: scripts/game.gd
+msgid "Всё делают аппараты. Табурет у помоста больше не нужен"
+msgstr "一切都由机器完成，挤奶台旁的凳子用不着了"
+
+#: scripts/game.gd
+msgid "Деньги  %d"
+msgstr "金钱  %d"
+
+#: scripts/machines.gd
+msgid "Автомойка моет вымя"
+msgstr "自动清洗机正在清洗乳房"
+
+#: scripts/machines.gd
+msgid "Автомойка ждёт чистую воду"
+msgstr "自动清洗机需要清水"
+
+#: scripts/machines.gd
+msgid "Станок доит"
+msgstr "挤奶位正在挤奶"
+
+#: scripts/machines.gd
+msgid "Осталось %s л"
+msgstr "还剩 %s 升"
+
+#: scripts/machines.gd
+msgid "Корова подоена · датчик отпускает"
+msgstr "牛已挤完奶 · 感应器放行"
+
+#: scripts/machines.gd
+msgid "Корова подоена"
+msgstr "牛已挤完奶"
+
+#: scripts/machines.gd
+msgid "Отпустить"
+msgstr "放走"
+
+#: scripts/menu.gd
+msgid "Играть"
+msgstr "开始游戏"
+
+#: scripts/menu.gd
+msgid "Настройки"
+msgstr "设置"
+
+#: scripts/menu.gd
+msgid "Управление"
+msgstr "操作说明"
+
+#: scripts/menu.gd
+msgid "Выход"
+msgstr "退出"
+
+#: scripts/menu.gd
+msgid "Идти"
+msgstr "行走"
+
+#: scripts/menu.gd
+msgid "Мышь"
+msgstr "鼠标"
+
+#: scripts/menu.gd
+msgid "Осмотреться"
+msgstr "环顾四周"
+
+#: scripts/menu.gd
+msgid "Сесть или встать"
+msgstr "坐下或起身"
+
+#: scripts/menu.gd
+msgid "Взять ведро или смочить тряпку"
+msgstr "拿桶或浸湿抹布"
+
+#: scripts/menu.gd
+msgid "Мыть или тянуть вниз для дойки"
+msgstr "清洗，或向下拉来挤奶"
+
+#: scripts/menu.gd
+msgid "Отпустить корову"
+msgstr "放走牛"
+
+#: scripts/menu.gd
+msgid "Открыть мастерство"
+msgstr "打开技能页"
+
+#: scripts/menu.gd
+msgid "Меню, настройки и клавиши"
+msgstr "菜单、设置和按键"
+
+#: scripts/menu.gd
+msgid "Продолжить"
+msgstr "继续"
+
+#: scripts/menu.gd
+msgid "Новая игра"
+msgstr "新游戏"
+
+#: scripts/menu.gd
+msgid "Сохранение не открылось"
+msgstr "存档无法打开"
+
+#: scripts/menu.gd
+msgid "Начнётся новая игра.\nСтарый файл не стёрт: %s"
+msgstr "将开始新游戏。\n旧文件已保留：%s"
+
+#: scripts/menu.gd
+msgctxt "menu"
+msgid "Назад"
+msgstr "返回"
+
+#: scripts/menu.gd
+msgid "Ферма начнётся с первого дня.\nСохранённая игра будет стёрта."
+msgstr "农场将从第一天开始。\n已保存的游戏将被删除。"
+
+#: scripts/menu.gd
+msgid "Начать заново"
+msgstr "重新开始"
+
+#: scripts/milking.gd
+msgid "Ведро полное · отнесите к резервуару"
+msgstr "桶满了 · 送到奶罐"
+
+#: scripts/milking.gd
+msgid "Поставьте ведро для молока на место"
+msgstr "把奶桶放回原处"
+
+#: scripts/milking.gd
+msgid "Мыть вымя: держать и водить мышью"
+msgstr "清洗乳房：按住并移动鼠标"
+
+#: scripts/milking.gd
+msgid "Ведро пустое · зачерпните воду в корыте"
+msgstr "桶是空的 · 去水槽舀水"
+
+#: scripts/milking.gd
+msgid "Тряпка сухая"
+msgstr "抹布干了"
+
+#: scripts/milking.gd
+msgid "Вода грязная · вылейте на клумбу и наберите чистую"
+msgstr "水脏了 · 倒进花坛，再打清水"
+
+#: scripts/milking.gd
+msgid "Аппарат ждёт стаканы"
+msgstr "挤奶机等着套上奶杯"
+
+#: scripts/milking.gd
+msgid "Качать: держать"
+msgstr "抽吸：按住"
+
+#: scripts/milking.gd
+msgid "Доить: держать"
+msgstr "挤奶：按住"
+
+#: scripts/milking.gd
+msgid "Доить: зажать и тянуть мышь вниз, потом отпустить"
+msgstr "挤奶：按住并向下拉鼠标，然后松开"
+
+#: scripts/milking.gd
+msgid "Доить: зажать, потом отпустить"
+msgstr "挤奶：按下，然后松开"
+
+#: scripts/milking.gd
+msgid "Молоко уходит в резервуар"
+msgstr "牛奶流入奶罐"
+
+#: scripts/milking.gd
+msgid "Ведро %s / %d л"
+msgstr "桶 %s / %d 升"
+
+#: scripts/options.gd
+msgid "Меньше разрешение и ниже качество — быстрее игра"
+msgstr "降低分辨率和画质可以让游戏更流畅"
+
+#: scripts/options.gd
+msgid "Без вертикальной синхронизации картинка в движении рвётся"
+msgstr "关闭垂直同步后，移动的画面会撕裂"
+
+#: scripts/options.gd
+msgid "Общая громкость"
+msgstr "主音量"
+
+#: scripts/options.gd
+msgid "Музыка"
+msgstr "音乐"
+
+#: scripts/options.gd
+msgid "Режим экрана"
+msgstr "显示模式"
+
+#: scripts/options.gd
+msgid "Разрешение"
+msgstr "分辨率"
+
+#: scripts/options.gd
+msgid "Качество графики"
+msgstr "画质"
+
+#: scripts/options.gd
+msgid "Вертикальная синхронизация"
+msgstr "垂直同步"
+
+#: scripts/options.gd
+msgid "Предел FPS"
+msgstr "帧率上限"
+
+#: scripts/options.gd
+msgid "Счётчик FPS"
+msgstr "帧率显示"
+
+#: scripts/options.gd
+msgid "Язык"
+msgstr "语言"
+
+#: scripts/options.gd
+msgid "Файл не записан, настройки действуют до конца игры"
+msgstr "文件未能保存，设置仅在本次游戏中有效"
+
+#: scripts/pause.gd
+msgid "Точно выйти?"
+msgstr "确定退出？"
+
+#: scripts/pause.gd
+msgid "В главное меню"
+msgstr "回到主菜单"
+
+#: scripts/pause.gd
+msgid "Выйти из игры"
+msgstr "退出游戏"
+
+#: scripts/pause.gd
+msgid "Игра сохранена"
+msgstr "游戏已保存"
+
+#: scripts/pause.gd
+msgid "Сохранить игру не удалось.\nПроверьте, есть ли место на диске"
+msgstr "游戏保存失败。\n请检查磁盘空间"
+
+#: scripts/settings.gd
+msgid "В окне"
+msgstr "窗口"
+
+#: scripts/settings.gd
+msgid "Окно без рамки"
+msgstr "无边框窗口"
+
+#: scripts/settings.gd
+msgid "Полный экран"
+msgstr "全屏"
+
+#: scripts/settings.gd
+msgid "Выключена"
+msgstr "关闭"
+
+#: scripts/settings.gd
+msgid "Быстрая"
+msgstr "快速"
+
+#: scripts/settings.gd
+msgid "Включена"
+msgstr "开启"
+
+#: scripts/settings.gd
+msgid "Включён"
+msgstr "开启"
+
+#: scripts/settings.gd
+msgid "Выключен"
+msgstr "关闭"
+
+#: scripts/settings.gd
+msgid "Низкое"
+msgstr "低"
+
+#: scripts/settings.gd
+msgid "Высокое"
+msgstr "高"
+
+#: scripts/settings.gd
+msgid "Без предела"
+msgstr "无上限"
+
+#: scripts/sheet.gd
+msgid "Дойка"
+msgstr "挤奶"
+
+#: scripts/sheet.gd
+msgid "Мытьё"
+msgstr "清洗"
+
+#: scripts/sheet.gd
+msgid "Сбор"
+msgstr "收集"
+
+#: scripts/sheet.gd
+msgid "Молоко"
+msgstr "牛奶"
+
+#: scripts/sheet.gd
+msgid "Стадо"
+msgstr "牛群"
+
+#: scripts/sheet.gd
+msgid "куплено"
+msgstr "已购买"
+
+#: scripts/sheet.gd
+msgid "можно купить"
+msgstr "可以购买"
+
+#: scripts/sheet.gd
+msgid "не хватает монет"
+msgstr "金币不足"
+
+#: scripts/sheet.gd
+msgid "ещё закрыто"
+msgstr "尚未解锁"
+
+#: scripts/sheet.gd
+msgid "Мастерство"
+msgstr "技能"
+
+#: scripts/sheet.gd
+msgid "Купить"
+msgstr "购买"
+
+#: scripts/sheet.gd
+msgid "Куплено"
+msgstr "已购买"
+
+#: scripts/sheet.gd
+msgid "Уже есть"
+msgstr "已拥有"
+
+#: scripts/sheet.gd
+msgid "Сначала: %s"
+msgstr "先购买：%s"
+
+#: scripts/sheet.gd
+msgid "останется %s"
+msgstr "剩余 %s"
+
+#: scripts/sheet.gd
+msgid "не хватает %s"
+msgstr "还差 %s"
+
+#: scripts/upgrades.gd
+msgid "Одна рука"
+msgstr "单手"
+
+#: scripts/upgrades.gd
+msgid "Зажмите кнопку и тяните мышь вниз"
+msgstr "按住按键并向下拉鼠标"
+
+#: scripts/upgrades.gd
+msgid "Тянуть не нужно"
+msgstr "无需下拉"
+
+#: scripts/upgrades.gd
+msgid "Нажмите и отпустите: рука сама идёт вниз"
+msgstr "按下再松开：手会自己往下拉"
+
+#: scripts/upgrades.gd
+msgid "Быстрая рука 1"
+msgstr "快手 1"
+
+#: scripts/upgrades.gd
+msgid "Рука движется быстрее"
+msgstr "手的动作更快"
+
+#: scripts/upgrades.gd
+msgid "Быстрая рука 2"
+msgstr "快手 2"
+
+#: scripts/upgrades.gd
+msgid "Рука движется ещё быстрее"
+msgstr "手的动作再快一些"
+
+#: scripts/upgrades.gd
+msgid "Две руки"
+msgstr "双手"
+
+#: scripts/upgrades.gd
+msgid "Одно нажатие ведёт левую руку, потом правую"
+msgstr "按一次，左手先动，右手跟上"
+
+#: scripts/upgrades.gd
+msgid "Достаточно держать"
+msgstr "按住即可"
+
+#: scripts/upgrades.gd
+msgid "Держите кнопку, руки доят по очереди сами"
+msgstr "按住按键，双手自动轮流挤奶"
+
+#: scripts/upgrades.gd
+msgid "Ритм 1"
+msgstr "节奏 1"
+
+#: scripts/upgrades.gd
+msgid "Руки сменяют друг друга быстрее"
+msgstr "双手交替更快"
+
+#: scripts/upgrades.gd
+msgid "Ритм 2"
+msgstr "节奏 2"
+
+#: scripts/upgrades.gd
+msgid "Руки сменяют друг друга ещё быстрее"
+msgstr "双手交替再快一些"
+
+#: scripts/upgrades.gd
+msgid "Доильный аппарат"
+msgstr "挤奶机"
+
+#: scripts/upgrades.gd
+msgid "Наденьте стаканы и качайте: корова пуста за 6 с"
+msgstr "套上奶杯并抽吸：6 秒挤完一头牛"
+
+#: scripts/upgrades.gd
+msgid "Быстрый насос 1"
+msgstr "快速泵 1"
+
+#: scripts/upgrades.gd
+msgid "С аппаратом корова пуста за 4,5 с"
+msgstr "机器 4.5 秒挤完一头牛"
+
+#: scripts/upgrades.gd
+msgid "Быстрый насос 2"
+msgstr "快速泵 2"
+
+#: scripts/upgrades.gd
+msgid "С аппаратом корова пуста за 3 с"
+msgstr "机器 3 秒挤完一头牛"
+
+#: scripts/upgrades.gd
+msgid "Станок 2"
+msgstr "挤奶位 2"
+
+#: scripts/upgrades.gd
+msgid "Моет и доит сам, коровы идут чаще"
+msgstr "自动清洗和挤奶，牛来得更勤"
+
+#: scripts/upgrades.gd
+msgid "Станок 3"
+msgstr "挤奶位 3"
+
+#: scripts/upgrades.gd
+msgid "Ещё один станок, коровы идут ещё чаще"
+msgstr "又一个挤奶位，牛来得更勤了"
+
+#: scripts/upgrades.gd
+msgid "Станок 4"
+msgstr "挤奶位 4"
+
+#: scripts/upgrades.gd
+msgid "Последний станок на помосте"
+msgstr "挤奶台上的最后一个位置"
+
+#: scripts/upgrades.gd
+msgid "Тряпка и ведро"
+msgstr "抹布和水桶"
+
+#: scripts/upgrades.gd
+msgid "3 смачивания на корову, воды хватает на 2 коровы"
+msgstr "每头牛浸湿 3 次，一桶水够洗 2 头牛"
+
+#: scripts/upgrades.gd
+msgid "Вода на 4 коровы"
+msgstr "4 头牛的水"
+
+#: scripts/upgrades.gd
+msgid "Ведра для воды хватает на 4 коровы вместо 2"
+msgstr "一桶水够洗 4 头牛，而不是 2 头"
+
+#: scripts/upgrades.gd
+msgid "Вода на 6 коров"
+msgstr "6 头牛的水"
+
+#: scripts/upgrades.gd
+msgid "Ведра для воды хватает на 6 коров"
+msgstr "一桶水够洗 6 头牛"
+
+#: scripts/upgrades.gd
+msgid "Тряпка моется сама"
+msgstr "抹布自动清洗"
+
+#: scripts/upgrades.gd
+msgid "Сухую тряпку рука полощет сама, R больше не нужна"
+msgstr "抹布干了，手会自动清洗，不用再按 R"
+
+#: scripts/upgrades.gd
+msgid "2 смачивания"
+msgstr "浸湿 2 次"
+
+#: scripts/upgrades.gd
+msgid "Тряпку смачивают 2 раза на корову, трёт она быстрее"
+msgstr "每头牛浸湿 2 次，擦得更快"
+
+#: scripts/upgrades.gd
+msgid "1 смачивание"
+msgstr "浸湿 1 次"
+
+#: scripts/upgrades.gd
+msgid "Одно смачивание на корову, трёт она ещё быстрее"
+msgstr "每头牛只浸湿 1 次，擦得再快一些"
+
+#: scripts/upgrades.gd
+msgid "Автомойка"
+msgstr "自动清洗机"
+
+#: scripts/upgrades.gd
+msgid "Щётка моет вымя за 3 с, воду меняете вы"
+msgstr "刷子 3 秒洗净乳房，水由你来换"
+
+#: scripts/upgrades.gd
+msgid "Быстрая щётка 1"
+msgstr "快速刷 1"
+
+#: scripts/upgrades.gd
+msgid "Автомойка моет за 2 с"
+msgstr "自动清洗只要 2 秒"
+
+#: scripts/upgrades.gd
+msgid "Быстрая щётка 2"
+msgstr "快速刷 2"
+
+#: scripts/upgrades.gd
+msgid "Автомойка моет за 1 с"
+msgstr "自动清洗只要 1 秒"
+
+#: scripts/upgrades.gd
+msgid "Своя вода"
+msgstr "自带水源"
+
+#: scripts/upgrades.gd
+msgid "Автомойке больше не нужно ведро"
+msgstr "自动清洗机不再需要水桶"
+
+#: scripts/upgrades.gd
+msgid "Ведро 10 л"
+msgstr "10 升桶"
+
+#: scripts/upgrades.gd
+msgid "Молоко носят ведром в резервуар"
+msgstr "用桶把牛奶提到奶罐"
+
+#: scripts/upgrades.gd
+msgid "Спринт"
+msgstr "冲刺"
+
+#: scripts/upgrades.gd
+msgid "Бежать, удерживая {run}"
+msgstr "按住 {run} 奔跑"
+
+#: scripts/upgrades.gd
+msgid "Ведро 16 л"
+msgstr "16 升桶"
+
+#: scripts/upgrades.gd
+msgid "Ведро для молока на 16 л вместо 10"
+msgstr "奶桶能装 16 升，而不是 10 升"
+
+#: scripts/upgrades.gd
+msgid "Ведро 24 л"
+msgstr "24 升桶"
+
+#: scripts/upgrades.gd
+msgid "Ведро для молока на 24 л"
+msgstr "奶桶能装 24 升"
+
+#: scripts/upgrades.gd
+msgid "Трубы"
+msgstr "管道"
+
+#: scripts/upgrades.gd
+msgid "Молоко само уходит в резервуар"
+msgstr "牛奶自动流入奶罐"
+
+#: scripts/upgrades.gd
+msgid "10 коров"
+msgstr "10 头牛"
+
+#: scripts/upgrades.gd
+msgid "За круг к табурету подходят 10 коров"
+msgstr "每轮有 10 头牛来到凳子旁"
+
+#: scripts/upgrades.gd
+msgid "Шаг коров ×1,5"
+msgstr "牛步 ×1.5"
+
+#: scripts/upgrades.gd
+msgid "Коровы идут в полтора раза быстрее"
+msgstr "牛的步速是原来的 1.5 倍"
+
+#: scripts/upgrades.gd
+msgid "Шаг коров ×2"
+msgstr "牛步 ×2"
+
+#: scripts/upgrades.gd
+msgid "Коровы идут вдвое быстрее, чем вначале"
+msgstr "牛的步速是最初的 2 倍"
+
+#: scripts/upgrades.gd
+msgid "Датчик"
+msgstr "感应器"
+
+#: scripts/upgrades.gd
+msgid "Подоенная корова уходит сама"
+msgstr "挤完奶的牛会自己离开"
+
+#: scripts/upgrades.gd
+msgid "15 коров"
+msgstr "15 头牛"
+
+#: scripts/upgrades.gd
+msgid "В стаде 15 коров вместо 10"
+msgstr "牛群有 15 头牛，而不是 10 头"
+
+#: scripts/upgrades.gd
+msgid "20 коров"
+msgstr "20 头牛"
+
+#: scripts/upgrades.gd
+msgid "В стаде 20 коров"
+msgstr "牛群有 20 头牛"
+
+#: scripts/upgrades.gd
+msgid "Надой 5 л"
+msgstr "产奶 5 升"
+
+#: scripts/upgrades.gd
+msgid "Корова даёт 5 л молока"
+msgstr "一头牛产 5 升奶"
+
+#: scripts/upgrades.gd
+msgid "Надой 8 л"
+msgstr "产奶 8 升"
+
+#: scripts/upgrades.gd
+msgid "Корова даёт 8 л вместо 5"
+msgstr "一头牛产 8 升，而不是 5 升"
+
+#: scripts/upgrades.gd
+msgid "Надой 12 л"
+msgstr "产奶 12 升"
+
+#: scripts/upgrades.gd
+msgid "Корова даёт 12 л"
+msgstr "一头牛产 12 升"
+
+#: scripts/upgrades.gd
+msgid "Тёплые руки"
+msgstr "温暖的手"
+
+#: scripts/upgrades.gd
+msgid "Молоко дороже на 10 %, корова не переминается"
+msgstr "牛奶贵 10%，牛站着不动"
+
+#: scripts/upgrades.gd
+msgid "Классика в коровнике"
+msgstr "牛棚里的古典乐"
+
+#: scripts/upgrades.gd
+msgid "Молоко дороже на 10 %, коровы качают головой"
+msgstr "牛奶贵 10%，牛会跟着点头"
+
+#: scripts/upgrades.gd
+msgid "Фильтр"
+msgstr "过滤器"
+
+#: scripts/upgrades.gd
+msgid "Молоко дороже на 10 %"
+msgstr "牛奶贵 10%"
+
+#: scripts/upgrades.gd
+msgid "Охлаждение"
+msgstr "冷却"
+
+#: scripts/upgrades.gd
+msgid "Своя этикетка"
+msgstr "自家标签"
+
+#: scripts/game.gd
+msgctxt "decimal sign"
+msgid ","
+msgstr "."

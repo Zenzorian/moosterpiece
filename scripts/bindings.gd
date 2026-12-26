@@ -81,6 +81,7 @@ static func save():
     for a in keys:file.set_value("keys",a,keys[a])
     return file.save(path)
 
+# The names of the buttons of a mouse are Russian, scripts/key.gd knows them by these. In a text they need tr().
 static func label(code):
     if code in MICE:return MICE[code]
     if code in SIGNS:return SIGNS[code]

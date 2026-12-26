@@ -1,0 +1,887 @@
+msgid ""
+msgstr ""
+"Language: uk\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: scripts/bindings.gd
+msgid "Вперёд"
+msgstr "Вперед"
+
+#: scripts/bindings.gd
+msgid "Влево"
+msgstr "Ліворуч"
+
+#: scripts/bindings.gd
+msgid "Назад"
+msgstr "Назад"
+
+#: scripts/bindings.gd
+msgid "Вправо"
+msgstr "Праворуч"
+
+#: scripts/bindings.gd
+msgid "Бежать"
+msgstr "Бігти"
+
+#: scripts/bindings.gd
+msgid "Сесть, встать"
+msgstr "Сісти, встати"
+
+#: scripts/bindings.gd
+msgid "Следующая корова"
+msgstr "Наступна корова"
+
+#: scripts/bindings.gd
+msgid "Действие"
+msgstr "Дія"
+
+#: scripts/bindings.gd
+msgid "Доить и мыть"
+msgstr "Доїти й мити"
+
+#: scripts/bindings.gd
+msgid "Прокачка"
+msgstr "Прокачка"
+
+#: scripts/bindings.gd
+msgid "Подсказки"
+msgstr "Підказки"
+
+#: scripts/bindings.gd
+msgid "ЛКМ"
+msgstr "ЛКМ"
+
+#: scripts/bindings.gd
+msgid "ПКМ"
+msgstr "ПКМ"
+
+#: scripts/bindings.gd
+msgid "СКМ"
+msgstr "СКМ"
+
+#: scripts/bindings.gd
+msgid "Мышь 4"
+msgstr "Миша 4"
+
+#: scripts/bindings.gd
+msgid "Мышь 5"
+msgstr "Миша 5"
+
+#: scripts/controls.gd
+msgid "Щёлкните по листку и нажмите новую клавишу"
+msgstr "Клацніть по листочку й натисніть нову клавішу"
+
+#: scripts/controls.gd
+msgid "Клавиши"
+msgstr "Клавіші"
+
+#: scripts/controls.gd
+msgid "Вернуть исходные"
+msgstr "Скинути"
+
+#: scripts/controls.gd
+msgid "Закрыть"
+msgstr "Закрити"
+
+#: scripts/controls.gd
+msgid "Нажмите клавишу или кнопку мыши, Esc — оставить как было"
+msgstr "Натисніть клавішу або кнопку миші, Esc — залишити як було"
+
+#: scripts/controls.gd
+msgid "Какая клавиша?"
+msgstr "Яка клавіша?"
+
+#: scripts/controls.gd
+msgid "Клавиши снова исходные"
+msgstr "Клавіші знову початкові"
+
+#: scripts/controls.gd
+msgid "%s. Файл не записан, до конца игры"
+msgstr "%s. Файл не записано, до кінця гри"
+
+#: scripts/controls.gd
+msgid "%s: теперь %s"
+msgstr "%s: тепер %s"
+
+#: scripts/controls.gd
+msgid "Клавиши поменялись. %s: теперь %s, %s: %s"
+msgstr "Клавіші помінялися. %s: тепер %s, %s: %s"
+
+#: scripts/game.gd
+msgid "День %d"
+msgstr "День %d"
+
+#: scripts/game.gd
+msgid "Смочить тряпку"
+msgstr "Змочити ганчірку"
+
+#: scripts/game.gd
+msgid "Надеть стаканы"
+msgstr "Надіти стакани"
+
+#: scripts/game.gd
+msgid "Взять ведро для воды"
+msgstr "Взяти відро для води"
+
+#: scripts/game.gd
+msgid "Взять ведро с грязной водой"
+msgstr "Взяти відро з брудною водою"
+
+#: scripts/game.gd
+msgid "Вода в ведре чистая, менять не нужно"
+msgstr "Вода у відрі чиста, міняти не треба"
+
+#: scripts/game.gd
+msgid "У автомойки своя вода, ведро не нужно"
+msgstr "Автомийка має власну воду, відро не потрібне"
+
+#: scripts/game.gd
+msgid "Взять ведро для молока"
+msgstr "Взяти відро для молока"
+
+#: scripts/game.gd
+msgid "Ведро для молока пустое, нести нечего"
+msgstr "Відро для молока порожнє, нести нічого"
+
+#: scripts/game.gd
+msgid "Убрать табурет в угол"
+msgstr "Прибрати табурет у куток"
+
+#: scripts/game.gd
+msgid "Вылить молоко в резервуар   +%d"
+msgstr "Вилити молоко в резервуар   +%d"
+
+#: scripts/game.gd
+msgid "Поставить ведро"
+msgstr "Поставити відро"
+
+#: scripts/game.gd
+msgid "Молоко %s л · к резервуару"
+msgstr "Молоко %s л · до резервуара"
+
+#: scripts/game.gd
+msgid "Пустое ведро · к табурету"
+msgstr "Порожнє відро · до табурета"
+
+#: scripts/game.gd
+msgid "Полить цветы"
+msgstr "Полити квіти"
+
+#: scripts/game.gd
+msgid "Зачерпнуть воду"
+msgstr "Зачерпнути воду"
+
+#: scripts/game.gd
+msgid "Пустое ведро · к корыту с водой"
+msgstr "Порожнє відро · до корита з водою"
+
+#: scripts/game.gd
+msgid "Чистая вода · к табурету"
+msgstr "Чиста вода · до табурета"
+
+#: scripts/game.gd
+msgid "Грязная вода · к клумбе"
+msgstr "Брудна вода · до клумби"
+
+#: scripts/game.gd
+msgid "Встать"
+msgstr "Встати"
+
+#: scripts/game.gd
+msgid "Присесть под яблоней"
+msgstr "Присісти під яблунею"
+
+#: scripts/game.gd
+msgid "Встать и отпустить корову"
+msgstr "Встати й відпустити корову"
+
+#: scripts/game.gd
+msgid "Сесть"
+msgstr "Сісти"
+
+#: scripts/game.gd
+msgid "Всё делают аппараты. Табурет у помоста больше не нужен"
+msgstr "Усе роблять апарати. Табурет біля помосту більше не потрібен"
+
+#: scripts/game.gd
+msgid "Деньги  %d"
+msgstr "Гроші  %d"
+
+#: scripts/machines.gd
+msgid "Автомойка моет вымя"
+msgstr "Автомийка миє вим’я"
+
+#: scripts/machines.gd
+msgid "Автомойка ждёт чистую воду"
+msgstr "Автомийка чекає на чисту воду"
+
+#: scripts/machines.gd
+msgid "Станок доит"
+msgstr "Станок доїть"
+
+#: scripts/machines.gd
+msgid "Осталось %s л"
+msgstr "Залишилося %s л"
+
+#: scripts/machines.gd
+msgid "Корова подоена · датчик отпускает"
+msgstr "Корову подоєно · датчик відпускає"
+
+#: scripts/machines.gd
+msgid "Корова подоена"
+msgstr "Корову подоєно"
+
+#: scripts/machines.gd
+msgid "Отпустить"
+msgstr "Відпустити"
+
+#: scripts/menu.gd
+msgid "Играть"
+msgstr "Грати"
+
+#: scripts/menu.gd
+msgid "Настройки"
+msgstr "Налаштування"
+
+#: scripts/menu.gd
+msgid "Управление"
+msgstr "Керування"
+
+#: scripts/menu.gd
+msgid "Выход"
+msgstr "Вихід"
+
+#: scripts/menu.gd
+msgid "Идти"
+msgstr "Іти"
+
+#: scripts/menu.gd
+msgid "Мышь"
+msgstr "Миша"
+
+#: scripts/menu.gd
+msgid "Осмотреться"
+msgstr "Озирнутися"
+
+#: scripts/menu.gd
+msgid "Сесть или встать"
+msgstr "Сісти або встати"
+
+#: scripts/menu.gd
+msgid "Взять ведро или смочить тряпку"
+msgstr "Взяти відро або змочити ганчірку"
+
+#: scripts/menu.gd
+msgid "Мыть или тянуть вниз для дойки"
+msgstr "Мити або тягнути вниз, щоб доїти"
+
+#: scripts/menu.gd
+msgid "Отпустить корову"
+msgstr "Відпустити корову"
+
+#: scripts/menu.gd
+msgid "Открыть мастерство"
+msgstr "Відкрити майстерність"
+
+#: scripts/menu.gd
+msgid "Меню, настройки и клавиши"
+msgstr "Меню, налаштування й клавіші"
+
+#: scripts/menu.gd
+msgid "Продолжить"
+msgstr "Продовжити"
+
+#: scripts/menu.gd
+msgid "Новая игра"
+msgstr "Нова гра"
+
+#: scripts/menu.gd
+msgid "Сохранение не открылось"
+msgstr "Збереження не відкрилося"
+
+#: scripts/menu.gd
+msgid "Начнётся новая игра.\nСтарый файл не стёрт: %s"
+msgstr "Почнеться нова гра.\nСтарий файл не стерто: %s"
+
+#: scripts/menu.gd
+msgctxt "menu"
+msgid "Назад"
+msgstr "Назад"
+
+#: scripts/menu.gd
+msgid "Ферма начнётся с первого дня.\nСохранённая игра будет стёрта."
+msgstr "Ферма почнеться з першого дня.\nЗбережену гру буде стерто."
+
+#: scripts/menu.gd
+msgid "Начать заново"
+msgstr "Почати знову"
+
+#: scripts/milking.gd
+msgid "Ведро полное · отнесите к резервуару"
+msgstr "Відро повне · віднесіть до резервуара"
+
+#: scripts/milking.gd
+msgid "Поставьте ведро для молока на место"
+msgstr "Поставте відро для молока на місце"
+
+#: scripts/milking.gd
+msgid "Мыть вымя: держать и водить мышью"
+msgstr "Мити вим’я: тримати й водити мишею"
+
+#: scripts/milking.gd
+msgid "Ведро пустое · зачерпните воду в корыте"
+msgstr "Відро порожнє · зачерпніть води з корита"
+
+#: scripts/milking.gd
+msgid "Тряпка сухая"
+msgstr "Ганчірка суха"
+
+#: scripts/milking.gd
+msgid "Вода грязная · вылейте на клумбу и наберите чистую"
+msgstr "Вода брудна · вилийте на клумбу й наберіть чистої"
+
+#: scripts/milking.gd
+msgid "Аппарат ждёт стаканы"
+msgstr "Апарат чекає на стакани"
+
+#: scripts/milking.gd
+msgid "Качать: держать"
+msgstr "Качати: тримати"
+
+#: scripts/milking.gd
+msgid "Доить: держать"
+msgstr "Доїти: тримати"
+
+#: scripts/milking.gd
+msgid "Доить: зажать и тянуть мышь вниз, потом отпустить"
+msgstr "Доїти: затиснути й тягнути мишу вниз, потім відпустити"
+
+#: scripts/milking.gd
+msgid "Доить: зажать, потом отпустить"
+msgstr "Доїти: затиснути, потім відпустити"
+
+#: scripts/milking.gd
+msgid "Молоко уходит в резервуар"
+msgstr "Молоко йде в резервуар"
+
+#: scripts/milking.gd
+msgid "Ведро %s / %d л"
+msgstr "Відро %s / %d л"
+
+#: scripts/options.gd
+msgid "Меньше разрешение и ниже качество — быстрее игра"
+msgstr "Менша роздільна здатність і нижча якість — швидша гра"
+
+#: scripts/options.gd
+msgid "Без вертикальной синхронизации картинка в движении рвётся"
+msgstr "Без вертикальної синхронізації зображення в русі рветься"
+
+#: scripts/options.gd
+msgid "Общая громкость"
+msgstr "Загальна гучність"
+
+#: scripts/options.gd
+msgid "Музыка"
+msgstr "Музика"
+
+#: scripts/options.gd
+msgid "Режим экрана"
+msgstr "Режим екрана"
+
+#: scripts/options.gd
+msgid "Разрешение"
+msgstr "Роздільна здатність"
+
+#: scripts/options.gd
+msgid "Качество графики"
+msgstr "Якість графіки"
+
+#: scripts/options.gd
+msgid "Вертикальная синхронизация"
+msgstr "Вертикальна синхронізація"
+
+#: scripts/options.gd
+msgid "Предел FPS"
+msgstr "Межа FPS"
+
+#: scripts/options.gd
+msgid "Счётчик FPS"
+msgstr "Лічильник FPS"
+
+#: scripts/options.gd
+msgid "Язык"
+msgstr "Мова"
+
+#: scripts/options.gd
+msgid "Файл не записан, настройки действуют до конца игры"
+msgstr "Файл не записано, налаштування діють до кінця гри"
+
+#: scripts/pause.gd
+msgid "Точно выйти?"
+msgstr "Точно вийти?"
+
+#: scripts/pause.gd
+msgid "В главное меню"
+msgstr "До головного меню"
+
+#: scripts/pause.gd
+msgid "Выйти из игры"
+msgstr "Вийти з гри"
+
+#: scripts/pause.gd
+msgid "Игра сохранена"
+msgstr "Гру збережено"
+
+#: scripts/pause.gd
+msgid "Сохранить игру не удалось.\nПроверьте, есть ли место на диске"
+msgstr "Не вдалося зберегти гру.\nПеревірте, чи є місце на диску"
+
+#: scripts/settings.gd
+msgid "В окне"
+msgstr "У вікні"
+
+#: scripts/settings.gd
+msgid "Окно без рамки"
+msgstr "Вікно без рамки"
+
+#: scripts/settings.gd
+msgid "Полный экран"
+msgstr "На весь екран"
+
+#: scripts/settings.gd
+msgid "Выключена"
+msgstr "Вимкнена"
+
+#: scripts/settings.gd
+msgid "Быстрая"
+msgstr "Швидка"
+
+#: scripts/settings.gd
+msgid "Включена"
+msgstr "Увімкнена"
+
+#: scripts/settings.gd
+msgid "Включён"
+msgstr "Увімкнений"
+
+#: scripts/settings.gd
+msgid "Выключен"
+msgstr "Вимкнений"
+
+#: scripts/settings.gd
+msgid "Низкое"
+msgstr "Низька"
+
+#: scripts/settings.gd
+msgid "Высокое"
+msgstr "Висока"
+
+#: scripts/settings.gd
+msgid "Без предела"
+msgstr "Без обмежень"
+
+#: scripts/sheet.gd
+msgid "Дойка"
+msgstr "Доїння"
+
+#: scripts/sheet.gd
+msgid "Мытьё"
+msgstr "Миття"
+
+#: scripts/sheet.gd
+msgid "Сбор"
+msgstr "Збір"
+
+#: scripts/sheet.gd
+msgid "Молоко"
+msgstr "Молоко"
+
+#: scripts/sheet.gd
+msgid "Стадо"
+msgstr "Стадо"
+
+#: scripts/sheet.gd
+msgid "куплено"
+msgstr "куплено"
+
+#: scripts/sheet.gd
+msgid "можно купить"
+msgstr "можна купити"
+
+#: scripts/sheet.gd
+msgid "не хватает монет"
+msgstr "бракує монет"
+
+#: scripts/sheet.gd
+msgid "ещё закрыто"
+msgstr "ще закрито"
+
+#: scripts/sheet.gd
+msgid "Мастерство"
+msgstr "Майстерність"
+
+#: scripts/sheet.gd
+msgid "Купить"
+msgstr "Купити"
+
+#: scripts/sheet.gd
+msgid "Куплено"
+msgstr "Куплено"
+
+#: scripts/sheet.gd
+msgid "Уже есть"
+msgstr "Уже є"
+
+#: scripts/sheet.gd
+msgid "Сначала: %s"
+msgstr "Спершу: %s"
+
+#: scripts/sheet.gd
+msgid "останется %s"
+msgstr "залишиться %s"
+
+#: scripts/sheet.gd
+msgid "не хватает %s"
+msgstr "бракує %s"
+
+#: scripts/upgrades.gd
+msgid "Одна рука"
+msgstr "Одна рука"
+
+#: scripts/upgrades.gd
+msgid "Зажмите кнопку и тяните мышь вниз"
+msgstr "Затисніть кнопку й тягніть мишу вниз"
+
+#: scripts/upgrades.gd
+msgid "Тянуть не нужно"
+msgstr "Тягнути не треба"
+
+#: scripts/upgrades.gd
+msgid "Нажмите и отпустите: рука сама идёт вниз"
+msgstr "Натисніть і відпустіть: рука сама йде вниз"
+
+#: scripts/upgrades.gd
+msgid "Быстрая рука 1"
+msgstr "Швидка рука 1"
+
+#: scripts/upgrades.gd
+msgid "Рука движется быстрее"
+msgstr "Рука рухається швидше"
+
+#: scripts/upgrades.gd
+msgid "Быстрая рука 2"
+msgstr "Швидка рука 2"
+
+#: scripts/upgrades.gd
+msgid "Рука движется ещё быстрее"
+msgstr "Рука рухається ще швидше"
+
+#: scripts/upgrades.gd
+msgid "Две руки"
+msgstr "Дві руки"
+
+#: scripts/upgrades.gd
+msgid "Одно нажатие ведёт левую руку, потом правую"
+msgstr "Одне натискання веде ліву руку, потім праву"
+
+#: scripts/upgrades.gd
+msgid "Достаточно держать"
+msgstr "Досить тримати"
+
+#: scripts/upgrades.gd
+msgid "Держите кнопку, руки доят по очереди сами"
+msgstr "Тримайте кнопку, руки доять по черзі самі"
+
+#: scripts/upgrades.gd
+msgid "Ритм 1"
+msgstr "Ритм 1"
+
+#: scripts/upgrades.gd
+msgid "Руки сменяют друг друга быстрее"
+msgstr "Руки змінюють одна одну швидше"
+
+#: scripts/upgrades.gd
+msgid "Ритм 2"
+msgstr "Ритм 2"
+
+#: scripts/upgrades.gd
+msgid "Руки сменяют друг друга ещё быстрее"
+msgstr "Руки змінюють одна одну ще швидше"
+
+#: scripts/upgrades.gd
+msgid "Доильный аппарат"
+msgstr "Доїльний апарат"
+
+#: scripts/upgrades.gd
+msgid "Наденьте стаканы и качайте: корова пуста за 6 с"
+msgstr "Надіньте стакани й качайте: корова порожня за 6 с"
+
+#: scripts/upgrades.gd
+msgid "Быстрый насос 1"
+msgstr "Швидкий насос 1"
+
+#: scripts/upgrades.gd
+msgid "С аппаратом корова пуста за 4,5 с"
+msgstr "З апаратом корова порожня за 4,5 с"
+
+#: scripts/upgrades.gd
+msgid "Быстрый насос 2"
+msgstr "Швидкий насос 2"
+
+#: scripts/upgrades.gd
+msgid "С аппаратом корова пуста за 3 с"
+msgstr "З апаратом корова порожня за 3 с"
+
+#: scripts/upgrades.gd
+msgid "Станок 2"
+msgstr "Станок 2"
+
+#: scripts/upgrades.gd
+msgid "Моет и доит сам, коровы идут чаще"
+msgstr "Миє й доїть сам, корови йдуть частіше"
+
+#: scripts/upgrades.gd
+msgid "Станок 3"
+msgstr "Станок 3"
+
+#: scripts/upgrades.gd
+msgid "Ещё один станок, коровы идут ещё чаще"
+msgstr "Ще один станок, корови йдуть ще частіше"
+
+#: scripts/upgrades.gd
+msgid "Станок 4"
+msgstr "Станок 4"
+
+#: scripts/upgrades.gd
+msgid "Последний станок на помосте"
+msgstr "Останній станок на помості"
+
+#: scripts/upgrades.gd
+msgid "Тряпка и ведро"
+msgstr "Ганчірка й відро"
+
+#: scripts/upgrades.gd
+msgid "3 смачивания на корову, воды хватает на 2 коровы"
+msgstr "3 змочування на корову, води вистачає на 2 корови"
+
+#: scripts/upgrades.gd
+msgid "Вода на 4 коровы"
+msgstr "Вода на 4 корови"
+
+#: scripts/upgrades.gd
+msgid "Ведра для воды хватает на 4 коровы вместо 2"
+msgstr "Відра води вистачає на 4 корови замість 2"
+
+#: scripts/upgrades.gd
+msgid "Вода на 6 коров"
+msgstr "Вода на 6 корів"
+
+#: scripts/upgrades.gd
+msgid "Ведра для воды хватает на 6 коров"
+msgstr "Відра води вистачає на 6 корів"
+
+#: scripts/upgrades.gd
+msgid "Тряпка моется сама"
+msgstr "Ганчірка миється сама"
+
+#: scripts/upgrades.gd
+msgid "Сухую тряпку рука полощет сама, R больше не нужна"
+msgstr "Суху ганчірку рука полоще сама, R більше не потрібна"
+
+#: scripts/upgrades.gd
+msgid "2 смачивания"
+msgstr "2 змочування"
+
+#: scripts/upgrades.gd
+msgid "Тряпку смачивают 2 раза на корову, трёт она быстрее"
+msgstr "Ганчірку змочують 2 рази на корову, тре вона швидше"
+
+#: scripts/upgrades.gd
+msgid "1 смачивание"
+msgstr "1 змочування"
+
+#: scripts/upgrades.gd
+msgid "Одно смачивание на корову, трёт она ещё быстрее"
+msgstr "Одне змочування на корову, тре вона ще швидше"
+
+#: scripts/upgrades.gd
+msgid "Автомойка"
+msgstr "Автомийка"
+
+#: scripts/upgrades.gd
+msgid "Щётка моет вымя за 3 с, воду меняете вы"
+msgstr "Щітка миє вим’я за 3 с, воду міняєте ви"
+
+#: scripts/upgrades.gd
+msgid "Быстрая щётка 1"
+msgstr "Швидка щітка 1"
+
+#: scripts/upgrades.gd
+msgid "Автомойка моет за 2 с"
+msgstr "Автомийка миє за 2 с"
+
+#: scripts/upgrades.gd
+msgid "Быстрая щётка 2"
+msgstr "Швидка щітка 2"
+
+#: scripts/upgrades.gd
+msgid "Автомойка моет за 1 с"
+msgstr "Автомийка миє за 1 с"
+
+#: scripts/upgrades.gd
+msgid "Своя вода"
+msgstr "Власна вода"
+
+#: scripts/upgrades.gd
+msgid "Автомойке больше не нужно ведро"
+msgstr "Автомийці більше не потрібне відро"
+
+#: scripts/upgrades.gd
+msgid "Ведро 10 л"
+msgstr "Відро 10 л"
+
+#: scripts/upgrades.gd
+msgid "Молоко носят ведром в резервуар"
+msgstr "Молоко носять відром у резервуар"
+
+#: scripts/upgrades.gd
+msgid "Спринт"
+msgstr "Спринт"
+
+#: scripts/upgrades.gd
+msgid "Бежать, удерживая {run}"
+msgstr "Бігти, утримуючи {run}"
+
+#: scripts/upgrades.gd
+msgid "Ведро 16 л"
+msgstr "Відро 16 л"
+
+#: scripts/upgrades.gd
+msgid "Ведро для молока на 16 л вместо 10"
+msgstr "Відро для молока на 16 л замість 10"
+
+#: scripts/upgrades.gd
+msgid "Ведро 24 л"
+msgstr "Відро 24 л"
+
+#: scripts/upgrades.gd
+msgid "Ведро для молока на 24 л"
+msgstr "Відро для молока на 24 л"
+
+#: scripts/upgrades.gd
+msgid "Трубы"
+msgstr "Труби"
+
+#: scripts/upgrades.gd
+msgid "Молоко само уходит в резервуар"
+msgstr "Молоко само йде в резервуар"
+
+#: scripts/upgrades.gd
+msgid "10 коров"
+msgstr "10 корів"
+
+#: scripts/upgrades.gd
+msgid "За круг к табурету подходят 10 коров"
+msgstr "За коло до табурета підходять 10 корів"
+
+#: scripts/upgrades.gd
+msgid "Шаг коров ×1,5"
+msgstr "Крок корів ×1,5"
+
+#: scripts/upgrades.gd
+msgid "Коровы идут в полтора раза быстрее"
+msgstr "Корови йдуть у півтора раза швидше"
+
+#: scripts/upgrades.gd
+msgid "Шаг коров ×2"
+msgstr "Крок корів ×2"
+
+#: scripts/upgrades.gd
+msgid "Коровы идут вдвое быстрее, чем вначале"
+msgstr "Корови йдуть удвічі швидше, ніж спочатку"
+
+#: scripts/upgrades.gd
+msgid "Датчик"
+msgstr "Датчик"
+
+#: scripts/upgrades.gd
+msgid "Подоенная корова уходит сама"
+msgstr "Подоєна корова йде сама"
+
+#: scripts/upgrades.gd
+msgid "15 коров"
+msgstr "15 корів"
+
+#: scripts/upgrades.gd
+msgid "В стаде 15 коров вместо 10"
+msgstr "У стаді 15 корів замість 10"
+
+#: scripts/upgrades.gd
+msgid "20 коров"
+msgstr "20 корів"
+
+#: scripts/upgrades.gd
+msgid "В стаде 20 коров"
+msgstr "У стаді 20 корів"
+
+#: scripts/upgrades.gd
+msgid "Надой 5 л"
+msgstr "Надій 5 л"
+
+#: scripts/upgrades.gd
+msgid "Корова даёт 5 л молока"
+msgstr "Корова дає 5 л молока"
+
+#: scripts/upgrades.gd
+msgid "Надой 8 л"
+msgstr "Надій 8 л"
+
+#: scripts/upgrades.gd
+msgid "Корова даёт 8 л вместо 5"
+msgstr "Корова дає 8 л замість 5"
+
+#: scripts/upgrades.gd
+msgid "Надой 12 л"
+msgstr "Надій 12 л"
+
+#: scripts/upgrades.gd
+msgid "Корова даёт 12 л"
+msgstr "Корова дає 12 л"
+
+#: scripts/upgrades.gd
+msgid "Тёплые руки"
+msgstr "Теплі руки"
+
+#: scripts/upgrades.gd
+msgid "Молоко дороже на 10 %, корова не переминается"
+msgstr "Молоко дорожче на 10 %, корова не переступає"
+
+#: scripts/upgrades.gd
+msgid "Классика в коровнике"
+msgstr "Класика в корівнику"
+
+#: scripts/upgrades.gd
+msgid "Молоко дороже на 10 %, коровы качают головой"
+msgstr "Молоко дорожче на 10 %, корови хитають головою"
+
+#: scripts/upgrades.gd
+msgid "Фильтр"
+msgstr "Фільтр"
+
+#: scripts/upgrades.gd
+msgid "Молоко дороже на 10 %"
+msgstr "Молоко дорожче на 10 %"
+
+#: scripts/upgrades.gd
+msgid "Охлаждение"
+msgstr "Охолодження"
+
+#: scripts/upgrades.gd
+msgid "Своя этикетка"
+msgstr "Власна етикетка"
+
+#: scripts/game.gd
+msgctxt "decimal sign"
+msgid ","
+msgstr ","

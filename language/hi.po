@@ -1,0 +1,887 @@
+msgid ""
+msgstr ""
+"Language: hi\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: scripts/bindings.gd
+msgid "Вперёд"
+msgstr "आगे"
+
+#: scripts/bindings.gd
+msgid "Влево"
+msgstr "बाएँ"
+
+#: scripts/bindings.gd
+msgid "Назад"
+msgstr "पीछे"
+
+#: scripts/bindings.gd
+msgid "Вправо"
+msgstr "दाएँ"
+
+#: scripts/bindings.gd
+msgid "Бежать"
+msgstr "दौड़ें"
+
+#: scripts/bindings.gd
+msgid "Сесть, встать"
+msgstr "बैठें, उठें"
+
+#: scripts/bindings.gd
+msgid "Следующая корова"
+msgstr "अगली गाय"
+
+#: scripts/bindings.gd
+msgid "Действие"
+msgstr "क्रिया"
+
+#: scripts/bindings.gd
+msgid "Доить и мыть"
+msgstr "दुहें और धोएँ"
+
+#: scripts/bindings.gd
+msgid "Прокачка"
+msgstr "अपग्रेड"
+
+#: scripts/bindings.gd
+msgid "Подсказки"
+msgstr "संकेत"
+
+#: scripts/bindings.gd
+msgid "ЛКМ"
+msgstr "बायाँ बटन"
+
+#: scripts/bindings.gd
+msgid "ПКМ"
+msgstr "दायाँ बटन"
+
+#: scripts/bindings.gd
+msgid "СКМ"
+msgstr "बीच का बटन"
+
+#: scripts/bindings.gd
+msgid "Мышь 4"
+msgstr "माउस 4"
+
+#: scripts/bindings.gd
+msgid "Мышь 5"
+msgstr "माउस 5"
+
+#: scripts/controls.gd
+msgid "Щёлкните по листку и нажмите новую клавишу"
+msgstr "किसी पर्ची पर क्लिक करें और नई कुंजी दबाएँ"
+
+#: scripts/controls.gd
+msgid "Клавиши"
+msgstr "कुंजियाँ"
+
+#: scripts/controls.gd
+msgid "Вернуть исходные"
+msgstr "डिफ़ॉल्ट लौटाएँ"
+
+#: scripts/controls.gd
+msgid "Закрыть"
+msgstr "बंद करें"
+
+#: scripts/controls.gd
+msgid "Нажмите клавишу или кнопку мыши, Esc — оставить как было"
+msgstr "कोई कुंजी या माउस बटन दबाएँ, Esc से पुरानी रहेगी"
+
+#: scripts/controls.gd
+msgid "Какая клавиша?"
+msgstr "कौन सी कुंजी?"
+
+#: scripts/controls.gd
+msgid "Клавиши снова исходные"
+msgstr "कुंजियाँ फिर डिफ़ॉल्ट हैं"
+
+#: scripts/controls.gd
+msgid "%s. Файл не записан, до конца игры"
+msgstr "%s। फ़ाइल सहेजी नहीं गई, यह खेल बंद होने तक रहेगा"
+
+#: scripts/controls.gd
+msgid "%s: теперь %s"
+msgstr "%s: अब %s"
+
+#: scripts/controls.gd
+msgid "Клавиши поменялись. %s: теперь %s, %s: %s"
+msgstr "कुंजियाँ आपस में बदल गईं। %s: अब %s, %s: %s"
+
+#: scripts/game.gd
+msgid "День %d"
+msgstr "दिन %d"
+
+#: scripts/game.gd
+msgid "Смочить тряпку"
+msgstr "कपड़ा गीला करें"
+
+#: scripts/game.gd
+msgid "Надеть стаканы"
+msgstr "कप लगाएँ"
+
+#: scripts/game.gd
+msgid "Взять ведро для воды"
+msgstr "पानी की बाल्टी उठाएँ"
+
+#: scripts/game.gd
+msgid "Взять ведро с грязной водой"
+msgstr "गंदे पानी की बाल्टी उठाएँ"
+
+#: scripts/game.gd
+msgid "Вода в ведре чистая, менять не нужно"
+msgstr "बाल्टी का पानी साफ़ है, बदलने की ज़रूरत नहीं"
+
+#: scripts/game.gd
+msgid "У автомойки своя вода, ведро не нужно"
+msgstr "ऑटो वॉशर का अपना पानी है, बाल्टी नहीं चाहिए"
+
+#: scripts/game.gd
+msgid "Взять ведро для молока"
+msgstr "दूध की बाल्टी उठाएँ"
+
+#: scripts/game.gd
+msgid "Ведро для молока пустое, нести нечего"
+msgstr "दूध की बाल्टी खाली है, ले जाने को कुछ नहीं"
+
+#: scripts/game.gd
+msgid "Убрать табурет в угол"
+msgstr "स्टूल कोने में रख दें"
+
+#: scripts/game.gd
+msgid "Вылить молоко в резервуар   +%d"
+msgstr "दूध टंकी में डालें   +%d"
+
+#: scripts/game.gd
+msgid "Поставить ведро"
+msgstr "बाल्टी रखें"
+
+#: scripts/game.gd
+msgid "Молоко %s л · к резервуару"
+msgstr "दूध %s ली · टंकी तक ले जाएँ"
+
+#: scripts/game.gd
+msgid "Пустое ведро · к табурету"
+msgstr "खाली बाल्टी · स्टूल के पास रखें"
+
+#: scripts/game.gd
+msgid "Полить цветы"
+msgstr "फूलों को पानी दें"
+
+#: scripts/game.gd
+msgid "Зачерпнуть воду"
+msgstr "पानी भरें"
+
+#: scripts/game.gd
+msgid "Пустое ведро · к корыту с водой"
+msgstr "खाली बाल्टी · पानी की नाँद तक"
+
+#: scripts/game.gd
+msgid "Чистая вода · к табурету"
+msgstr "साफ़ पानी · स्टूल तक"
+
+#: scripts/game.gd
+msgid "Грязная вода · к клумбе"
+msgstr "गंदा पानी · फूलों की क्यारी तक"
+
+#: scripts/game.gd
+msgid "Встать"
+msgstr "उठें"
+
+#: scripts/game.gd
+msgid "Присесть под яблоней"
+msgstr "सेब के पेड़ के नीचे बैठें"
+
+#: scripts/game.gd
+msgid "Встать и отпустить корову"
+msgstr "उठें और गाय को जाने दें"
+
+#: scripts/game.gd
+msgid "Сесть"
+msgstr "बैठें"
+
+#: scripts/game.gd
+msgid "Всё делают аппараты. Табурет у помоста больше не нужен"
+msgstr "अब सब काम मशीनें करती हैं। चबूतरे के पास का स्टूल नहीं चाहिए"
+
+#: scripts/game.gd
+msgid "Деньги  %d"
+msgstr "पैसे  %d"
+
+#: scripts/machines.gd
+msgid "Автомойка моет вымя"
+msgstr "ऑटो वॉशर थन धो रहा है"
+
+#: scripts/machines.gd
+msgid "Автомойка ждёт чистую воду"
+msgstr "ऑटो वॉशर को साफ़ पानी चाहिए"
+
+#: scripts/machines.gd
+msgid "Станок доит"
+msgstr "स्टॉल दूध दुह रहा है"
+
+#: scripts/machines.gd
+msgid "Осталось %s л"
+msgstr "%s ली बाकी"
+
+#: scripts/machines.gd
+msgid "Корова подоена · датчик отпускает"
+msgstr "गाय दुह ली गई · सेंसर उसे जाने दे रहा है"
+
+#: scripts/machines.gd
+msgid "Корова подоена"
+msgstr "गाय दुह ली गई"
+
+#: scripts/machines.gd
+msgid "Отпустить"
+msgstr "जाने दें"
+
+#: scripts/menu.gd
+msgid "Играть"
+msgstr "खेलें"
+
+#: scripts/menu.gd
+msgid "Настройки"
+msgstr "सेटिंग्स"
+
+#: scripts/menu.gd
+msgid "Управление"
+msgstr "नियंत्रण"
+
+#: scripts/menu.gd
+msgid "Выход"
+msgstr "बाहर जाएँ"
+
+#: scripts/menu.gd
+msgid "Идти"
+msgstr "चलें"
+
+#: scripts/menu.gd
+msgid "Мышь"
+msgstr "माउस"
+
+#: scripts/menu.gd
+msgid "Осмотреться"
+msgstr "चारों ओर देखें"
+
+#: scripts/menu.gd
+msgid "Сесть или встать"
+msgstr "बैठें या उठें"
+
+#: scripts/menu.gd
+msgid "Взять ведро или смочить тряпку"
+msgstr "बाल्टी उठाएँ या कपड़ा गीला करें"
+
+#: scripts/menu.gd
+msgid "Мыть или тянуть вниз для дойки"
+msgstr "धोएँ, या दुहने के लिए नीचे खींचें"
+
+#: scripts/menu.gd
+msgid "Отпустить корову"
+msgstr "गाय को जाने दें"
+
+#: scripts/menu.gd
+msgid "Открыть мастерство"
+msgstr "कौशल खोलें"
+
+#: scripts/menu.gd
+msgid "Меню, настройки и клавиши"
+msgstr "मेनू, सेटिंग्स और कुंजियाँ"
+
+#: scripts/menu.gd
+msgid "Продолжить"
+msgstr "जारी रखें"
+
+#: scripts/menu.gd
+msgid "Новая игра"
+msgstr "नया खेल"
+
+#: scripts/menu.gd
+msgid "Сохранение не открылось"
+msgstr "सहेजा गया खेल नहीं खुला"
+
+#: scripts/menu.gd
+msgid "Начнётся новая игра.\nСтарый файл не стёрт: %s"
+msgstr "नया खेल शुरू होगा।\nपुरानी फ़ाइल मिटाई नहीं गई: %s"
+
+#: scripts/menu.gd
+msgctxt "menu"
+msgid "Назад"
+msgstr "वापस"
+
+#: scripts/menu.gd
+msgid "Ферма начнётся с первого дня.\nСохранённая игра будет стёрта."
+msgstr "फ़ार्म पहले दिन से शुरू होगा।\nसहेजा गया खेल मिट जाएगा।"
+
+#: scripts/menu.gd
+msgid "Начать заново"
+msgstr "फिर से शुरू करें"
+
+#: scripts/milking.gd
+msgid "Ведро полное · отнесите к резервуару"
+msgstr "बाल्टी भर गई · टंकी तक ले जाएँ"
+
+#: scripts/milking.gd
+msgid "Поставьте ведро для молока на место"
+msgstr "दूध की बाल्टी अपनी जगह रखें"
+
+#: scripts/milking.gd
+msgid "Мыть вымя: держать и водить мышью"
+msgstr "थन धोएँ: बटन दबाकर माउस घुमाएँ"
+
+#: scripts/milking.gd
+msgid "Ведро пустое · зачерпните воду в корыте"
+msgstr "बाल्टी खाली है · नाँद से पानी भरें"
+
+#: scripts/milking.gd
+msgid "Тряпка сухая"
+msgstr "कपड़ा सूखा है"
+
+#: scripts/milking.gd
+msgid "Вода грязная · вылейте на клумбу и наберите чистую"
+msgstr "पानी गंदा है · क्यारी में डालें और साफ़ पानी भरें"
+
+#: scripts/milking.gd
+msgid "Аппарат ждёт стаканы"
+msgstr "मशीन पर कप लगाने हैं"
+
+#: scripts/milking.gd
+msgid "Качать: держать"
+msgstr "पंप करें: दबाए रखें"
+
+#: scripts/milking.gd
+msgid "Доить: держать"
+msgstr "दुहें: दबाए रखें"
+
+#: scripts/milking.gd
+msgid "Доить: зажать и тянуть мышь вниз, потом отпустить"
+msgstr "दुहें: दबाकर माउस नीचे खींचें, फिर छोड़ें"
+
+#: scripts/milking.gd
+msgid "Доить: зажать, потом отпустить"
+msgstr "दुहें: दबाएँ, फिर छोड़ें"
+
+#: scripts/milking.gd
+msgid "Молоко уходит в резервуар"
+msgstr "दूध टंकी में जा रहा है"
+
+#: scripts/milking.gd
+msgid "Ведро %s / %d л"
+msgstr "बाल्टी %s / %d ली"
+
+#: scripts/options.gd
+msgid "Меньше разрешение и ниже качество — быстрее игра"
+msgstr "कम रिज़ॉल्यूशन और गुणवत्ता से खेल तेज़ चलता है"
+
+#: scripts/options.gd
+msgid "Без вертикальной синхронизации картинка в движении рвётся"
+msgstr "वर्टिकल सिंक के बिना चलती तस्वीर फटती दिखती है"
+
+#: scripts/options.gd
+msgid "Общая громкость"
+msgstr "कुल आवाज़"
+
+#: scripts/options.gd
+msgid "Музыка"
+msgstr "संगीत"
+
+#: scripts/options.gd
+msgid "Режим экрана"
+msgstr "स्क्रीन मोड"
+
+#: scripts/options.gd
+msgid "Разрешение"
+msgstr "रिज़ॉल्यूशन"
+
+#: scripts/options.gd
+msgid "Качество графики"
+msgstr "ग्राफ़िक्स गुणवत्ता"
+
+#: scripts/options.gd
+msgid "Вертикальная синхронизация"
+msgstr "वर्टिकल सिंक"
+
+#: scripts/options.gd
+msgid "Предел FPS"
+msgstr "FPS सीमा"
+
+#: scripts/options.gd
+msgid "Счётчик FPS"
+msgstr "FPS मीटर"
+
+#: scripts/options.gd
+msgid "Язык"
+msgstr "भाषा"
+
+#: scripts/options.gd
+msgid "Файл не записан, настройки действуют до конца игры"
+msgstr "फ़ाइल सहेजी नहीं गई, सेटिंग्स खेल बंद होने तक रहेंगी"
+
+#: scripts/pause.gd
+msgid "Точно выйти?"
+msgstr "सच में बाहर जाएँ?"
+
+#: scripts/pause.gd
+msgid "В главное меню"
+msgstr "मुख्य मेनू"
+
+#: scripts/pause.gd
+msgid "Выйти из игры"
+msgstr "खेल से बाहर जाएँ"
+
+#: scripts/pause.gd
+msgid "Игра сохранена"
+msgstr "खेल सहेज लिया गया"
+
+#: scripts/pause.gd
+msgid "Сохранить игру не удалось.\nПроверьте, есть ли место на диске"
+msgstr "खेल सहेजा नहीं जा सका।\nदेखें कि डिस्क में जगह है या नहीं"
+
+#: scripts/settings.gd
+msgid "В окне"
+msgstr "विंडो में"
+
+#: scripts/settings.gd
+msgid "Окно без рамки"
+msgstr "बिना किनारे की विंडो"
+
+#: scripts/settings.gd
+msgid "Полный экран"
+msgstr "पूरी स्क्रीन"
+
+#: scripts/settings.gd
+msgid "Выключена"
+msgstr "बंद"
+
+#: scripts/settings.gd
+msgid "Быстрая"
+msgstr "तेज़"
+
+#: scripts/settings.gd
+msgid "Включена"
+msgstr "चालू"
+
+#: scripts/settings.gd
+msgid "Включён"
+msgstr "चालू"
+
+#: scripts/settings.gd
+msgid "Выключен"
+msgstr "बंद"
+
+#: scripts/settings.gd
+msgid "Низкое"
+msgstr "निम्न"
+
+#: scripts/settings.gd
+msgid "Высокое"
+msgstr "उच्च"
+
+#: scripts/settings.gd
+msgid "Без предела"
+msgstr "कोई सीमा नहीं"
+
+#: scripts/sheet.gd
+msgid "Дойка"
+msgstr "दुहाई"
+
+#: scripts/sheet.gd
+msgid "Мытьё"
+msgstr "धुलाई"
+
+#: scripts/sheet.gd
+msgid "Сбор"
+msgstr "संग्रह"
+
+#: scripts/sheet.gd
+msgid "Молоко"
+msgstr "दूध"
+
+#: scripts/sheet.gd
+msgid "Стадо"
+msgstr "झुंड"
+
+#: scripts/sheet.gd
+msgid "куплено"
+msgstr "खरीदा हुआ"
+
+#: scripts/sheet.gd
+msgid "можно купить"
+msgstr "खरीद सकते हैं"
+
+#: scripts/sheet.gd
+msgid "не хватает монет"
+msgstr "सिक्के कम हैं"
+
+#: scripts/sheet.gd
+msgid "ещё закрыто"
+msgstr "अभी बंद है"
+
+#: scripts/sheet.gd
+msgid "Мастерство"
+msgstr "कौशल"
+
+#: scripts/sheet.gd
+msgid "Купить"
+msgstr "खरीदें"
+
+#: scripts/sheet.gd
+msgid "Куплено"
+msgstr "खरीद लिया"
+
+#: scripts/sheet.gd
+msgid "Уже есть"
+msgstr "पहले से है"
+
+#: scripts/sheet.gd
+msgid "Сначала: %s"
+msgstr "पहले: %s"
+
+#: scripts/sheet.gd
+msgid "останется %s"
+msgstr "%s बचेंगे"
+
+#: scripts/sheet.gd
+msgid "не хватает %s"
+msgstr "%s कम हैं"
+
+#: scripts/upgrades.gd
+msgid "Одна рука"
+msgstr "एक हाथ"
+
+#: scripts/upgrades.gd
+msgid "Зажмите кнопку и тяните мышь вниз"
+msgstr "बटन दबाए रखें और माउस नीचे खींचें"
+
+#: scripts/upgrades.gd
+msgid "Тянуть не нужно"
+msgstr "खींचना नहीं"
+
+#: scripts/upgrades.gd
+msgid "Нажмите и отпустите: рука сама идёт вниз"
+msgstr "दबाएँ और छोड़ें: हाथ खुद नीचे जाता है"
+
+#: scripts/upgrades.gd
+msgid "Быстрая рука 1"
+msgstr "तेज़ हाथ 1"
+
+#: scripts/upgrades.gd
+msgid "Рука движется быстрее"
+msgstr "हाथ तेज़ चलता है"
+
+#: scripts/upgrades.gd
+msgid "Быстрая рука 2"
+msgstr "तेज़ हाथ 2"
+
+#: scripts/upgrades.gd
+msgid "Рука движется ещё быстрее"
+msgstr "हाथ और भी तेज़ चलता है"
+
+#: scripts/upgrades.gd
+msgid "Две руки"
+msgstr "दो हाथ"
+
+#: scripts/upgrades.gd
+msgid "Одно нажатие ведёт левую руку, потом правую"
+msgstr "एक बार दबाने पर बायाँ, फिर दायाँ हाथ चलता है"
+
+#: scripts/upgrades.gd
+msgid "Достаточно держать"
+msgstr "बस दबाए रखें"
+
+#: scripts/upgrades.gd
+msgid "Держите кнопку, руки доят по очереди сами"
+msgstr "बटन दबाए रखें, हाथ बारी-बारी खुद दुहते हैं"
+
+#: scripts/upgrades.gd
+msgid "Ритм 1"
+msgstr "लय 1"
+
+#: scripts/upgrades.gd
+msgid "Руки сменяют друг друга быстрее"
+msgstr "हाथ जल्दी-जल्दी बारी लेते हैं"
+
+#: scripts/upgrades.gd
+msgid "Ритм 2"
+msgstr "लय 2"
+
+#: scripts/upgrades.gd
+msgid "Руки сменяют друг друга ещё быстрее"
+msgstr "हाथ और भी जल्दी बारी लेते हैं"
+
+#: scripts/upgrades.gd
+msgid "Доильный аппарат"
+msgstr "दुहने की मशीन"
+
+#: scripts/upgrades.gd
+msgid "Наденьте стаканы и качайте: корова пуста за 6 с"
+msgstr "कप लगाएँ और पंप करें: गाय 6 सेकंड में दुह जाती है"
+
+#: scripts/upgrades.gd
+msgid "Быстрый насос 1"
+msgstr "तेज़ पंप 1"
+
+#: scripts/upgrades.gd
+msgid "С аппаратом корова пуста за 4,5 с"
+msgstr "मशीन से गाय 4.5 सेकंड में दुह जाती है"
+
+#: scripts/upgrades.gd
+msgid "Быстрый насос 2"
+msgstr "तेज़ पंप 2"
+
+#: scripts/upgrades.gd
+msgid "С аппаратом корова пуста за 3 с"
+msgstr "मशीन से गाय 3 सेकंड में दुह जाती है"
+
+#: scripts/upgrades.gd
+msgid "Станок 2"
+msgstr "स्टॉल 2"
+
+#: scripts/upgrades.gd
+msgid "Моет и доит сам, коровы идут чаще"
+msgstr "खुद धोता और दुहता है, गायें जल्दी-जल्दी आती हैं"
+
+#: scripts/upgrades.gd
+msgid "Станок 3"
+msgstr "स्टॉल 3"
+
+#: scripts/upgrades.gd
+msgid "Ещё один станок, коровы идут ещё чаще"
+msgstr "एक और स्टॉल, गायें और भी जल्दी आती हैं"
+
+#: scripts/upgrades.gd
+msgid "Станок 4"
+msgstr "स्टॉल 4"
+
+#: scripts/upgrades.gd
+msgid "Последний станок на помосте"
+msgstr "चबूतरे का आखिरी स्टॉल"
+
+#: scripts/upgrades.gd
+msgid "Тряпка и ведро"
+msgstr "कपड़ा और बाल्टी"
+
+#: scripts/upgrades.gd
+msgid "3 смачивания на корову, воды хватает на 2 коровы"
+msgstr "हर गाय पर 3 बार गीला करें, पानी 2 गायों के लिए"
+
+#: scripts/upgrades.gd
+msgid "Вода на 4 коровы"
+msgstr "4 गायों का पानी"
+
+#: scripts/upgrades.gd
+msgid "Ведра для воды хватает на 4 коровы вместо 2"
+msgstr "एक बाल्टी पानी 2 की जगह 4 गायों को चलता है"
+
+#: scripts/upgrades.gd
+msgid "Вода на 6 коров"
+msgstr "6 गायों का पानी"
+
+#: scripts/upgrades.gd
+msgid "Ведра для воды хватает на 6 коров"
+msgstr "एक बाल्टी पानी 6 गायों को चलता है"
+
+#: scripts/upgrades.gd
+msgid "Тряпка моется сама"
+msgstr "कपड़ा खुद धुलता है"
+
+#: scripts/upgrades.gd
+msgid "Сухую тряпку рука полощет сама, R больше не нужна"
+msgstr "हाथ सूखा कपड़ा खुद धोता है, R की ज़रूरत नहीं"
+
+#: scripts/upgrades.gd
+msgid "2 смачивания"
+msgstr "2 बार गीला"
+
+#: scripts/upgrades.gd
+msgid "Тряпку смачивают 2 раза на корову, трёт она быстрее"
+msgstr "हर गाय पर कपड़ा 2 बार गीला करें, तेज़ रगड़ता है"
+
+#: scripts/upgrades.gd
+msgid "1 смачивание"
+msgstr "1 बार गीला"
+
+#: scripts/upgrades.gd
+msgid "Одно смачивание на корову, трёт она ещё быстрее"
+msgstr "हर गाय पर एक बार गीला करें, और भी तेज़ रगड़ता है"
+
+#: scripts/upgrades.gd
+msgid "Автомойка"
+msgstr "ऑटो वॉशर"
+
+#: scripts/upgrades.gd
+msgid "Щётка моет вымя за 3 с, воду меняете вы"
+msgstr "ब्रश 3 सेकंड में थन धोता है, पानी आप बदलें"
+
+#: scripts/upgrades.gd
+msgid "Быстрая щётка 1"
+msgstr "तेज़ ब्रश 1"
+
+#: scripts/upgrades.gd
+msgid "Автомойка моет за 2 с"
+msgstr "ऑटो वॉशर 2 सेकंड में धोता है"
+
+#: scripts/upgrades.gd
+msgid "Быстрая щётка 2"
+msgstr "तेज़ ब्रश 2"
+
+#: scripts/upgrades.gd
+msgid "Автомойка моет за 1 с"
+msgstr "ऑटो वॉशर 1 सेकंड में धोता है"
+
+#: scripts/upgrades.gd
+msgid "Своя вода"
+msgstr "अपना पानी"
+
+#: scripts/upgrades.gd
+msgid "Автомойке больше не нужно ведро"
+msgstr "ऑटो वॉशर को अब बाल्टी नहीं चाहिए"
+
+#: scripts/upgrades.gd
+msgid "Ведро 10 л"
+msgstr "10 ली की बाल्टी"
+
+#: scripts/upgrades.gd
+msgid "Молоко носят ведром в резервуар"
+msgstr "दूध बाल्टी से टंकी तक ले जाते हैं"
+
+#: scripts/upgrades.gd
+msgid "Спринт"
+msgstr "तेज़ दौड़"
+
+#: scripts/upgrades.gd
+msgid "Бежать, удерживая {run}"
+msgstr "दौड़ने के लिए {run} दबाए रखें"
+
+#: scripts/upgrades.gd
+msgid "Ведро 16 л"
+msgstr "16 ली की बाल्टी"
+
+#: scripts/upgrades.gd
+msgid "Ведро для молока на 16 л вместо 10"
+msgstr "दूध की बाल्टी 10 की जगह 16 ली की"
+
+#: scripts/upgrades.gd
+msgid "Ведро 24 л"
+msgstr "24 ली की बाल्टी"
+
+#: scripts/upgrades.gd
+msgid "Ведро для молока на 24 л"
+msgstr "दूध की बाल्टी 24 ली की"
+
+#: scripts/upgrades.gd
+msgid "Трубы"
+msgstr "पाइप"
+
+#: scripts/upgrades.gd
+msgid "Молоко само уходит в резервуар"
+msgstr "दूध खुद टंकी में जाता है"
+
+#: scripts/upgrades.gd
+msgid "10 коров"
+msgstr "10 गायें"
+
+#: scripts/upgrades.gd
+msgid "За круг к табурету подходят 10 коров"
+msgstr "हर चक्कर में 10 गायें स्टूल तक आती हैं"
+
+#: scripts/upgrades.gd
+msgid "Шаг коров ×1,5"
+msgstr "गायों की चाल ×1.5"
+
+#: scripts/upgrades.gd
+msgid "Коровы идут в полтора раза быстрее"
+msgstr "गायें डेढ़ गुना तेज़ चलती हैं"
+
+#: scripts/upgrades.gd
+msgid "Шаг коров ×2"
+msgstr "गायों की चाल ×2"
+
+#: scripts/upgrades.gd
+msgid "Коровы идут вдвое быстрее, чем вначале"
+msgstr "गायें शुरुआत से दोगुनी तेज़ चलती हैं"
+
+#: scripts/upgrades.gd
+msgid "Датчик"
+msgstr "सेंसर"
+
+#: scripts/upgrades.gd
+msgid "Подоенная корова уходит сама"
+msgstr "दुही हुई गाय खुद चली जाती है"
+
+#: scripts/upgrades.gd
+msgid "15 коров"
+msgstr "15 गायें"
+
+#: scripts/upgrades.gd
+msgid "В стаде 15 коров вместо 10"
+msgstr "झुंड में 10 की जगह 15 गायें"
+
+#: scripts/upgrades.gd
+msgid "20 коров"
+msgstr "20 गायें"
+
+#: scripts/upgrades.gd
+msgid "В стаде 20 коров"
+msgstr "झुंड में 20 गायें"
+
+#: scripts/upgrades.gd
+msgid "Надой 5 л"
+msgstr "5 ली दूध"
+
+#: scripts/upgrades.gd
+msgid "Корова даёт 5 л молока"
+msgstr "गाय 5 ली दूध देती है"
+
+#: scripts/upgrades.gd
+msgid "Надой 8 л"
+msgstr "8 ली दूध"
+
+#: scripts/upgrades.gd
+msgid "Корова даёт 8 л вместо 5"
+msgstr "गाय 5 की जगह 8 ली देती है"
+
+#: scripts/upgrades.gd
+msgid "Надой 12 л"
+msgstr "12 ली दूध"
+
+#: scripts/upgrades.gd
+msgid "Корова даёт 12 л"
+msgstr "गाय 12 ली देती है"
+
+#: scripts/upgrades.gd
+msgid "Тёплые руки"
+msgstr "गर्म हाथ"
+
+#: scripts/upgrades.gd
+msgid "Молоко дороже на 10 %, корова не переминается"
+msgstr "दूध 10% महँगा, गाय शांत खड़ी रहती है"
+
+#: scripts/upgrades.gd
+msgid "Классика в коровнике"
+msgstr "गोशाला में शास्त्रीय संगीत"
+
+#: scripts/upgrades.gd
+msgid "Молоко дороже на 10 %, коровы качают головой"
+msgstr "दूध 10% महँगा, गायें सिर हिलाती हैं"
+
+#: scripts/upgrades.gd
+msgid "Фильтр"
+msgstr "फ़िल्टर"
+
+#: scripts/upgrades.gd
+msgid "Молоко дороже на 10 %"
+msgstr "दूध 10% महँगा"
+
+#: scripts/upgrades.gd
+msgid "Охлаждение"
+msgstr "ठंडक"
+
+#: scripts/upgrades.gd
+msgid "Своя этикетка"
+msgstr "अपना लेबल"
+
+#: scripts/game.gd
+msgctxt "decimal sign"
+msgid ","
+msgstr "."

@@ -1,0 +1,887 @@
+msgid ""
+msgstr ""
+"Language: ar\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: scripts/bindings.gd
+msgid "Вперёд"
+msgstr "للأمام"
+
+#: scripts/bindings.gd
+msgid "Влево"
+msgstr "لليسار"
+
+#: scripts/bindings.gd
+msgid "Назад"
+msgstr "للخلف"
+
+#: scripts/bindings.gd
+msgid "Вправо"
+msgstr "لليمين"
+
+#: scripts/bindings.gd
+msgid "Бежать"
+msgstr "الركض"
+
+#: scripts/bindings.gd
+msgid "Сесть, встать"
+msgstr "الجلوس والنهوض"
+
+#: scripts/bindings.gd
+msgid "Следующая корова"
+msgstr "البقرة التالية"
+
+#: scripts/bindings.gd
+msgid "Действие"
+msgstr "تفاعل"
+
+#: scripts/bindings.gd
+msgid "Доить и мыть"
+msgstr "الحلب والغسل"
+
+#: scripts/bindings.gd
+msgid "Прокачка"
+msgstr "الترقيات"
+
+#: scripts/bindings.gd
+msgid "Подсказки"
+msgstr "التلميحات"
+
+#: scripts/bindings.gd
+msgid "ЛКМ"
+msgstr "الزر الأيسر"
+
+#: scripts/bindings.gd
+msgid "ПКМ"
+msgstr "الزر الأيمن"
+
+#: scripts/bindings.gd
+msgid "СКМ"
+msgstr "الزر الأوسط"
+
+#: scripts/bindings.gd
+msgid "Мышь 4"
+msgstr "زر الفأرة 4"
+
+#: scripts/bindings.gd
+msgid "Мышь 5"
+msgstr "زر الفأرة 5"
+
+#: scripts/controls.gd
+msgid "Щёлкните по листку и нажмите новую клавишу"
+msgstr "انقر على ورقة ثم اضغط المفتاح الجديد"
+
+#: scripts/controls.gd
+msgid "Клавиши"
+msgstr "المفاتيح"
+
+#: scripts/controls.gd
+msgid "Вернуть исходные"
+msgstr "استعادة الافتراضي"
+
+#: scripts/controls.gd
+msgid "Закрыть"
+msgstr "إغلاق"
+
+#: scripts/controls.gd
+msgid "Нажмите клавишу или кнопку мыши, Esc — оставить как было"
+msgstr "اضغط مفتاحًا أو زر فأرة، أو Esc للإبقاء على القديم"
+
+#: scripts/controls.gd
+msgid "Какая клавиша?"
+msgstr "أي مفتاح؟"
+
+#: scripts/controls.gd
+msgid "Клавиши снова исходные"
+msgstr "عادت المفاتيح إلى الافتراضي"
+
+#: scripts/controls.gd
+msgid "%s. Файл не записан, до конца игры"
+msgstr "%s. لم يُحفظ الملف، يسري هذا حتى الخروج من اللعبة"
+
+#: scripts/controls.gd
+msgid "%s: теперь %s"
+msgstr "%s: الآن %s"
+
+#: scripts/controls.gd
+msgid "Клавиши поменялись. %s: теперь %s, %s: %s"
+msgstr "تبادل المفتاحان. %s: الآن %s، %s: %s"
+
+#: scripts/game.gd
+msgid "День %d"
+msgstr "اليوم %d"
+
+#: scripts/game.gd
+msgid "Смочить тряпку"
+msgstr "بلّل قطعة القماش"
+
+#: scripts/game.gd
+msgid "Надеть стаканы"
+msgstr "ركّب أكواب الحلب"
+
+#: scripts/game.gd
+msgid "Взять ведро для воды"
+msgstr "خذ دلو الماء"
+
+#: scripts/game.gd
+msgid "Взять ведро с грязной водой"
+msgstr "خذ دلو الماء المتسخ"
+
+#: scripts/game.gd
+msgid "Вода в ведре чистая, менять не нужно"
+msgstr "الماء في الدلو نظيف، لا حاجة لتغييره"
+
+#: scripts/game.gd
+msgid "У автомойки своя вода, ведро не нужно"
+msgstr "للغاسل الآلي ماؤه الخاص، لا حاجة إلى الدلو"
+
+#: scripts/game.gd
+msgid "Взять ведро для молока"
+msgstr "خذ دلو الحليب"
+
+#: scripts/game.gd
+msgid "Ведро для молока пустое, нести нечего"
+msgstr "دلو الحليب فارغ، لا شيء لنقله"
+
+#: scripts/game.gd
+msgid "Убрать табурет в угол"
+msgstr "ضع الكرسي في الزاوية"
+
+#: scripts/game.gd
+msgid "Вылить молоко в резервуар   +%d"
+msgstr "اسكب الحليب في الخزان   ‎+%d"
+
+#: scripts/game.gd
+msgid "Поставить ведро"
+msgstr "ضع الدلو"
+
+#: scripts/game.gd
+msgid "Молоко %s л · к резервуару"
+msgstr "الحليب %s لتر · إلى الخزان"
+
+#: scripts/game.gd
+msgid "Пустое ведро · к табурету"
+msgstr "دلو فارغ · إلى الكرسي"
+
+#: scripts/game.gd
+msgid "Полить цветы"
+msgstr "اسقِ الأزهار"
+
+#: scripts/game.gd
+msgid "Зачерпнуть воду"
+msgstr "اغرف الماء"
+
+#: scripts/game.gd
+msgid "Пустое ведро · к корыту с водой"
+msgstr "دلو فارغ · إلى حوض الماء"
+
+#: scripts/game.gd
+msgid "Чистая вода · к табурету"
+msgstr "ماء نظيف · إلى الكرسي"
+
+#: scripts/game.gd
+msgid "Грязная вода · к клумбе"
+msgstr "ماء متسخ · إلى حوض الزهور"
+
+#: scripts/game.gd
+msgid "Встать"
+msgstr "انهض"
+
+#: scripts/game.gd
+msgid "Присесть под яблоней"
+msgstr "اجلس تحت شجرة التفاح"
+
+#: scripts/game.gd
+msgid "Встать и отпустить корову"
+msgstr "انهض وأطلق البقرة"
+
+#: scripts/game.gd
+msgid "Сесть"
+msgstr "اجلس"
+
+#: scripts/game.gd
+msgid "Всё делают аппараты. Табурет у помоста больше не нужен"
+msgstr "الآلات تقوم بكل شيء. لم يعد الكرسي بجانب المنصة لازمًا"
+
+#: scripts/game.gd
+msgid "Деньги  %d"
+msgstr "المال  %d"
+
+#: scripts/machines.gd
+msgid "Автомойка моет вымя"
+msgstr "الغاسل الآلي يغسل الضرع"
+
+#: scripts/machines.gd
+msgid "Автомойка ждёт чистую воду"
+msgstr "الغاسل الآلي ينتظر ماءً نظيفًا"
+
+#: scripts/machines.gd
+msgid "Станок доит"
+msgstr "المحلب يعمل"
+
+#: scripts/machines.gd
+msgid "Осталось %s л"
+msgstr "بقي %s لتر"
+
+#: scripts/machines.gd
+msgid "Корова подоена · датчик отпускает"
+msgstr "حُلبت البقرة · المستشعر يطلقها"
+
+#: scripts/machines.gd
+msgid "Корова подоена"
+msgstr "حُلبت البقرة"
+
+#: scripts/machines.gd
+msgid "Отпустить"
+msgstr "أطلقها"
+
+#: scripts/menu.gd
+msgid "Играть"
+msgstr "العب"
+
+#: scripts/menu.gd
+msgid "Настройки"
+msgstr "الإعدادات"
+
+#: scripts/menu.gd
+msgid "Управление"
+msgstr "التحكم"
+
+#: scripts/menu.gd
+msgid "Выход"
+msgstr "خروج"
+
+#: scripts/menu.gd
+msgid "Идти"
+msgstr "المشي"
+
+#: scripts/menu.gd
+msgid "Мышь"
+msgstr "الفأرة"
+
+#: scripts/menu.gd
+msgid "Осмотреться"
+msgstr "النظر حولك"
+
+#: scripts/menu.gd
+msgid "Сесть или встать"
+msgstr "الجلوس أو النهوض"
+
+#: scripts/menu.gd
+msgid "Взять ведро или смочить тряпку"
+msgstr "أخذ دلو أو بلّ قطعة القماش"
+
+#: scripts/menu.gd
+msgid "Мыть или тянуть вниз для дойки"
+msgstr "الغسل أو السحب للأسفل للحلب"
+
+#: scripts/menu.gd
+msgid "Отпустить корову"
+msgstr "إطلاق البقرة"
+
+#: scripts/menu.gd
+msgid "Открыть мастерство"
+msgstr "فتح المهارات"
+
+#: scripts/menu.gd
+msgid "Меню, настройки и клавиши"
+msgstr "القائمة والإعدادات والمفاتيح"
+
+#: scripts/menu.gd
+msgid "Продолжить"
+msgstr "متابعة"
+
+#: scripts/menu.gd
+msgid "Новая игра"
+msgstr "لعبة جديدة"
+
+#: scripts/menu.gd
+msgid "Сохранение не открылось"
+msgstr "تعذّر فتح اللعبة المحفوظة"
+
+#: scripts/menu.gd
+msgid "Начнётся новая игра.\nСтарый файл не стёрт: %s"
+msgstr "ستبدأ لعبة جديدة.\nلم يُحذف الملف القديم: %s"
+
+#: scripts/menu.gd
+msgctxt "menu"
+msgid "Назад"
+msgstr "رجوع"
+
+#: scripts/menu.gd
+msgid "Ферма начнётся с первого дня.\nСохранённая игра будет стёрта."
+msgstr "ستبدأ المزرعة من اليوم الأول.\nستُمحى اللعبة المحفوظة."
+
+#: scripts/menu.gd
+msgid "Начать заново"
+msgstr "ابدأ من جديد"
+
+#: scripts/milking.gd
+msgid "Ведро полное · отнесите к резервуару"
+msgstr "الدلو ممتلئ · احمله إلى الخزان"
+
+#: scripts/milking.gd
+msgid "Поставьте ведро для молока на место"
+msgstr "أعد دلو الحليب إلى مكانه"
+
+#: scripts/milking.gd
+msgid "Мыть вымя: держать и водить мышью"
+msgstr "غسل الضرع: اضغط باستمرار وحرّك الفأرة"
+
+#: scripts/milking.gd
+msgid "Ведро пустое · зачерпните воду в корыте"
+msgstr "الدلو فارغ · اغرف الماء من الحوض"
+
+#: scripts/milking.gd
+msgid "Тряпка сухая"
+msgstr "قطعة القماش جافة"
+
+#: scripts/milking.gd
+msgid "Вода грязная · вылейте на клумбу и наберите чистую"
+msgstr "الماء متسخ · اسكبه على الزهور واملأ ماءً نظيفًا"
+
+#: scripts/milking.gd
+msgid "Аппарат ждёт стаканы"
+msgstr "الآلة تنتظر تركيب الأكواب"
+
+#: scripts/milking.gd
+msgid "Качать: держать"
+msgstr "الضخ: اضغط باستمرار"
+
+#: scripts/milking.gd
+msgid "Доить: держать"
+msgstr "الحلب: اضغط باستمرار"
+
+#: scripts/milking.gd
+msgid "Доить: зажать и тянуть мышь вниз, потом отпустить"
+msgstr "الحلب: اضغط واسحب الفأرة للأسفل ثم أفلت"
+
+#: scripts/milking.gd
+msgid "Доить: зажать, потом отпустить"
+msgstr "الحلب: اضغط ثم أفلت"
+
+#: scripts/milking.gd
+msgid "Молоко уходит в резервуар"
+msgstr "الحليب يتدفق إلى الخزان"
+
+#: scripts/milking.gd
+msgid "Ведро %s / %d л"
+msgstr "الدلو %s / %d لتر"
+
+#: scripts/options.gd
+msgid "Меньше разрешение и ниже качество — быстрее игра"
+msgstr "كلما انخفضت الدقة والجودة زادت سرعة اللعبة"
+
+#: scripts/options.gd
+msgid "Без вертикальной синхронизации картинка в движении рвётся"
+msgstr "دون المزامنة العمودية تتمزق الصورة أثناء الحركة"
+
+#: scripts/options.gd
+msgid "Общая громкость"
+msgstr "مستوى الصوت العام"
+
+#: scripts/options.gd
+msgid "Музыка"
+msgstr "الموسيقى"
+
+#: scripts/options.gd
+msgid "Режим экрана"
+msgstr "وضع الشاشة"
+
+#: scripts/options.gd
+msgid "Разрешение"
+msgstr "الدقة"
+
+#: scripts/options.gd
+msgid "Качество графики"
+msgstr "جودة الرسوم"
+
+#: scripts/options.gd
+msgid "Вертикальная синхронизация"
+msgstr "المزامنة العمودية"
+
+#: scripts/options.gd
+msgid "Предел FPS"
+msgstr "حد الإطارات في الثانية"
+
+#: scripts/options.gd
+msgid "Счётчик FPS"
+msgstr "عدّاد الإطارات في الثانية"
+
+#: scripts/options.gd
+msgid "Язык"
+msgstr "اللغة"
+
+#: scripts/options.gd
+msgid "Файл не записан, настройки действуют до конца игры"
+msgstr "لم يُحفظ الملف، تسري الإعدادات حتى الخروج من اللعبة"
+
+#: scripts/pause.gd
+msgid "Точно выйти?"
+msgstr "الخروج رغم ذلك؟"
+
+#: scripts/pause.gd
+msgid "В главное меню"
+msgstr "القائمة الرئيسية"
+
+#: scripts/pause.gd
+msgid "Выйти из игры"
+msgstr "الخروج من اللعبة"
+
+#: scripts/pause.gd
+msgid "Игра сохранена"
+msgstr "حُفظت اللعبة"
+
+#: scripts/pause.gd
+msgid "Сохранить игру не удалось.\nПроверьте, есть ли место на диске"
+msgstr "تعذّر حفظ اللعبة.\nتحقق من وجود مساحة على القرص"
+
+#: scripts/settings.gd
+msgid "В окне"
+msgstr "في نافذة"
+
+#: scripts/settings.gd
+msgid "Окно без рамки"
+msgstr "نافذة بلا إطار"
+
+#: scripts/settings.gd
+msgid "Полный экран"
+msgstr "ملء الشاشة"
+
+#: scripts/settings.gd
+msgid "Выключена"
+msgstr "متوقفة"
+
+#: scripts/settings.gd
+msgid "Быстрая"
+msgstr "سريعة"
+
+#: scripts/settings.gd
+msgid "Включена"
+msgstr "مفعّلة"
+
+#: scripts/settings.gd
+msgid "Включён"
+msgstr "مفعّل"
+
+#: scripts/settings.gd
+msgid "Выключен"
+msgstr "متوقف"
+
+#: scripts/settings.gd
+msgid "Низкое"
+msgstr "منخفضة"
+
+#: scripts/settings.gd
+msgid "Высокое"
+msgstr "عالية"
+
+#: scripts/settings.gd
+msgid "Без предела"
+msgstr "بلا حد"
+
+#: scripts/sheet.gd
+msgid "Дойка"
+msgstr "الحلب"
+
+#: scripts/sheet.gd
+msgid "Мытьё"
+msgstr "الغسل"
+
+#: scripts/sheet.gd
+msgid "Сбор"
+msgstr "الجمع"
+
+#: scripts/sheet.gd
+msgid "Молоко"
+msgstr "الحليب"
+
+#: scripts/sheet.gd
+msgid "Стадо"
+msgstr "القطيع"
+
+#: scripts/sheet.gd
+msgid "куплено"
+msgstr "تم شراؤه"
+
+#: scripts/sheet.gd
+msgid "можно купить"
+msgstr "يمكن شراؤه"
+
+#: scripts/sheet.gd
+msgid "не хватает монет"
+msgstr "العملات لا تكفي"
+
+#: scripts/sheet.gd
+msgid "ещё закрыто"
+msgstr "ما زال مقفلًا"
+
+#: scripts/sheet.gd
+msgid "Мастерство"
+msgstr "المهارات"
+
+#: scripts/sheet.gd
+msgid "Купить"
+msgstr "شراء"
+
+#: scripts/sheet.gd
+msgid "Куплено"
+msgstr "تم الشراء"
+
+#: scripts/sheet.gd
+msgid "Уже есть"
+msgstr "لديك بالفعل"
+
+#: scripts/sheet.gd
+msgid "Сначала: %s"
+msgstr "أولًا: %s"
+
+#: scripts/sheet.gd
+msgid "останется %s"
+msgstr "سيبقى %s"
+
+#: scripts/sheet.gd
+msgid "не хватает %s"
+msgstr "ينقص %s"
+
+#: scripts/upgrades.gd
+msgid "Одна рука"
+msgstr "يد واحدة"
+
+#: scripts/upgrades.gd
+msgid "Зажмите кнопку и тяните мышь вниз"
+msgstr "اضغط الزر باستمرار واسحب الفأرة للأسفل"
+
+#: scripts/upgrades.gd
+msgid "Тянуть не нужно"
+msgstr "بلا سحب"
+
+#: scripts/upgrades.gd
+msgid "Нажмите и отпустите: рука сама идёт вниз"
+msgstr "اضغط وأفلت: تنزل اليد وحدها"
+
+#: scripts/upgrades.gd
+msgid "Быстрая рука 1"
+msgstr "يد سريعة 1"
+
+#: scripts/upgrades.gd
+msgid "Рука движется быстрее"
+msgstr "تتحرك اليد أسرع"
+
+#: scripts/upgrades.gd
+msgid "Быстрая рука 2"
+msgstr "يد سريعة 2"
+
+#: scripts/upgrades.gd
+msgid "Рука движется ещё быстрее"
+msgstr "تتحرك اليد أسرع من قبل"
+
+#: scripts/upgrades.gd
+msgid "Две руки"
+msgstr "يدان"
+
+#: scripts/upgrades.gd
+msgid "Одно нажатие ведёт левую руку, потом правую"
+msgstr "ضغطة واحدة تحرّك اليد اليسرى ثم اليمنى"
+
+#: scripts/upgrades.gd
+msgid "Достаточно держать"
+msgstr "يكفي الضغط"
+
+#: scripts/upgrades.gd
+msgid "Держите кнопку, руки доят по очереди сами"
+msgstr "اضغط باستمرار فتتناوب اليدان على الحلب وحدهما"
+
+#: scripts/upgrades.gd
+msgid "Ритм 1"
+msgstr "إيقاع 1"
+
+#: scripts/upgrades.gd
+msgid "Руки сменяют друг друга быстрее"
+msgstr "تتناوب اليدان أسرع"
+
+#: scripts/upgrades.gd
+msgid "Ритм 2"
+msgstr "إيقاع 2"
+
+#: scripts/upgrades.gd
+msgid "Руки сменяют друг друга ещё быстрее"
+msgstr "تتناوب اليدان أسرع من قبل"
+
+#: scripts/upgrades.gd
+msgid "Доильный аппарат"
+msgstr "آلة الحلب"
+
+#: scripts/upgrades.gd
+msgid "Наденьте стаканы и качайте: корова пуста за 6 с"
+msgstr "ركّب الأكواب ثم ضخّ: تُحلب البقرة في 6 ثوانٍ"
+
+#: scripts/upgrades.gd
+msgid "Быстрый насос 1"
+msgstr "مضخة سريعة 1"
+
+#: scripts/upgrades.gd
+msgid "С аппаратом корова пуста за 4,5 с"
+msgstr "تُحلب البقرة بالآلة في 4.5 ثانية"
+
+#: scripts/upgrades.gd
+msgid "Быстрый насос 2"
+msgstr "مضخة سريعة 2"
+
+#: scripts/upgrades.gd
+msgid "С аппаратом корова пуста за 3 с"
+msgstr "تُحلب البقرة بالآلة في 3 ثوانٍ"
+
+#: scripts/upgrades.gd
+msgid "Станок 2"
+msgstr "محلب 2"
+
+#: scripts/upgrades.gd
+msgid "Моет и доит сам, коровы идут чаще"
+msgstr "يغسل ويحلب وحده، وتأتي الأبقار بوتيرة أسرع"
+
+#: scripts/upgrades.gd
+msgid "Станок 3"
+msgstr "محلب 3"
+
+#: scripts/upgrades.gd
+msgid "Ещё один станок, коровы идут ещё чаще"
+msgstr "محلب آخر، وتأتي الأبقار أسرع من قبل"
+
+#: scripts/upgrades.gd
+msgid "Станок 4"
+msgstr "محلب 4"
+
+#: scripts/upgrades.gd
+msgid "Последний станок на помосте"
+msgstr "آخر محلب على المنصة"
+
+#: scripts/upgrades.gd
+msgid "Тряпка и ведро"
+msgstr "قماش ودلو"
+
+#: scripts/upgrades.gd
+msgid "3 смачивания на корову, воды хватает на 2 коровы"
+msgstr "3 بلّات لكل بقرة، والماء يكفي بقرتين"
+
+#: scripts/upgrades.gd
+msgid "Вода на 4 коровы"
+msgstr "ماء لأربع بقرات"
+
+#: scripts/upgrades.gd
+msgid "Ведра для воды хватает на 4 коровы вместо 2"
+msgstr "دلو الماء يكفي 4 بقرات بدلًا من 2"
+
+#: scripts/upgrades.gd
+msgid "Вода на 6 коров"
+msgstr "ماء لست بقرات"
+
+#: scripts/upgrades.gd
+msgid "Ведра для воды хватает на 6 коров"
+msgstr "دلو الماء يكفي 6 بقرات"
+
+#: scripts/upgrades.gd
+msgid "Тряпка моется сама"
+msgstr "القماش يُشطف وحده"
+
+#: scripts/upgrades.gd
+msgid "Сухую тряпку рука полощет сама, R больше не нужна"
+msgstr "تشطف اليد القماش الجاف وحدها، لا حاجة إلى R"
+
+#: scripts/upgrades.gd
+msgid "2 смачивания"
+msgstr "بلّتان"
+
+#: scripts/upgrades.gd
+msgid "Тряпку смачивают 2 раза на корову, трёт она быстрее"
+msgstr "يُبلّ القماش مرتين لكل بقرة، ويفرك أسرع"
+
+#: scripts/upgrades.gd
+msgid "1 смачивание"
+msgstr "بلّة واحدة"
+
+#: scripts/upgrades.gd
+msgid "Одно смачивание на корову, трёт она ещё быстрее"
+msgstr "يُبلّ القماش مرة لكل بقرة، ويفرك أسرع من قبل"
+
+#: scripts/upgrades.gd
+msgid "Автомойка"
+msgstr "الغاسل الآلي"
+
+#: scripts/upgrades.gd
+msgid "Щётка моет вымя за 3 с, воду меняете вы"
+msgstr "تغسل الفرشاة الضرع في 3 ثوانٍ، وتبدّل أنت الماء"
+
+#: scripts/upgrades.gd
+msgid "Быстрая щётка 1"
+msgstr "فرشاة سريعة 1"
+
+#: scripts/upgrades.gd
+msgid "Автомойка моет за 2 с"
+msgstr "يغسل الغاسل الآلي في ثانيتين"
+
+#: scripts/upgrades.gd
+msgid "Быстрая щётка 2"
+msgstr "فرشاة سريعة 2"
+
+#: scripts/upgrades.gd
+msgid "Автомойка моет за 1 с"
+msgstr "يغسل الغاسل الآلي في ثانية واحدة"
+
+#: scripts/upgrades.gd
+msgid "Своя вода"
+msgstr "ماء خاص"
+
+#: scripts/upgrades.gd
+msgid "Автомойке больше не нужно ведро"
+msgstr "لم يعد الغاسل الآلي يحتاج إلى الدلو"
+
+#: scripts/upgrades.gd
+msgid "Ведро 10 л"
+msgstr "دلو 10 لترات"
+
+#: scripts/upgrades.gd
+msgid "Молоко носят ведром в резервуар"
+msgstr "يُحمل الحليب بالدلو إلى الخزان"
+
+#: scripts/upgrades.gd
+msgid "Спринт"
+msgstr "الركض السريع"
+
+#: scripts/upgrades.gd
+msgid "Бежать, удерживая {run}"
+msgstr "اضغط {run} باستمرار للركض"
+
+#: scripts/upgrades.gd
+msgid "Ведро 16 л"
+msgstr "دلو 16 لترًا"
+
+#: scripts/upgrades.gd
+msgid "Ведро для молока на 16 л вместо 10"
+msgstr "يتسع دلو الحليب لـ 16 لترًا بدلًا من 10"
+
+#: scripts/upgrades.gd
+msgid "Ведро 24 л"
+msgstr "دلو 24 لترًا"
+
+#: scripts/upgrades.gd
+msgid "Ведро для молока на 24 л"
+msgstr "يتسع دلو الحليب لـ 24 لترًا"
+
+#: scripts/upgrades.gd
+msgid "Трубы"
+msgstr "الأنابيب"
+
+#: scripts/upgrades.gd
+msgid "Молоко само уходит в резервуар"
+msgstr "يصل الحليب إلى الخزان وحده"
+
+#: scripts/upgrades.gd
+msgid "10 коров"
+msgstr "10 بقرات"
+
+#: scripts/upgrades.gd
+msgid "За круг к табурету подходят 10 коров"
+msgstr "تأتي 10 بقرات إلى الكرسي في كل جولة"
+
+#: scripts/upgrades.gd
+msgid "Шаг коров ×1,5"
+msgstr "خطو الأبقار ×1.5"
+
+#: scripts/upgrades.gd
+msgid "Коровы идут в полтора раза быстрее"
+msgstr "تمشي الأبقار أسرع بمرة ونصف"
+
+#: scripts/upgrades.gd
+msgid "Шаг коров ×2"
+msgstr "خطو الأبقار ×2"
+
+#: scripts/upgrades.gd
+msgid "Коровы идут вдвое быстрее, чем вначале"
+msgstr "تمشي الأبقار بضعف سرعتها الأولى"
+
+#: scripts/upgrades.gd
+msgid "Датчик"
+msgstr "المستشعر"
+
+#: scripts/upgrades.gd
+msgid "Подоенная корова уходит сама"
+msgstr "تغادر البقرة المحلوبة وحدها"
+
+#: scripts/upgrades.gd
+msgid "15 коров"
+msgstr "15 بقرة"
+
+#: scripts/upgrades.gd
+msgid "В стаде 15 коров вместо 10"
+msgstr "في القطيع 15 بقرة بدلًا من 10"
+
+#: scripts/upgrades.gd
+msgid "20 коров"
+msgstr "20 بقرة"
+
+#: scripts/upgrades.gd
+msgid "В стаде 20 коров"
+msgstr "في القطيع 20 بقرة"
+
+#: scripts/upgrades.gd
+msgid "Надой 5 л"
+msgstr "إنتاج 5 لترات"
+
+#: scripts/upgrades.gd
+msgid "Корова даёт 5 л молока"
+msgstr "تعطي البقرة 5 لترات من الحليب"
+
+#: scripts/upgrades.gd
+msgid "Надой 8 л"
+msgstr "إنتاج 8 لترات"
+
+#: scripts/upgrades.gd
+msgid "Корова даёт 8 л вместо 5"
+msgstr "تعطي البقرة 8 لترات بدلًا من 5"
+
+#: scripts/upgrades.gd
+msgid "Надой 12 л"
+msgstr "إنتاج 12 لترًا"
+
+#: scripts/upgrades.gd
+msgid "Корова даёт 12 л"
+msgstr "تعطي البقرة 12 لترًا"
+
+#: scripts/upgrades.gd
+msgid "Тёплые руки"
+msgstr "يدان دافئتان"
+
+#: scripts/upgrades.gd
+msgid "Молоко дороже на 10 %, корова не переминается"
+msgstr "الحليب أغلى بنسبة 10%، والبقرة تقف ساكنة"
+
+#: scripts/upgrades.gd
+msgid "Классика в коровнике"
+msgstr "كلاسيكيات في الحظيرة"
+
+#: scripts/upgrades.gd
+msgid "Молоко дороже на 10 %, коровы качают головой"
+msgstr "الحليب أغلى بنسبة 10%، والأبقار تهز رؤوسها"
+
+#: scripts/upgrades.gd
+msgid "Фильтр"
+msgstr "المرشّح"
+
+#: scripts/upgrades.gd
+msgid "Молоко дороже на 10 %"
+msgstr "الحليب أغلى بنسبة 10%"
+
+#: scripts/upgrades.gd
+msgid "Охлаждение"
+msgstr "التبريد"
+
+#: scripts/upgrades.gd
+msgid "Своя этикетка"
+msgstr "ملصق خاص"
+
+#: scripts/game.gd
+msgctxt "decimal sign"
+msgid ","
+msgstr "."

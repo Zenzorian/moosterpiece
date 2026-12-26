@@ -9,7 +9,9 @@ func _ready():
     add_theme_font_size_override("font_size",20)
     # Three digits fit, so the sheet does not jump.
     custom_minimum_size.x=146.
-    position=Vector2(12.,4.)
+    # Offsets, unlike a position, change sides with the language, as the money does.
+    offset_left=12.
+    offset_top=4.
 
 func _process(_dt):
     visible=Settings.values.meter
