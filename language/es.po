@@ -25,8 +25,8 @@ msgid "Бежать"
 msgstr "Correr"
 
 #: scripts/bindings.gd
-msgid "Сесть, встать"
-msgstr "Sentarse, levantarse"
+msgid "Сесть, погладить"
+msgstr "Sentarse, acariciar"
 
 #: scripts/bindings.gd
 msgid "Следующая корова"
@@ -200,6 +200,26 @@ msgstr "Levantarse y soltar a la vaca"
 msgid "Сесть"
 msgstr "Sentarse"
 
+#: scripts/petting.gd
+msgid "Почесать лоб"
+msgstr "Rascar la frente"
+
+#: scripts/petting.gd
+msgid "Почесать щёку"
+msgstr "Rascar la mejilla"
+
+#: scripts/petting.gd
+msgid "Погладить шею"
+msgstr "Acariciar el cuello"
+
+#: scripts/petting.gd
+msgid "Погладить бок"
+msgstr "Acariciar el costado"
+
+#: scripts/petting.gd
+msgid "Почесать у хвоста"
+msgstr "Rascar junto a la cola"
+
 #: scripts/game.gd
 msgid "Всё делают аппараты. Табурет у помоста больше не нужен"
 msgstr "Las máquinas lo hacen todo. El taburete de la plataforma ya no hace falta"
@@ -265,8 +285,8 @@ msgid "Осмотреться"
 msgstr "Mirar alrededor"
 
 #: scripts/menu.gd
-msgid "Сесть или встать"
-msgstr "Sentarse o levantarse"
+msgid "Сесть, встать, погладить корову"
+msgstr "Sentarse, levantarse, acariciar"
 
 #: scripts/menu.gd
 msgid "Взять ведро или смочить тряпку"

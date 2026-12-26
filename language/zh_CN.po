@@ -25,8 +25,8 @@ msgid "Бежать"
 msgstr "奔跑"
 
 #: scripts/bindings.gd
-msgid "Сесть, встать"
-msgstr "坐下、起身"
+msgid "Сесть, погладить"
+msgstr "坐下、抚摸"
 
 #: scripts/bindings.gd
 msgid "Следующая корова"
@@ -200,6 +200,26 @@ msgstr "起身并放走牛"
 msgid "Сесть"
 msgstr "坐下"
 
+#: scripts/petting.gd
+msgid "Почесать лоб"
+msgstr "挠挠额头"
+
+#: scripts/petting.gd
+msgid "Почесать щёку"
+msgstr "挠挠脸颊"
+
+#: scripts/petting.gd
+msgid "Погладить шею"
+msgstr "抚摸脖子"
+
+#: scripts/petting.gd
+msgid "Погладить бок"
+msgstr "抚摸身侧"
+
+#: scripts/petting.gd
+msgid "Почесать у хвоста"
+msgstr "挠挠尾根"
+
 #: scripts/game.gd
 msgid "Всё делают аппараты. Табурет у помоста больше не нужен"
 msgstr "一切都由机器完成，挤奶台旁的凳子用不着了"
@@ -265,8 +285,8 @@ msgid "Осмотреться"
 msgstr "环顾四周"
 
 #: scripts/menu.gd
-msgid "Сесть или встать"
-msgstr "坐下或起身"
+msgid "Сесть, встать, погладить корову"
+msgstr "坐下、起身、抚摸奶牛"
 
 #: scripts/menu.gd
 msgid "Взять ведро или смочить тряпку"

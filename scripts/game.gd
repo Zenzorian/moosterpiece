@@ -54,6 +54,7 @@ var carried=null
 var milk_pail:MeshInstance3D
 var milking
 var moves
+var petting
 var machines
 var effects
 var sound
@@ -144,6 +145,7 @@ func _ready():
     moves=preload("res://scripts/moves.gd").new()
     moves.name="Moves"
     add_child(moves)
+    petting=preload("res://scripts/petting.gd").new(self)
     sound=preload("res://scripts/sound.gd").new()
     sound.name="Sound"
     add_child(sound)
@@ -463,6 +465,13 @@ func interact(use):
         return "R   Поставить ведро"
     return ["Пустое ведро · к корыту с водой","Чистая вода · к табурету","Грязная вода · к клумбе"][contents]
 
+# The hints of a standing player: the key E pets a cow or sits down.
+func standing(text):
+    var pet=petting.hint()
+    if player.can_sit():return (pet if pet else "E   Сесть")+"     "+text
+    if milking.slot()>0 and herd.held[milking.slot()]>=0:text=machines.state(milking.slot())[1]+"\n"+text
+    return pet+"     "+text if pet else text
+
 # A number with one digit after the decimal sign of the language.
 func tenth(x):
     return ("%.1f"%x).replace(".",tr(",","decimal sign"))
@@ -484,8 +493,7 @@ func _process(dt):
         if player.resting:text="E   Встать"
         elif player.can_rest():text="E   Присесть под яблоней"
         elif player.seated:text=milking.hint()+"\n"+("E   Встать и отпустить корову     " if player.parting() else "E   Встать     ")+("F   Следующая корова     " if herd.at_stool>=0 else "")+text
-        elif player.can_sit():text="E   Сесть     "+text
-        elif milking.slot()>0 and herd.held[milking.slot()]>=0:text=machines.state(milking.slot())[1]+"\n"+text
+        else:text=standing(text)
         if scene:text=""
         elif hands_free() and not player.seated and not text:text="Всё делают аппараты. Табурет у помоста больше не нужен"
     hints.text=text

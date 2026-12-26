@@ -174,13 +174,13 @@ func fist(hand,point,axis,roll=0.,share=1.):
         var n=i*3+k
         bend(hand,i,k,lerpf(turned[hand][n],ROUND[k+(3 if i==4 else 0)]+(LONGER[i] if k==0 else 0.),share))
 
-# Lay the open hand on a surface: out is the way out of it, the fingers point along.
-func palm(hand,point,out,along):
+# Lay the open hand on a surface: out is the way out of it, the fingers point along, bent by some degrees more to scratch.
+func palm(hand,point,out,along,claw=0.):
     var back=-along.slide(out).normalized()
     model(hand).global_transform=Transform3D(Basis(out.cross(back)*(hand*2.-1.),out,back),point+out*.024+back*.062)
     for i in 5:for k in 3:
         var n=k+(3 if i==4 else 0)
-        bend(hand,i,k,lerpf(FLAT[n],CURVED[n],.7))
+        bend(hand,i,k,lerpf(FLAT[n],CURVED[n],.7)+(claw if i<4 else 0.))
 
 # On the stool the milk pail is moved by both hands.
 func tray():
