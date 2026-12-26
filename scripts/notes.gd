@@ -11,6 +11,8 @@ var text="":
         text=value
         stamp=Bindings.stamp
         var parts=value.replace("     ","\n").split("\n",false)
+        var were=get_children().filter(func(c):return c.visible).size()
+        if parts.size()>were and is_visible_in_tree():get_tree().call_group("cues","cue","Slip")
         for i in maxi(parts.size(),get_child_count()):
             if i==get_child_count():
                 var fresh=preload("res://scripts/paper_button.gd").new()

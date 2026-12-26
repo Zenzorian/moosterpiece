@@ -24,6 +24,8 @@ const PACE=2.
 const SPIN=3.
 # Seconds to get up from the bench without haste.
 const RISE=2.
+# A bend this much deeper is heard in the clothes, 0..1.
+const RUSTLE=.15
 # The water in the trough.
 const POOL=.36
 # Where a player who has taken something looks: not down at the empty place.
@@ -98,6 +100,7 @@ func next():
     elif beat.has("back"):pitch=home.y
     elif beat.has("free"):pitch=clampf(home.y,LOOK[0],LOOK[1])
     way=Vector2(wrapf(yaw-player.rotation.y,-PI,PI),pitch-player.eyes.rotation.x)
+    if goal.x>bent.x+RUSTLE:game.sound.play("Cloth",player.to_global(player.chest()))
     span=maxf(span,absf(way.x)/SPIN)
     pace=maxf(pace,span) if not beat.has("free") else pace
 

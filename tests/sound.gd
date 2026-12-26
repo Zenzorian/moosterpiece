@@ -107,6 +107,13 @@ func deeds(farm):
     b.free()
     farm.pause.toggle()
     check(cues==["Away","Hover","Press","Away"],"The menu is heard: %s"%[cues])
+    # The pencil does not begin again while it is heard, and only a sheet that was not there rustles.
+    cues.clear()
+    farm.pause.options.sliders.music.value=.3
+    farm.pause.options.sliders.music.value=.4
+    farm.hints.text="R   Полить цветы"
+    farm.hints.text="R   Поставить ведро"
+    check(cues==["Pencil","Slip"],"The slider and a new hint: %s"%[cues])
     # A skill that is too dear or closed, one that can be bought, and the sheet itself.
     cues.clear()
     var up=farm.upgrades
@@ -196,5 +203,7 @@ func deeds(farm):
     # A cow on the platform breathes beside the player.
     for i in 40:farm.herd.advance(.05,false)
     farm.player.global_position=sound.head(farm.herd.at_stool)
-    for i in 6000:sound._process(1./60.)
-    for n in ["Graze","Drip","Breath"]:check(heard.count(n)>3 and heard.count(n)<100,"%s now and then: %d in 300 s"%[n,heard.count(n)])
+    for i in 6000:
+        farm.herd.clock+=1./60.
+        sound._process(1./60.)
+    for n in ["Graze","Drip","Breath","Tail"]:check(heard.count(n)>3 and heard.count(n)<100,"%s now and then: %d in 300 s"%[n,heard.count(n)])

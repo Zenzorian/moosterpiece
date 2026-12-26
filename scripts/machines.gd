@@ -401,7 +401,9 @@ func show_state(dt):
     pool.position=Vector3(IN.length(),.05+.085*full,0.)
     pool.scale=Vector3(1.,0.,1.)*(.94*lerpf(.027,.118,full)/game.ROUND)+Vector3.UP
     for k in 4:
-        lamps[k].material_override=glow[state(k)[0]]
+        var lit=glow[state(k)[0]]
+        if lit!=lamps[k].material_override and lamps[k].visible:game.sound.play("Lamp",lamps[k].global_position)
+        lamps[k].material_override=lit
         brushes[k].visible=brush[k]>0.
         brushes[k].position=herd.station+Vector3(herd.SLOTS[k]-.46,.25,lerpf(-.8,0.,smoothstep(0.,1.,brush[k])))
         for r in brushes[k].get_children():r.rotation.x+=dt*11.

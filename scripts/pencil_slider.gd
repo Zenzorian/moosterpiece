@@ -18,6 +18,7 @@ func _init():
     drawing.material.shader=preload("res://shaders/slider.gdshader")
     drawing.mouse_filter=MOUSE_FILTER_IGNORE
     add_child(drawing,false,INTERNAL_MODE_FRONT)
+    value_changed.connect(func(_v):get_tree().call_group("cues","cue","Pencil"))
     drawing.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
     for on in [true,false]:(mouse_entered if on else mouse_exited).connect(func():
         over=on

@@ -18,7 +18,7 @@ const LOOPS={
 const MUFFLE=9.
 const DOOR=.8
 # Voices that come now and then, each time from another side and with another loudness. files: how many there are, every: seconds from one
-# to the next, from: where, see place(), sing: seconds it goes on, for a file that goes round.
+# to the next, from: where, see place(), sing: seconds it goes on, for a file that goes round, ease: seconds in which it comes and goes.
 const CALLS={
     "Lark":{files=3,every=[42.,100.],unit=26.,late=-12.,from="sky"},
     "Blackbird":{files=5,every=[24.,66.],unit=11.,late=4.,from="tree"},
@@ -31,6 +31,12 @@ const CALLS={
     "Cricket":{sing=[7.,18.],every=[5.,13.],unit=6.,late=7.,from="grass"},
     "Grasshopper":{sing=[7.,15.],every=[9.,19.],unit=7.,late=-5.,from="grass"},
     "Bee":{sing=[7.,14.],every=[14.,28.],unit=2.5,late=-30.,from="flowers"},
+    "Fly":{sing=[4.,9.],every=[18.,42.],unit=1.5,late=-6.,from="flies"},
+    "Timber":{files=2,every=[50.,130.],unit=6.,late=2.,from="boards"},
+    "Apple":{files=1,every=[80.,200.],unit=4.,late=0.,from="apple"},
+    "Dog":{files=4,every=[170.,400.],unit=45.,late=3.,from="village"},
+    "Rooster":{files=1,every=[160.,340.],unit=45.,late=-16.,from="village"},
+    "Tractor":{sing=[14.,28.],ease=5.,every=[260.,560.],unit=45.,late=-8.,from="village"},
 }
 # What the player and the cows do, play() starts it where it happens. gap: seconds in which it does not come again, far: metres from
 # which nobody hears it.
@@ -77,13 +83,20 @@ const DEEDS={
     "Puff":{files=2,unit=1.},
     "Snort":{files=1,unit=2.,far=16.},
     "Breath":{files=2,unit=1.5,far=8.,gap=4.},
+    "Tail":{files=1,unit=2.,far=10.,gap=9.},
+    "Cloth":{files=2,unit=1.,gap=1.5},
+    "Spill":{files=2,unit=1.2},
+    "Lamp":{files=1,unit=2.,far=16.,gap=.3},
 }
 # How often a second one of the grazing cows takes a bite, most of them too far away to be heard, and a drop falls into the trough.
 const GRAZE=.8
 const DRIP=.2
 # The same for a breath of a cow that stands on the platform.
 const BREATH=.5
+# How far the tail has to swing to slap the flank, degrees, see herd.swish().
+const SLAP=20.
 # The interface and the signs of the day, cue() plays them on both ears. off: semitones the pitch may be off.
+# gap: seconds in which it does not come again.
 const CUES={
     "Buy":{files=1,off=0.},
     "Hover":{files=1,off=1.},
@@ -94,6 +107,9 @@ const CUES={
     "Denied":{files=1,off=.5},
     "Morning":{files=1,off=0.},
     "Evening":{files=1,off=0.},
+    # The pencil of a slider and a new sheet of the hints.
+    "Pencil":{files=2,off=.7,gap=.3},
+    "Slip":{files=1,off=1.,gap=3.},
 }
 # How often a bell rings when its cow puts a hoof down.
 const RING=.12
@@ -109,6 +125,8 @@ const EASE=1.5
 const Soil=preload("res://scripts/terrain_height.gd")
 # Pixels of the shrunk map of the trails to a metre.
 const TRAILS=3.
+# Behind the fields, always on the same side.
+const VILLAGE=Vector3(62.,5.,-44.)
 const FLOWERS=["Garden/West border","Garden/North border","Garden/West border south","Courtyard/Climbing roses","Courtyard/Woodland border"]
 # Tests without a window end before the sound server lets go of a playing stream. tests/sound_mix.gd asks for the sound.
 var mute=DisplayServer.get_name()=="headless" and not "--sound" in OS.get_cmdline_user_args()
@@ -234,6 +252,10 @@ func run(n,at):
     said[n]=clock
 
 func cue(n):
+    # The clock of the farm stands still on Esc.
+    var now=Time.get_ticks_msec()*.001
+    if now-said.get(n,-INF)<CUES[n].get("gap",0.):return
+    said[n]=now
     heard.emit(n,Vector3.ZERO)
     if not mute:cues[n].play()
 
@@ -288,6 +310,8 @@ func _process(dt):
     if randf()<dt*BREATH:
         var j=game.herd.held.pick_random()
         if game.machines.standing(j):play("Breath",head(j))
+    for j in game.herd.get_child_count():
+        if absf(game.herd.swish(game.herd.clock+j*3.54))>SLAP:play("Tail",game.herd.get_child(j).to_global(Vector3(-1.,1.,0.)))
     if randf()<dt*GRAZE:
         var j=randi()%game.herd.get_child_count()
         if game.herd.phase[j]==game.herd.MEADOW:play("Graze",game.herd.get_child(j).to_global(Vector3(1.2,.2,0.)))
@@ -308,7 +332,7 @@ func call_out(n,t=0.):
     var p=source(n,k,voices[n],at)
     p.volume_db=k.late*t+randf_range(SPREAD[0],SPREAD[1])
     p.pitch_scale=randf_range(.96,1.04)
-    if n=="Bee":fly(p)
+    if n in ["Bee","Fly"]:fly(p,k.from)
     if mute:
         p.queue_free()
         return p
@@ -317,8 +341,8 @@ func call_out(n,t=0.):
         p.volume_linear=0.
         p.play(randf()*p.stream.get_length())
         var song=p.create_tween()
-        song.tween_property(p,"volume_linear",full,EASE)
-        song.tween_property(p,"volume_linear",0.,EASE).set_delay(randf_range(k.sing[0],k.sing[1]))
+        song.tween_property(p,"volume_linear",full,k.get("ease",EASE))
+        song.tween_property(p,"volume_linear",0.,k.get("ease",EASE)).set_delay(randf_range(k.sing[0],k.sing[1]))
         song.tween_callback(p.queue_free)
     else:
         p.finished.connect(p.queue_free)
@@ -337,6 +361,14 @@ func place(from):
         "roof":return Vector3(randf_range(barn.position.x,barn.end.x),barn.end.y,randf_range(barn.position.z,barn.end.z))
         "wood":return around(70.)+Vector3.UP*8.
         "flowers":return middle(FLOWERS.pick_random())
+        "village":return VILLAGE+off
+        "apple":return Vector3(LOOPS.Leaves.at[0].x,.1,LOOPS.Leaves.at[0].z)+off*.6
+        # The barn or the platform.
+        "boards":return place("roof") if randf()<.5 else game.herd.station+Vector3(randf_range(-1.,8.),.4,0.)
+        "flies":
+            # Round a cow on the platform, or in the barn.
+            var held=game.herd.held.filter(func(j):return j>=0)
+            return head(held.pick_random()) if held else Vector3(barn.get_center().x,1.6,barn.get_center().z)+off
         "grass":
             var at=game.player.global_position+around(randf_range(4.,13.))
             at.y=.1
@@ -354,9 +386,9 @@ func middle(path):
     var bed=game.get_node(path)
     return bed.global_transform*bed.mesh.get_aabb().get_center()
 
-# A bee goes from one flower bed to another and hangs over it.
-func fly(bee):
-    var to=middle(FLOWERS.pick_random())+Vector3(randf_range(-.6,.6),randf_range(.1,.5),randf_range(-.6,.6))
+# A bee goes from one flower bed to another and hangs over it, a fly from cow to cow.
+func fly(bee,from):
+    var to=place(from)+Vector3(randf_range(-.6,.6),randf_range(.1,.5),randf_range(-.6,.6))
     var way=bee.create_tween().set_trans(Tween.TRANS_SINE)
     way.tween_property(bee,"position",to,maxf(1.5,bee.position.distance_to(to)/1.3))
-    way.tween_callback(fly.bind(bee)).set_delay(randf_range(.5,3.))
+    way.tween_callback(fly.bind(bee,from)).set_delay(randf_range(.5,3.))

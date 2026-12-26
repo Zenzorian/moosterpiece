@@ -505,6 +505,8 @@ func _process(dt):
     flow.visible=since.y<fall+EBB
     flow.material_override.set_shader_parameter("since",since)
     var landed=since.x>fall and since.y<fall+EBB*.7
+    # The first water slaps on the soil.
+    if landed and since.x-dt<=fall and carried==pail:sound.play("Spill",target)
     if landed:
         effects.keep(dt*24.,lands,target,Vector3.UP,Color(color,1.))
         sound.run("Tank" if carried==milk_pail else "Watering",target)
