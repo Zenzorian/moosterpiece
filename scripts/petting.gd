@@ -157,6 +157,8 @@ func strokes(found):
     var hand=0 if game.carried else 1
     # Where the hand is on the path, 0..1, how far off the skin, and how far the fingers are bent.
     var now=[0.,0.,0.]
+    # The stroke that is heard.
+    var way_on=[-1]
     var hold=[null,null]
     hold[hand]=func(h):
         var spot=live(cow,line,now[0])
@@ -171,18 +173,25 @@ func strokes(found):
     return [{time=.45,stand=place,face=face,reach=points,grip=hold,each=func(u):now[1]=.12*(1.-smoothstep(.4,1.,u)),end=func():game.sound.play("Pat",at,-9.)},
         {time=n*k.times[1],reach=points,grip=hold,each=func(u):
             var t=u*n
+            var skin_at=live(cow,line,now[0])[0]
             if k.has("rub"):
+                game.sound.run("Scratch",skin_at)
                 now[0]=.5-.5*cos(PI*t)
                 var bent=.5-.5*cos(TAU*2.*t)
                 now[1]=.006+CLAW[1]*bent
                 now[2]=CLAW[0]*bent
                 return
             # Two thirds of a stroke lie on the hair, then the hand comes back through the air. The last one ends there.
+            if u<1. and int(t)>way_on[0]:
+                way_on[0]=int(t)
+                game.sound.play("Stroke",skin_at)
             var share=fposmod(t,1.) if u<1. else 1.
             if t>n-1.:share*=.66
             now[0]=smoothstep(0.,.66,share)-smoothstep(.66,1.,share)
             now[1]=LIFT*sin(PI*clampf((share-.66)/.34,0.,1.)),
-        end=func():herd.petted=-1},
+        end=func():
+            herd.petted=-1
+            game.sound.play("Fond",game.sound.head(found.j))},
         {time=.5,free=true}]
 
 # A point of the skin with the bones that carry it.

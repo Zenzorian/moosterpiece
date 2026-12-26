@@ -4,6 +4,7 @@ extends "res://tests/moves.gd"
 
 var herd
 var petting
+var heard=[]
 # Places for the player in the cow's frame, on her left.
 const PLACES={"face":Vector3(2.15,0.,.1),"cheek":Vector3(1.45,0.,.85),"neck":Vector3(.8,0.,.95),"side":Vector3(-.1,0.,1.1),"rump":Vector3(-1.4,0.,.6)}
 
@@ -12,6 +13,7 @@ func run():
     figure.hide()
     herd=farm.herd
     petting=farm.petting
+    farm.sound.heard.connect(func(n,_at):heard.append(n))
     for n in [farm.milking,hands,farm.machines,herd]:n.set_process(true)
     player.set_physics_process(true)
     # At the stool on the deck, with the player on the ground.
@@ -112,8 +114,12 @@ func pet(j,key,side,where,before=null):
         last[0]=into*palm
         if key=="side":seen[3]=cow.to_local(rig.global_transform*rig.get_bone_global_pose(rig.find_bone("Head"))*Vector3(.5,-.1,0.)).z*signf(side)
     process_frame.connect(watch)
+    heard.clear()
+    farm.sound.said.erase("Scratch")
     await act(label,petting.begin,func():return herd.petted==-1 and seen[0]==1. and hands.job[hand]!=hands.Job.ACT,0.,.2 if where=="at the stool" else .12)
     process_frame.disconnect(watch)
+    var k=petting.SIDES[key]
+    check(heard.count("Fond")==1 and heard.count("Stroke")==(0 if k.has("rub") else k.times[0]) and farm.sound.said.has("Scratch")==k.has("rub"),"%s: heard %s"%[label,heard])
     print("    off the skin %.3f, along it %.2f m, muzzle %.2f"%[seen[1],seen[2],seen[3]])
     check(seen[1]<(.05 if key!="neck" else .1) or key in ["side","neck"] and seen[1]<.12,"%s: the hand stays on the skin: %.3f"%[label,seen[1]])
     check(seen[2]>.4,"%s: the hand strokes: %.2f m"%[label,seen[2]])
