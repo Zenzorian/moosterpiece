@@ -13,6 +13,8 @@ const LOOPS={
     "Leaves":{unit=7.,late=-4.,at=[Vector3(-4.3,4.,2.6),Vector3(-8.,5.,-14.),Vector3(5.,5.,-14.),Vector3(-1.,5.,22.)]},
     # The air of the barn, only for a player who is inside.
     "Barn":{unit=12.,late=0.,at=[Vector3.ZERO]},
+    # The old wireless of the skill "Классика в коровнике", at the wall. Its bus goes to Music: the slider of the music is for it too.
+    "Radio":{unit=4.,late=0.,at=[Vector3(7.5,2.,-8.8)]},
 }
 # Decibels the wind and the leaves lose behind the walls, and the seconds from outside to inside.
 const MUFFLE=9.
@@ -182,6 +184,9 @@ func _ready():
             # The same file, so each source begins at another point of it and has a slightly other voice.
             p.pitch_scale=1. if n=="Wind" else 1.+.035*(i-1)
             if not mute:p.play(stream.get_length()*i/LOOPS[n].at.size())
+    # Another piece each time. It plays on with the menu on Esc, as the music does.
+    loops.Radio[0].process_mode=PROCESS_MODE_ALWAYS
+    loops.Radio[0].seek(randf()*loops.Radio[0].stream.get_length())
     for n in CALLS:
         if CALLS[n].has("sing"):
             voices[n]=load("res://sound/farm/%s.ogg"%n.to_lower())
@@ -317,6 +322,10 @@ func _process(dt):
         for p in loops[n]:p.volume_db=LOOPS[n].late*t-MUFFLE*indoors
     indoors=move_toward(indoors,float(within(game.player.global_position)),dt/DOOR)
     loops.Barn[0].volume_linear=indoors
+    # The walls keep the wireless in, and beside it the other music is silent.
+    loops.Radio[0].stream_paused=not game.herd.music
+    loops.Radio[0].volume_db=-MUFFLE*(1.-indoors)
+    music.volume_linear=1.-indoors*float(game.herd.music)
     loops.Barn[0].position=game.player.eyes.global_position
     # The wind is all around: it goes with the player but does not turn with the head.
     for i in 2:loops.Wind[i].position=game.player.global_position+LOOPS.Wind.at[i]

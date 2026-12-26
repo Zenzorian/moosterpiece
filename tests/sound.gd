@@ -55,7 +55,7 @@ func sounds(farm):
     check(AudioServer.get_bus_index("Music")>0 and sound.music.bus=="Music","The music has its own volume")
     for n in sound.LOOPS.keys()+sound.CALLS.keys():
         var bus=AudioServer.get_bus_index(n)
-        check(bus>0 and AudioServer.get_bus_send(bus)=="Farm","%s has its own volume"%n)
+        check(bus>0 and AudioServer.get_bus_send(bus)==("Farm" if n!="Radio" else "Music"),"%s has its own volume"%n)
     for n in sound.loops:
         for p in sound.loops[n]:check(p.bus==n and p.stream.loop and not p.stream.instantiate_playback()==null,"%s goes on"%n)
     sound._process(0.)
@@ -209,6 +209,17 @@ func deeds(farm):
     farm.player.global_position=Vector3(-14.,.03,0.)
     for i in 60:sound._process(1./60.)
     check(sound.loops.Barn[0].volume_linear==0. and sound.loops.Wind[0].volume_db>wind+8.,"Outside is the wind")
+    # The wireless plays once it is bought. In the barn the other music is silent, outside the wireless is faint.
+    for own in [false,true]:
+        farm.herd.music=own
+        for place in [Vector3(5.,.03,-5.75),Vector3(-14.,.03,0.)]:
+            farm.player.global_position=place
+            for i in 60:sound._process(1./60.)
+            var radio=sound.loops.Radio[0]
+            check((sound.mute or radio.stream_paused!=own) and sound.music.volume_linear==(0. if own and place.x>0. else 1.),"The music at %s with the wireless %s: %.2f"%[place,own,sound.music.volume_linear])
+            check(is_equal_approx(radio.volume_db,0. if place.x>0. else -sound.MUFFLE),"The wireless at %s: %.1f dB"%[place,radio.volume_db])
+    check(sound.within(sound.LOOPS.Radio.at[0]) and sound.loops.Radio[0].can_process(),"The wireless is in the barn")
+    farm.herd.music=false
     # Now and then a cow on the meadow takes a bite and a drop falls into the trough.
     heard.clear()
     farm.player.global_position=farm.herd.get_child(farm.herd.phase.find(farm.herd.MEADOW)).global_position+Vector3.RIGHT*3.
