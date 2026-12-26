@@ -6,6 +6,8 @@ var over=false
 
 func _init():
     max_value=1.
+    # The drawing fills from the left in every language.
+    layout_direction=LAYOUT_DIRECTION_LTR
     step=.05
     custom_minimum_size=Vector2(420.,54.)
     size_flags_vertical=SIZE_SHRINK_CENTER

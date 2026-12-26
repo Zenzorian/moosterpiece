@@ -1,5 +1,6 @@
 extends HFlowContainer
 # Short texts over the game, each on a sheet of its own from the paper of the buttons. A new line or five spaces begin another sheet.
+# The sheets translate their texts themselves, only a text with a number in it comes translated.
 # A sheet that begins with one of the MARKS of scripts/bindings.gd and three spaces shows the key of that action as a drawing.
 const Bindings=preload("res://scripts/bindings.gd")
 const STEP=24.
@@ -27,6 +28,10 @@ var text="":
             if keyed:continue
             # Widths go in steps, so a running counter does not shake its neighbours.
             sheet.custom_minimum_size.x=ceilf(sheet.get_minimum_size().x/STEP)*STEP
+
+# The widths belong to the old language.
+func _notification(what):
+    if what==NOTIFICATION_TRANSLATION_CHANGED:stamp=-1
 
 func _init():
     mouse_filter=Control.MOUSE_FILTER_IGNORE

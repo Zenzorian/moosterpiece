@@ -19,6 +19,12 @@ window/stretch/aspect="expand"
 [gui]
 theme/custom_font="res://fonts/MarckScript-Regular.ttf"
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://language/uk.po", "res://language/en.po", "res://language/zh_CN.po", "res://language/hi.po", "res://language/es.po", "res://language/ar.po")
+locale/fallback="ru"
+locale/include_text_server_data=true
+
 [physics]
 common/physics_jitter_fix=0.0
 3d/physics_engine="Jolt Physics"

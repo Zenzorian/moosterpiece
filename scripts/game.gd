@@ -361,7 +361,7 @@ func night():
     dark.color=Color("1c120e")
     dark.mouse_filter=Control.MOUSE_FILTER_IGNORE
     var word=Label.new()
-    word.text="День %d"%(day+1)
+    word.text=tr("День %d")%(day+1)
     word.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
     word.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
     word.add_theme_font_size_override("font_size",64)
@@ -406,7 +406,7 @@ func interact(use):
         return ""
     if not carried:
         # The nearest thing in reach: [point, hint, action]. A pail that is not worth a walk stays where it is and has no action.
-        var things=[[rack,"R   Взять "+["ведро для воды","ведро с чистой водой","ведро с грязной водой"][contents],moves.take.bind(pail)]]
+        var things=[[rack,"R   Взять ведро с грязной водой" if contents==Fill.MUDDY else "R   Взять ведро для воды",moves.take.bind(pail)]]
         if contents==Fill.FRESH:things=[[rack,"Вода в ведре чистая, менять не нужно"]]
         if machines.spring and contents!=Fill.MUDDY:things=[[rack,"У автомойки своя вода, ведро не нужно"]]
         if not machines.pipes:things.append([spot,"R   Взять ведро для молока",moves.take.bind(milk_pail)] if milking.pail>0 else [spot,"Ведро для молока пустое, нести нечего"])
@@ -423,11 +423,11 @@ func interact(use):
         if milking.pail>0 and near(hopper,2.):
             var value=roundi(milking.pail*price())
             if use:moves.tip_out(hopper+(hopper-tank.position).slide(Vector3.UP).normalized()*.58,hopper+Vector3.DOWN*.08,.14,OVER,Color("f7f0e2"),["patter"],sell)
-            return "R   Вылить молоко в резервуар   +%d"%value
+            return "R   "+tr("Вылить молоко в резервуар   +%d")%value
         if near(spot):
             if use:moves.put()
             return "R   Поставить ведро"
-        return "Молоко %.1f л · к резервуару"%milking.pail if milking.pail>0 else "Пустое ведро · к табурету"
+        return tr("Молоко %s л · к резервуару")%tenth(milking.pail) if milking.pail>0 else "Пустое ведро · к табурету"
     if contents==Fill.MUDDY:
         var best=1.33
         var which=-1
@@ -463,6 +463,10 @@ func interact(use):
         return "R   Поставить ведро"
     return ["Пустое ведро · к корыту с водой","Чистая вода · к табурету","Грязная вода · к клумбе"][contents]
 
+# A number with one digit after the decimal sign of the language.
+func tenth(x):
+    return ("%.1f"%x).replace(".",tr(",","decimal sign"))
+
 func _process(dt):
     unsaved+=dt
     if unsaved>Saves.EVERY:
@@ -487,7 +491,7 @@ func _process(dt):
     hints.text=text
     # The menu has the money in its title.
     purse.visible=not upgrades.menu.visible
-    purse.text="Деньги  %d"%money+("\nTab   Прокачка" if show_hints else "")
+    purse.text=tr("Деньги  %d")%money+("\nTab   Прокачка" if show_hints else "")
     var fill=milking.pail/milking.capacity
     var surface=milk_pail.get_node("Fresh water")
     lift=move_toward(lift,1. if milking.rag else 0.,dt/.35)

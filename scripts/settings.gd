@@ -1,12 +1,15 @@
 extends RefCounted
 # The sound and the screen the player has chosen, the file they are kept in and what they change in the engine. scripts/options.gd
 # shows them. The first values are those of project.godot.
-# quality: 0 is low, 1 is high, see quality() in scripts/daylight.gd. window: height of the window. full: height the farm is drawn at on the whole screen, 0 is that of the screen. sync: a place in SYNCS. fps: 0 is no limit. meter: scripts/meter.gd shows the frames per second.
-const FIRST={sound=1.,music=1.,mode=2,window=720,full=0,quality=1,sync=2,fps=120,meter=false}
+# quality: 0 is low, 1 is high, see quality() in scripts/daylight.gd. window: height of the window. full: height the farm is drawn at on the whole screen, 0 is that of the screen. sync: a place in SYNCS. fps: 0 is no limit. meter: scripts/meter.gd shows the frames per second. language: a key of LANGUAGES, "" is that of the system.
+const FIRST={sound=1.,music=1.,mode=2,window=720,full=0,quality=1,sync=2,fps=120,meter=false,language=""}
 const MODES=[Window.MODE_WINDOWED,Window.MODE_FULLSCREEN,Window.MODE_EXCLUSIVE_FULLSCREEN]
 # Without sync a moving picture tears. The fast one shows the last whole frame at every turn of the monitor and does not hold the game back.
 const SYNCS=[DisplayServer.VSYNC_DISABLED,DisplayServer.VSYNC_MAILBOX,DisplayServer.VSYNC_ENABLED]
 const HEIGHTS=[540,720,900,1080,1440,2160]
+# Every language is called what its speakers call it. The texts in the scripts are Russian, the others stand in language/*.po.
+# Keys in quotes are a String, without them a StringName, which fits() would not take back from the file.
+const LANGUAGES={"ru":"Русский","uk":"Українська","en":"English","es":"Español","zh_CN":"中文","hi":"हिन्दी","ar":"العربية"}
 const RATES=[30,60,90,120,144,165,240,0]
 static var values=FIRST.duplicate()
 # "" keeps nothing and changes nothing by itself: the tests have a window of their own.
@@ -15,13 +18,13 @@ static var path=""
 static func begin(file):
     path=file
     values=FIRST.duplicate()
-    if not path:return
+    if not path:return apply("language")
     var saved=ConfigFile.new()
     if saved.load(path)==OK:
         for k in FIRST:
             var v=saved.get_value("settings",k,FIRST[k])
             if fits(k,v):values[k]=v
-    for k in ["sound","music","sync","fps","mode"]:apply(k)
+    for k in ["language","sound","music","sync","fps","mode"]:apply(k)
 
 static func fits(k,v):
     if typeof(v)!=typeof(FIRST[k]):return false
@@ -33,6 +36,7 @@ static func fits(k,v):
         "fps":return v in RATES
         "quality":return v in [0,1]
         "sync":return v>=0 and v<SYNCS.size()
+        "language":return v=="" or v in LANGUAGES
     return true
 
 # Changes one setting at once and keeps it. Returns whether the file is written.
@@ -64,8 +68,18 @@ static func apply(k):
         "quality":Engine.get_main_loop().call_group("farm","quality")
         # The counter looks at its value itself.
         "meter":pass
+        "language":TranslationServer.set_locale(language())
         "sync":DisplayServer.window_set_vsync_mode(SYNCS[values.sync])
         _:screen()
+
+# A test has a script in place of the tree and speaks Russian until it chooses a language itself.
+static func language():
+    return values.language if values.language else spoken("ru" if Engine.get_main_loop().get_script() else OS.get_locale_language())
+
+# The language of the game for that of a system, English for one the game does not have.
+static func spoken(own):
+    for code in LANGUAGES:if code.get_slice("_",0)==own:return code
+    return "en"
 
 static func screen_size():
     return DisplayServer.screen_get_size(Engine.get_main_loop().root.current_screen)
@@ -100,6 +114,7 @@ static func choices(k):
         "sync":return range(SYNCS.size())
         "quality":return [0,1]
         "fps":return RATES
+        "language":return LANGUAGES.keys()
     var room=screen_size()
     if k=="full":return HEIGHTS.filter(func(h):return h<room.y)+[0]
     # A window that is there already stays in the list even if the screen has become too small for it.
@@ -114,6 +129,7 @@ static func says(k):
         "meter":return "Включён" if v else "Выключен"
         "quality":return ["Низкое","Высокое"][v]
         "fps":return str(v) if v else "Без предела"
+        "language":return LANGUAGES[language()]
         "window":return "%d x %d"%[wide(v).x,v]
     var room=screen_size()
     return "%d x %d"%([roundi(float(room.x)*v/room.y),v] if v and v<room.y else [room.x,room.y])

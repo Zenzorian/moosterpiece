@@ -490,8 +490,8 @@ func hint():
     if left(j)<.001:return "Корова подоена"
     if game.machines.rig and game.machines.cups[0].is_empty():return "Аппарат ждёт стаканы"
     if not ready_pail():return full()
-    var how="держать" if steady or game.machines.rig else "зажать и тянуть мышь вниз, потом отпустить" if pulled else "зажать, потом отпустить"
-    return "ЛКМ   "+("Качать: " if game.machines.rig else "Доить: ")+how+"     "+("Молоко уходит в резервуар" if game.machines.pipes else "Ведро %.1f / %d л"%[pail,capacity])
+    var how="ЛКМ   Качать: держать" if game.machines.rig else "ЛКМ   Доить: держать" if steady else "ЛКМ   Доить: зажать и тянуть мышь вниз, потом отпустить" if pulled else "ЛКМ   Доить: зажать, потом отпустить"
+    return how+"     "+("Молоко уходит в резервуар" if game.machines.pipes else tr("Ведро %s / %d л")%[game.tenth(pail),capacity])
 
 func _process(dt):
     down=game.player.seated and not game.moves.busy() and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and Input.is_action_pressed("milk")
