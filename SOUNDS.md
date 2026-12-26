@@ -37,8 +37,19 @@
 
 26.12.2026 Павел прослушал звуки и принял все, кроме «Корова щиплет траву». Остались эта замена, два звука из третьей очереди и музыка. Этапов 5–6 в игре нет, их звуки не делали.
 
-- **Корова щиплет траву** (`Graze`): нынешняя запись не подошла. Новая — A cow pulls a mouthful…, 1,3 с, четыре варианта в ElevenLabs. Там же не взятые A horse grazing in a field….
-- **Дыхание на бегу** (A young woman breathes lightly…) и **холодильник резервуара** (An old round-shouldered refrigerator…): по четыре варианта лежат в ElevenLabs, Sound Effects → History, Павел их не взял.
+Записи на выбор, третья пачка, во втором аккаунте ElevenLabs, Sound Effects → History. У каждого описания четыре варианта по 4 с:
+
+| Звук | Начало описания | Взять |
+| --- | --- | --- |
+| Корова щиплет траву (`Graze`), на замену | A cow grazes close by… / A cow chews fresh grass… / Someone slowly pulls soft damp grass… | 1–3 |
+| Гладить ладонью: шея, бок | A palm strokes the short thick hair… / A bare hand smooths the warm coat… | 1–2 |
+| Чесать пальцами: лоб, щека, у хвоста | Fingertips scratch through short dense cow fur… / Someone scratches a big dog… | 1–2 |
+| Корове приятно | A happy sleepy cow lets out… / A calm cow hums low… | 1–3 |
+| Дыхание на бегу, круг | A girl jogs lightly outdoors… / Gentle airy panting… | 1 |
+| Холодильник резервуара, круг | A small old milk cooler purrs… / A vintage fridge runs… | 1 |
+
+Поглаживание (`scripts/petting.gd`) пишет другая сессия в ветке `mechanics`, в этой ветке его ещё нет: звуки к нему подключать после слияния.
+
 - **Музыка в коровнике** сделана в ACE-Step: шесть пьес по полторы минуты, звучат как из старого приёмника, `F:\AI\moosterpiece_music\radio` (`waltz`, `piano`, `quartet`, по две). Выбирает Павел, взять 2. Скрипты `radio.py` и `radio_mix.py` в `tools` рядом.
 
 ## Игрок
