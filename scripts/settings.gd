@@ -2,7 +2,7 @@ extends RefCounted
 # The sound and the screen the player has chosen, the file they are kept in and what they change in the engine. scripts/options.gd
 # shows them. The first values are those of project.godot.
 # quality: 0 is low, 1 is high, see quality() in scripts/daylight.gd. window: height of the window. full: height the farm is drawn at on the whole screen, 0 is that of the screen. sync: a place in SYNCS. fps: 0 is no limit. meter: scripts/meter.gd shows the frames per second.
-const FIRST={sound=1.,music=1.,mode=0,window=720,full=0,quality=1,sync=2,fps=120,meter=false}
+const FIRST={sound=1.,music=1.,mode=2,window=720,full=0,quality=1,sync=2,fps=120,meter=false}
 const MODES=[Window.MODE_WINDOWED,Window.MODE_FULLSCREEN,Window.MODE_EXCLUSIVE_FULLSCREEN]
 # Without sync a moving picture tears. The fast one shows the last whole frame at every turn of the monitor and does not hold the game back.
 const SYNCS=[DisplayServer.VSYNC_DISABLED,DisplayServer.VSYNC_MAILBOX,DisplayServer.VSYNC_ENABLED]
@@ -42,6 +42,9 @@ static func put(k,v):
     if not path:return true
     var file=ConfigFile.new()
     for n in values:file.set_value("settings",n,values[n])
+    # An exported game reads this file before it opens its window, see project_settings_override in project.godot. The project itself,
+    # and with it every test, always begins in a window.
+    file.set_value("display","window/size/mode.template",MODES[values.mode])
     return file.save(path)==OK
 
 static func restore():

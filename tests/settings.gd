@@ -32,6 +32,8 @@ func run():
     check(Settings.path=="" and Settings.values==Settings.FIRST,"A test does not read the settings of the player")
     check(ProjectSettings.get_setting("application/run/max_fps")==Settings.FIRST.fps,"The first limit is that of the project")
     check(Vector2i(ProjectSettings.get_setting("display/window/size/window_width_override"),ProjectSettings.get_setting("display/window/size/window_height_override"))==Settings.wide(Settings.FIRST.window),"So is the first window")
+    check(ProjectSettings.get_setting("display/window/size/mode.template")==Settings.MODES[Settings.FIRST.mode] and Settings.MODES[Settings.FIRST.mode]==Window.MODE_EXCLUSIVE_FULLSCREEN,"A build opens on the whole screen")
+    check(Settings.FIRST.full==0 and Settings.says("full")=="%d x %d"%[Settings.screen_size().x,Settings.screen_size().y],"In the resolution of the monitor: %s"%Settings.says("full"))
     DirAccess.remove_absolute(FILE)
     for i in 5:await process_frame
     # The menu.
@@ -112,6 +114,12 @@ func run():
     var kept=Settings.values.duplicate()
     Settings.begin(FILE)
     check(Settings.values==kept and Engine.max_fps==30,"The file brings the choice back: %s"%Settings.values)
+    # What a build reads of it before the window opens.
+    for i in Settings.MODES.size():
+        Settings.put("mode",i)
+        var early=ConfigFile.new()
+        early.load(FILE)
+        check(early.get_value("display","window/size/mode.template")==Settings.MODES[i],"The next start of a build opens in mode %d at once"%i)
     var bad=ConfigFile.new()
     for pair in [["sound",7.],["music","loud"],["mode",9],["window",-3],["full",1],["quality",2],["sync",true],["fps",-60],["meter",1]]:bad.set_value("settings",pair[0],pair[1])
     bad.save(FILE)
@@ -141,6 +149,8 @@ func run():
 func screens(o):
     var room=Settings.screen_size()
     print("Screen ",room,", windows ",Settings.choices("window"),", whole screen ",Settings.choices("full"))
+    Settings.put("mode",0)
+    await create_timer(1.).timeout
     for h in Settings.choices("window"):
         Settings.put("window",h)
         await create_timer(.5).timeout
