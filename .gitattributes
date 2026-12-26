@@ -1,0 +1,3 @@
+# Godot writes these with LF, a shell needs it.
+*.import text eol=lf
+*.sh text eol=lf

@@ -380,7 +380,7 @@ func night():
         day+=1
         herd.dawn()
         sound.cue("Morning")
-        Saves.write(self)).set_delay(.6)
+        pause.kept=Saves.write(self)).set_delay(.6)
     t.tween_property(dark,"modulate:a",0.,1.6).set_delay(1.4)
     t.tween_callback(ui.queue_free)
 
@@ -482,7 +482,7 @@ func _process(dt):
     unsaved+=dt
     if unsaved>Saves.EVERY:
         unsaved=0.
-        Saves.write(self)
+        pause.kept=Saves.write(self)
     daylight_cycle.update(dt)
     for i in beds.size():
         wet[i]=maxf(0.,wet[i]-dt)
@@ -501,7 +501,7 @@ func _process(dt):
     hints.text=text
     # The menu has the money in its title.
     purse.visible=not upgrades.menu.visible
-    purse.text=tr("Деньги  %d")%money+("\nTab   Прокачка" if show_hints else "")
+    purse.text=tr("Деньги  %d")%money+("\nTab   Прокачка" if show_hints else "")+("" if pause.kept else "\n"+tr(pause.LOST))
     var fill=milking.pail/milking.capacity
     var surface=milk_pail.get_node("Fresh water")
     lift=move_toward(lift,1. if milking.rag else 0.,dt/.35)

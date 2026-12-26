@@ -133,6 +133,8 @@ func hints():
 # The counter of frames and the money keep to their own corners, whichever language the game began with.
 func corners():
     Settings.values.meter=true
+    # The longest texts there: the game could not be saved.
+    farm.pause.kept=false
     for first in ["ru","ar"]:
         Settings.put("language",first)
         var meter=preload("res://scripts/meter.gd").new()
@@ -144,6 +146,7 @@ func corners():
             var money=farm.purse.get_children().map(func(c):return c.get_global_rect())
             check(root.get_visible_rect().encloses(meter.get_global_rect()) and not money.any(func(r):return r.intersects(meter.get_global_rect())),"Begun in %s, now %s: the counter %s, the money %s"%[first,code,meter.get_global_rect(),money])
         meter.queue_free()
+    farm.pause.kept=true
     Settings.values.meter=false
 
 func file():

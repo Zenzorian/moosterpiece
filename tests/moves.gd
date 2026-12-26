@@ -27,6 +27,16 @@ func run():
     check(farm.since.x>farm.since.y and farm.spread[0]>0. and farm.left==1.,"The water ran out over the rim and wets the soil")
     await stage(Vector3(-7.6,.03,-3.9),.3)
     await act("Put the wash pail down",func():farm.interact(true),func():return farm.carried==null and farm.pail.global_position.is_equal_approx(farm.rack))
+    # Another action begins while the pail is still on its way to the hand: it arrives all the same.
+    farm.interact(true)
+    while farm.moves.busy():await wait(1)
+    await wait(10)
+    check(farm.down>.5,"The pail is on its way: %.2f"%farm.down)
+    farm.askew=.5
+    farm.moves.from.askew=.5
+    farm.moves.beat.to.askew=0.
+    await act("Turn round at once",func():farm.moves.play([{time=.4,back=true}]),func():return farm.down==0. and farm.askew==0. and farm.pail.global_position.distance_to(player.global_position)<.8)
+    farm.carry(null)
     farm.set_level(fill.FRESH)
     await stage(Vector3(-8.2,.03,-3.9),.2)
     await act("Sit down",player.toggle_seat,func():return player.seated and player.eyes.global_position.distance_to(player.LEAN)<.02)

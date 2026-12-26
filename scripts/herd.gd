@@ -237,9 +237,6 @@ func turn(j):
 func berth(j):
     return Vector3(9.8-1.88*floor(stall[j]*.5),.036,AISLE+(-1.856 if stall[j]%2==0 else 1.856))
 
-func parked(j):
-    return phase[j]==STALL
-
 func pasture(k):
     return Vector3(SPOTS[k].x,0.,SPOTS[k].y)
 

@@ -170,6 +170,12 @@ func menus():
     check(Saves.read()["."].money==999,"Closing the window saves")
     # The disk is full: leaving asks a second time.
     Saves.path="user://nowhere/farm.save"
+    var told=func():return tr(farm.pause.LOST) in farm.purse.text
+    check(not told.call(),"No warning while the game is kept")
+    farm.unsaved=Saves.EVERY
+    await process_frame
+    await process_frame
+    check(told.call(),"The player hears that the game does not save itself: %s"%farm.purse.text)
     farm.pause.toggle()
     farm.pause.buttons[4].pressed.emit()
     check(not farm.pause.kept and farm.pause.buttons[4].text==farm.pause.SURE,"Leaving without a saved game asks")
@@ -178,6 +184,11 @@ func menus():
     Saves.path=FILE
     farm.pause.toggle()
     check(farm.pause.buttons[4].text!=farm.pause.SURE,"The question is forgotten")
+    farm.pause.toggle()
+    await process_frame
+    await process_frame
+    check(not told.call(),"The warning goes when the game is kept again")
+    farm.pause.toggle()
     await shot("SavesPause")
     farm.pause.buttons[3].pressed.emit()
     farm=await arrive()

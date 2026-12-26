@@ -109,6 +109,12 @@ func run():
     for pair in [[0.,0.],[.06,.5],[.5,3.],[1.,6.]]:
         farm.daylight(pair[0])
         check(is_equal_approx(sky.get_shader_parameter("far_hour"),pair[1]),"Its state of the day at %.2f: %s"%[pair[0],sky.get_shader_parameter("far_hour")])
+    # A resolution of a bigger monitor counts as that of this one.
+    Settings.values.full=4320
+    o.show_values()
+    check(o.arrows.size[1].disabled and o.arrows.size[0].disabled==(Settings.choices("full").size()==1),"No step up from the resolution of the screen")
+    o.step("size",1)
+    check(Settings.values.full==0,"And none down to the lowest: %d"%Settings.values.full)
     if DisplayServer.get_name()!="headless":await screens(o)
     # The next start.
     var kept=Settings.values.duplicate()

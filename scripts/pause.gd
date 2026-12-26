@@ -3,6 +3,7 @@ extends Control
 const Paper=preload("res://scripts/paper_button.gd")
 const Saves=preload("res://scripts/saves.gd")
 const SURE="Точно выйти?"
+const LOST="Сохранить игру не удалось.\nПроверьте, есть ли место на диске"
 var controls=preload("res://scripts/controls.gd").new()
 var options=preload("res://scripts/options.gd").new()
 var shade=ColorRect.new()
@@ -54,7 +55,7 @@ func toggle():
     get_node("../..").sound.cue("Away")
     if on:
         kept=Saves.write(get_node("../.."))
-        note.text="Игра сохранена" if kept else "Сохранить игру не удалось.\nПроверьте, есть ли место на диске"
+        note.text="Игра сохранена" if kept else LOST
         buttons[3].text="В главное меню"
         buttons[4].text="Выйти из игры"
     open(on)

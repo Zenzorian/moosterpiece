@@ -97,9 +97,11 @@ func slider(parent,row):
 func key(row):
     return Settings.size_key() if row=="size" else row
 
-# Where the value of a setting is in its list.
+# Where the value of a setting is in its list. A resolution chosen on a bigger monitor is not there: it shows as that of the screen,
+# the last one.
 func at(k,list):
-    return list.find(Settings.language() if k=="language" else Settings.values[k])
+    var i=list.find(Settings.language() if k=="language" else Settings.values[k])
+    return i if i>=0 else list.size()-1
 
 func step(row,way):
     var k=key(row)

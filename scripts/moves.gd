@@ -63,6 +63,8 @@ func busy():
 func play(beats):
     var left=1.-smoothstep(0.,1.,t) if beat else 0.
     home=player.udder() if player.fixed() else Vector2(player.rotation.y,player.eyes.rotation.x+way.y*left)
+    # A free beat cut short: what it still had to move, the pail on its way to the hand, comes to its end in the first new beat.
+    if from:beats[0].to=beats[0].get("to",{}).merged(beat.to)
     queue=beats
     next()
 

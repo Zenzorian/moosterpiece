@@ -57,7 +57,7 @@ func _ready():
     # Otherwise a body on the floor stops dead at the posts of the porch even when it goes past them at an angle.
     floor_block_on_wall=false
     sight()
-    if DisplayServer.get_name()!="headless" and not OS.get_cmdline_args().has("--script"):
+    if DisplayServer.get_name()!="headless" and not get_tree().get_script():
         Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 
 func can_rest():
