@@ -1,9 +1,0 @@
-[gd_resource type="ShaderMaterial" load_steps=3 format=3]
-
-[ext_resource type="Shader" path="res://shaders/foliage.gdshader" id="s"]
-[ext_resource type="Texture2D" path="res://assets/textures/flowers.png" id="t0"]
-
-[resource]
-shader = ExtResource("s")
-shader_parameter/atlas = ExtResource("t0")
-shader_parameter/sway = 0.08
