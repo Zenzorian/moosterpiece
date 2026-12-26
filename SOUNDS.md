@@ -29,7 +29,35 @@
 
 ## Что дальше
 
-Из второй очереди осталась только «Музыка в коровнике»: это музыка на минуты, её лучше сделать в ACE-Step, как музыку игры. Остальное ниже — третья очередь и этапы, которых в игре ещё нет.
+Записаны, но ещё не в игре: три звука на замену и третья очередь. Этапов 5–6 в игре нет, их звуки не делали.
+
+### Записи на выбор (26.12.2026, вторая пачка)
+
+ElevenLabs, Sound Effects → History, у каждого описания четыре варианта. Выбирает и скачивает Павел.
+
+| Звук | Начало описания | Длина, с | Взять |
+| --- | --- | --- | --- |
+| **На замену** | | | |
+| Встать с табурета (`StoolRise`) | An old wooden milking stool… / A girl in a linen apron… | 1,8 | 1–2 |
+| Ведро уходит под вымя (`Tray`) | A small empty metal bucket… / Hands lift a light enamel bucket… | 1,8 | 1–2 |
+| Корова щиплет траву (`Graze`) | A handful of fresh juicy… / A horse grazing in a field… | 2,5 | 2–3 |
+| **Третья очередь** | | | |
+| Вода выплёскивается через край | A little water slops… | 1,5 | 2 |
+| Дыхание на бегу, круг | A young woman breathes lightly… | 2,5 | 1 |
+| Шорох одежды | A linen dress and a cotton apron… | 1,5 | 3–4 |
+| Взмах хвоста | A cow swings its tail… | 1,5 | 3 |
+| Лампа станка сменила цвет | An old bakelite light switch… | 0,8 | 1 |
+| Холодильник резервуара, круг | An old round-shouldered refrigerator… | 2,5 | 1 |
+| Скрип дерева | Old barn timber creaks… | 2,5 | 3–4 |
+| Яблоко падает в траву | A ripe apple drops… | 1,5 | 2 |
+| Муха, круг | One housefly buzzes lazily… | 2,5 | 1 |
+| Далёкий лай | A village dog barks twice… | 2 | 1 |
+| Далёкий петух | A rooster crows once… | 2 | 1 |
+| Далёкий трактор | An old small tractor chugs… | 2,5 | 1 |
+| Ползунок громкости | A soft pencil draws… | 0,8 | 2 |
+| Новая подсказка | A small slip of thin paper… | 0,8 | 2 |
+
+«Музыка в коровнике» сделана в ACE-Step: шесть пьес по полторы минуты, звучат как из старого приёмника, `F:\AI\moosterpiece_music\radio` (`waltz`, `piano`, `quartet`, по две). Взять 2. Скрипты `radio.py` и `radio_mix.py` в `tools` рядом.
 
 ## Мойка и вода
 
