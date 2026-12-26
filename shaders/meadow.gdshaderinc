@@ -13,7 +13,7 @@ varying vec3 wp;
 varying vec3 wn;
 
 // x time, y porch and barn lights, z dew, w enabled (including unlit windows).
-global uniform vec4 farm_evening;
+global uniform vec3 farm_evening;
 varying float glaze;
 void vertex(){
 #ifdef LAWN
@@ -150,7 +150,7 @@ void fragment(){
     if(abs(mode-5.)<.4)ambient=COLOR.rgb*1.23;
     vec3 q=wp-vec3(7.5,2.72,-5.75);
     q.x-=2.32*clamp(round(q.x/2.32),-1.,1.);
-    float lamp=mix(1.,.12+2.1*farm_evening.y,farm_evening.w);
+    float lamp=.12+2.1*farm_evening.y;
     float pool=max(0.,1.-dot(q.xz,q.xz)*.128);
     ambient+=(paint+.18)*vec3(.375,.21,.073)*pool*pool*clamp(-q.y*2.,0.,1.)*lamp;
     // The porch and barn entrance have a soft wash on the timber and ground.
@@ -175,7 +175,7 @@ void fragment(){
     ALBEDO=max(vec3(0.),lin(lit)-EMISSION)*sunlit;
     glaze=brush*.36+fine*.12;
     EMISSION*=farm_fill;
-    if(plant==0 && abs(mode-5.)<.4 && farm_evening.w>0.){
+    if(plant==0 && abs(mode-5.)<.4){
         // Separate panes and bulbs are already tagged in the baked meshes.
         if(wp.z>6. && wp.x>3.){
             float center=clamp(round((wp.x-7.5)/3.26),-1.,1.);

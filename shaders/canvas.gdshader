@@ -2,13 +2,10 @@ shader_type canvas_item;
 render_mode unshaded;
 uniform sampler2D screen : hint_screen_texture, filter_linear, repeat_disable;
 uniform sampler2D paper : repeat_enable, filter_linear_mipmap;
-uniform bool finish=false;
 uniform float toning : hint_range(0.,1.) = .86;
 uniform float surface : hint_range(0.,1.) = .64;
-uniform float detail : hint_range(0.,1.) = .33;
-uniform float vignette : hint_range(0.,.3) = .102;
-// Time of day tint, set by game.gd.
-uniform vec3 grade = vec3(1.);
+uniform float detail : hint_range(0.,1.) = .25;
+uniform float vignette : hint_range(0.,.3) = .082;
 const vec3 LUMA=vec3(.24,.66,.10);
 
 vec3 palette(vec3 c){
@@ -23,7 +20,7 @@ vec3 palette(vec3 c){
     mid=mix(mid,lifted,shade*.82);
     float foliage=smoothstep(.01,.17,c.g-c.b)*smoothstep(-.09,.105,c.g-c.r);
     mid+=foliage*vec3(-.026,-.013,.031);
-    if(finish)mid=mix(mid,vec3(dot(mid,LUMA)),.085*foliage);
+    mid=mix(mid,vec3(dot(mid,LUMA)),.085*foliage);
     mid+=vec3(.043,.014,-.033)*warm*(1.-.52*warm);
     mid+=vec3(.014,.006,-.004)*smoothstep(.22,.56,y);
     // Round the shoulder of the curve instead of flattening the cloud tops.
@@ -53,7 +50,7 @@ void fragment(){
     float isolated=smoothstep(.32,.86,spike)*smoothstep(.036,.19,abs(local));
     c=mix(c,.25*(a+b+e+f),.29*isolated);
     c+=detail*clamp(local,-.061,.061)*(1.-smoothstep(.18,.56,edge))*(1.-isolated);
-    c=palette(clamp(c,0.,1.))*grade;
+    c=palette(clamp(c,0.,1.));
     float y=dot(c,LUMA);
     vec2 r=(p-.5)*vec2(1.95,1.72);
     float corners=smoothstep(.15,1.83,dot(r,r));
@@ -61,7 +58,7 @@ void fragment(){
     // Fixed paper tooth, also at rest. UI is drawn afterwards.
     float tooth=fract(52.982*fract(dot(FRAGCOORD.xy,vec2(.06711,.00584))))-.5;
     float fibre=.076*canvas.r+.014*canvas.g+.013*tooth;
-    if(finish)fibre*=.78-.48*smoothstep(.65,.99,y);
+    fibre*=.78-.48*smoothstep(.65,.99,y);
     c+=surface*fibre*(.64+1.48*y*(1.-y));
     COLOR=vec4(clamp(c,0.,1.),1.);
 }

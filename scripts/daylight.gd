@@ -28,8 +28,6 @@ var farm
 var sky
 var valley
 var env
-var enabled={"light":true,"sky":true,"air":true,"paper":true,"clouds":true,"lamps":true,"details":true}
-var original=false
 # The low quality: no pass of the valley air over the whole frame, its haze is in the shaders, and the far land is a picture in the sky.
 # The shadows are coarser, the lawn has half of its blades, and there is neither SMAA nor glow.
 var low=false
@@ -104,53 +102,33 @@ func apply(t):
     last_day=farm.day
     var sun=farm.sun
     var paper=farm.grade
-    var lighting=enabled.light and not original
-    var tint=enabled.paper and not original
-    var atmosphere=enabled.air and not original
-    var a=azimuth.sample(t)
-    var e=altitude.sample(t)
-    if not lighting:
-        var k=smoothstep(0.,.5,t) if t<.5 else smoothstep(.5,1.,t)
-        a=lerpf(20.,142.7,k) if t<.5 else lerpf(142.7,172.,k)
-        e=lerpf(15.,51.6,k) if t<.5 else lerpf(51.6,9.,k)
-    a=deg_to_rad(a)
-    e=deg_to_rad(e)
+    var a=deg_to_rad(azimuth.sample(t))
+    var e=deg_to_rad(altitude.sample(t))
     var direction=Vector3(cos(a)*cos(e),sin(e),sin(a)*cos(e))
     sun.basis=Basis.looking_at(-direction)
-    sun.light_color=sunlight.sample(t) if lighting else Color.WHITE
-    sun.light_energy=energy.sample(t) if lighting else 1.
-    RenderingServer.global_shader_parameter_set("farm_fill",rgb(fill.sample(t).srgb_to_linear()) if lighting else Vector3.ONE)
-    var dim=sin(t*PI)*.24 if enabled.clouds and not original else 0.
-    RenderingServer.global_shader_parameter_set("farm_cloud",dim)
-    var daytime_sky=enabled.sky and not original
+    sun.light_color=sunlight.sample(t)
+    sun.light_energy=energy.sample(t)
+    RenderingServer.global_shader_parameter_set("farm_fill",rgb(fill.sample(t).srgb_to_linear()))
+    RenderingServer.global_shader_parameter_set("farm_cloud",sin(t*PI)*.24)
     var weather=sin(float(farm.day-1)*2.4)
-    sky.set_shader_parameter("paint_day",daytime_sky)
-    sky.set_shader_parameter("stars",smoothstep(.945,1.,t) if daytime_sky else 0.)
-    sky.set_shader_parameter("cover",1.-.12*absf(weather) if daytime_sky else 1.)
-    sky.set_shader_parameter("day_turn",fposmod(float(farm.day-1)*.382,1.) if daytime_sky else 0.)
+    sky.set_shader_parameter("stars",smoothstep(.945,1.,t))
+    sky.set_shader_parameter("cover",1.-.12*absf(weather))
+    sky.set_shader_parameter("day_turn",fposmod(float(farm.day-1)*.382,1.))
     sky.set_shader_parameter("horizon",rgb(horizon.sample(t)))
     sky.set_shader_parameter("middle",rgb(middle.sample(t)))
     sky.set_shader_parameter("zenith",rgb(zenith.sample(t)))
     sky.set_shader_parameter("highlights",rgb(clouds.sample(t).srgb_to_linear()))
     sky.set_shader_parameter("lowlight",rgb(cloud_base.sample(t).srgb_to_linear()))
-    valley.set_shader_parameter("air_color",rgb(air.sample(t).srgb_to_linear()) if atmosphere else Vector3(.163,.355,.674))
-    valley.set_shader_parameter("haze",haze.sample(t) if atmosphere else .92)
-    valley.set_shader_parameter("mist_amount",fog.sample(t)*(1.+.5*weather) if atmosphere else 0.)
+    valley.set_shader_parameter("air_color",rgb(air.sample(t).srgb_to_linear()))
+    valley.set_shader_parameter("haze",haze.sample(t))
+    valley.set_shader_parameter("mist_amount",fog.sample(t)*(1.+.5*weather))
     var hour=HOURS.rfind_custom(func(h):return h<=t)
     hour=mini(hour,HOURS.size()-2)
     sky.set_shader_parameter("far_hour",hour+inverse_lerp(HOURS[hour],HOURS[hour+1],t))
     var tone=valley.get_shader_parameter("air_color")
     RenderingServer.global_shader_parameter_set("farm_air",Vector4(tone.x,tone.y,tone.z,valley.get_shader_parameter("haze")))
     RenderingServer.global_shader_parameter_set("farm_mist",Vector2(valley.get_shader_parameter("mist_amount"),float(low)))
-    env.glow_intensity=glow.sample(t) if tint else .37
-    paper.set_shader_parameter("finish",tint)
-    paper.set_shader_parameter("detail",.25 if tint else .33)
-    paper.set_shader_parameter("vignette",.082+.042*smoothstep(.72,1.,t) if tint else .102)
-    var old=Vector3(.95,.985,1.06).lerp(Vector3.ONE,smoothstep(0.,.35,t)).lerp(Vector3(1.03,.79,.6),smoothstep(.6,1.,t))
-    paper.set_shader_parameter("grade",old if original else Vector3.ONE)
-    var details=enabled.details and not original
-    var lamps=enabled.lamps and not original
-    var dusk=smoothstep(.83,.98,t) if lamps else 0.
-    var dew=1.-smoothstep(.04,.27,t) if details else 0.
-    RenderingServer.global_shader_parameter_set("farm_evening",Vector4(t,dusk,dew,float(lamps)))
-    local_air.paint(t,direction,details)
+    env.glow_intensity=glow.sample(t)
+    paper.set_shader_parameter("vignette",.082+.042*smoothstep(.72,1.,t))
+    RenderingServer.global_shader_parameter_set("farm_evening",Vector3(t,smoothstep(.83,.98,t),1.-smoothstep(.04,.27,t)))
+    local_air.paint(t,direction)

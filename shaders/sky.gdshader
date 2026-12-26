@@ -3,16 +3,16 @@ render_mode disable_fog;
 uniform sampler2D clouds : source_color, filter_linear, repeat_enable;
 uniform sampler2D paper : filter_linear_mipmap, repeat_enable;
 
-uniform bool paint_day=false;
 uniform float stars=0.;
 uniform float cover=1.;
 // Turns the painted banks, so that every day begins under other clouds.
 uniform float day_turn=0.;
-uniform vec3 horizon;
-uniform vec3 middle;
-uniform vec3 zenith;
-uniform vec3 highlights;
-uniform vec3 lowlight;
+// The colours of noon for the editor, scripts/daylight.gd sets those of the hour.
+uniform vec3 horizon=vec3(0.988,0.898,0.761);
+uniform vec3 middle=vec3(0.318,0.675,0.894);
+uniform vec3 zenith=vec3(0.122,0.333,0.647);
+uniform vec3 highlights=vec3(1.);
+uniform vec3 lowlight=vec3(0.558,0.651,0.913);
 // The low quality shows the land past 143 m as a picture from tools/far_view.gd, seven states of the day one under another.
 uniform bool far_on=false;
 uniform float far_hour=0.;
@@ -47,15 +47,12 @@ vec3 bank(vec3 sky_color, float u, float elevation, float layer, float bottom, f
     float row = bottom-elevation*8192./360.;
     if(row<top+1.){return sky_color;}
     vec4 cloud = textureLod(clouds, vec2(u+(1.+layer)*(TIME/3600.+day_turn), row/3756.),0.);
-    if(paint_day){
-        float value=dot(cloud.rgb,vec3(.25,.64,.11));
-        vec3 tint=mix(lowlight,highlights,smoothstep(.26,.98,value));
-        vec3 painted=mix(cloud.rgb*tint,tint*value,.55);
-        float edge=4.*cloud.a*(1.-cloud.a);
-        painted+=highlights*sun*(.13+edge*.48);
-        return mix(sky_color,painted,cloud.a*opacity*cover);
-    }
-    return mix(sky_color,cloud.rgb*(1.+.12*sun),cloud.a*opacity);
+    float value=dot(cloud.rgb,vec3(.25,.64,.11));
+    vec3 tint=mix(lowlight,highlights,smoothstep(.26,.98,value));
+    vec3 painted=mix(cloud.rgb*tint,tint*value,.55);
+    float edge=4.*cloud.a*(1.-cloud.a);
+    painted+=highlights*sun*(.13+edge*.48);
+    return mix(sky_color,painted,cloud.a*opacity*cover);
 }
 
 void sky(){
@@ -66,20 +63,14 @@ void sky(){
     vec2 p = ray.xz/(1.+y);
     vec3 texture_wash = textureLod(paper,p*2.1,1.).rgb-.5;
     float wisp = textureLod(paper,p*vec2(4.1,1.3)+vec2(TIME/3600.,.18*p.x),1.).b;
-    vec3 sky_color = mix(vec3(.965,.887,.748),vec3(.32,.675,.896),smoothstep(-.09,.42,y));
-    sky_color = mix(sky_color,vec3(.123,.332,.647),smoothstep(.24,1.,y));
-    if(paint_day){
-        sky_color=mix(horizon,middle,smoothstep(.015,.38,y));
-        sky_color=mix(sky_color,zenith,smoothstep(.24,.92,y));
-    }
+    vec3 sky_color=mix(horizon,middle,smoothstep(.015,.38,y));
+    sky_color=mix(sky_color,zenith,smoothstep(.24,.92,y));
     sky_color += texture_wash.r*.058 + sun*vec3(.19,.142,.087);
     sky_color += smoothstep(.54,.91,wisp+texture_wash.r*.19)*.035*smoothstep(.24,.78,y);
     sky_color = pow(max(vec3(0.),sky_color),vec3(2.2));
-    if(paint_day){
-        float r=length(ray-LIGHT0_DIRECTION)+texture_wash.g*.003;
-        float disk=1.-smoothstep(.014,.020,r);
-        sky_color+=vec3(1.,.79,.45)*(disk*1.9+.42/(1.+r*r*360.));
-    }
+    float r=length(ray-LIGHT0_DIRECTION)+texture_wash.g*.003;
+    float disk=1.-smoothstep(.014,.020,r);
+    sky_color+=vec3(1.,.79,.45)*(disk*1.9+.42/(1.+r*r*360.));
     if(stars>0. && y>.16){
         vec2 tile=p*61.;
         vec2 cell=floor(tile);

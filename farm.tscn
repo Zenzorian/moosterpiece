@@ -83,7 +83,7 @@ shader = ExtResource("canvas")
 shader_parameter/paper = ExtResource("64_4ic2f")
 shader_parameter/toning = 0.86
 shader_parameter/surface = 0.64
-shader_parameter/detail = 0.24
+shader_parameter/detail = 0.25
 shader_parameter/vignette = 0.102
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_threshold"]

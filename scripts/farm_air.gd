@@ -63,17 +63,17 @@ func show_motes(p,amount):
     p.visible=amount>.001
     p.material_override.set_shader_parameter("amount",amount)
 
-func paint(t,sun,details):
-    active=details and t<.95
-    show_motes(leaves,.96 if details else 0.)
-    show_motes(seeds,.85*(1.-smoothstep(.76,.98,t)) if details else 0.)
-    var light=smoothstep(.18,.57,sun.y)*smoothstep(.14,.51,sun.z) if details else 0.
+func paint(t,sun):
+    active=t<.95
+    show_motes(leaves,.96)
+    show_motes(seeds,.85*(1.-smoothstep(.76,.98,t)))
+    var light=smoothstep(.18,.57,sun.y)*smoothstep(.14,.51,sun.z)
     for b in beams:b.visible=light>.001
     beam_material.set_shader_parameter("strength",.15*light)
     beam_material.set_shader_parameter("sun",sun)
     show_motes(dust,.7*light)
-    show_motes(smoke,(1.-smoothstep(.02,.34,t)+smoothstep(.71,.99,t)) if details else 0.)
-    show_motes(flies,smoothstep(.91,1.,t) if details else 0.)
+    show_motes(smoke,1.-smoothstep(.02,.34,t)+smoothstep(.71,.99,t))
+    show_motes(flies,smoothstep(.91,1.,t))
 
 # Two kinds cross the sky from any side, each in its own time: lone birds low over the yard and wedges high above it.
 const KINDS=[{"birds":[1,1],"size":1.5,"height":[11.,17.],"aside":18.,"span":120.,"pace":8.,"rest":[15.,50.]},

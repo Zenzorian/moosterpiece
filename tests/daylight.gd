@@ -71,9 +71,6 @@ func run():
     light.update(.01)
     check(not is_equal_approx(light.sky.get_shader_parameter("day_turn"),turn),"The same clouds the next day")
     check(light.phase==0. and light.last_day==2,"Return to morning")
-    light.original=true
-    light.apply(.5)
-    check(not light.local_air.dust.visible and not light.local_air.smoke.visible,"Preview effects")
     farm.free()
     print("Daylight checks: ","FAILED" if failed else "OK")
     quit(1 if failed else 0)
