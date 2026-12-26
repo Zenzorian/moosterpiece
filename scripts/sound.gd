@@ -76,7 +76,7 @@ const DEEDS={
     "StepBarn":{files=7,unit=1.6},
     "HoofBarn":{files=5,unit=3.,far=24.},
     "Hum":{files=1,unit=3.,gap=6.},
-    "Graze":{files=2,unit=2.5,far=20.,gap=.8},
+    "Graze":{files=6,unit=2.5,far=20.,gap=.8},
     "Drip":{files=4,unit=1.5,far=16.,gap=1.},
     "Creak":{files=2,unit=1.,gap=.9},
     "Pump":{files=3,unit=1.},
@@ -87,6 +87,9 @@ const DEEDS={
     "Cloth":{files=2,unit=1.,gap=1.5},
     "Spill":{files=2,unit=1.2},
     "Lamp":{files=1,unit=2.,far=16.,gap=.3},
+    # The palm on the hair, once for each way of it, and the cow who likes it.
+    "Stroke":{files=7,unit=1.},
+    "Fond":{files=3,unit=2.},
 }
 # How often a second one of the grazing cows takes a bite, most of them too far away to be heard, and a drop falls into the trough.
 const GRAZE=.8
@@ -113,10 +116,16 @@ const CUES={
 }
 # How often a bell rings when its cow puts a hoof down.
 const RING=.12
-# Streams from a pail, the cloth on the udder, the brushes of the autowasher, the milking machines and the milk in their hoses. They go on as long as run() is called, and the seconds
-# they fade in. hold: seconds they wait for the next call, the mouse does not move in every frame.
-const POURS={"Tank":{unit=1.2},"Watering":{unit=1.2},"Wipe":{unit=1.,hold=.1},"WipeDry":{unit=1.,hold=.1},"Washer":{unit=2.},"Milker":{unit=2.},"Hose":{unit=1.2}}
+# Streams from a pail, the cloth on the udder, the brushes of the autowasher, the milking machines and the milk in their hoses, the cooler
+# of the tank, the breath on a run and after it, fingers that scratch a cow. They go on as long as run() is called, and the seconds they fade in. hold: seconds they wait for the next call, the mouse does not move in every frame.
+const POURS={"Tank":{unit=1.2},"Watering":{unit=1.2},"Wipe":{unit=1.,hold=.1},"WipeDry":{unit=1.,hold=.1},"Washer":{unit=2.},"Milker":{unit=2.},"Hose":{unit=1.2},
+    "Cooler":{unit=1.5},"Jog":{unit=1.},"Pant":{unit=1.},"Scratch":{unit=1.}}
 const FADE=.12
+# Seconds of running until the player is out of breath and of rest until it is calm again, and from which share on it is heard.
+const WIND=[8.,6.]
+const TIRED=.4
+# Metres a second between walking and running, see player.pace().
+const RUN=3.5
 # Decibels a voice is quieter or louder than its bus, and metres it is off its place.
 const SPREAD=[-10.,2.]
 const SHIFT=3.
@@ -142,6 +151,8 @@ var cues={}
 # How far the player is inside the barn, 0..1, and when the milk pail or the intake was last on its way.
 var indoors=0.
 var slid=0.
+# How much the player is out of breath, 0..1.
+var winded=0.
 # Seconds since the start and when each deed was heard last.
 var clock=0.
 var said={}
@@ -298,6 +309,9 @@ func _process(dt):
         var p=pours[n]
         p.volume_linear=move_toward(p.volume_linear,1. if clock-said.get(n,-INF)<maxf(dt*1.5,POURS[n].get("hold",0.)) else 0.,dt/FADE)
         if not mute and p.playing!=(p.volume_linear>0.):p.playing=not p.playing
+    var fast=game.player.standing_free() and Vector2(game.player.velocity.x,game.player.velocity.z).length()>RUN
+    winded=move_toward(winded,float(fast),dt/WIND[int(not fast)])
+    if winded>TIRED:run("Jog" if fast else "Pant",game.player.eyes.global_position+Vector3.DOWN*.3)
     var t=game.herd.progress()
     for n in loops:
         for p in loops[n]:p.volume_db=LOOPS[n].late*t-MUFFLE*indoors

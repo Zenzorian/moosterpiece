@@ -180,6 +180,21 @@ func deeds(farm):
     check(sound.pours.Tank.volume_linear==1.,"The milk runs")
     for i in 10:sound._process(1./60.)
     check(sound.pours.Tank.volume_linear==0. and sound.pours.Watering.volume_linear==0.,"The milk has run out")
+    # A run is heard in the breath after a while, a walk is not, and a rest calms it.
+    farm.player.seated=false
+    for a in [[4.5,8.,1.,0.],[0.,1.,0.,1.],[0.,6.,0.,0.],[2.65,8.,0.,0.]]:
+        farm.player.velocity=Vector3(0.,0.,a[0])
+        for i in roundi(a[1]*60.):sound._process(1./60.)
+        check(sound.pours.Jog.volume_linear==a[2] and sound.pours.Pant.volume_linear==a[3],"The breath at %.2f m/s: %.1f, %.1f"%[a[0],sound.pours.Jog.volume_linear,sound.pours.Pant.volume_linear])
+    farm.player.velocity=Vector3.ZERO
+    farm.player.seated=true
+    # The cooler hums once it is there.
+    farm.machines.advance(0.)
+    check(not sound.said.has("Cooler"),"No cooler yet")
+    farm.machines.care[3]=true
+    farm.machines.advance(0.)
+    check(sound.said.get("Cooler")==sound.clock and sound.pours.Cooler.position.distance_to(farm.tank.global_position)<2.,"The cooler at the tank")
+    farm.machines.care[3]=false
     # Two brushes at once: the nearest is heard, whichever comes first.
     var feet=farm.player.global_position
     for order in [[1.,5.],[5.,1.]]:

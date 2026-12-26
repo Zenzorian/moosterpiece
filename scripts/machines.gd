@@ -344,6 +344,7 @@ func state(k):
     return [1,"Корова подоена · датчик отпускает"] if sensor else [2,"Корова подоена     F   Отпустить"]
 
 func advance(dt):
+    if care[3]:game.sound.run("Cooler",extras.to_global(COOLER+Vector3.UP*.4))
     for k in 4:
         var j=herd.held[k]
         if j!=served_by[k]:
