@@ -1,0 +1,61 @@
+shader_type spatial;
+render_mode cull_disabled, ambient_light_disabled, specular_disabled;
+#include "daylight.gdshaderinc"
+// The painted coat from Source/cat_coat.py, alpha is the hair alone, .5 on the average.
+uniform sampler2D coat : filter_linear_mipmap_anisotropic, repeat_disable;
+uniform vec3 iris=vec3(.83,.86,.62);
+uniform vec3 iris_rim=vec3(.60,.67,.40);
+// 0 a slit in the sun, 1 round in the dark.
+uniform float pupil : hint_range(0.,1.)=.12;
+varying vec3 wp;
+varying float stroke;
+varying float wet;
+void vertex(){
+    wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+}
+void fragment(){
+    FOG=valley_air((INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz,length(VERTEX),TIME);
+    // Tufts are seen from both sides with the normal of the skin under them; only the inside of ears and mouth turns it.
+    if(dot(NORMAL,VIEW)<-.35){NORMAL=-NORMAL;}
+    float rim=1.-clamp(dot(VIEW,NORMAL),0.,1.);
+    vec3 up=mat3(INV_VIEW_MATRIX)*NORMAL,col,glow;
+    if(COLOR.r>.5){
+        vec2 e=(UV-.5)*vec2(2.,-2.);
+        float r=length(e),a=atan(e.y,e.x);
+        float fibre=.5+.25*sin(a*23.+sin(a*7.)*2.)+.25*sin(a*41.+r*9.);
+        col=mix(iris,iris_rim,smoothstep(.30,.78,r))*(.88+.20*fibre*smoothstep(.12,.5,r));
+        col=mix(col,vec3(.10,.09,.08),smoothstep(.80,.92,r));
+        float wide=mix(.085,.50,pupil),high=mix(.60,.54,pupil);
+        // A slit with pointed ends: two arcs that meet.
+        float slit=abs(e.x)-wide*(1.-pow(min(abs(e.y)/high,1.),mix(2.6,2.,pupil)));
+        slit=abs(e.y)>high?abs(e.y)-high:slit;
+        col*=smoothstep(-.012,.028,slit)*.94+.06;
+        // The upper lid shades the ball, the sky shines in it.
+        col*=1.-.50*smoothstep(.02,.52,e.y);
+        col=mix(col,vec3(.96,.97,.95),1.-smoothstep(.075,.105,length((e-vec2(-.20,.24))*vec2(1.,.85))));
+        glow=vec3(.10,.13,.16)*(.6*rim*rim+.3*smoothstep(.3,.6,(mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL)).y));
+        wet=1.;
+        stroke=0.;
+    }else{
+        vec4 t=texture(coat,UV);
+        float hair=t.a-.5;
+        col=t.rgb*(1.+.20*COLOR.b);
+        // Short dense hair stands up at the edge and catches the light with its tips.
+        glow=vec3(.115,.12,.13)*pow(rim,2.4)*(1.+2.2*hair)*(.65+.35*up.y);
+        wet=0.;
+        stroke=.55*hair;
+    }
+    vec3 ambient=col*(vec3(.637,.648,.73)+.088*up.y)+glow;
+    float range_m=length(wp-CAMERA_POSITION_WORLD);
+    float haze=.086*smoothstep(14.,58.,range_m);
+    vec3 air=vec3(.687,.798,.86);
+    EMISSION=pow(max(vec3(.001),mix(ambient,air,haze)),vec3(2.2));
+    ALBEDO=max(vec3(0.),pow(max(vec3(.001),mix(col*vec3(1.16,1.061,1.026)+glow+.025,air,haze)),vec3(2.2))-EMISSION);
+    EMISSION*=farm_fill;
+    ALBEDO*=passing_cloud(wp.xz,TIME);
+}
+void light(){
+    float l=clamp(dot(NORMAL,LIGHT)*.74+.32+stroke,0.,1.);
+    l+=1.4*wet*pow(max(0.,dot(NORMAL,normalize(LIGHT+VIEW))),60.);
+    DIFFUSE_LIGHT+=vec3((.47*l+.27*smoothstep(.08,.42,l)+.26*smoothstep(.45,.88,l))*ATTENUATION)*LIGHT_COLOR/PI;
+}
