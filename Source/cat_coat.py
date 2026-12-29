@@ -19,11 +19,11 @@ step=lambda x:(lambda t:t*t*(3-2*t))(np.clip(x,0,1))
 unit=lambda v:v/np.maximum(np.linalg.norm(v,axis=1),1e-6)[:,None]
 # ---- Which way the hair lies ----
 def lie(p,n):
-    x,y,z=p.T;q=p-np.array(HEAD);head=step((y-16.5+(z-28)*.35)/3)[:,None]
+    x,y,z=p.T;q=p-np.array(HEAD);head=step((y-16.5+(z-NAPE)*.35)/3)[:,None]
     side=np.array((0,-1,-.28))*np.ones_like(p);front=np.array((0,-.1,-1))
     a=(step((n[:,1]-.1)/.6)*step((y-6)/5))[:,None];side=side*(1-a)+front*a
-    leg=step((13.5-z)/5)*step((abs(x)-1.5)/1.5)*(y>-19);a=leg[:,None];side=side*(1-a)+np.array((0,-.2,-1))*a
-    a=(step((3.4-z)/1.4)*(y>-19))[:,None];side=side*(1-a)+np.array((0,1,-.35))*a
+    leg=step((17-z)/5)*step((abs(x)-1.5)/1.5)*(y>-23);a=leg[:,None];side=side*(1-a)+np.array((0,-.2,-1))*a
+    a=(step((3.4-z)/1.4)*(y>-23))[:,None];side=side*(1-a)+np.array((0,1,-.35))*a
     face=unit(q-np.array((0,6.6,-1.2))*S);side=side*(1-head)+face*head
     return unit(side-n*(side*n).sum(1)[:,None])
 flow=lie(P,N)
@@ -39,35 +39,40 @@ def swell(p,k):
     p=V(p)
     if k==6:return p+(p-TAG)*2.2
     if k in (2,3):return p+(p-HEAD)*.9
-    f=.9*ease((p.y-16+(p.z-28)*.35)/6);q=p+(p-V((0,18,31)))*f
-    if p.z<6 and abs(p.x)>1.5:c=V((5.2*(1 if p.x>0 else -1),8 if p.y>-3 else -11.5,0));q=p+(p-c)*.4*ease((5.6-p.z)/3)
+    f=.9*ease((p.y-16+(p.z-NAPE)*.35)/6);q=p+(p-V((0,18,35.4)))*f
+    if p.z<6 and abs(p.x)>1.5:c=V((4.2*(1 if p.x>0 else -1),9 if p.y>-3 else -15,0));q=p+(p-c)*.4*ease((5.6-p.z)/3)
     return q
-for v in m.vertices:v.co=swell(v.co,part[v.index])
-m.uv_layers.new(name='UVMap');pick(cat);bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT')
-bpy.ops.uv.smart_project(angle_limit=radians(66),island_margin=.0025);bpy.ops.object.mode_set(mode='OBJECT')
-m.vertices.foreach_set('co',P.ravel());m.update()
-uv=m.uv_layers['UVMap'].data
-for f in m.polygons:
-    if face_part[f.index]==9:
-        for i in f.loop_indices:
-            p=V(P[m.loops[i].vertex_index]);s=1 if p.x>0 else -1;p.x*=s;uv[i].uv=(.5+.5*s*(p-middle).dot(aside)/BALL,.5+.5*(p-middle).dot(rise)/BALL)
-# ---- What lies under every texel ----
-m.calc_loop_triangles()
-UV=np.empty(len(m.loops)*2,np.float32);uv.foreach_get('uv',UV);UV=UV.reshape(-1,2)*SIZE-.5
-twice=0;where=np.full((SIZE,SIZE),-1,np.int32);bary=np.zeros((SIZE,SIZE,3),np.float32);corner=np.array([[m.loops[i].vertex_index for i in t.loops] for t in m.loop_triangles])
-for k,t in enumerate(m.loop_triangles):
-    if face_part[t.polygon_index]==9:continue
-    a,b,c=UV[list(t.loops)];lo=np.maximum(np.floor(np.minimum(np.minimum(a,b),c)).astype(int)-2,0);hi=np.minimum(np.ceil(np.maximum(np.maximum(a,b),c)).astype(int)+3,SIZE)
-    det=(b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1])
-    if abs(det)<1e-6:continue
-    X,Y=np.meshgrid(np.arange(lo[0],hi[0]),np.arange(lo[1],hi[1]))
-    v=((X-a[0])*(c[1]-a[1])-(c[0]-a[0])*(Y-a[1]))/det;w=((b[0]-a[0])*(Y-a[1])-(X-a[0])*(b[1]-a[1]))/det;u=1-v-w
-    # A texel belongs to the triangle that covers it; two texels round an island are kept for the mipmaps.
-    deep_=np.minimum(np.minimum(u,v),w);reach=2.2*max((b-a)@(b-a),(c-a)@(c-a),(c-b)@(c-b))**.5/abs(det)
-    box=where[lo[1]:hi[1],lo[0]:hi[0]];old=bary[lo[1]:hi[1],lo[0]:hi[0]];take=(deep_>=0)|((deep_>-reach)&(box<0))
-    twice+=((deep_>.02)&(box>=0)&(old.min(-1)>.02)).sum()
-    box[take]=k;old[take]=np.stack([u,v,w],-1)[take]
-print('OVERLAP',twice);assert twice<SIZE*SIZE*.0005,'two parts share a place in the texture'
+m.uv_layers.new(name='UVMap')
+# How the skin falls apart into islands depends on the angle; where two parts of a rolled island lie over each other, a smaller one is tried.
+for limit in (66,60,54,48,42,36):
+    for v in m.vertices:v.co=swell(v.co,part[v.index])
+    pick(cat);bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(angle_limit=radians(limit),island_margin=.0025);bpy.ops.object.mode_set(mode='OBJECT')
+    m.vertices.foreach_set('co',P.ravel());m.update()
+    uv=m.uv_layers['UVMap'].data
+    for f in m.polygons:
+        if face_part[f.index]==9:
+            for i in f.loop_indices:
+                p=V(P[m.loops[i].vertex_index]);s=1 if p.x>0 else -1;p.x*=s;uv[i].uv=(.5+.5*s*(p-middle).dot(aside)/BALL,.5+.5*(p-middle).dot(rise)/BALL)
+    # What lies under every texel
+    m.calc_loop_triangles()
+    UV=np.empty(len(m.loops)*2,np.float32);uv.foreach_get('uv',UV);UV=UV.reshape(-1,2)*SIZE-.5
+    twice=0;where=np.full((SIZE,SIZE),-1,np.int32);bary=np.zeros((SIZE,SIZE,3),np.float32);corner=np.array([[m.loops[i].vertex_index for i in t.loops] for t in m.loop_triangles])
+    for k,t in enumerate(m.loop_triangles):
+        if face_part[t.polygon_index]==9:continue
+        a,b,c=UV[list(t.loops)];lo=np.maximum(np.floor(np.minimum(np.minimum(a,b),c)).astype(int)-2,0);hi=np.minimum(np.ceil(np.maximum(np.maximum(a,b),c)).astype(int)+3,SIZE)
+        det=(b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1])
+        if abs(det)<1e-6:continue
+        X,Y=np.meshgrid(np.arange(lo[0],hi[0]),np.arange(lo[1],hi[1]))
+        v=((X-a[0])*(c[1]-a[1])-(c[0]-a[0])*(Y-a[1]))/det;w=((b[0]-a[0])*(Y-a[1])-(X-a[0])*(b[1]-a[1]))/det;u=1-v-w
+        # A texel belongs to the triangle that covers it; two texels round an island are kept for the mipmaps.
+        deep_=np.minimum(np.minimum(u,v),w);reach=2.2*max((b-a)@(b-a),(c-a)@(c-a),(c-b)@(c-b))**.5/abs(det)
+        box=where[lo[1]:hi[1],lo[0]:hi[0]];old=bary[lo[1]:hi[1],lo[0]:hi[0]];take=(deep_>=0)|((deep_>-reach)&(box<0))
+        twice+=((deep_>.02)&(box>=0)&(old.min(-1)>.02)).sum()
+        box[take]=k;old[take]=np.stack([u,v,w],-1)[take]
+    print('OVERLAP',limit,twice)
+    if twice<SIZE*SIZE*.00002:break
+else:raise AssertionError('two parts share a place in the texture')
 ys,xs=np.nonzero(where>=0);tri=where[ys,xs];b=bary[ys,xs];c=corner[tri]
 blend=lambda a:(a[c]*b[:,:,None]).sum(1)
 p,n,f=blend(P),unit(blend(N)),unit(blend(flow));sh=(shade_[c]*b).sum(1).astype(np.float32);kind=face_part[np.array([t.polygon_index for t in m.loop_triangles])][tri]
@@ -90,7 +95,7 @@ def hair(freq,long,samples,lean=0):
     for s in np.linspace(-.5,.5,samples):out=out+cloud(((pulled+d*(s*long))@TILT)*freq)
     out/=samples;return (out-out.mean())/out.std()
 x,y,z=p.T;ax=abs(x);q=(p-np.array(HEAD,np.float32))/S;qx=abs(q[:,0]);qy,qz=q[:,1],q[:,2]
-head=step((y-17+(z-28)*.35)/3);muzzle=head*np.exp(-(((qx-1.0)/1.5)**2+((qz+2.0)/1.1)**2))*step((qy-4.6)/1.2)
+head=step((y-17+(z-NAPE)*.35)/3);muzzle=head*np.exp(-(((qx-1.0)/1.5)**2+((qz+2.0)/1.1)**2))*step((qy-4.6)/1.2)
 short=np.clip(muzzle+head*step((qy-4.5)/1.5),0,1)
 strand=hair(8.5,.75,8,1.);fine=hair(14.,.5,6,.8);lock=hair(1.5,1.3,8,1.5);wide=cloud(p*.22)-.5
 def mark(c,r):return np.exp(-(((qx-c[0])/r[0])**2+((qy-c[1])/r[1])**2+((qz-c[2])/r[2])**2))
@@ -99,9 +104,9 @@ fur=tone((.485,.488,.496))*np.ones_like(p)
 def tint(amount,colour):
     global fur
     a=np.clip(amount,0,1)[:,None];fur=fur*(1-a)+tone(colour)*a
-back=step((z-17)/11)*(1-head);tint(.45*back,(.405,.406,.415))
-tint(.55*step((15-z)/5)*step((5.5-ax)/2)*step((-n[:,2]-.2)/.6),(.53,.51,.505))
-limb=step((10.5-z)/8)*(y>-19);tint(.75*limb,(.590,.595,.605))
+back=step((z-20.5)/11)*(1-head);tint(.45*back,(.405,.406,.415))
+tint(.55*step((19-z)/5)*step((5.5-ax)/2)*step((-n[:,2]-.2)/.6),(.53,.51,.505))
+limb=step((13-z)/9)*(y>-23);tint(.75*limb,(.590,.595,.605))
 tint(.5*step((-18.5-y)/6),(.415,.42,.445))
 tint(.85*muzzle,(.640,.642,.648));tint(.55*mark((0,6,.0),(.9,2.5,1.2))*head,(.56,.565,.585))
 # The ghost of a tabby pattern on the forehead: two dark bands from the brows to the ears, a light one between them.
@@ -134,7 +139,8 @@ for i in range(4):
         cx,cz=.95+.52*j+.12*(i%2),-1.55-.42*i-.05*j
         stain(ahead*.62*(((qx-cx)/.10)**2+((qz-cz)/.07)**2<1),(.24,.23,.245))
 # The toes and the pads of the paws.
-for px,py in ((5.0,8.6),(5.4,-10.6)):
+for px,py in PAWS:
+    py-=.4
     foot=skin_&(z<4)&(abs(y-py)<5.5)&(ax>1.5)
     for dx in (-1.12,0,1.12):stain(foot*.72*np.exp(-((ax-px-dx*(1+.05*(y-py)))/.13)**2)*step((y-py-1.2)/.9)*step((2.9-z)/.5)*(n[:,2]>-.5),(.20,.19,.205))
     under=foot*step((-n[:,2]-.55)/.2)
@@ -182,7 +188,7 @@ tris=np.array([k for k,t in enumerate(m.loop_triangles) if face_part[t.polygon_i
 area=np.linalg.norm(np.cross(B-A,C-A),axis=1)/2;at_=(A+B+C)/3;hx,hy,hz=((at_-np.array(HEAD))/S).T
 face_free=~((hy>-1.5)&(hz<2.6)&((abs(hx)<3.4)|(hz<-3))&(hz>-7))*np.where((hy>-3)&(hz>1),.25,1)
 sole=(at_[:,2]>1.2)
-like=(1.+1.6*step((at_[:,1]-14)/4)*(hy<3)+.9*step((14-at_[:,2])/4)*(at_[:,2]>4)+.9*(at_[:,1]<-18)+1.0*step((abs(at_[:,0])-5)/2)*(at_[:,1]<-4))*face_free*sole
+like=(1.+1.6*step((at_[:,1]-14)/4)*(hy<3)+.9*step((17-at_[:,2])/4)*(at_[:,2]>4)+.9*(at_[:,1]<-22)+1.0*step((abs(at_[:,0])-5)/2)*(at_[:,1]<-4))*face_free*sole
 number=min(int(os.environ.get('TUFTS',5000)),LIMIT-spent-WHISKERS);chance=like*area;chosen=rng.choice(len(tris),number,p=chance/chance.sum())
 vs_,uv_,co_,no_,we_=[],[],[],[],[]
 groups=[{cat.vertex_groups[g.group].name:g.weight for g in v.groups} for v in m.vertices]
@@ -191,7 +197,7 @@ for k in chosen:
     u,v=rng.random(2)
     if u+v>1:u,v=1-u,1-v
     w=np.array((1-u-v,u,v));c=corner[tris[k]];p0=w@P[c];n0=w@N[c];n0/=np.linalg.norm(n0);d0=w@flow[c];d0/=max(np.linalg.norm(d0),1e-6);side=np.cross(n0,d0)
-    q0=(p0-np.array(HEAD))/S;long=(1.25 if p0[2]>10 else .85)+(.5 if 14<p0[1]<22 else 0)+(.35 if p0[1]<-18 else 0);long*=rng.uniform(.75,1.25);wide_=rng.uniform(.17,.27);d1=d0+side*rng.uniform(-.25,.25)
+    q0=(p0-np.array(HEAD))/S;long=(1.25 if p0[2]>13 else .85)+(.5 if 14<p0[1]<22 else 0)+(.35 if p0[1]<-22 else 0);long*=rng.uniform(.75,1.25);wide_=rng.uniform(.17,.27);d1=d0+side*rng.uniform(-.25,.25)
     tri3=[p0-side*wide_-n0*.10,p0+side*wide_-n0*.10,p0+d1*long+n0*long*rng.uniform(.05,.13)]
     # The picture goes on under the tuft: its corners take the place they lie over.
     base=P[c];M_=np.stack([base[1]-base[0],base[2]-base[0]],1);uvs=UV[loops_of[tris[k]]]
@@ -239,6 +245,6 @@ m.calc_loop_triangles();total=len(m.loop_triangles);print('TRIANGLES',total,'VER
 m.color_attributes.active_color_index=0
 for o in list(bpy.data.objects):
     if o not in (cat,arm):bpy.data.objects.remove(o)
-bpy.ops.object.select_all(action='DESELECT');cat.select_set(True);arm.select_set(True);bpy.context.view_layer.objects.active=arm
-bpy.ops.export_scene.gltf(filepath=root+'/meshes/cat_grey.glb',use_selection=True,export_materials='NONE',export_vertex_color='ACTIVE',export_active_vertex_color_when_no_material=True,export_animations=False,export_yup=True)
 bpy.ops.wm.save_as_mainfile(filepath=root+'/Source/Cat.blend')
+# The moves go last: they put the clips into the file and write the glb.
+exec(compile(open(root+'/Source/cat_moves.py').read(),root+'/Source/cat_moves.py','exec'))
