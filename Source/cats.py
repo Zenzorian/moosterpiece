@@ -30,8 +30,8 @@ def turn(axis,degrees):return Matrix.Rotation(radians(degrees),3,axis)
 # the elbow level with the breast bone, the hock a quarter of the way up. tests/cats.gd measures it.
 HEAD=V((0,23.4,36.8)) # middle of the skull; the face is measured from here
 FORE=[(4.0,10.5,30.8),(4.7,15.4,24.2),(4.7,6.4,16.4),(4.0,7.5,5.0),(3.9,9.4,1.3)] # shoulder blade, shoulder, elbow, wrist, ball of the paw
-HIND=[(4.0,-13.0,27.5),(5.2,-7.8,15.6),(4.6,-19.0,8.6),(4.4,-17.4,2.0),(4.4,-15.0,1.2)] # hip, knee, hock, heel of the paw, ball
-PAWS=((3.9,9.4),(4.4,-15.0))
+HIND=[(4.0,-13.0,27.5),(5.2,-6.0,16.7),(4.6,-17.1,8.4),(4.4,-15.6,2.0),(4.4,-13.0,1.2)] # hip, knee, hock, heel of the paw, ball
+PAWS=((3.9,9.4),(4.4,-13.0));TOE=.9 # where the paws stand and how broad they are
 TAIL=[(0,-16.0,27.0),(0,-20.6,25.4),(0,-25.2,22.8),(0,-29.9,20.4),(0,-35.2,19.7),(0,-40.2,18.5),(0,-45.2,18.5)]
 SPINE=[('Hips',-12.4,27.2),('Loin',-6.7,27.7),('Spine',-2.6,27.8),('Ribs',.9,27.4),('Chest',6.2,26.8),('Neck',12.0,27.6),('Nape',14.2,29.8),('Head',18.6,34.1)]
 bones=[(n,SPINE[k-1][0] if k else None,(0,y,z),(0,*(SPINE[k+1][1:] if k<len(SPINE)-1 else (29,37.8)))) for k,(n,y,z) in enumerate(SPINE)]
@@ -68,34 +68,36 @@ def settle(p,rounds=6):
     for _ in range(rounds):p=p-slope(p)*(shape(p)*.9)[:,None]
     return p
 # The trunk: rump, a round belly with a small pouch, ribs, breast, and the blades of the shoulders a little over the back.
-ball((0,-11.2,25.4),(7.4,6.3,6.9));ball((0,-3,23.7),(10.7,10.8,8.1),4);ball((0,6,23.6),(10.0,9.2,7.9),4);ball((0,11.2,24.4),(7.9,6.2,7.6),4);ball((0,-4.5,17.9),(5.2,7.5,2.7),4)
-ball((0,-12.0,26.8),(4.4,4.2,3.5),3);ball((0,-5.7,26.6),(5.8,4.7,4.4),4);ball((0,5.2,26.7),(5.4,9.8,4.1),4);ball((0,8.8,27.5),(4.6,6.2,4.2),4)
+ball((0,-11.2,25.4),(7.4,6.3,6.9));ball((0,-1.4,23.5),(9.3,9.6,8.3),4);ball((0,6,23.4),(8.5,9.2,8.6),4);ball((0,11.9,24.3),(7.3,6.3,7.4),4);ball((0,-.4,17.9),(5.2,5.6,2.9),4)
+ball((0,-12.4,26.2),(4.6,4.2,3.6),3);ball((0,-6.6,26.6),(5.8,5.6,5.0),4);ball((0,5.2,26.7),(5.4,9.8,4.1),4);ball((0,8.8,27.5),(4.6,6.2,4.2),4)
 # The neck goes forward out of the shoulders and is thinner than the head.
-ball((0,13.0,28.0),(7.2,5.8,6.8),4,turn('X',44));ball((0,17.0,32.0),(6.6,4.9,6.0),3,turn('X',46))
-rod(TAIL,(2.9,2.3,2.1,2.05,2.0,1.8,1.3),2.5)
-ball((3.9,11.8,26.6),(2.7,3.4,5.6),3,turn('X',28));ball((4.8,10.2,20.8),(3.1,4.4,5.4),3,turn('X',-38))
-rod([(4.8,10.2,19.6),(4.75,7.2,15.6),(4.55,7.0,11.0),(4.1,7.6,5.4),(3.95,8.6,2.7)],(3.6,2.95,2.45,2.0,2.05),2)
+ball((0,13.0,28.0),(7.2,5.8,6.8),4,turn('X',44));ball((0,17.0,32.0),(5.8,4.9,5.4),3,turn('X',46))
+ball((0,14.8,26.0),(5.5,3.7,5.6),3,turn('X',12))
+rod(TAIL,(2.75,2.3,2.2,2.25,2.2,1.95,1.35),2.3)
+ball((3.9,11.8,26.6),(2.7,3.4,5.6),3,turn('X',28))
+ARM=len(FORMS);ball((5.0,10.4,20.8),(3.3,4.2,5.4),2.4,turn('X',-38))
+rod([(4.8,10.2,19.6),(4.75,7.9,15.6),(4.5,7.3,11.0),(4.05,7.6,5.4),(3.95,8.6,2.7)],(3.5,2.95,2.4,1.85,1.85),2.6);ball((5.4,5.6,15.4),(1.6,2.2,3.2),2.2,turn('X',-14));ARM=range(ARM,len(FORMS))
 # The thigh: the muscle in front of the bone, the knee, and the muscles behind it, which run from the seat down to the calf. Without them the
 # rump stands out behind the legs like a wedge.
-ball((5.2,-10.0,20.6),(4.0,5.0,7.4),3,turn('X',24));ball((5.3,-8.6,16.6),(3.0,3.5,3.8),3)
-rod([(4.3,-14.4,22.6),(4.9,-13.6,16.4),(4.8,-15.4,11.9)],(3.3,3.0,2.2),3,2)
-rod([(5.2,-8.8,15.9),(4.95,-13.2,12.6),(4.6,-18.4,8.8),(4.5,-18.2,5.4),(4.4,-17.0,2.7)],(3.2,2.6,1.75,1.7,1.85),2)
+ball((5.3,-9.4,21.2),(4.1,5.0,7.2),1.8,turn('X',30));ball((5.4,-6.6,16.4),(2.9,2.7,3.6),1.6,turn('X',30))
+rod([(4.3,-13.7,22.6),(4.9,-12.6,16.8),(4.8,-13.8,12.4)],(3.2,2.8,1.9),3,2)
+rod([(5.2,-7.0,15.9),(4.95,-11.3,12.4),(4.6,-16.4,8.7),(4.5,-16.3,5.4),(4.4,-15.1,2.7)],(2.7,2.3,1.6,1.55,1.7),1.6);ball((4.6,-17.9,8.7),(1.0,1.0,1.4),1)
 for x,y in PAWS:
-    y-=.4;ball((x,y,1.85),(2.45,3.0,1.85),1.6)
-    for dx,dy in ((-1.65,1.45),(-.58,2.3),(.58,2.3),(1.65,1.45)):ball((x+dx,y+dy,1.2),(.82,1.4,1.2),.5)
-    for dx in (-1.12,0,1.12):MARKS.append((-.20,np.array((x+dx,y+3.1,1.5)),np.array((.15,1.4,1.3))))
+    y-=.4;ball((x,y-.2,1.8),(2.45*TOE,3.0,1.8),1.4)
+    for dx,dy in ((-1.65,1.45),(-.58,2.3),(.58,2.3),(1.65,1.45)):ball((x+dx*TOE,y+dy,1.25),(.82*TOE,1.4,1.25),.5)
+    for dx in (-1.12,0,1.12):MARKS.append((-.20,np.array((x+dx*TOE,y+3.1,1.5)),np.array((.15,1.4,1.3))))
 # The head: a round skull, heavy cheeks, a short broad muzzle over a firm chin.
 S=1.2
 H=lambda x,y,z:HEAD+V((x,y,z))*S
 def lump(c,r,k=1.6,t=Matrix.Identity(3)):ball(H(*c),[q*S for q in r],k,t)
-lump((0,0,.2),(5.2,5.5,5.1),2);lump((0,2.2,1.9),(4.2,3.0,2.7),2.5);lump((3.3,.8,-1.2),(3.4,4.2,3.5),2.5,turn('Z',14));lump((2.3,-1.0,2.6),(2.4,2.6,2.0),2.5)
-lump((0,2.6,-2.9),(3.0,3.3,1.9),2.5);lump((0,4.7,-.1),(1.35,2.6,1.4),1.5,turn('X',-20));lump((2.45,3.8,2.0),(1.9,1.35,.8),1.2,turn('Y',10))
-lump((2.4,3.9,-1.6),(1.9,1.9,1.5),1.8);lump((0,5.5,-3.75),(1.55,1.65,1.15),1.3);lump((1.2,5.75,-2.15),(1.6,1.8,1.3),1.1)
+lump((0,0,.1),(4.95,5.5,4.95),2);lump((0,2.2,1.7),(4.3,3.0,2.6),2.5);lump((3.3,.8,-1.75),(3.45,4.1,3.3),2.5,turn('Z',14));lump((2.3,-1.0,2.6),(2.4,2.6,2.0),2.5)
+lump((0,2.6,-2.9),(3.0,3.3,1.9),2.5);lump((0,4.75,-.75),(1.4,2.7,1.45),1.5,turn('X',-26));lump((2.45,3.8,2.0),(1.9,1.35,.8),1.2,turn('Y',10))
+lump((2.4,3.7,-1.5),(1.7,1.7,1.3),1.8);lump((0,5.2,-3.85),(1.6,1.65,1.1),1.3);lump((1.35,5.65,-2.45),(1.7,1.75,1.35),.8);lump((0,6.0,-1.9),(.95,.95,.8),.9)
 # The scruff: one muscle from the shoulders to the back of the skull. Without it the top line breaks at the withers, at the collar and behind the ears.
-rod([(0,12.8,29.5),(0,18.6,35.8)],(4.4,4.8),3)
-for depth,c,r in ((-.12,(0,7.4,-2.5),(.3,1.2,.8)),(-.14,(1.5,6.0,-3.3),(1.6,1.6,.35)),(-.35,(1.5,4.8,.3),(.65,1.2,.8)),(-.25,(0,4.8,1.5),(1.1,1.1,.8))):
+rod([(0,12.8,29.5),(0,18.6,35.8)],(4.4,4.3),3)
+for depth,c,r in ((-.12,(0,7.4,-2.5),(.3,1.2,.8)),(-.14,(1.5,6.0,-3.3),(1.6,1.6,.35)),(-.35,(1.5,4.8,.3),(.65,1.2,.8)),(-.25,(0,4.8,1.5),(1.1,1.1,.8)),(-.22,(3.3,4.6,-2.5),(.7,1.5,1.3))):
     MARKS.append((depth,np.array(H(*c)),np.array(r)*S))
-MARKS+=[(-.45,np.array((4.8,1.9,17.0)),np.array((2.6,1.6,4))),(-.35,np.array((7.4,-3.6,20.0)),np.array((3,1.4,4)))]
+MARKS+=[(-.45,np.array((4.8,1.9,17.0)),np.array((2.6,1.6,4)))]
 
 # He is modelled short with a large head, that is easier to lay the cage on. At the end his back is pulled out between the legs
 # and the head shrinks to its true size.
@@ -114,6 +116,9 @@ assert abs(np.diff(tilt)).max()<13,('the top line breaks',tilt.round())
 # ---- The cage: quads, built for X >= 0 and mirrored ----
 HALF=16 # quads from the spine to the belly
 M=HALF//4
+def among(forms,f,*a):
+    # The same with a part of the forms.
+    global FORMS;whole=FORMS;FORMS=forms;out=f(*a);FORMS=whole;return out
 def cast(c,d,far=16):
     # From points inside straight out to the surface.
     c=np.array(c,float).reshape(-1,3);d=np.array(d,float).reshape(-1,3);d=d/np.linalg.norm(d,axis=1)[:,None];t=np.zeros(len(d))
@@ -232,18 +237,18 @@ cage.fixed.update(tip)
 cage.quad(rim[0],rim[1],rim[2],tip[0]);cage.quad(tip[0],rim[2],rim[3],tip[1]);cage.quad(tip[1],rim[3],rim[4],tip[2]);cage.quad(tip[2],rim[4],rim[5],rim[6])
 muzzle=close(grid[-1],1)
 # Legs: loops down to the paw, closer at the joints, and a 4 x 4 sole. Height, X, Y, lean back in degrees and down towards the belly.
-LEGSKIN=set()
-LEGS=[(HINDAT,[(19.0,5.2,-11.0,-5,31),(16.8,5.2,-10.8,-14,22),(14.8,5.1,-11.6,-24,12),(13.0,4.95,-13.2,-34),(11.2,4.8,-15.4,-36),(9.4,4.6,-17.7,-18),(7.4,4.5,-18.4,4),(5.4,4.45,-18.0,8),(3.7,4.4,-17.2,-6),(2.6,4.4,-16.0,-8),(1.5,4.4,-15.3,0),(.6,4.4,-15.2,0)]),
-    (FOREAT,[(18.6,4.8,8.9,0,46),(16.6,4.75,7.7,0,30),(14.8,4.7,7.1,0,12),(12.8,4.6,6.95,0),(10.4,4.5,7.05,0),(8.2,4.3,7.3,0),(6.5,4.15,7.5,0),(5.1,4.05,7.7,0),(3.8,4.0,8.2,0),(2.6,3.9,9.0,0),(1.5,3.9,9.4,0),(.6,3.9,9.4,0)])]
+LEGROW={} # which row of its leg a point of the cage is in, 0 is the edge where the leg leaves the body, .5 the bottom of the armpit
+LEGS=[(HINDAT,[(19.0,5.2,-10.2,-5,31),(16.8,5.2,-9.5,-14,22),(14.8,5.1,-9.8,-24,12),(13.0,4.95,-11.1,-34),(11.2,4.8,-13.5,-36),(9.4,4.6,-15.9,-18),(7.4,4.5,-16.6,4),(5.4,4.45,-16.2,8),(3.7,4.4,-15.2,-6),(2.6,4.4,-14.0,-8),(1.5,4.4,-13.3,0),(.6,4.4,-13.2,0)]),
+    (FOREAT,[(18.6,4.8,8.9,0,46),(17.6,4.8,8.3,0,38),(16.6,4.75,7.7,0,30),(14.8,4.7,7.2,0,12),(12.8,4.6,7.1,0),(10.4,4.5,7.2,0),(8.2,4.3,7.3,0),(6.5,4.15,7.5,0),(5.1,4.05,7.7,0),(3.8,4.0,8.2,0),(2.6,3.9,9.0,0),(1.5,3.9,9.4,0),(.6,3.9,9.4,0)])]
 for (a,b),levels in LEGS:
     j0,j1=HOLE
-    rim=[grid[i][j0] for i in range(b,a,-1)]+[grid[a][j] for j in range(j0,j1)]+[grid[i][j1] for i in range(a,b)]+[grid[b][j] for j in range(j1,j0,-1)]
+    hind=(a,b)==HINDAT;rim=[grid[i][j0] for i in range(b,a,-1)]+[grid[a][j] for j in range(j0,j1)]+[grid[i][j1] for i in range(a,b)]+[grid[b][j] for j in range(j1,j0,-1)]
     for n,(z,x,y,lean,*roll) in enumerate(levels):
         # The ring starts in front on the outer side and goes back.
         t=[pi/4-2*pi*k/16 for k in range(16)];l=radians(lean);o=math.tan(radians(roll[0] if roll else 0))
         row=[cage.add(p) for p in cast([(x,y,z)]*16,[(cos(q),sin(q)*cos(l),sin(q)*sin(l)+cos(q)*o) for q in t],9)]
         for k in row:cage.v[k].x=max(cage.v[k].x,.5)
-        if n:LEGSKIN.update(row)
+        n=n if hind else max(n-1,n/2);LEGROW.update(dict.fromkeys(row,n))
         for k in range(16):cage.quad(rim[(k+1)%16],rim[k],row[k],row[(k+1)%16])
         if n>1:cage.fixed.update(row)
         rim=row
@@ -252,11 +257,38 @@ for (a,b),levels in LEGS:
     for r in range(1,4):
         for c in range(1,4):
             p=(cage.v[cell[0,c]].lerp(cage.v[cell[4,c]],r/4)+cage.v[cell[r,0]].lerp(cage.v[cell[r,4]],c/4))/2
-            cell[r,c]=cage.add((p.x,p.y,0));cage.fixed.add(cell[r,c]);LEGSKIN.add(cell[r,c])
+            cell[r,c]=cage.add((p.x,p.y,0));cage.fixed.add(cell[r,c]);LEGROW[cell[r,c]]=len(levels)-(not hind)
     for r in range(4):
         for c in range(4):cage.quad(cell[r,c],cell[r+1,c],cell[r+1,c+1],cell[r,c+1])
 cage.relax(24,only=lambda p:p.y<24)
 cage.unfold()
+# The armpit. The elbow lies against the ribs, and skin joined there drags half of the belly along when the leg swings forward. So behind the arm
+# the leg leaves the body higher, between the elbow and the shoulder, and the ribs run on beneath it. DEPTH says how far each column of the leg goes with this.
+DEPTH=(0,.1,.3,.5,.75,1,1,1,.8,.45,.15,0,0,0,0,0);RIBS=[f for k,f in enumerate(FORMS) if k not in ARM];LIMB=[FORMS[k] for k in ARM]
+PIT=[[k for k,n in LEGROW.items() if n==row and cage.v[k].y>0] for row in (0,.5,1,2,3)]
+onto=lambda forms,p:V(among(forms,settle,p)[0])
+def behind(p,a=V(FORE[1]),b=V(FORE[2])):d=(b-a).normalized();return (p-a).dot(V((0,d.z,-d.y)))
+edge_=[cage.v[k].copy() for k,t in zip(PIT[0],DEPTH) if t>.7];heart=onto(RIBS,(5,7,15.8))
+for k,p in enumerate(cage.v):
+    far=min((p-q).length for q in edge_)
+    if k not in LEGROW and far<4.5:cage.v[k]=p.lerp(onto(RIBS,p),(1-ease(far/4.5))*max(ease((behind(p)-1)/2.5),ease(4.5-p.x)*ease((16-p.y)/3)));cage.v[k].x*=p.x>1e-4
+d=(V(FORE[1])-V(FORE[2])).normalized();c=V(FORE[2])+d*3.4;upper=[c+(p-c)*.95 for p in among(LIMB,cast,[c]*16,[V((cos(q),0,0))+V((0,d.z,-d.y))*sin(q) for q in (pi/4-2*pi*k/16 for k in range(16))])]
+for *ring,t,high in zip(*PIT,DEPTH,upper):
+    if not t:continue
+    # The edge goes along the ribs up to the arm, then half way, then round the arm alone. Columns that go only a part of the way stay on the skin.
+    rim=cage.v[ring[0]]
+    for _ in range(40):
+        rim=onto(RIBS,rim)
+        if among(LIMB,shape,rim)[0]<0:break
+        rim=rim+(heart-rim).normalized()*.2
+    low=rim.lerp(high,.5);low-=V(among(RIBS,slope,low)[0])*.3
+    for k,q in zip(ring,(rim,low,high)):cage.v[k]=onto(FORMS,cage.v[k].lerp(q,t)).lerp(q,ease((t-.6)/.4))
+    for k in ring[3:]:cage.v[k]=cage.v[k].lerp(onto(LIMB,cage.v[k]),t)
+near={}
+for q in cage.f:
+    for i in range(4):near.setdefault(q[i],set()).update((q[i-1],q[i-3]))
+for _ in range(3):
+    for k,q in {k:sum((cage.v[i] for i in near[k]),V())/len(near[k]) for row in PIT[:3] for k,t in zip(row,DEPTH) if t}.items():cage.v[k]=cage.v[k].lerp(q,.5)
 cage.relax(3,.4,lambda p:p.y>22)
 # The mouth: one column of the cage follows the lips, high in the middle, low under the pads.
 LIPS=HEAD.z-3.15*S
@@ -285,13 +317,15 @@ for n,(q,on) in enumerate(strip):
     for f in ([[a,b,u[1]],[a,u[1],w[1],c],[c,w[1],d]] if n==0 else [[a,b,u[n+1],u[n]],[u[n],u[n+1],w[n+1],w[n]],[w[n],w[n+1],d,c]]):cage.f.append(f if on else f[::-1])
 cage.relax(4,.4,lambda p:p.y>23)
 # The eyes: a ball set back behind the skin, the edge of the lids lies on it and rolls in.
-BALL,BACK=1.42,.98
+# The opening is an almond: the upper lid is flatter than the lower one, the outer corner is higher, the inner one runs down to the nose.
+BALL,BACK=1.62,1.34
 eye=cast((2.95,24,HEAD.z+.75*S),(0,1,0))[0];out=V(slope(eye)[0]);out=(out+V((.10,.25,.05))).normalized();aside=V((0,0,1)).cross(out).normalized()*-1
 aside=aside if aside.x>0 else -aside;aside=(aside+V((0,0,.20))).normalized();rise=out.cross(aside);rise=(rise if rise.z>0 else -rise).normalized();middle=eye-out*BACK
 def on_ball(u,h,lift):return middle+aside*u+rise*h+out*(max((BALL+lift)**2-u*u-h*h,.05)**.5)
 def socket(a,b,lift=0):return lambda k,h:V(settle(eye+aside*a*k+rise*b*h)[0])+out*lift
-def lid(a,b,lift):return lambda k,h:on_ball(a*k,b*h*(.66 if h>0 else 1.)*(1-.12*k*k),lift)
-sockets=cage.loops(eye,[socket(2.15,1.85),socket(1.58,1.32,.05),lid(1.20,1.02,.13),lid(1.14,.93,.02),lid(1.2,1.0,-.35)],aside,rise)
+def almond(k,h):return 1.38*k,(.70 if h>0 else .98)*h*(.80+.20*abs(h))-.27*max(-k,0)**3+.10*max(k,0)**2
+def lid(size,lift):return lambda k,h:on_ball(*(size*q for q in almond(k,h)),lift)
+sockets=cage.loops(eye,[socket(2.30,1.80),socket(1.74,1.27,.04),lid(1.06,.13),lid(1.,.02),lid(1.05,-.35)],aside,rise)
 cage.fixed.update(sockets[0]);cage.fixed.update(sockets[1]);cage.relax(6,.4,lambda p:p.y>23)
 def mirrored(c):
     used=sorted({k for q in c.f for k in q});new={k:i for i,k in enumerate(used)};vs=[c.v[k] for k in used];other={}
@@ -307,6 +341,12 @@ for q in fs:
     if any(k in double for k in q):
         c=sum((vs[k] for k in q),V((0,0,0)))/len(q);at_=[vs[k] for k in q if k in double]
         if c.z<sum(p.z for p in at_)/len(at_)-.02:q[:]=[double.get(k,k) for k in q]
+# A quad bent in a crease is cut along the flatter diagonal: whole, its halves would lie over each other in the texture.
+def bend(a,b,c,d):return (vs[b]-vs[a]).cross(vs[c]-vs[a]).angle((vs[c]-vs[a]).cross(vs[d]-vs[a]),pi)
+halves={}
+for i,q in [(i,q) for i,q in enumerate(fs) if len(q)==4 and max(bend(*q),bend(*q[1:],q[0]))>radians(50)]:
+    halves[i]=len(fs);halves[len(fs)]=i
+    a,b,c,d=q if bend(*q)<bend(*q[1:],q[0]) else q[1:]+q[:1];q[:]=[a,b,c];fs.append([a,c,d])
 SKIN=len(fs);jaw_=[double.get(k,k) for k in seam];deep=[[],[]]
 # The lining has its own edge along the lips, so that it gets its own place in the texture.
 edge_=[[],[]]
@@ -317,13 +357,14 @@ for k in seam:
     for row,h in zip(deep,(.55,-.5)):row.append(len(vs));vs.append(V((p.x*.62,p.y-5.6+.10*p.x*p.x,LIPS+h)))
 for i in range(len(seam)-1):fs+=[q[::-1] for q in ([edge_[0][i+1],edge_[0][i],deep[0][i],deep[0][i+1]],[edge_[1][i],edge_[1][i+1],deep[1][i+1],deep[1][i]],[deep[0][i+1],deep[0][i],deep[1][i],deep[1][i+1]])]
 cat=mesh('Cat',vs,[q[::-1] for q in fs])
-rims={k for ring in sockets[2:] for r in ring for k in (rightward[r],leftward[r])}
-at_=[f for f in cat.data.polygons if f.index<SKIN and not set(f.vertices)&rims];n=slope([v.co for v in cat.data.vertices]);folded=[f.center for f in at_ if f.normal.dot(V(n[list(f.vertices)].mean(0)))<0]
+rims={k for ring in sockets[2:]+[PIT[1]]+[[k for k,t in zip(row,DEPTH) if t] for row in (PIT[0],PIT[2])] for r in ring for k in (rightward[r],leftward[r])}
+at_=[f for f in cat.data.polygons if f.index<SKIN and not set(f.vertices)&rims];n=slope([v.co for v in cat.data.vertices]);area=lambda f:f.normal*f.area
+folded=[f.center for f in at_ if (area(f)+(area(cat.data.polygons[halves[f.index]]) if f.index in halves else V())).dot(V(n[list(f.vertices)].mean(0)))<0]
 print('FOLDED',len(folded),[tuple(round(q,1) for q in p) for p in folded][:12],flush=True);assert not folded
 def shade(o):
     # The skin takes the normals of the formula, but the rims of lids and lips and all inside keep their own.
     for f in o.data.polygons:f.use_smooth=True
-    own={k for ring in sockets[2:] for r in ring for k in (rightward[r],leftward[r])}|{k for row in deep for k in row}
+    own=rims|{k for row in deep for k in row}
     n=slope([v.co for v in o.data.vertices]);o.data.normals_split_custom_set_from_vertices([v.normal if v.index in own else V(n[v.index]) for v in o.data.vertices])
 shade(cat)
 pieces=[]
@@ -337,29 +378,34 @@ def tube(rows,start=True,end=True):
     for on,at in ((start,0),(end,len(rows)*n-n)):
         if on:fs+=[[at+k,at+k+1,at+n-k-2,at+n-k-1] for k in range(n//2-1)]
     return [p for r in rows for p in r],fs
+EARAT,EARUP,EARTO,EARLONG=(3.75,-.5,2.75),(.36,-.05,.93),(.56,.83,.04),6.3
+earwide=lambda t:2.75*np.maximum(1-np.maximum(t,0)**1.7,0)**.62+.02
 # The nose leather: a soft triangle on the end of the muzzle.
-rows=[];TIP=HEAD.z-1.12*S
+rows=[];TIP=HEAD.z-1.92*S
 for i in range(5):
-    t=i/4;h=.62-1.35*t;w=.78*(1-t)**.75+.15
+    t=i/4;h=.66-1.45*t;w=.92*(1-t)**.75+.16
     row=cast([(w*u*.6,24,TIP+h) for u in (-1,-.55,0,.55,1)],[(w*u*.4,5.5,0) for u in (-1,-.55,0,.55,1)])
-    rows.append([p+V((0,(.24*(1-abs(u)**2.5)*(.45+.55*sin(pi*min(1,t+.2)))+.10),0)) for p,u in zip(row,(-1,-.55,0,.55,1))])
+    rows.append([p+V((0,(.24*(1-abs(u)**2.5)*(.05+.95*sin(pi*min(1,.8*t+.1)))+.09),0)) for p,u in zip(row,(-1,-.55,0,.55,1))])
 piece('Nose',[p for r in rows for p in r],[[5*i+j,5*i+j+1,5*i+j+6,5*i+j+5] for i in range(4) for j in range(4)],'Head')
 for s,side in ((-1,'L'),(1,'R')):
     f=lambda p:V((p.x*s,p.y,p.z))
     dome=[[f(middle+(out*cos(a)+(aside*cos(2*pi*j/12)+rise*sin(2*pi*j/12))*sin(a))*BALL) for j in range(12)] for a in (1.25,.95,.62,.28)]
     piece('Eye'+side,*tube(dome,False,True),'Head')
-    # The ears are broad, set wide apart, with round tips, open to the front and a little to the side.
-    foot=H(3.55,-.5,3.1);up=V((.36,-.10,.93)).normalized();face_=V((.42,.90,.04));face_=(face_-up*face_.dot(up)).normalized();across=face_.cross(up).normalized();across=across if across.x>0 else -across
+    # The ears are funnels with round tips, set wide apart, open to the front and to the side.
+    foot=H(*EARAT);up=V(EARUP).normalized();face_=V(EARTO);face_=(face_-up*face_.dot(up)).normalized();across=face_.cross(up).normalized();across=across if across.x>0 else -across
     def leaf(t,a,inner):
-        w=2.95*(1-t**2.1)**.60*(1-.10*t)+.02;bow=(1.15*(1-t)**.8+.12)*(1-a*a)
-        return f(foot+up*(5.5*t)+across*(w*a+.30*t)-face_*(bow+(.0 if inner else .24*(1-a*a*.9)*(1-.5*t))))
-    A=(-1,-.62,0,.62,1);rows=[[leaf(t,a,True) for a in A]+[leaf(t,a,False) for a in (.62,0,-.62)] for t in (0,.22,.44,.64,.80,.92,.985)]
-    piece('Ear'+side,*tube(rows,False,True),'Ear'+side)
+        w=earwide(t);bow=(2.3*(1-t)**.9+.12)*(1-a*a)
+        return f(foot+up*(EARLONG*t-.9*max(a,0)*max(1-t,0)**2)+across*(w*a+.30*t)-face_*(bow+(.0 if inner else .24*(1-a*a*.9)*(1-.5*t))))
+    A=(-1,-.62,0,.62,1);rows=[[leaf(t,a,True) for a in A]+[leaf(t,a,False) for a in (.62,0,-.62)] for t in (-.08,.18,.42,.62,.79,.92,.985)]
+    # Both sheets of the ear are cut along the same diagonals, or they would come through each other.
+    vs_,fs_=tube(rows,False,True);cut=[]
+    for q in fs_[:48]:cut+=[[q[0],q[1],q[2]],[q[0],q[2],q[3]]] if q[0]%8<4 else [[q[0],q[1],q[3]],[q[1],q[2],q[3]]]
+    piece('Ear'+side,vs_,cut+fs_[48:],'Ear'+side)
     piece('Fang'+side,[f(V((.88+dx,29.7+dy,LIPS+.35))) for dx,dy in ((-.13,-.1),(.13,-.1),(0,.13))]+[f(V((.90,29.8,LIPS-.65)))],[[0,1,3],[1,2,3],[2,0,3]],'Head')
 rows=[[V((w*cos(2*pi*k/6),y,LIPS-.12+h*sin(2*pi*k/6))) for k in range(6)] for y,w,h in ((25.4,.9,.34),(27.2,1.05,.32),(28.8,1.0,.24),(29.8,.74,.16),(30.2,.36,.08))]
 piece('Tongue',*tube(rows),'Tongue')
 # The collar: a blue strap round the neck, a ring and a bone with the name.
-CENTRE,ALONG=V((0,15.9,31.0)),V((0,.71,.704));DOWN=V((0,.704,-.71));rows=[]
+CENTRE,ALONG=V((0,16.9,32.0)),V((0,.71,.704));DOWN=V((0,.704,-.71));rows=[]
 for k in range(28):
     a=2*pi*k/28;d=DOWN*cos(a)+V((sin(a),0,0));edge=[cast(CENTRE+ALONG*w,d)[0] for w in (-.62,.62)]
     lift=lambda w,h:edge[0].lerp(edge[1],.5+w/1.24)+d*h
@@ -380,7 +426,7 @@ piece('Tag',ring_+[TAG+V((0,.13,0)),TAG+V((0,-.09,0))],[[r*n+k,r*n+(k+1)%n,(r+1)
 # ---- The skeleton and the skin's weights ----
 bones+=[('Jaw','Head',(0,22.4,LIPS+.3),(0,28.4,LIPS-1.4)),('Tongue','Jaw',(0,25.4,LIPS-.12),(0,30.2,LIPS-.12)),('Tag','Nape',RING+V((0,0,.4)),RING+V((0,0,-1.6)))]
 for s_,side in ((-1,'L'),(1,'R')):
-    f=lambda p:V((p.x*s_,p.y,p.z));bones+=[('Ear'+side,'Head',f(H(3.55,-.5,3.1)),f(H(3.55,-.5,3.1)+V((.36,-.10,.93))*4)),('Lid'+side,'Head',f(middle),f(middle+aside*1.2))]
+    f=lambda p:V((p.x*s_,p.y,p.z));bones+=[('Ear'+side,'Head',f(H(*EARAT)),f(H(*EARAT)+V(EARUP)*4)),('Lid'+side,'Head',f(middle),f(middle+aside*1.2))]
 # Helpers without a joint of their own, cat_moves.py turns them. The half bones take half of the turn of a thigh or an arm, so the skin over the
 # hip and the shoulder bends in two steps and does not cave in. The belly is pushed out when the back folds over it.
 for side in 'LR':
@@ -412,28 +458,32 @@ def trunk(p):
     w=[1]+[ease(.5+(p-joints[n][0]).dot(ACROSS[n])/(2*SOFT[n])) for n in BACK[1:]]+[0]
     for k in range(1,len(w)):w[k]=min(w[k],w[k-1])
     return {n:w[k]-w[k+1] for k,n in enumerate(BACK) if w[k]>w[k+1]}
-NEAR={'Shoulder':(4,7.5),'Arm':(4,7),'Forearm':(3,5),'Hand':(3,5),'Thigh':(5.5,8.5),'Shin':(3.2,5.2),'Hock':(3,5),'Foot':(3,5)}
-legs_={side[k] for side in (rightward,leftward) for k in LEGSKIN}
+# A leg grows out of the body as an own round form: its skin turns with its bones from the first row down, the seat behind it goes along, and
+# the flank before the thigh and the breast before the arm stay with the back. So a leg that swings forward slides over the side and does not
+# drag it into a hollow. Numbers are centimetres on the finished cat, u runs along the bone from joint to joint.
+legrow={side[k]:n for side in (rightward,leftward) for k,n in LEGROW.items()}
+pit={side[k]:t for side in (rightward,leftward) for row in PIT[:3] for k,t in zip(row,DEPTH)}
+def swing(p,side):
+    # How much of the skin beside a leg goes with the thigh, with the upper arm and with the shoulder blade.
+    along=lambda n:((p-joints[n][0]).dot(joints[n][1]-joints[n][0])/(joints[n][1]-joints[n][0]).length_squared,off(p,*joints[n]));x=abs(p.x)
+    a,b=joints['Thigh'+side];d=(b-a).normalized();u,_=along('Thigh'+side);ahead=(p-a).dot(V((0,-d.z,d.y)))
+    thigh=ease((u+.15)/.7)*(1-ease((ahead+.8)/3))*ease((x-.4)/2.6)*ease((ahead+13)/4)
+    u,far=along('Arm'+side);arm_=ease((u-.45)/.6)*(1-ease((far-2.4)/2.6))*ease((x-4)/2.5)*(1-ease((behind(p)-1)/2.5))
+    return thigh,arm_,.95*(1-ease((along('Shoulder'+side)[1]-2.5)/5))*ease((x-1)/3)*ease((p.z-21)/6)
+def bent(p,upper,lower):
+    # Above a joint the skin turns with one bone, below with the other; behind a knee it has more way to do it.
+    a,b=joints[upper];c=joints[lower][1];u,w=(a-b).normalized(),(c-b).normalized()
+    return ease(.5+(p-b).dot((w-u).normalized())/(2*(2.5+.12*max(0,(p-b).dot((u+w).normalized())))))
 for k,v in enumerate(cat.data.vertices):
-    p=V(stretch(v.co)[0][0]);w=W[k];own_={}
-    if k not in legs_:
-        # The skin of the breast does not follow the elbow forward, nor the belly the knee: there an arm holds only what lies on its upper half.
-        for n in list(w):
-            if n[:-1] in ('Forearm','Hand','Hock','Foot'):w[n]=0
-            elif n[:-1]=='Arm':a,b=joints[n];w[n]*=.7*(1-ease((off(p,a,a.lerp(b,.45))-3.2)/3))
-    for n in w:
-        if n[:-1] in NEAR:r0,r1=NEAR[n[:-1]];own_[n]=w[n]*(1-ease((off(p,*joints[n])-r0)/(r1-r0)))*(1-ease(((p-joints['Neck'][0]).dot(ACROSS['Neck'])+2)/3))
-        elif n[:4]=='Tail':own_[n]=w[n]
-    # The whole thigh swings with its bone, from the flank to the seat; only the skin over the hip and between the legs stays with the pelvis.
-    for side,s_ in (('L',-1),('R',1)):
-        bone=[n+side for n in ('Thigh','Shin','Hock','Foot')];a,b=joints[bone[0]];much=1 if k in legs_ and p.y<-8 else 1-ease((off(p,a.lerp(b,.25),b)-5.2)/4.2)
-        much*=ease((p.x*s_-.6)/2.6)*(1-ease((p.z-24.5)/6));had=sum(own_.get(n,0) for n in bone)
-        if much>had:
-            if had<.02:own_[bone[0]]=much
-            else:
-                for n in bone:own_[n]=own_.get(n,0)*much/had
-    rest=max(0,1-sum(own_.values()))
-    for n,g in trunk(p).items():own_[n]=own_.get(n,0)+g*rest
+    p=V(stretch(v.co)[0][0]);side='R' if p.x>0 else 'L';hind=p.y<0;row=legrow.get(k);chain=[n+side for n in (('Thigh','Shin','Hock','Foot') if hind else ('Arm','Forearm','Hand'))]
+    if row and row>3:own_={n:W[k].get(n,0) for n in chain};total=sum(own_.values());W[k]={n:g/total for n,g in own_.items() if g};continue
+    thigh,arm_,blade=swing(p,side);neck=1-ease(((p-joints['Neck'][0]).dot(ACROSS['Neck'])+2)/3);much=thigh if hind else arm_*neck;t=0
+    if row is not None:
+        t=pit.get(k,0);much=max(much,{0:.5,1:.9}.get(row,1)) if hind else max(much*(1-.7*t),.5 if row else .45-.25*t) if row<1 else max(much,.85) if row==1 else 1;t=0
+    if hind or row and row>.5:t=bent(p,*chain[:2])*(1 if row else .5)
+    own_={n:g for n,g in W[k].items() if n[:4]=='Tail'};rest=1-sum(own_.values())
+    own_[chain[0]]=rest*much*(1-t);own_[chain[1]]=rest*much*t;own_['Shoulder'+side]=rest*(1-much)*blade*neck
+    for n,g in trunk(p).items():own_[n]=rest*(1-much)*(1-blade*neck)*g
     W[k]=own_
 # Evened out along the skin, so that no edge between a leg and the body is sharp; the neck keeps its clean cuts.
 nearby=[set() for _ in W]
@@ -442,13 +492,10 @@ calm=[v.co.y<12.5 or v.co.z<24 for v in cat.data.vertices]
 def even(W,rounds):
     for _ in range(rounds):W=[w if not calm[k] or not nearby[k] else {n:.5*w.get(n,0)+.5*sum(W[i].get(n,0) for i in nearby[k])/len(nearby[k]) for n in set(w).union(*(W[i] for i in nearby[k]))} for k,w in enumerate(W)]
     return W
-W=even(W,10)
-# The middle of the breast and the back stays with the ribs when an arm swings.
-for w,v in zip(W,cat.data.vertices):
-    still=1-ease((abs(v.co.x)-2)/4)
-    for n in ('ShoulderL','ShoulderR','ArmL','ArmR'):
-        t=w.get(n,0)*still
-        if t:w[n]-=t;w['Chest']=w.get('Chest',0)+t
+keep_={k:dict(W[k]) for k,n in legrow.items() if n>2}
+for _ in range(6):
+    W=even(W,1)
+    for k,w in keep_.items():W[k]=dict(w)
 for w,v in zip(W,cat.data.vertices):
     p=V(stretch(v.co)[0][0]);back=[n for n in w if n in BACK]
     t=.95*ease(1.5*(1-V((p.x/11,(p.y+5)/12,0)).length))*ease((23.5-p.z)/7)
@@ -456,13 +503,9 @@ for w,v in zip(W,cat.data.vertices):
         w['Belly']=sum(w[n] for n in back)*t
         for n in back:w[n]*=1-t
     for side in 'LR':
-        # The blade slides under the skin of the withers, that is seen in every step.
-        t=min(w.get('Shoulder'+side,0),w.get('Chest',0))
-        if t:w['Shoulder'+side]+=t;w['Chest']-=t
         for n,base in (('Thigh',back+['Belly']),('Arm',back+['Shoulder'+side])):
             much=w.get(n+side,0);still=sum(w.get(m,0) for m in base);both=much+still
             if much<.004 or still<.004:continue
-            # The skin of the upper arm is shared with the breast everywhere, so what counts as all of it is less.
             share=min(1,much/both*(1.6 if n=='Arm' else 1));w[n+side]=both*max(0,2*share-1);w['Half'+n+side]=both*(1-abs(2*share-1))
             for m in base:
                 if m in w:w[m]*=max(0,1-2*share)*both/still

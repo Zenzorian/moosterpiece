@@ -29,10 +29,12 @@ def lie(p,n):
 flow=lie(P,N)
 # Outside the ear hair runs up to the tip, inside it leans outwards.
 for s in (-1,1):
-    k=(part==3)&(P[:,0]*s>0);up=np.array((.36*s,-.10,.93));flow[k]=unit(up*np.ones_like(P[k])+np.where((N[k,1]>.2)[:,None],np.array((1.2*s,0,0)),0))
+    k=(part==3)&(P[:,0]*s>0);up=np.array(EARUP)*(s,1,1);flow[k]=unit(up*np.ones_like(P[k])+np.where((N[k]@(np.array(EARTO)*(s,1,1))>.2)[:,None],np.array((1.2*s,0,0)),0))
 # ---- Soft shade between the legs, under the chin and behind the ears ----
 shade_=np.ones(count)
 for h,w in ((1.,.35),(2.5,.35),(5.,.30)):shade_-=w*np.clip(1-shape(P+N*h)/h,0,1)
+# The armpits stay light: a raised paw opens them and draws the skin out, a shadow painted there would be a dirty spot.
+pit_=np.exp(-(((np.c_[abs(P[:,0]),P[:,1:]]-(4.4,7.5,17.8))/(4.2,5,3.6))**2).sum(1)**2);shade_=np.maximum(shade_,.75*pit_)
 shade_=np.where(np.isin(part,(0,3,4)),.50+.50*np.clip(shade_,0,1)**.8,1)
 # ---- Unwrap with the head, the paws and the tag enlarged ----
 def swell(p,k):
@@ -95,9 +97,9 @@ def hair(freq,long,samples,lean=0):
     for s in np.linspace(-.5,.5,samples):out=out+cloud(((pulled+d*(s*long))@TILT)*freq)
     out/=samples;return (out-out.mean())/out.std()
 x,y,z=p.T;ax=abs(x);q=(p-np.array(HEAD,np.float32))/S;qx=abs(q[:,0]);qy,qz=q[:,1],q[:,2]
-head=step((y-17+(z-NAPE)*.35)/3);muzzle=head*np.exp(-(((qx-1.0)/1.5)**2+((qz+2.0)/1.1)**2))*step((qy-4.6)/1.2)
-short=np.clip(muzzle+head*step((qy-4.5)/1.5),0,1)
-strand=hair(8.5,.75,8,1.);fine=hair(14.,.5,6,.8);lock=hair(1.5,1.3,8,1.5);wide=cloud(p*.22)-.5
+head=step((y-17+(z-NAPE)*.35)/3);muzzle=head*np.exp(-(((qx-1.2)/1.6)**2+((qz+2.4)/1.1)**2))*step((qy-4.6)/1.2)
+short=np.clip(muzzle+head*step((qy-1.0)/3.5),0,1)
+strand=hair(9.5,.55,8,.8);fine=hair(14.,.5,6,.8);lock=hair(1.5,1.3,8,1.5);wide=cloud(p*.22)-.5
 def mark(c,r):return np.exp(-(((qx-c[0])/r[0])**2+((qy-c[1])/r[1])**2+((qz-c[2])/r[2])**2))
 tone=np.array
 fur=tone((.485,.488,.496))*np.ones_like(p)
@@ -108,16 +110,16 @@ back=step((z-20.5)/11)*(1-head);tint(.45*back,(.405,.406,.415))
 tint(.55*step((19-z)/5)*step((5.5-ax)/2)*step((-n[:,2]-.2)/.6),(.53,.51,.505))
 limb=step((13-z)/9)*(y>-23);tint(.75*limb,(.590,.595,.605))
 tint(.5*step((-18.5-y)/6),(.415,.42,.445))
-tint(.85*muzzle,(.640,.642,.648));tint(.55*mark((0,6,.0),(.9,2.5,1.2))*head,(.56,.565,.585))
+tint(.95*muzzle,(.675,.680,.690));tint(.55*mark((0,6,-.6),(.9,2.5,1.4))*head,(.56,.565,.585))
 # The ghost of a tabby pattern on the forehead: two dark bands from the brows to the ears, a light one between them.
-tint(.55*head*mark((1.75,2.9,3.0),(1.05,3,1.6)),(.37,.37,.395));tint(.5*head*mark((0,3.2,3.2),(.55,3,2.2)),(.575,.585,.605))
-tint(.40*head*step((qx-3.4)/2.0)*step((1-qz)/3),(.54,.55,.575))
+tint(.95*head*mark((2.3,2.6,2.6),(1.2,3.4,1.6)),(.315,.315,.332));tint(.7*head*mark((0,3.2,3.0),(.6,3,2.4)),(.60,.607,.62))
+tint(.55*head*step((qx-2.9)/2.0)*step((.6-qz)/2.5),(.565,.572,.588))
 tint(.45*head*mark((0,6.0,-4.3),(1.5,1.5,.7)),(.50,.49,.49))
 amount=(1-.45*short)
-value=1+amount*(.052*strand+.034*fine+.034*lock)+.10*wide+short*.05*fine
+value=1+amount*(.040*strand+.034*fine+.018*lock)+.06*wide+short*.05*fine
 col=fur*value[:,None]
-light=np.clip((strand+.5*fine-1.0)/1.6,0,1)*(.17+.10*limb+.10*head);col=col*(1-light[:,None])+tone((.750,.752,.762))*light[:,None]
-gap=np.clip((-lock-.55*strand-1.25)/1.3,0,1)*.20*(1-short);col=col*(1-gap[:,None])+tone((.265,.255,.275))*gap[:,None]
+light=np.clip((strand+.5*fine-1.0)/1.6,0,1)*(.13+.08*limb+.05*head)*(1-.6*short);col=col*(1-light[:,None])+tone((.750,.752,.762))*light[:,None]
+gap=np.clip((-lock-.55*strand-1.25)/1.3,0,1)*.09*(1-short);col=col*(1-gap[:,None])+tone((.265,.255,.275))*gap[:,None]
 col*=sh[:,None]
 def stain(amount,colour):
     global col
@@ -125,41 +127,45 @@ def stain(amount,colour):
 skin_=kind==0
 # The rims of the eyes, dark skin and the corner by the nose.
 e=p.copy();e[:,0]=ax;e=e-np.array(middle,np.float32);eu,eh,ed=e@np.array(aside,np.float32),e@np.array(rise,np.float32),e@np.array(out,np.float32)
-r=np.sqrt((eu/1.17)**2+(eh/np.where(eh>0,.67,.97))**2);near_=skin_&(ed>.2)&(r<2.6)
-stain(near_*.92*(1-step((r-1.08)/.20)),(.115,.10,.105));stain(near_*.40*(1-step((r-1.15)/.75))*step((eh+.2)/.6),(.27,.26,.28))
-stain(near_*.75*np.exp(-(((eu+1.28)/.28)**2+((eh+.22)/.22)**2)),(.13,.11,.115))
-stain(near_*.35*np.exp(-((r-1.62)/.22)**2)*(eh<0),(.62,.63,.65))
+line_=np.array([almond(cos(a),sin(a)) for a in np.linspace(0,2*pi,49)]);near_=skin_&(ed>.0)&(abs(eu)<3.2)&(abs(eh)<2.6);i=np.nonzero(near_)[0];g=np.stack([eu[i],eh[i]],1)
+# How far a place is from the edge of the lids, less than nothing inside.
+r=np.full(len(p),9.);r[i]=np.min([np.linalg.norm(g-a-np.clip((g-a)@(b1-a)/((b1-a)@(b1-a)),0,1)[:,None]*(b1-a),axis=1) for a,b1 in zip(line_,line_[1:])],0)
+r[i]*=np.where(np.sum([((a[1]>g[:,1])!=(b1[1]>g[:,1]))&(g[:,0]<(b1[0]-a[0])*(g[:,1]-a[1])/(b1[1]-a[1]+1e-9)+a[0]) for a,b1 in zip(line_,line_[1:])],0)%2,-1,1)
+# A dark line as if drawn with a brush, broad above and at the outer corner, and a soft shade round it.
+broad=.10+.08*step((eh+.1)/.5)+.12*step((eu-.7)/.7);stain(near_*.30*(1-step((r-broad)/.95)),(.25,.24,.26));stain(near_*.95*(1-step((r-broad)/.10)),(.105,.09,.10))
+stain(near_*.85*np.exp(-(((eu+1.55)/.26)**2+((eh+.36)/.17)**2)),(.12,.10,.11))
+stain(near_*.40*np.exp(-((r-.52)/.20)**2)*(eh<.1),(.62,.63,.65))
 # The groove under the nose, the lips, and the roots of the whiskers.
 L=LIPS+.12-.42*np.exp(-((ax-1.35)/.75)**2)+.25*step((ax-2.0)/1.2);ahead=skin_&(y>25)
-stain(ahead*.80*np.exp(-(ax/.09)**2)*step((z-L+.1)/.2)*step((HEAD.z-1.5*S-z)/.3),(.20,.175,.185))
-stain(ahead*.90*np.exp(-((z-L)/np.where(z<L,.16,.08))**2)*(1-step((ax-2.7)/.9)),(.17,.145,.155))
-stain(ahead*.30*np.exp(-((z-L+.35)/.35)**2)*(z<L)*(1-step((ax-2.4)/1)),(.27,.235,.24))
+stain(ahead*.80*np.exp(-(ax/.09)**2)*step((z-L+.1)/.2)*step((TIP-.5-z)/.3),(.20,.175,.185))
+stain(ahead*.90*np.exp(-((z-L)/np.where(z<L,.16,.08))**2)*(1-step((ax-1.5)/1.1)),(.17,.145,.155))
+stain(ahead*.42*np.exp(-((z-L+.18)/.34)**2)*(1-step((ax-2.6)/1.2)),(.27,.245,.255))
 for i in range(4):
     for j in range(4):
-        cx,cz=.95+.52*j+.12*(i%2),-1.55-.42*i-.05*j
+        cx,cz=1.0+.52*j+.12*(i%2),-1.95-.36*i-.05*j
         stain(ahead*.62*(((qx-cx)/.10)**2+((qz-cz)/.07)**2<1),(.24,.23,.245))
 # The toes and the pads of the paws.
 for px,py in PAWS:
     py-=.4
     foot=skin_&(z<4)&(abs(y-py)<5.5)&(ax>1.5)
-    for dx in (-1.12,0,1.12):stain(foot*.72*np.exp(-((ax-px-dx*(1+.05*(y-py)))/.13)**2)*step((y-py-1.2)/.9)*step((2.9-z)/.5)*(n[:,2]>-.5),(.20,.19,.205))
+    for dx in (-1.12,0,1.12):stain(foot*.72*np.exp(-((ax-px-dx*TOE*(1+.05*(y-py)))/.13)**2)*step((y-py-1.2)/.9)*step((2.9-z)/.5)*(n[:,2]>-.5),(.20,.19,.205))
     under=foot*step((-n[:,2]-.55)/.2)
-    pad=np.minimum(((ax-px)/1.35)**2+((y-py+.6)/.95)**2,np.min([((ax-px-dx)/.50)**2+((y-py-dy)/.62)**2 for dx,dy in ((-1.6,1.5),(-.56,2.3),(.56,2.3),(1.6,1.5))],0))
+    pad=np.minimum(((ax-px)/(1.35*TOE))**2+((y-py+.6)/.95)**2,np.min([((ax-px-dx*TOE)/(.50*TOE))**2+((y-py-dy)/.62)**2 for dx,dy in ((-1.6,1.5),(-.56,2.3),(.56,2.3),(1.6,1.5))],0))
     stain(under*step((1.15-pad)/.2),(.36,.30,.315))
 # Parts that are not fur.
 def paint(k,colour):col[kind==k]=(colour if colour.ndim==2 else np.ones_like(p)*colour)[kind==k] if isinstance(colour,np.ndarray) else tone(colour)
 mouthy=step((y-26.2)/4.2)[:,None];paint(1,tone((.17,.07,.08))*(1-mouthy)+tone((.62,.33,.34))*mouthy)
 paint(7,(tone((.80,.45,.46))*(1+.05*fine)[:,None]));paint(8,(.93,.91,.86))
-nose=tone((.255,.235,.25))*(1+.06*fine)[:,None];hole=np.exp(-(((ax-.50)/.24)**2+((z-(HEAD.z-1.12*S)-.05-.35*(ax-.5))/.15)**2));nose*=(1-.8*hole)[:,None]*(1-.45*np.exp(-(ax/.05)**2)*step((HEAD.z-1.1*S-z)/.2))[:,None]
-nose+=.10*np.exp(-((z-(HEAD.z-1.12*S)-.48)/.14)**2)[:,None];paint(2,nose)
+nose=tone((.235,.205,.22))*(1+.06*fine)[:,None];hole=np.exp(-(((ax-.58)/.26)**2+((z-TIP-.05-.35*(ax-.58))/.15)**2));nose*=(1-.8*hole)[:,None]*(1-.45*np.exp(-(ax/.05)**2)*step((TIP-z)/.2))[:,None]
+nose+=.10*np.exp(-((z-TIP-.48)/.14)**2)[:,None];paint(2,nose)
 # Ears: like the coat behind, dark skin with light hair in front, a bright edge.
 ear=kind==3
 for s in (-1,1):
-    k=ear&(x*s>0);g=p[k]-np.array(H(3.55,-.5,3.1))*np.array((s,1,1));up=np.array((.36*s,-.10,.93));up=up/np.linalg.norm(up);t=np.clip(g@up/5.5,0,1)
-    front=step((n[k,1]+.05)/.3);h=np.clip(strand[k]*.5+.5*fine[k],-1.5,1.5);a=(tone((.40,.345,.335))*(.72+.5*t)[:,None]*(1+.13*h)[:,None]+tone((.20,.20,.205))*np.clip(h-.55,0,1)[:,None])
-    b_=tone((.42,.425,.45))*(1+.10*h)[:,None];w=2.95*np.maximum(1-t**2.1,0)**.60*(1-.1*t)+.02
-    acr=np.cross(up,np.array((.42*s,.90,.04)));acr/=np.linalg.norm(acr);rim_=step((abs(g@acr-(.30*t)*np.sign(acr[0])*s)/w-.80)/.16)
-    c_=a*front[:,None]+b_*(1-front)[:,None];c_=c_*(1-.6*rim_[:,None])+tone((.66,.675,.70))*.6*rim_[:,None];col[k]=c_*sh[k][:,None]**.6
+    k=ear&(x*s>0);g=p[k]-np.array(H(*EARAT))*np.array((s,1,1));up=np.array(EARUP)*(s,1,1);to=np.array(EARTO)*(s,1,1);up=up/np.linalg.norm(up);t=np.clip(g@up/EARLONG,0,1)
+    front=step((n[k]@to+.05)/.3);h=np.clip(strand[k]*.5+.5*fine[k],-1.5,1.5);a=(tone((.275,.235,.235))*(.80+.45*t)[:,None]*(1+.10*h)[:,None]+tone((.10,.10,.105))*np.clip(h-.7,0,1)[:,None])
+    b_=tone((.42,.425,.45))*(1+.10*h)[:,None];w=earwide(t)
+    acr=np.cross(up,to);acr/=np.linalg.norm(acr);rim_=step((abs(g@acr-(.30*t)*np.sign(acr[0])*s)/w-.80)/.16)
+    c_=a*front[:,None]+b_*(1-front)[:,None];c_=c_*(1-.8*rim_[:,None])+tone((.56,.57,.595))*.8*rim_[:,None];col[k]=c_*sh[k][:,None]**.6
 # The strap is woven, the bone is white enamel with a paw, the name and a heart.
 weave=(p-np.array(CENTRE))@np.array(ALONG);strap=tone((.13,.30,.56))*(1+.10*np.sin(np.arctan2(x,(p-np.array(CENTRE))@np.array(DOWN))*70)*np.sin(weave*14))[:,None];strap*=(1-.35*step((abs(weave)-.42)/.12))[:,None];paint(4,strap)
 paint(5,(.72,.70,.66))
@@ -187,8 +193,8 @@ spent=len(m.loop_triangles);rng=np.random.default_rng(8);WHISKERS=52
 tris=np.array([k for k,t in enumerate(m.loop_triangles) if face_part[t.polygon_index]==0]);A,B,C=[P[corner[tris][:,i]] for i in range(3)]
 area=np.linalg.norm(np.cross(B-A,C-A),axis=1)/2;at_=(A+B+C)/3;hx,hy,hz=((at_-np.array(HEAD))/S).T
 face_free=~((hy>-1.5)&(hz<2.6)&((abs(hx)<3.4)|(hz<-3))&(hz>-7))*np.where((hy>-3)&(hz>1),.25,1)
-sole=(at_[:,2]>1.2)
-like=(1.+1.6*step((at_[:,1]-14)/4)*(hy<3)+.9*step((17-at_[:,2])/4)*(at_[:,2]>4)+.9*(at_[:,1]<-22)+1.0*step((abs(at_[:,0])-5)/2)*(at_[:,1]<-4))*face_free*sole
+sole=(at_[:,2]>1.2)*(abs((at_-np.array(CENTRE))@np.array(ALONG)-.7)>1.7) # nor through the collar
+like=(shape(at_)>-.4)*(1.+1.6*step((at_[:,1]-14)/4)*(hy<3)+.9*step((17-at_[:,2])/4)*(at_[:,2]>4)+.9*(at_[:,1]<-22)+1.0*step((abs(at_[:,0])-5)/2)*(at_[:,1]<-4))*face_free*sole
 number=min(int(os.environ.get('TUFTS',5000)),LIMIT-spent-WHISKERS);chance=like*area;chosen=rng.choice(len(tris),number,p=chance/chance.sum())
 vs_,uv_,co_,no_,we_=[],[],[],[],[]
 groups=[{cat.vertex_groups[g.group].name:g.weight for g in v.groups} for v in m.vertices]
@@ -198,7 +204,7 @@ for k in chosen:
     if u+v>1:u,v=1-u,1-v
     w=np.array((1-u-v,u,v));c=corner[tris[k]];p0=w@P[c];n0=w@N[c];n0/=np.linalg.norm(n0);d0=w@flow[c];d0/=max(np.linalg.norm(d0),1e-6);side=np.cross(n0,d0)
     q0=(p0-np.array(HEAD))/S;long=(1.25 if p0[2]>13 else .85)+(.5 if 14<p0[1]<22 else 0)+(.35 if p0[1]<-22 else 0);long*=rng.uniform(.75,1.25);wide_=rng.uniform(.17,.27);d1=d0+side*rng.uniform(-.25,.25)
-    tri3=[p0-side*wide_-n0*.10,p0+side*wide_-n0*.10,p0+d1*long+n0*long*rng.uniform(.05,.13)]
+    tri3=[p0+side*wide_-n0*.10,p0-side*wide_-n0*.10,p0+d1*long+n0*long*rng.uniform(.05,.13)]
     # The picture goes on under the tuft: its corners take the place they lie over.
     base=P[c];M_=np.stack([base[1]-base[0],base[2]-base[0]],1);uvs=UV[loops_of[tris[k]]]
     for i,pt in enumerate(tri3):
@@ -218,9 +224,9 @@ def whisker(a,d,sag,wide_):
         for e in ((-1,1) if w else (0,)):vs_.append(c+sidew*wide_*w*e);uv_.append(white);co_.append((0,0,.4,1));no_.append((0,.3,.95));we_.append({'Head':1})
     faces_.extend([[k,k+1,k+3],[k,k+3,k+2],[k+2,k+3,k+4]])
 for s in (-1,1):
-    for i,(qx_,qz_,lx,ly,lz) in enumerate(((1.9,-1.7,6.2,.4,1.2),(2.1,-2.0,7.0,.2,.4),(2.0,-2.4,6.6,.3,-.7),(1.7,-2.7,5.4,.9,-1.7),(2.3,-1.6,4.6,-.4,1.9),(1.5,-2.2,4.6,1.4,-.4))):
-        whisker(cast(H(qx_*s*.4,2,qz_),(qx_*s*.6,4.5,0))[0],(lx*s,ly,lz),1.1,.028)
-    for qx_,l in ((2.1,(1.0,1.4,3.4)),(2.7,(1.7,1.0,2.9))):whisker(cast(H(qx_*s,0,2.1),(0,1,0))[0],(l[0]*s,l[1],l[2]),.3,.022)
+    for i,(qx_,qz_,lx,ly,lz) in enumerate(((1.9,-2.0,6.2,.4,1.2),(2.1,-2.3,7.0,.2,.4),(2.0,-2.6,6.6,.3,-.7),(1.7,-2.9,5.4,.9,-1.7),(2.3,-1.9,4.6,-.4,1.9),(1.5,-2.5,4.6,1.4,-.4))):
+        whisker(cast(H(qx_*s*.4,2,qz_),(qx_*s*.6,4.5,0))[0],(lx*s,ly,lz),1.1,.021)
+    for qx_,l in ((2.1,(1.0,1.4,3.4)),(2.7,(1.7,1.0,2.9))):whisker(cast(H(qx_*s,0,2.1),(0,1,0))[0],(l[0]*s,l[1],l[2]),.3,.012)
 tufts=mesh('Tufts',vs_,faces_);layer=tufts.data.uv_layers.new(name='UVMap')
 for l in tufts.data.loops:layer.data[l.index].uv=uv_[l.vertex_index]
 a=tufts.data.color_attributes.new(name='Colour',type='FLOAT_COLOR',domain='POINT')

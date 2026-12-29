@@ -20,20 +20,23 @@ void fragment(){
     float rim=1.-clamp(dot(VIEW,NORMAL),0.,1.);
     vec3 up=mat3(INV_VIEW_MATRIX)*NORMAL,col,glow;
     if(COLOR.r>.5){
+        // e is 1 at the edge of the ball, between the lids it goes to about .85 across and .55 up.
         vec2 e=(UV-.5)*vec2(2.,-2.);
         float r=length(e),a=atan(e.y,e.x);
         float fibre=.5+.25*sin(a*23.+sin(a*7.)*2.)+.25*sin(a*41.+r*9.);
-        col=mix(iris,iris_rim,smoothstep(.30,.78,r))*(.88+.20*fibre*smoothstep(.12,.5,r));
-        col=mix(col,vec3(.10,.09,.08),smoothstep(.80,.92,r));
-        float wide=mix(.085,.50,pupil),high=mix(.60,.54,pupil);
+        col=mix(iris,iris_rim,smoothstep(.16,.62,r))*(.86+.24*fibre*smoothstep(.12,.45,r));
+        col=mix(col,vec3(.13,.13,.11),smoothstep(.60,.84,r));
+        float wide=mix(.095,.46,pupil),high=mix(.50,.48,pupil);
         // A slit with pointed ends: two arcs that meet.
-        float slit=abs(e.x)-wide*(1.-pow(min(abs(e.y)/high,1.),mix(2.6,2.,pupil)));
+        float slit=abs(e.x)-wide*(1.-pow(min(abs(e.y)/high,1.),mix(2.4,2.,pupil)));
         slit=abs(e.y)>high?abs(e.y)-high:slit;
-        col*=smoothstep(-.012,.028,slit)*.94+.06;
-        // The upper lid shades the ball, the sky shines in it.
-        col*=1.-.50*smoothstep(.02,.52,e.y);
-        col=mix(col,vec3(.96,.97,.95),1.-smoothstep(.075,.105,length((e-vec2(-.20,.24))*vec2(1.,.85))));
-        glow=vec3(.10,.13,.16)*(.6*rim*rim+.3*smoothstep(.3,.6,(mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL)).y));
+        col*=smoothstep(-.012,.028,slit)*.95+.05;
+        // The upper lid shades the ball, the sky shines in the shade, and there is one bright spark.
+        float lid=smoothstep(-.12,.42,e.y);
+        col=mix(col,col*vec3(.26,.30,.36)+vec3(.07,.10,.14)*exp(-pow(length((e-vec2(-.05,.26))*vec2(1.5,4.5)),2.)),lid);
+        col=mix(col,vec3(.96,.97,.97),1.-smoothstep(.060,.088,length((e-vec2(-.17,.20))*vec2(1.,.85))));
+        col=mix(col,vec3(.80,.86,.88),.55*(1.-smoothstep(.02,.045,length(e-vec2(.16,-.20)))));
+        glow=vec3(.08,.11,.14)*(.5*rim*rim);
         wet=1.;
         stroke=0.;
     }else{

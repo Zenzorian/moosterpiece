@@ -96,6 +96,11 @@ func test():
         for p in a[Mesh.ARRAY_VERTEX]:
             if absf(p.x)<.02 and absf(p.z-.04)<.05:belly=minf(belly,p.y)
         check(belly/back>.4 and belly/back<.5,"the belly is %.1f cm over the ground, %.2f of the withers"%[belly*100.,belly/back])
+        # A standing cat is deeper than wide, also a stout one; seen from above he is no barrel.
+        var wide=0.
+        for p in a[Mesh.ARRAY_VERTEX]:
+            if absf(p.z-.02)<.06 and p.y>.15:wide=maxf(wide,2.*absf(p.x))
+        check(wide<back-belly and wide>.8*(back-belly),"the trunk is %.1f cm wide and %.1f deep"%[wide*100.,(back-belly)*100.])
         # The rump goes straight down into the thigh: standing, it does not stick out behind the heels like a wedge.
         # Beside the tail, which hangs at the same height.
         var rump=0.
@@ -108,6 +113,13 @@ func test():
         for j in [["ShoulderL","ArmL","ForearmL",90,120],["ArmL","ForearmL","HandL",115,145],["ThighL","ShinL","HockL",90,125],["ShinL","HockL","FootL",105,135]]:
             var bend=rad_to_deg((place.call(j[0])-place.call(j[1])).angle_to(place.call(j[2])-place.call(j[1])))
             check(bend>j[3] and bend<j[4],"%s stands at %.0f degrees, %d to %d"%[j[1],bend,j[3],j[4]])
+        # Fur wound inside out is lit from behind and makes black specks all over him.
+        var ids=a[Mesh.ARRAY_INDEX]
+        var dark=0
+        for i in range(0,ids.size(),3):
+            var c=[ids[i],ids[i+1],ids[i+2]].map(func(k):return a[Mesh.ARRAY_VERTEX][k])
+            if (c[2]-c[0]).cross(c[1]-c[0]).dot(a[Mesh.ARRAY_NORMAL][ids[i]]+a[Mesh.ARRAY_NORMAL][ids[i+1]]+a[Mesh.ARRAY_NORMAL][ids[i+2]])<0.:dark+=1
+        check(dark<60,"triangles lit from behind: %d"%dark)
         # Every vertex hangs on bones, and every bone but the root of a chain moves something.
         var n=a[Mesh.ARRAY_VERTEX].size()
         var per=a[Mesh.ARRAY_BONES].size()/n

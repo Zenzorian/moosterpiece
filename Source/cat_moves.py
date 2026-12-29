@@ -91,7 +91,7 @@ def bases(p):
         else:
             if b=='Jaw':own=Matrix.Rotation(radians(-26*g('jaw')),4,'X')
             elif b=='Tongue':own=Matrix.Translation((0,.034*g('tongue'),.004*g('tongue')))@Matrix.Rotation(radians(-24*g('tongue')+30*g('lift')),4,'X')
-            elif b[:3]=='Lid':own=Matrix.Rotation(radians((58 if b[3]=='L' else -58)*g('lid')),4,'Y')@Matrix.Scale(1+.14*max(0,g('lid')),4)
+            elif b[:3]=='Lid':own=Matrix.Rotation(radians((72 if b[3]=='L' else -72)*g('lid')),4,'Y')@Matrix.Scale(1+.14*max(0,g('lid')),4)
             elif b[:3]=='Ear':
                 # Back and flat, or a small twitch.
                 s=-1 if b[3]=='L' else 1;t=turn(g('el' if b[3]=='L' else 'er')*.8,-s*g('el' if b[3]=='L' else 'er')*.6,s*g('el' if b[3]=='L' else 'er')*.35);r=REST[b].to_3x3();own=(r.transposed()@t@r).to_4x4()
@@ -123,7 +123,8 @@ def inside(p,leg,at,p_=0,w=0,r=0,m=None,k=None):
     return q
 
 # ---- The poses everything goes between ----
-SIT=down(put(STAND,y=1.0,z=-13,hp=66,ap=-14,bp=-12,cp=0,np=-4,Hp=0,sl=-26,sr=-26,fly=2.6,fry=2.6,flx=-3.3,frx=3.3,hly=-5.0,hry=-5.0,hlx=-6.8,hrx=6.8,hlm=74,hrm=74,hlk=26,hrk=26,hlw=12,hrw=-12,
+# The knees point forward at the height of the hips, the shins lie folded under the thighs: so the haunches stay round.
+SIT=down(put(STAND,y=1.0,z=-13,hp=54,ap=-4,bp=-7,cp=-2,np=-4,Hp=0,sl=-13,sr=-13,fly=5.8,fry=5.8,flx=-3.3,frx=3.3,hlm=74,hrm=74,belly=1,hlx=-6.2,hrx=6.2,hlw=11,hrw=-11,hly=-8.0,hry=-8.0,hlk=9,hrk=9,
     **tail([-30,-8,0,0,0,4],[18,48,82,112,138,158])))
 LIE=down(put(STAND,z=-14,hp=4,ap=4,bp=3,cp=2,np=-12,Hp=2,sl=-4,sr=-4,flx=-3.6,fly=25.0,flz=1.3,frx=2.6,fry=27.0,frz=1.3,flw=-4,frw=14,flp=0,frp=0,flk=22,frk=22,hly=-9.5,hry=-9.5,hlx=-8,hrx=8,hlm=72,hrm=72,hlk=30,hrk=30,hlw=10,hrw=-10,
     **tail([-30,-10,0,0,0,0],[12,30,50,72,92,108])))
@@ -141,7 +142,7 @@ def coil(p,bends):
         p=put(p,**{s+'p':degrees(e.x),s+'y':degrees(e.z),s+'r':degrees(e.y)});D=E
     return p
 CURL=put(STAND,z=-16,hr_=58,Hp=-14,Hy=200,Hr=22,lid=1,el=10,er=10,sl=6,sr=6,flk=10,frk=-20,hlk=10,hrk=-30,**tail([-30,-14,0,0,0,0],[-38,-62,-84,-104,-124,-144]))
-CURL=down(put(coil(CURL,((46,0),(38,4),(40,8),(44,14))),flx=-14,fly=-14,flz=4.4,flw=150,frx=-20,fry=-17,frz=1.4,frw=170,hlx=-10,hly=-16,hlz=3.8,hlw=80,hlm=58,hrx=-11,hry=-20,hrz=1.4,hrw=86,hrm=60),-1.4)
+CURL=down(put(coil(CURL,((46,0),(38,4),(40,8),(44,14))),flx=-18,fly=-14,flz=2.5,flw=150,flk=35,frx=-20,fry=-17,frz=1.4,frw=170,hlx=-10,hly=-16,hlz=3.8,hlw=80,hlm=76,hlk=60,hrx=-11,hry=-20,hrz=1.4,hrw=86,hrm=60),-1.4)
 LOUNGE=down(put(STAND,y=-2,z=-16,hp=96,ap=-14,bp=-12,cp=-8,np=-40,Hp=-12,Hr=5,Hy=4,sl=-10,sr=-10,flx=-11,frx=10.5,fly=-3.5,fry=-2.5,flz=11,frz=10.6,flp=-22,frp=-22,flw=24,frw=-24,flk=26,frk=26,belly=2.6,hlx=-12,hrx=10,hly=11,hry=13,hlz=6,hrz=6,hlp=62,hrp=66,hlm=84,hrm=86,
     hlk=40,hrk=40,hlw=24,hrw=-12,lid=.34,jaw=.12,tongue=.72,**tail([-30,-6,0,0,0,0],[34,62,76,84,88,90])))
 
@@ -244,7 +245,7 @@ def over(t,p):
     p=breathe(p,t,4,3.4);p=add(p,Hp=.8*wave(t,4,-.2));return twitch(p,t,'el',5.4)
 clip('sleep_curl',8,[(0,CURL)],True,over=over)
 # Eating: crouched over the bowl, small bites, now and then he looks up chewing.
-EAT=put(STAND,z=-3.5,hp=-10,ap=-8,bp=-7,cp=-5,np=-40,Hp=-40,sl=10,sr=10,flx=-4.4,frx=4.4,fly=10.4,fry=9.0,flk=24,frk=24,el=8,er=8,lid=.25,tag=0,**tail([-30,-34,-24,-10,0,4],[4,8,16,26,36,46]))
+EAT=put(STAND,z=-3.5,hp=-6,ap=-5,bp=-3,cp=-2,np=-70,Hp=-52,sl=14,sr=14,flx=-4.4,frx=4.4,fly=12.4,fry=11.0,flk=12,frk=12,el=8,er=8,lid=.25,tag=0,**tail([-30,-34,-24,-10,0,4],[4,8,16,26,36,46]))
 def over(t,p):
     up=hold(t,3.9,4.6,5.4,6.0);b=wave(t,.5);p=add(p,np=1.4*b*(1-up)+22*up,Hp=2.2*wave(t,.5,.1)*(1-up)+30*up,Hr=4*wave(t,2),jaw=(.16+.16*wave(t,.5,.25))*(1-.35*up),tongue=.16*max(0,wave(t,.5,.4))*(1-up),lid=.2*up)
     return swish(breathe(p,t,3),t,3,5,3)
@@ -266,8 +267,15 @@ clip('stand_up',1.9,[(0,I0),(.45,add(I0,y=2.2,hp=-4,np=-10,Hp=-6)),(1.05,add(mix
 # Lying down from sitting: the fore paws walk out, the breast follows, the last paw lies over the first.
 low=add(mix(I0,L0,.55),Hp=-6,np=-4)
 clip('lie_down',2.8,[(0,I0),(.5,add(I0,y=.8,Hp=-7,np=-5)),(1.35,low),(2.1,add(L0,z=-.2,Hp=-6)),(2.8,L0)],steps=[('fl',.25,.75,add(I0,fly=7,flz=.2),2.6),('fr',.65,1.15,add(I0,fry=12),2.6),('fl',1.05,1.6,L0,2.4),('fr',1.7,2.5,L0,3.4),('hl',.9,1.7,L0,.8),('hr',1.1,1.9,L0,.8)],over=lambda t,p:blink(p,t,1.9))
-# Curling up: he tips over, brings the nose round to the tail and shuts his eyes last.
-clip('curl_up',3.6,[(0,L0),(.7,add(L0,z=1.8,hr_=14,ny=14,Hy=34,Hp=-10)),(1.3,add(mix(L0,C0,.35),z=4.2,Hp=-6,lid=-.2)),(1.9,add(mix(L0,C0,.65),z=2.0,Hp=-6,lid=-.45)),(2.7,put(add(C0,z=.3,Hp=6),lid=.35)),(3.6,C0)],steps=[('fl',.8,1.9,C0,2.4),('fr',.6,1.8,C0,3.0),('hl',.9,2.1,C0,1.4),('hr',.3,1.2,C0,2.2)])
+# Curling up: he tips over, brings the nose round to the tail and shuts his eyes last. The fore paws go round with the breast: over the ground
+# straight from place to place they would pass under the shoulders and push the elbows out through the back.
+def held(p,leg):D,place=solve(p);return D['Chest'].transposed()@(V([p[N[leg+k]] for k in 'xyz'])-place['Chest'])
+PAWS=[(leg,held(L0,leg),held(C0,leg)) for leg in ('fl','fr')]
+def over(t,p):
+    D,place=solve(p);w=ease((t-.5)/1.8)
+    for leg,a,b in PAWS:q=place['Chest']+D['Chest']@a.lerp(b,w);p=put(p,**{leg+'x':q.x,leg+'y':q.y,leg+'z':max(q.z,1.3)})
+    return add(p,frk=-30*bell(t,.5,1.6)) # the lower elbow goes aside, not into the ground
+clip('curl_up',3.6,[(0,L0),(.7,add(L0,z=1.8,hr_=14,ny=14,Hy=34,Hp=-10)),(1.3,add(mix(L0,C0,.35),z=4.2,Hp=-6,lid=-.2)),(1.9,add(mix(L0,C0,.65),z=2.0,Hp=-6,lid=-.45)),(2.7,put(add(C0,z=.3,Hp=6),lid=.35)),(3.6,C0)],steps=[('hl',.9,2.1,C0,1.4),('hr',.3,1.2,C0,2.2)],over=over)
 # A long stretch: fore paws far out and the breast down, then up and forward with one hind leg out behind.
 BOW=put(STAND,y=-3.6,z=.8,hp=-20.5,ap=-10,bp=-4,cp=10,np=22,Hp=8,sl=26,sr=26,fly=24.5,fry=26,flx=-4.6,frx=4.6,flk=6,frk=6,el=20,er=20,lid=1,jaw=.0,**tail([40,46,40,26,10,-6],[0]*6))
 OUT=put(STAND,y=5.5,z=-3.0,hp=4,ap=3,bp=3,cp=3,np=6,Hp=10,fly=12.5,fry=13.5,hry=-35,hrx=4.6,hrz=2.4,hrp=-66,hrm=-62,hly=-13.5,lid=.8,el=8,er=8,**tail([-6,-22,-28,-18,2,16],[0]*6))
@@ -275,17 +283,18 @@ def over(t,p):
     j=hold(t,1.25,1.7,2.1,2.5);p=add(p,jaw=.75*j,lift=.8*j);s=hold(t,1.0,1.4,2.2,2.6);p=add(p,Hp=.6*s*wave(t,.12),y=.12*s*wave(t,.11));return p
 clip('stretch',5.2,[(0,S0),(1.1,BOW),(2.4,add(BOW,y=-1.0,cp=2)),(3.2,add(STAND,y=3,Hp=2,lid=.3)),(3.75,OUT),(4.3,add(OUT,y=.8)),(4.85,add(S0,z=.2)),(5.2,S0)],steps=[('fl',.3,.8,BOW,2.0),('fr',.65,1.15,BOW,2.0),('fl',2.6,2.95,OUT,1.6),('fr',2.85,3.2,OUT,1.6),('hr',3.2,3.75,OUT,1.4),('hr',4.3,4.8,S0,1.4),('fl',4.35,4.7,S0,1.3),('fr',4.6,4.95,S0,1.3),('hl',2.8,3.1,OUT,1.0),('hl',4.75,5.05,S0,1.0)],over=over)
 # Washing: licks the paw three times and draws it over the ear twice.
-W0=add(I0,x=-1.6,hr_=-3,Hp=-20,Hy=-10,Hr=-6,np=-14);W0=put(W0,lid=.45)
+# The elbow stays low before the breast and the head comes down to the paw: a cat's arm does not swing further forward than its back line.
+W0=add(I0,x=-1.2,hr_=-3,cp=-8,Hp=-30,Hy=-10,Hr=-8,np=-26);W0=put(W0,lid=.45,sr=-6)
 def wash(t,p):
     a=hold(t,.35,.95,4.9,5.5)
-    D,place=solve(p);on=lambda b,v:place['Head']+D['Head']@(b-AT['Head']+V(v));mouth=on(TIP['Tongue'],(0,1.0,-.9));ear=on(AT['EarR'],(2.0,1.8,.4));cheek=on(TIP['Tongue'],(5.6,-3.0,-.2))
+    D,place=solve(p);on=lambda b,v:place['Head']+D['Head']@(b-AT['Head']+V(v));mouth=on(TIP['Tongue'],(0,1.3,-1.1));ear=on(AT['EarR'],(1.2,1.6,-.4));cheek=on(TIP['Tongue'],(4.6,-1.6,-.4))
     lick=.5+.5*wave(t,.46,-.25);l=hold(t,.9,1.1,2.25,2.4)+hold(t,3.45,3.6,4.5,4.7)
     # The paw goes from the mouth over the ear and down the cheek, the head leans into it.
     rub=hold(t,2.4,2.75,3.2,3.5);round_=max(0,min(1,(t-2.55)/.42)) if t<2.97 else 1-max(0,min(1,(t-2.97)/.40))
-    to=mouth.lerp(cheek.lerp(ear,ease(round_)),rub)+V((0,.5,-1.0*lick*l))
-    q=p.copy();base=V([p[N['fr'+k]] for k in 'xyz']);c=base.lerp(to,a)
-    q=put(q,frx=c.x,fry=c.y,frz=c.z,frp=20*a+20*rub*a,frw=24*a,frr=-34*a-20*rub*a,frk=50*a)
-    q=add(q,tongue=.62*lick*l,jaw=.26*l,Hp=5*(lick-.5)*l-12*rub,Hr=-14*rub,Hy=8*rub,er=24*rub*ease(round_));return blink(q,t,2.5)
+    to=mouth.lerp(cheek.lerp(ear,ease(round_)),rub)+V((0,.3,-1.0*lick*l))
+    q=p.copy();base=V([p[N['fr'+k]] for k in 'xyz']);c=base.lerp(to,a);c.y+=5*a*(1-a)*4*.6
+    q=put(q,frx=c.x,fry=c.y,frz=c.z,frp=(136-22*rub)*a,frw=14*a+16*rub*a,frr=-10*a-14*rub*a,frk=(14+10*rub)*a)
+    q=add(q,tongue=.62*lick*l,jaw=.26*l,Hp=5*(lick-.5)*l-10*rub,Hr=-16*rub,Hy=10*rub,np=-6*rub,er=24*rub*ease(round_),sr=20*rub*a);return blink(q,t,2.5)
 clip('wash',5.8,[(0,I0),(.9,W0),(4.8,W0),(5.8,I0)],over=wash)
 def over(t,p):
     j=hold(t,.55,1.25,1.75,2.25);p=add(p,Hp=20*hold(t,.3,1.25,1.7,2.5),np=8*hold(t,.3,1.25,1.7,2.5),jaw=1.05*j,lift=1.0*j,tongue=.18*j,el=26*j,er=26*j);p[N['lid']]=max(p[N['lid']],hold(t,.5,1.05,1.9,2.5));p=add(p,jaw=.14*bell(t,2.4,2.8));return p
@@ -335,7 +344,9 @@ def write():
         low[c.name]=round(min(skin(c.at(f/FPS))[:,2].min() for f in range(0,n,5)),1)
         # A leg folded past its joint or a back bent too far squeezes the body flat, that is how torn skin begins.
         seen=[c.at(f/FPS) for f in range(0,n,5)];thin=min(volume(skin(p)) for p in seen)/FULLNESS;up=max(hips(p) for p in seen)
-        assert (thin>.6 and up<90) if 'curl' in c.name else (thin>.78 and up<70),(c.name,'volume %.2f, thigh %.0f'%(thin,up))
+        assert (thin>.6 and up<90) if 'curl' in c.name else (thin>.83 and up<70),(c.name,'volume %.2f, thigh %.0f'%(thin,up))
+        # An upper arm that swings further than a live one drags the belly along or sticks out through the back.
+        far=max(degrees((D['Chest'].transposed()@D['Arm'+k]).to_quaternion().angle) for D in (solve(p)[0] for p in seen) for k in 'LR');assert far<95,(c.name,'arm %.0f'%far)
         if missed:worst[c.name]={k:round(v,1) for k,v in missed.items()}
         act=bpy.data.actions.new(c.name+('-loop' if c.loop else ''));act.use_fake_user=True;slot=act.slots.new('OBJECT','Rig');bag=act.layers.new('all').strips.new(type='KEYFRAME').channelbag(slot,ensure=True);frames=np.arange(n+1,dtype=np.float32)
         for b in ORDER:
