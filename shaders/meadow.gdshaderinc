@@ -1,5 +1,6 @@
 // Everything painted on the farm except the cows. The shaders that include it set what they need:
 // plant - see meadow.gdshader; LEAVES - cards cut out by the alpha of their picture; MODE - the kind of paint, if all vertices share it.
+// ROOM - it is in the house, see room.gdshaderinc.
 // A shader that may discard runs in full in the depth pass as well, so what has no cards must not define LEAVES.
 #include "daylight.gdshaderinc"
 uniform sampler2D bristle : filter_linear_mipmap, repeat_enable;
@@ -11,6 +12,10 @@ uniform sampler2D ground_shade : filter_linear_mipmap, repeat_disable, hint_defa
 uniform sampler2D trails : filter_linear_mipmap_anisotropic, repeat_disable, hint_default_black;
 varying vec3 wp;
 varying vec3 wn;
+#ifdef ROOM
+#include "room.gdshaderinc"
+varying float housed;
+#endif
 
 // x time, y porch and barn lights, z dew, w enabled (including unlit windows).
 global uniform vec3 farm_evening;
@@ -142,6 +147,12 @@ void fragment(){
     paint*=1.+stroke;
     vec3 shade=vec3(.52,.593,.701)+n.y*vec3(.097,.094,.082);
     if(abs(mode-6.)<.4)shade+=vec3(.12,.11,.08);
+#ifdef ROOM
+    // Mode 7 is the lining of the windows, it goes through the whole wall.
+    bool inside=indoors(wp)||abs(mode-7.)<.4;
+    housed=float(inside);
+    if(inside)shade=room_day(wp,n);
+#endif
     float lightpool=smoothstep(.33,.61,texture(bristle,wp.xz*.038+vec2(TIME*.0018,0.)).b);
     float green=step(paint.r*.94,paint.g)*step(paint.b*1.22,paint.g);
     paint*=mix(1.,.84+.19*lightpool,green);
@@ -180,7 +191,7 @@ void fragment(){
         if(wp.z>6. && wp.x>3.){
             float center=clamp(round((wp.x-7.5)/3.26),-1.,1.);
             float pane=wp.x-(7.5+3.26*center);
-            if(wp.x>12.)pane=wp.z-10.;
+            if(wp.x>12.)pane=wp.z-8.85;
             float open_at=.88+.032*(1.+center);
             float on=smoothstep(open_at,open_at+.036,farm_evening.x);
             float edge=abs(pane)+.045*sin(TIME*1.1+wp.y*2.1+center);
@@ -193,6 +204,10 @@ void fragment(){
             EMISSION=mix(vec3(.39,.34,.23)*farm_fill,vec3(3.6,1.95,.54),farm_evening.y);
         }
     }
+#ifdef ROOM
+    // The bulbs of the house, and what they light.
+    if(inside)EMISSION=abs(mode-5.)<.4?mix(lin(paint)*farm_fill*.6,vec3(3.,1.75,.62),farm_evening.y):EMISSION+lin(paint)*room_lamp(wp,n,farm_evening.y);
+#endif
     // Mode 2 is the lawn of the yard.
     if(farm_evening.z>0. && (plant==2 || abs(mode-2.)<.4)){
         // A drop in one cell of thirty. It does not depend on the camera, and one smaller than a pixel fades instead of flickering.
@@ -206,6 +221,10 @@ void fragment(){
 }
 void light(){
     float l=clamp(dot(NORMAL,LIGHT)*.73+.29+glaze,0.,1.);
+#ifdef ROOM
+    // In a room the sun reaches only what faces it: soft shadows let some of it through the walls.
+    l*=mix(1.,smoothstep(0.,.12,dot(NORMAL,LIGHT)),housed);
+#endif
     float stroke=.43*l+.28*smoothstep(.15,.29,l)+.29*smoothstep(.57,.76,l);
     DIFFUSE_LIGHT+=vec3(stroke*ATTENUATION)*LIGHT_COLOR/PI;
 }

@@ -2,6 +2,7 @@ extends SceneTree
 
 # Last step after any generator: drop zero-area triangles and give the
 # heavy meshes lighter versions for the distance. Shapes and vertex order do not change.
+# Arguments: files in meshes/ to do, all of them and the scenes without any.
 const HEAVY=1500
 # The herd reads this grid by vertex order. The cow gets her levels in bake_cow.gd.
 const SKIP=["pastures_and_bridle_paths.res","hazel.res"]
@@ -58,11 +59,12 @@ func tidy(mesh):
 
 func _initialize():
     var failed=0
-    for file in DirAccess.get_files_at("res://meshes"):
+    var args=OS.get_cmdline_user_args()
+    for file in args if args else DirAccess.get_files_at("res://meshes"):
         if file in SKIP or file.get_extension()!="res":continue
         var mesh=load("res://meshes/"+file)
         if mesh is ArrayMesh and tidy(mesh):failed+=int(ResourceSaver.save(mesh,mesh.resource_path,ResourceSaver.FLAG_COMPRESS)!=OK)
-    for path in ["res://courtyard.scn","res://landscape.scn","res://parcel.scn"]:
+    for path in [] if args else ["res://courtyard.scn","res://landscape.scn","res://parcel.scn"]:
         var scene=load(path)
         var seen={}
         for v in scene._bundled.variants:

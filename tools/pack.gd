@@ -2,6 +2,7 @@ extends SceneTree
 
 # After tidy.gd: store the vertices compressed, 24 bytes instead of 40. Shapes, vertex order, levels of detail,
 # materials and metadata stay. Needs a window: headless the MultiMeshes would be saved empty.
+# Arguments: files in meshes/ to do, all of them and the scenes without any.
 # The skeleton rewrites the vertices of the cow anyway, and the washing reads her exact shape.
 # The far land is kilometres wide: rounded to 10 cm its parts could come apart at the seams.
 const SKIP=["hazel.res"]
@@ -68,8 +69,9 @@ func _initialize():
         quit(1)
         return
     var failed=0
-    var files=Array(DirAccess.get_files_at("res://meshes")).filter(func(f):return f.get_extension()=="res" and not f in SKIP and not f.begins_with("far_land_")).map(func(f):return "res://meshes/"+f)
-    for path in files+["res://courtyard.scn","res://landscape.scn","res://parcel.scn"]:
+    var args=OS.get_cmdline_user_args()
+    var files=Array(args if args else DirAccess.get_files_at("res://meshes")).filter(func(f):return f.get_extension()=="res" and not f in SKIP and not f.begins_with("far_land_")).map(func(f):return "res://meshes/"+f)
+    for path in files+([] if args else ["res://courtyard.scn","res://landscape.scn","res://parcel.scn"]):
         var what=load(path)
         var own=what._bundled.variants if what is PackedScene else [what]
         var changed=false
