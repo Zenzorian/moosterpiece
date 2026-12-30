@@ -271,12 +271,13 @@ func boundary():
     finish()
 func exit_doors():
     var p=Vector3(12.664,0,-5.75)
-    start("East sliding doors",p)
+    # Each leaf is a mesh of its own: evening.gd shuts them.
     var cream=Color("f7e0b7")
     var red=Color("a63822")
     for side in [-1,1]:
         var q=p+Z*side*1.827
         var s=side*Z
+        start("East door "+("north" if side<0 else "south"),q)
         for j in 10:
             var a=q+s*(j-4.5)*.122
             plank(a+U*.069,a+U*3.04,.086,.119,red*r(.78,1.18))
@@ -294,7 +295,10 @@ func exit_doors():
             plank(b+X*.117,b+X*.117-U*.321,.027,.055,TIN)
         var grip=q+X*.126-s*.427+U*1.19
         cable([grip-X*.095,grip,grip+U*.251,grip+U*.251-X*.095],.019,TIN)
-        var edge=p-X*.14+s*1.218
+        finish()
+    start("East sliding doors",p)
+    for side in [-1,1]:
+        var edge=p-X*.14+Z*side*1.218
         plank(edge,edge+U*3.13,.33,.145,cream)
     plank(p+U*3.11-Z*2.73,p+U*3.11+Z*2.73,.13,.156,TIN)
     plank(p+U*3.296-Z*2.813,p+U*3.296+Z*2.813,.319,.128,cream)

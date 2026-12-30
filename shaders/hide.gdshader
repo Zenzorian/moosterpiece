@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode cull_disabled, ambient_light_disabled, specular_disabled;
 #include "daylight.gdshaderinc"
+global uniform vec3 farm_evening;
+#include "barn.gdshaderinc"
 uniform sampler2D bristle : filter_linear_mipmap, repeat_enable;
 uniform sampler2D fur : filter_linear_mipmap, repeat_enable;
 uniform vec3 patch;
@@ -23,6 +25,8 @@ uniform vec4 clasp=vec4(0.);
 uniform vec4 fist=vec4(0.);
 uniform vec2 clear=vec2(0.);
 uniform vec2 slosh=vec2(0.);
+// Height of the ground under a lying cow, far below for one that stands.
+uniform float bed=-100.;
 varying vec4 rest;
 varying vec3 eye;
 varying float slack;
@@ -60,6 +64,13 @@ void vertex(){
         VERTEX.xz-=(p.xz-teat)*vec2(1.,-1.)*thin*stem;
     }
     wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+    // Belly, udder and thighs flatten on the ground and spread, the bones of the legs and of the head do not.
+    float soft=mix(.02,.14,max(smoothstep(.42,.6,p.y),1.-step(.4,abs(rest.w-4.)))*(1.-smoothstep(.55,.85,p.x))),high=wp.y-bed;
+    if(high<soft){
+        float up=soft*exp(high/soft-1.)-high;
+        wp+=vec3(0.,up,0.)+(MODEL_NORMAL_MATRIX*NORMAL*vec3(1.,0.,1.))*up*.4;
+        VERTEX=(inverse(MODEL_MATRIX)*vec4(wp,1.)).xyz;
+    }
     eye=(CAMERA_POSITION_WORLD-MODEL_MATRIX[3].xyz)*mat3(MODEL_MATRIX)/dot(MODEL_MATRIX[0].xyz,MODEL_MATRIX[0].xyz)*vec3(1.,1.,-1.);
 }
 float blend(float a,float b,float k){
@@ -365,6 +376,7 @@ void fragment(){
     vec3 n=normalize(mat3(INV_VIEW_MATRIX)*NORMAL);
     float rim=pow(1.-clamp(dot(VIEW,NORMAL),0.,1.),3.);
     vec3 ambient=col*(vec3(.637,.648,.73)+.088*n.y);
+    ambient+=1.5*(col+.02)*barn_lamp(wp,n);
     vec3 glow=vec3(.042,.032,.023)*rim;
     if(abs(kind-2.)<.4)glow+=vec3(.28,.21,.12)*(rim+.58*n.y);
     if(abs(kind-3.)<.4)glow+=vec3(.18,.24,.32)*(.55*rim+.38*smoothstep(.28,.53,(mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL)).y));

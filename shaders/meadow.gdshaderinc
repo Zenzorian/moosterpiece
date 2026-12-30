@@ -1,6 +1,6 @@
 // Everything painted on the farm except the cows. The shaders that include it set what they need:
 // plant - see meadow.gdshader; LEAVES - cards cut out by the alpha of their picture; MODE - the kind of paint, if all vertices share it.
-// ROOM - it is in the house, see room.gdshaderinc.
+// ROOM - it is in the house, see room.gdshaderinc. RIDE - it drives, see truck.gd.
 // A shader that may discard runs in full in the depth pass as well, so what has no cards must not define LEAVES.
 #include "daylight.gdshaderinc"
 uniform sampler2D bristle : filter_linear_mipmap, repeat_enable;
@@ -19,8 +19,23 @@ varying float housed;
 
 // x time, y porch and barn lights, z dew, w enabled (including unlit windows).
 global uniform vec3 farm_evening;
+#include "barn.gdshaderinc"
 varying float glaze;
+#ifdef RIDE
+// The strokes keep to the place on the model, roll is how far the wheels have turned.
+varying vec3 own;
+uniform float roll=0.;
+#endif
 void vertex(){
+#ifdef RIDE
+    own=VERTEX;
+    vec2 axle=vec2(.47,VERTEX.z<0.?-2.1:1.8),spoke=VERTEX.yz-axle;
+    if(length(spoke)<.5 && abs(VERTEX.x)>.35){
+        mat2 turned=mat2(vec2(cos(roll),-sin(roll)),vec2(sin(roll),cos(roll)));
+        VERTEX.yz=axle+turned*spoke;
+        NORMAL.yz=turned*NORMAL.yz;
+    }
+#endif
 #ifdef LAWN
     // The low quality has half of the blades, so they are wider. The normal of a blade leans along its width.
     if(farm_mist.y>.5)VERTEX+=vec3(normalize(NORMAL.xz),0.).xzy*UV.x*.5;
@@ -81,7 +96,11 @@ void fragment(){
     NORMAL=mat3(VIEW_MATRIX)*n;
     float d=length(CAMERA_POSITION_WORLD-wp);
     FOG=valley_air(wp,d,TIME);
+#ifdef RIDE
+    vec2 uv=vec2(own.x-.62*own.z,own.y-.72*own.z-.23*own.x);
+#else
     vec2 uv=vec2(wp.x-.62*wp.z,wp.y-.72*wp.z-.23*wp.x);
+#endif
 #ifdef MODE
     float mode=MODE;
 #else
@@ -164,6 +183,7 @@ void fragment(){
     float lamp=.12+2.1*farm_evening.y;
     float pool=max(0.,1.-dot(q.xz,q.xz)*.128);
     ambient+=(paint+.18)*vec3(.375,.21,.073)*pool*pool*clamp(-q.y*2.,0.,1.)*lamp;
+    ambient+=(paint+.03)*barn_lamp(wp,n);
     // The porch and barn entrance have a soft wash on the timber and ground.
     if(plant==0 && farm_evening.y>0.){
         vec3 delta=wp-(wp.z>0.?vec3(1.56,1.68,9.65):vec3(2.1,2.34,-5.75));
@@ -218,6 +238,10 @@ void fragment(){
         EMISSION+=vec3(.42,.49,.57)*dew*farm_evening.z*(1.-smoothstep(2.,6.,d));
     }
     ALBEDO*=passing_cloud(wp.xz,TIME);
+#ifdef PANE
+    // Close by the glass is clear, from afar it is painted: glowing in the evening.
+    ALPHA=mix(.07,.96,smoothstep(5.,15.,length(wp-CAMERA_POSITION_WORLD)));
+#endif
 }
 void light(){
     float l=clamp(dot(NORMAL,LIGHT)*.73+.29+glaze,0.,1.);

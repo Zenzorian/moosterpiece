@@ -4,8 +4,8 @@ extends "res://tests/check.gd"
 const Evening=preload("res://scripts/evening.gd")
 const Saves=preload("res://scripts/saves.gd")
 const FILE="user://test_evening.save"
-# How near the eyes may come to anything in the flight.
-const CLEAR=1.
+# How near the eyes may come to anything in the flight: the way goes between the rails of the deck and the leaves of the doors.
+const CLEAR=.6
 var scene
 var bus=AudioServer.get_bus_index("Farm")
 
@@ -91,7 +91,92 @@ func closest(q,a,b,c):
         if p.distance_to(q)<best.distance_to(q):best=p
     return best
 
+# An evening from the dusk to its end, frame by frame.
+func fly_past(loud):
+    var eye=player.eyes.global_position
+    var path=[]
+    var seconds=0.
+    var leaves=scene.leaves.map(func(l):return l.position)
+    var heads=INF
+    var gap=INF
+    var ride=[]
+    while not scene.is_queued_for_deletion():
+        var was=scene.step
+        scene.advance(1./30.)
+        seconds+=1./30.
+        farm.milking.hands._process(1./30.)
+        var now=player.eyes.global_position
+        check(now.distance_to(eye)<.5 or scene.shade.color.a>.98,"The view jumps in the light, step %d: %s to %s"%[scene.step,eye,now])
+        eye=now
+        if scene.step==Evening.FLIGHT:
+            path.append(now)
+            herd.pose(seconds)
+            for j in herd.STALLS:if j<herd.get_child_count():heads=minf(heads,now.distance_to(herd.rigs[j].global_transform*herd.rigs[j].get_bone_global_pose(herd.bone["Head"]).origin))
+            # Between the leaves as she passes them, their edges are half a leaf from their middles.
+            if absf(now.x-leaves[0].x)<.3 and now.z<-5.:gap=minf(gap,scene.leaves[1].position.z-scene.leaves[0].position.z-Evening.SLIDE)
+            check(herd.asleep,"The cows lie in the barn")
+            if scene.truck.visible:ride.append(scene.truck.position)
+        else:check(not herd.asleep and scene.leaves.map(func(l):return l.position.snapped(Vector3.ONE*.001))==leaves.map(func(p):return p.snapped(Vector3.ONE*.001)),"The cows are up and the doors open, step %d"%scene.step)
+        check(player.boots.visible==(scene.step in [Evening.DUSK,Evening.MORNING]) and farm.milking.hands.visible==(scene.step!=Evening.FLIGHT),"What is seen of her, step %d"%scene.step)
+        if scene.step==Evening.FLIGHT and was!=scene.step:check(not farm.carried and not player.seated and farm.daylight_cycle.phase==1.,"Her hands are empty, the sun is down")
+        if scene.step==Evening.DESK and scene.t>2.:
+            for i in 2:
+                var hand=farm.milking.hands.model(i).global_position
+                check(hand.distance_to(player.shoulder(i))<player.Body.UPPER+player.Body.FOREARM and hand.y>Evening.SHEET.y,"Hand %d lies on the desk in reach: %.2f m"%[i,hand.distance_to(player.shoulder(i))])
+            check(scene.walls<1. or AudioServer.get_bus_volume_db(bus)<loud-8.,"The walls keep the farm out")
+    var tank=farm.get_node("Details/Cooling tank").global_position
+    check(ride[150]==ride[0] and Vector2(ride[0].x-tank.x,ride[0].z-tank.z).length()<4.5,"The truck stands at the tank for five seconds")
+    for i in range(1,ride.size()):check(ride[i].x<=ride[i-1].x+.001 and ride[i].distance_to(ride[i-1])<.3,"The truck drives to the west without a jump: %s"%ride[i])
+    # The west door lets the eyes in the barn see no further than 13 degrees to the side.
+    var from=path[ride.size()]
+    check(ride[-1].x<-60. and from.x>3. and atan2(ride[-1].z-from.z,from.x-ride[-1].x)>.28,"It goes away unseen, from %s"%from)
+    check(scene.truck.is_queued_for_deletion(),"No truck in the morning")
+    print("Evening %.1f s, flight %d points"%[seconds,path.size()])
+    check(seconds<36.,"Not too long")
+    print("Heads %.2f m, doors %.2f m"%[heads,gap])
+    check(heads>.8,"The flight keeps off the heads of the cows: %.2f m"%heads)
+    check(gap>.6,"There is room between the doors: %.2f m"%gap)
+    check(path[-1].distance_to(Evening.WAY[-1])<.1,"The flight ends at the window")
+    var least=nearest(range(0,path.size(),4).map(func(i):return path[i]))
+    print("Nearest: %.2f m to %s at %s"%least)
+    check(least[0]>CLEAR,"The flight goes through %s"%least[1])
+
+# Every cow of the night fits her stall: no joint in the rails, the wall or the tub, the hooves of the lying ones on the ground.
+func fits():
+    herd.grow(herd.STALLS)
+    herd.asleep=true
+    for i in 40:
+        herd.advance(.05)
+        herd.pose(herd.clock)
+    var tubs=farm.find_children("Tub *","CollisionShape3D",true,false)
+    for j in herd.STALLS:
+        var c=herd.berth(j,j)
+        var s=herd.rigs[j]
+        for b in s.get_bone_count():
+            var p=s.global_transform*s.get_bone_global_pose(b).origin
+            var n=s.get_bone_name(b)
+            check(absf(p.x-c.x)<.9 and absf(p.z-herd.AISLE)<3.05,"%s of cow %d is in her stall: %s"%[n,j,p-c])
+            if n.ends_with("Foot"):
+                check(p.y>0. and p.y<.35,"%s of cow %d is on the ground: %.2f"%[n,j,p.y])
+                for t in tubs:check(Vector2(p.x-t.global_position.x,p.z-t.global_position.z).length()>.2,"%s of cow %d is off the tub"%[n,j])
+        if not herd.lies(j):continue
+        # The skin: hide.gdshader flattens the soft parts on the ground, nothing else may sink into it.
+        var a=s.get_node("Hide").mesh.surface_get_arrays(0)
+        var per=a[Mesh.ARRAY_BONES].size()/a[0].size()
+        var m=range(s.get_bone_count()).map(func(b):return s.global_transform*s.get_bone_global_pose(b)*s.get_bone_global_rest(b).affine_inverse())
+        var low={}
+        for v in range(0,a[0].size(),5):
+            var p=Vector3.ZERO
+            for k in per:p+=m[a[Mesh.ARRAY_BONES][v*per+k]]*a[0][v]*a[Mesh.ARRAY_WEIGHTS][v*per+k]
+            var n=s.get_bone_name(a[Mesh.ARRAY_BONES][v*per])
+            low[n]=minf(low.get(n,INF),p.y-herd.ground(c))
+        for n in low:check(low[n]>(-.27 if n=="Barrel" else -.1 if n in ["Ribs","ForeL","ForeR","HindL","HindR","Switch"] else -.05),"%s of cow %d is not under the ground: %.2f"%[n,j,low[n]])
+    herd.asleep=false
+
 func check_all():
+    stage()
+    fits()
+    drop()
     stage()
     await physics_frame
     # A real day to its end: every cow that waits is let go.
@@ -114,33 +199,10 @@ func check_all():
     var loud=AudioServer.get_bus_volume_db(bus)
     run_to(Evening.DUSK)
     check(farm.scene==scene and not player.enabled and farm.interact(true)=="","The game is out of her hands")
-    var eye=player.eyes.global_position
-    var path=[]
-    var seconds=0.
-    while not scene.is_queued_for_deletion():
-        var was=scene.step
-        scene.advance(1./30.)
-        seconds+=1./30.
-        farm.milking.hands._process(1./30.)
-        var now=player.eyes.global_position
-        check(now.distance_to(eye)<.4 or scene.shade.color.a>.98,"The view jumps in the light, step %d: %s to %s"%[scene.step,eye,now])
-        eye=now
-        if scene.step==Evening.FLIGHT:path.append(now)
-        check(player.boots.visible==(scene.step in [Evening.DUSK,Evening.MORNING]) and farm.milking.hands.visible==(scene.step!=Evening.FLIGHT),"What is seen of her, step %d"%scene.step)
-        if scene.step==Evening.FLIGHT and was!=scene.step:check(not farm.carried and farm.pail.position==farm.rack and farm.daylight_cycle.phase==1.,"The pail is back, the sun is down")
-        if scene.step==Evening.DESK and scene.t>2.:
-            for i in 2:
-                var hand=farm.milking.hands.model(i).global_position
-                check(hand.distance_to(player.shoulder(i))<player.Body.UPPER+player.Body.FOREARM and hand.y>Evening.SHEET.y,"Hand %d lies on the desk in reach: %.2f m"%[i,hand.distance_to(player.shoulder(i))])
-            check(scene.walls<1. or AudioServer.get_bus_volume_db(bus)<loud-8.,"The walls keep the farm out")
-    print("Evening %.1f s, flight %d points"%[seconds,path.size()])
-    check(seconds<22.,"Not too long")
-    check(path[-1].distance_to(Evening.WAY[-1])<.1,"The flight ends at the window")
-    var least=nearest(range(0,path.size(),4).map(func(i):return path[i]))
-    print("Nearest: %.2f m to %s at %s"%least)
-    check(least[0]>CLEAR,"The flight goes through %s"%least[1])
+    fly_past(loud)
     await process_frame
     same(morning(kept),Saves.collect(farm),"The first evening")
+    check(farm.pail.position==farm.rack,"The pail is back")
     check(farm.scene==null and player.enabled and is_equal_approx(AudioServer.get_bus_volume_db(bus),loud),"The game goes on")
     # On the porch, and free to go to the yard and into the house.
     check(player.global_position.distance_to(Evening.PORCH)<.01 and player.stoop==0. and is_equal_approx(player.base.y,player.UPRIGHT),"She stands on the porch")

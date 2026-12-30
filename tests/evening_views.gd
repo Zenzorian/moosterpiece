@@ -20,6 +20,7 @@ func run():
     farm.carry(farm.pail)
     for i in 20:await process_frame
     farm.herd.day_over=true
+    farm.herd.set_process(true)
     farm.night()
     var frame=0
     while farm.get_children().any(func(n):return n is CanvasLayer and n.get_script()==preload("res://scripts/evening.gd")):

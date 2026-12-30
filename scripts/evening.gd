@@ -1,17 +1,28 @@
 extends CanvasLayer
-# The end of a day: the game goes on for a moment, it gets dark, the view flies over the barn to the lit window of the house, the girl
-# sits at the desk by the lamp, then comes the card of the next day and the morning on the porch. SCENARIO.md, "Вечер".
+# The end of a day: the game goes on for a moment, it gets dark, the view comes down on the farm from above, flies backwards through the
+# lit barn, where the cows rest in the stalls, and on to the window of the house. The girl sits at the desk by the lamp, then comes the
+# card of the next day and the morning on the porch. SCENARIO.md, "Вечер".
 # Whoever leaves the game before the morning finds it when the game loads, see fill() in saves.gd.
 
 const Saves=preload("res://scripts/saves.gd")
 # Seconds of darkening and of getting light again, and how long each of the steps lasts.
 const DIM=1.4
-const LASTS=[2.5,DIM,9.2,4.8,2.,DIM]
+const LASTS=[2.5,DIM,25.,4.8,2.,DIM]
 enum {WAIT,DUSK,FLIGHT,DESK,CARD,MORNING}
-# The way of the eyes and what they look at. It passes the turret on the ridge of the barn, tests/evening.gd measures how near it comes
-# to anything.
-const WAY=[Vector3(-1.,9.6,-20.),Vector3(2.6,9.6,-10.),Vector3(4.6,8.6,-4.),Vector3(7.3,4.6,2.),Vector3(7.5,1.85,5.7)]
-const LOOK=[Vector3(6.,3.,2.),Vector3(7.,2.6,6.),Vector3(7.5,2.,7.5),Vector3(7.5,1.8,7.5),Vector3(7.5,1.75,7.5)]
+# The way of the eyes, a point for each equal share of the time, and where they look: degrees to the left from north, up, and how far the
+# head leans. Half a spiral round the farm, always to the right: the look goes round the horizon with it, passes the lit door of the barn
+# and turns its back to it. Then backwards through the barn and round to the window. tests/evening.gd measures how near it comes to anything.
+const WAY=[Vector3(-3.,14.7,27.2),Vector3(-10.5,13.4,24.5),Vector3(-17.5,11.7,18.8),Vector3(-22.3,9.8,10.8),Vector3(-23.5,8.,2.8),Vector3(-20.8,6.3,-3.2),
+    Vector3(-15.6,4.9,-5.7),Vector3(-10.,3.7,-5.75),Vector3(-5.,2.75,-5.75),Vector3(-.4,1.9,-5.75),Vector3(3.2,1.55,-5.75),Vector3(6.6,1.45,-5.75),
+    Vector3(10.,1.45,-5.75),Vector3(13.4,1.55,-5.72),Vector3(15.7,1.75,-5.5),Vector3(16.6,2.1,-4.2),Vector3(16.3,2.4,-1.6),Vector3(13.,2.35,2.3),
+    Vector3(9.,2.05,5.4),Vector3(7.55,1.9,6.2),Vector3(7.5,1.88,6.5)]
+const GAZE=[Vector3(-4.,-8.,0.),Vector3(-20.,-13.,-2.),Vector3(-42.,-17.,-4.),Vector3(-70.,-17.,-4.),Vector3(-104.,-13.,-4.),Vector3(-144.,-8.,-4.),
+    Vector3(-186.,-5.,-3.),Vector3(-225.,-4.,-2.),Vector3(-253.,-3.5,0.),Vector3(-270.,-1.26,0.),Vector3(-270.,-1.09,0.),Vector3(-270.,-.91,0.),
+    Vector3(-270.,-.72,0.),Vector3(-270.15,-.75,0.),Vector3(-271.48,-1.48,0.),Vector3(-276.43,-4.,0.),Vector3(-235.81,-7.12,0.),Vector3(-219.91,-5.97,0.),
+    Vector3(-209.86,-10.91,0.),Vector3(-184.51,-14.7,0.),Vector3(-183.58,-18.29,0.)]
+# The part of the way on which the east doors shut before her eyes, and how far a leaf slides.
+const SHUT=[12.7,14.9]
+const SLIDE=1.218
 # The chair at the desk, the sheet between the hands on it, and where the morning begins, places of tools/cottage.gd.
 const CHAIR=Vector3(7.6,.13,8.42)
 const SHEET=Vector3(7.62,.8735,7.99)
@@ -27,7 +38,7 @@ var step=WAIT
 var t=0.
 var until=LASTS[WAIT]
 var way=curve(WAY)
-var look=curve(LOOK)
+var gaze=curve(GAZE)
 # For game.gd: the player is not on the farm, and what she can do now.
 var away=false
 var hint=""
@@ -35,6 +46,11 @@ var bus=AudioServer.get_bus_index("Farm")
 var loud=AudioServer.get_bus_volume_db(bus)
 # How much the walls of the house keep out, 0..1.
 var walls=0.
+# How far the doors of the barn are shut, 0..1.
+var shut=0.
+# Only for the flight.
+var truck
+@onready var leaves=[game.get_node("Parcel/East door north"),game.get_node("Parcel/East door south")]
 
 static func curve(points):
     var c=Curve3D.new()
@@ -83,9 +99,10 @@ func advance(dt):
     card.modulate.a=smoothstep(0.,.5,t) if step==CARD else dark if step==MORNING else 0.
     hint="R   Дальше" if away and dark==0. else ""
     if step==FLIGHT:
-        # It slows down before the window.
-        var u=t/LASTS[FLIGHT]
-        watch(lerpf(u,1.-(1.-u)*(1.-u),.4)*(WAY.size()-1))
+        var at=t/LASTS[FLIGHT]*(WAY.size()-1)
+        watch(at)
+        doors(smoothstep(SHUT[0],SHUT[1],at))
+        truck.drive(t)
     elif step==DESK:
         # Out of the window first, then down to the sheet.
         player.eyes.rotation.x=lerpf(-.16,-.45,smoothstep(1.,3.2,t))
@@ -111,10 +128,14 @@ func fly():
         game.moves.finish()
     if game.carried:game.carry(null)
     away=true
+    truck=preload("res://scripts/truck.gd").new()
+    truck.way=curve(truck.ROAD)
+    game.add_child(truck)
     bodiless(true)
     hands.hide()
     # The windows shine, however far the sun has come behind the herd.
     game.daylight_cycle.phase=1.
+    game.herd.asleep=true
 
 func bodiless(on):
     player.get_node("Capsule").set_deferred("disabled",on)
@@ -122,14 +143,24 @@ func bodiless(on):
     player.boots.set_physics_process(not on)
 
 func watch(at):
-    var eye=way.samplef(at)
-    var d=look.samplef(at)-eye
-    player.rotation.y=atan2(-d.x,-d.z)
-    player.eyes.rotation.x=atan2(d.y,Vector2(d.x,d.z).length())
+    var to=gaze.samplef(at)*PI/180.
+    player.rotation.y=to.x
+    player.eyes.rotation=Vector3(to.y,0.,to.z)
     player.sight()
-    player.global_position+=eye-player.eyes.global_position
+    player.global_position+=way.samplef(at)-player.eyes.global_position
+
+# They roll on their rail and meet with a knock.
+func doors(share):
+    if share>0. and shut==0.:game.sound.play("Tray",leaves[0].global_position,8.,.55)
+    if share==1. and shut<1.:game.sound.play("StoolPut",leaves[0].global_position,4.,.6)
+    for i in 2:leaves[i].position.z+=(share-shut)*SLIDE*(1.-i*2.)
+    shut=share
 
 func sit():
+    player.eyes.rotation.z=0.
+    game.herd.asleep=false
+    truck.queue_free()
+    doors(0.)
     player.global_position=CHAIR
     player.rotation.y=0.
     player.base=Vector3(0.,.45+player.Body.SITTING,-player.Body.EYES.z)

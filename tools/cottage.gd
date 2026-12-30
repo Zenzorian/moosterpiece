@@ -221,6 +221,10 @@ func cut():
         if c.x>5.05 and c.y<3. and absf(c.z)<1.6:
             for i in p.list.size():p.list[i][0]+=Vector3(0,0,EAST)
             c.z+=EAST
+        # The casing stands out over the ends of the bars, they were 2 mm apart and flickered.
+        var deep=0 if absf(p.box.size.x-.14)<.002 else 2
+        if absf(p.box.size.y-1.58)<.004 and absf(p.box.size[deep]-.14)<.002 and absf(p.box.size[2-deep]-.127)<.003:
+            for i in p.list.size():if absf(p.list[i][0][deep]-c[deep]-signf(c[deep])*.07)<.003:p.list[i][0][deep]+=signf(c[deep])*.016
         var near=WINDOWS.filter(func(w):return absf((c+HOUSE-w[0]).dot(w[1])-.3)<.1 and absf((c+HOUSE-w[0]).dot(w[1].cross(U)))<.4)
         if near.is_empty() or c.y<1. or c.y>2.52:out.append_array(p.list)
         elif p.kind==5:
@@ -306,12 +310,13 @@ func window(w,color,foot):
     var x=GLASS[0]
     var low=GLASS[1]
     var high=GLASS[2]
-    var deep=.334
+    # The lining meets the boards at their back edge, in one plane with them it flickers, and it ends behind the bars.
+    var deep=.349
     for side in [-1.,1.]:
-        plane(Vector3(side*x,low,-.01),Vector3(side*x,high,-.01),Vector3(side*x,high,deep),Vector3(side*x,low,deep),-X*side,WHITE,7.)
+        plane(Vector3(side*x,low,.001),Vector3(side*x,high,.001),Vector3(side*x,high,deep),Vector3(side*x,low,deep),-X*side,WHITE,7.)
         box(Vector3(side*(x+.045),(low+high)*.5,-.014),Vector3(.09,high-low,.03),OAK,"yYZ")
-    plane(Vector3(-x,low,-.01),Vector3(x,low,-.01),Vector3(x,low,deep),Vector3(-x,low,deep),U,WHITE,7.)
-    plane(Vector3(-x,high,-.01),Vector3(x,high,-.01),Vector3(x,high,deep),Vector3(-x,high,deep),-U,WHITE*.85,7.)
+    plane(Vector3(-x,low,.005),Vector3(x,low,.005),Vector3(x,low,deep),Vector3(-x,low,deep),U,WHITE,7.)
+    plane(Vector3(-x,high,.001),Vector3(x,high,.001),Vector3(x,high,deep),Vector3(-x,high,deep),-U,WHITE*.85,7.)
     box(Vector3(0.,high+.045,-.016),Vector3(2.*x+.2,.09,.034),OAK,"Z")
     box(Vector3(0.,low-.02,-.055),Vector3(2.*x+.24,.04,.12),PINE,"Z")
     rod(Vector3(-.86,2.68,-.145),Vector3(.86,2.68,-.145),.011,.011,BRASS,5,4.,false)

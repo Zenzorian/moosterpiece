@@ -58,6 +58,22 @@ const GRAZING=[.13,-.09,-.06,.07]
 # How deep the head goes to the tub in the stall, 1 is to the grass, and how far it turns, degrees.
 const FEED=Vector2(.72,46.)
 const HALF_HOOF=.084
+# How the cows of a night rest, the first ones in the stalls. down: how far the trunk is down, roll: how far she leans over to her right,
+# in: how far back in the stall she lies, off: how far to her right, neck and head: degrees for rotate_joint(), eyes: how far open,
+# legs: fore left, fore right, hind left, hind right, each with the ways of its three parts over the ground, degrees from straight ahead
+# to her right, and where the elbow or the stifle goes. A cow rests on one thigh with both hind legs out on the other side; deep asleep
+# she lays the head on her flank or the chin on the ground, and now and then she lies flat on her side. "side" 1 or -1 mirrors it.
+const CHEST=[[-6.,172.,180.,Vector3.ZERO],[6.,-172.,180.,Vector3.ZERO],[-150.,-28.,-24.,Vector3(.06,.04,-.10)],[-172.,-50.,-48.,Vector3(.02,-.02,-.05)]]
+const RESTING={
+    "awake":{down=.63,roll=13.,back=.20,off=0.,neck=Vector3(0.,-10.,7.),head=Vector3(0.,-8.,-6.),eyes=.45,legs=CHEST},
+    "reach":{down=.63,roll=11.,back=.16,off=0.,neck=Vector3(0.,-24.,-6.),head=Vector3(0.,-16.,-8.),eyes=.3,
+        legs=[[-4.,-2.,0.,Vector3(.04,0.,0.)],CHEST[1],CHEST[2],CHEST[3]]},
+    "chin":{down=.63,roll=12.,back=.16,off=0.,neck=Vector3(0.,26.,-50.),head=Vector3(0.,24.,54.),eyes=.07,legs=CHEST},
+    "tucked":{down=.63,roll=15.,back=.18,off=0.,neck=Vector3(0.,-60.,-22.),head=Vector3(0.,-84.,-6.),eyes=.07,legs=CHEST},
+    "flat":{down=-.09,roll=82.,back=-.06,off=-.80,neck=Vector3(0.,9.,-14.),head=Vector3(0.,-3.,6.),eyes=.07,
+        legs=[[-62.,-74.,-70.,Vector3.ZERO],[-40.,-96.,-100.,Vector3.ZERO],[-88.,-68.,-64.,Vector3.ZERO],[-106.,-62.,-58.,Vector3.ZERO]]}}
+# The pose of each stall and the side, "" stands.
+const NIGHT=[["awake",1.],["",1.],["flat",1.],["tucked",-1.],["",1.],["reach",1.],["chin",1.],["",1.],["tucked",1.]]
 # Slots 1..4 along the deck, metres from the hand slot.
 const SLOTS=[0.,2.5,5.,7.5]
 const Soil=preload("res://scripts/terrain_height.gd")
@@ -219,6 +235,54 @@ func grow(count):
         join(j)
         joined.emit(j)
 
+# At night the first cows are in the stalls, whatever the day has left of them, see NIGHT. evening.gd sets it in
+# the dark and ends it in the dark.
+var asleep=false:
+    set(on):
+        asleep=on
+        for j in mini(STALLS,rigs.size()):rigs[j].get_node("Hide").material_override.set_shader_parameter("bed",ground(berth(j,j))+.01 if lies(j) else -100.)
+
+func housed(j):
+    return asleep and j<STALLS
+
+func lies(j):
+    return housed(j) and NIGHT[j][0]!=""
+
+# The way over the ground of a part of a leg, how much it goes down or up over its length.
+func along(degrees,drop,length):
+    var e=clampf(drop/length,-.98,.98)
+    var a=deg_to_rad(degrees)
+    return Vector3(cos(a)*sqrt(1.-e*e),e,sin(a)*sqrt(1.-e*e))
+
+# Turns a part that points along v at rest to where to points, its hinge to n.
+func turned(v,to,n):
+    n=(n-to*n.dot(to)).normalized()
+    return (Basis(to,n.cross(to),n)*Basis(v,Vector3.BACK.cross(v),Vector3.BACK).transposed()).get_rotation_quaternion()
+
+# A leg of a lying cow: every joint rests on the ground, floor_ is how high that is in her frame before she leans over.
+func fold(s,k,rest,side,lean,floor_):
+    var own=rest.legs[k if side>0. else k^1]
+    var l=limbs[k/2]
+    var fore=k<2
+    var i=bone[["ForeL","ForeR","HindL","HindR"][k]]
+    var top=l.top+Vector3(own[3].x,own[3].y,own[3].z*side+(.229 if k%2 else -.229))
+    var y=(lean*top).y-floor_
+    var knee=.075 if fore else .085
+    var ways=[along(own[0]*side,knee-y,l.upper.length())]
+    var end=y+ways[0].y*l.upper.length()
+    ways.append(along(own[1]*side,.055-end,l.lower.length()))
+    end+=ways[1].y*l.lower.length()
+    ways.append(along(own[2]*side,.045-end,.17))
+    # The knee bends one way, the hock the other. A straight leg has its hinge across.
+    var hinge=ways[0].cross(ways[1])*(-1. if fore else 1.)+lean*Vector3.BACK*.12
+    var into=lean.inverse()
+    var q=[turned(Vector3(l.upper.x,l.upper.y,0.).normalized(),ways[0],hinge),turned(Vector3(l.lower.x,l.lower.y,0.).normalized(),ways[1],hinge),
+        turned((l.sole-l.fetlock).normalized(),ways[2],hinge)]
+    s.set_bone_pose_position(i,top-Vector3(0.,1.03,0.))
+    s.set_bone_pose_rotation(i,into*q[0])
+    s.set_bone_pose_rotation(i+1,q[0].inverse()*q[1])
+    s.set_bone_pose_rotation(i+2,q[1].inverse()*q[2])
+
 # The joints come with the mesh, the scene only names the bones.
 func fit(rig):
     var hide=rig.get_node("Hide")
@@ -243,8 +307,8 @@ func height(x):
 func turn(j):
     return berth(j).x+PULL-station.x if stall[j]>=0 else THROUGH-station.x
 
-func berth(j):
-    return Vector3(7.5+BAY*(2.-floor(stall[j]*.5)),.036,AISLE+(-ASIDE if stall[j]%2==0 else ASIDE))
+func berth(j,s=stall[j]):
+    return Vector3(7.5+BAY*(2.-floor(s*.5)),.036,AISLE+(-ASIDE if s%2==0 else ASIDE))
 
 func pasture(k):
     return Vector3(SPOTS[k].x,0.,SPOTS[k].y)
@@ -283,8 +347,8 @@ func sample_path(j,s):
     return Vector3(place.x+PULL*(1.-sin(a)),0.,AISLE+signf(place.z-AISLE)*minf(PULL*(1.-cos(a))+straight,absf(place.z-AISLE)))
 
 # The heading of a cow in her stall.
-func askew(j):
-    return Vector3(sin(SKEW),0.,signf(AISLE-berth(j).z)*cos(SKEW))
+func askew(j,s=stall[j]):
+    return Vector3(sin(SKEW),0.,signf(AISLE-berth(j,s).z)*cos(SKEW))
 
 # How far the cow has turned while backing, 0..PI/2.
 func swing(j,s):
@@ -292,6 +356,11 @@ func swing(j,s):
 
 # Position, heading and how far the cow is backed into her stall.
 func where(j):
+    if housed(j):
+        var on=Vector3(0.,0.,signf(AISLE-berth(j,j).z))
+        if not lies(j):return [berth(j,j)-on*.21,askew(j,j),1.]
+        var rest=RESTING[NIGHT[j][0]]
+        return [berth(j,j)-on*rest.back+on.cross(Vector3.UP)*rest.off*NIGHT[j][1],on.rotated(Vector3.UP,.12*sin(j*2.3)),0.]
     var s=distance[j]
     match phase[j]:
         MEADOW:
@@ -531,7 +600,7 @@ func advance(dt,call_next=false):
         match phase[j]:
             MEADOW:
                 # Graze a while, then take a few slow steps.
-                var stepping=clampf(sin(clock*.21+j*1.7)*3.,0.,1.) if j!=petted else 0.
+                var stepping=clampf(sin(clock*.21+j*1.7)*3.,0.,1.) if j!=petted and not asleep else 0.
                 wander[j]+=dt*GRAZE*stepping/.7
                 moved=dt*GRAZE*stepping
                 walk[j]=move_toward(walk[j],.35*stepping,dt*4.)
@@ -582,7 +651,7 @@ func advance(dt,call_next=false):
                     returned.emit(j)
         if j==petted:coast=maxf(0.,coast-absf(moved))
         fond[j]=move_toward(fond[j],1. if j==petted else 0.,dt/.8)
-        feed[j]=move_toward(feed[j],1. if phase[j]==STALL and timer[j]<STAND-2. else 0.,dt/1.6)
+        feed[j]=move_toward(feed[j],1. if phase[j]==STALL and timer[j]<STAND-2. or housed(j) and j%6==4 else 0.,dt/1.6)
         # The first steps are short, the stride grows over a metre; backwards and in a bend the steps are short too.
         still[j]=still[j]+dt if moved==0. else 0.
         var size=.25 if phase[j]==MEADOW else .5 if moved==0. else .6 if moved<0. else clampf(.75/maxf(bend(j),.1),.5,1.)
@@ -682,10 +751,37 @@ func animate(j,t,beat,back,pitch,low):
     # Cold hands: the cow at the stool shifts from one hind leg to the other.
     var fidget=0. if warm else attention[j]
     var inverse=body.transform.affine_inverse()
-    for k in 4:
+    for k in 4 if not lies(j) else 0:
         var shift=fidget*pow(maxf(0.,sin(.8*t)*(5-2*k)),8) if k>1 else 0.
-        var sole=inverse*tread(j,k,body,back,low if phase[j]==MEADOW else 0.,shift)
+        var sole=inverse*tread(j,k,body,back,low if phase[j]==MEADOW and not housed(j) else 0.,shift)
         limb(s,k,sole,hooves[j][k],body.rotation.y,pitch)
+    if lies(j):repose(j,s,t,breath,blink)
+
+# What a lying cow does otherwise than a standing one: the folded legs, the heavy neck, slow deep breaths, the tail on the straw.
+func repose(j,s,t,breath,blink):
+    var rest=RESTING[NIGHT[j][0]]
+    var side=NIGHT[j][1]
+    var lean=Quaternion(Vector3.RIGHT,deg_to_rad(rest.roll)*side)
+    for k in 4:fold(s,k,rest,side,lean,rest.down)
+    var slow=sin(1.1*t)
+    s.set_bone_pose_scale(1,Vector3(1,1+.014*slow,1+.034*slow))
+    # Awake she looks about a little.
+    var look=rest.eyes*(8.*sin(.31*t)+4.*sin(.73*t))
+    rotate_joint(s,"Neck",rest.neck.x*side,rest.neck.y*side+look*.4,rest.neck.z+.8*slow)
+    rotate_joint(s,"Head",rest.head.x*side,rest.head.y*side+look*.6,rest.head.z)
+    if rest.eyes<.1:s.set_bone_pose_rotation(bone["Jaw"],Quaternion.IDENTITY)
+    # The bell hangs down as far as the ground lets it, then it lies beside the neck.
+    var ring=(lean*s.get_bone_global_pose(bone["Bell"]).origin).y-rest.down
+    s.set_bone_pose_rotation(bone["Bell"],Quaternion(Vector3.DOWN,(lean*s.get_bone_pose_rotation(bone["Neck"])).inverse()*along(70.*side,.05-ring,.2)))
+    var root=s.get_bone_rest(bone["Tail"]).origin+Vector3.UP*1.03
+    var part=s.get_bone_rest(bone["Switch"]).origin
+    var high=(lean*root).y-rest.down
+    var ways=[along((172. if rest.roll<45. else -138.)*side,.09-high,part.length())]
+    ways.append(along(-112.*side,.05-high-ways[0].y*part.length(),.45))
+    var q=ways.map(func(w):return turned(part.normalized(),w,lean*Vector3.BACK))
+    s.set_bone_pose_rotation(bone["Tail"],lean.inverse()*q[0])
+    s.set_bone_pose_rotation(bone["Switch"],q[0].inverse()*q[1])
+    for eye in ["EyeL","EyeR"]:s.set_bone_pose_scale(bone[eye],Vector3(1.,.07+(rest.eyes-.07)*smoothstep(0.,.3,blink),1.))
 
 # Height of the ground under a hoof, and its slope along the heading.
 func footing(p,heading):
@@ -818,13 +914,17 @@ func pose(time):
         p.y=lerpf(rear,front,.68/1.27)+.036*back-.014*sway
         body.position=p-Vector3(-d.z,0.,d.x)*.012*over
         body.rotation=Vector3(.024*over,-atan2(d.z,d.x),pitch)
+        if lies(j):
+            var rest=RESTING[NIGHT[j][0]]
+            body.position.y=.04-rest.down*length
+            body.rotation=Vector3(deg_to_rad(rest.roll)*NIGHT[j][1],body.rotation.y,0.)
         # A cow in a bend sets her hooves down round it.
         var made=steps[j]-course[j].y
         if absf(made)>.004:
             var bend=angle_difference(course[j].x,body.rotation.y)/made
             veer[j]=lerpf(veer[j],clampf(bend,-1.6,1.6) if absf(made)<.3 else 0.,1.-exp(-absf(made)*24.))
             course[j]=Vector2(body.rotation.y,steps[j])
-        animate(j,time,beat,back,pitch,1. if phase[j]==MEADOW else 0.)
+        animate(j,time,beat,back,pitch,1. if phase[j]==MEADOW and not housed(j) else 0.)
 
 func _process(dt):
     advance(dt,false)
