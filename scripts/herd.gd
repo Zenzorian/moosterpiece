@@ -12,7 +12,12 @@ signal stepped(j,at)
 const SPACE=3.28
 const RAMP=2.14
 const PULL=.94
-const REVERSE=2.38
+# Five stalls along each wall, BAY wide, their cows stand ASIDE of the middle of the aisle. tools/barn.gd builds them.
+const BAY=1.96
+const ASIDE=1.76
+# In the stall she stands this much askew, radians, with the head to her tub.
+const SKEW=.14
+const REVERSE=PULL*(PI*.5-1.)+ASIDE
 const AISLE=-5.75
 const LANE=-5.9
 const SPEED=.64
@@ -40,8 +45,8 @@ const LOOP=.7
 const PLAIN=[1,3,7,10,12,15,18]
 # The gap between the firs through which the cows come into the glade.
 const GAP=Vector3(-22.4,0.,-25.5)
-# The stalls of the barn, and where a cow that finds none goes on to the way back.
-const STALLS=7
+# The stalls the cows use, the tenth keeps the hay, and where a cow that finds none goes on to the way back.
+const STALLS=9
 const THROUGH=6.
 # A stride at the usual speed, and how far the cow passes over a standing hoof, metres.
 const STRIDE=1.2
@@ -50,6 +55,8 @@ const REACH=.75
 const BEAT=[.17,.67,0.,.5]
 # A grazing cow stands with one fore leg ahead.
 const GRAZING=[.13,-.09,-.06,.07]
+# How deep the head goes to the tub in the stall, 1 is to the grass, and how far it turns, degrees.
+const FEED=Vector2(.72,46.)
 const HALF_HOOF=.084
 # Slots 1..4 along the deck, metres from the hand slot.
 const SLOTS=[0.,2.5,5.,7.5]
@@ -97,6 +104,8 @@ var went=[]
 var petted=-1
 var coast=0.
 var fond=[]
+# How far her head is down in the tub, 0..1.
+var feed=[]
 var answer=[]
 var clock=0.
 # In the opening view the cows graze normally until the first round is called.
@@ -177,7 +186,7 @@ func _ready():
 # A cow comes to the herd, at the place with her number.
 func join(j):
     phase.append(MEADOW)
-    for a in [distance,walk,attention,timer,veer,clear,fond]:a.append(0.)
+    for a in [distance,walk,attention,timer,veer,clear,fond,feed]:a.append(0.)
     answer.append({})
     course.append(Vector2.ZERO)
     steps.append(j*.39)
@@ -235,7 +244,7 @@ func turn(j):
     return berth(j).x+PULL-station.x if stall[j]>=0 else THROUGH-station.x
 
 func berth(j):
-    return Vector3(9.8-1.88*floor(stall[j]*.5),.036,AISLE+(-1.856 if stall[j]%2==0 else 1.856))
+    return Vector3(7.5+BAY*(2.-floor(stall[j]*.5)),.036,AISLE+(-ASIDE if stall[j]%2==0 else ASIDE))
 
 func pasture(k):
     return Vector3(SPOTS[k].x,0.,SPOTS[k].y)
@@ -273,6 +282,10 @@ func sample_path(j,s):
     var place=berth(j)
     return Vector3(place.x+PULL*(1.-sin(a)),0.,AISLE+signf(place.z-AISLE)*minf(PULL*(1.-cos(a))+straight,absf(place.z-AISLE)))
 
+# The heading of a cow in her stall.
+func askew(j):
+    return Vector3(sin(SKEW),0.,signf(AISLE-berth(j).z)*cos(SKEW))
+
 # How far the cow has turned while backing, 0..PI/2.
 func swing(j,s):
     return clampf((s-turn(j))/PULL,0.,PI*.5)
@@ -284,7 +297,7 @@ func where(j):
         MEADOW:
             var g=grazing(j)
             return [g[0],g[1],0.]
-        STALL:return [berth(j),Vector3(0.,0.,signf(AISLE-berth(j).z)),1.]
+        STALL:return [berth(j),askew(j),1.]
         OUT:
             var c:Curve3D=route[j]
             var d=c.sample_baked(minf(s+.06,c.get_baked_length()))-c.sample_baked(maxf(s-.06,0.))
@@ -297,7 +310,7 @@ func where(j):
     var back=smoothstep(turn(j),turn(j)+REVERSE,s)
     var d=sample_path(j,minf(turn(j),s+.06))-sample_path(j,minf(s,turn(j))-.06)
     if s<=turn(j):return [sample_path(j,s),d.normalized(),back]
-    var yaw=signf(berth(j).z-AISLE)*swing(j,s)
+    var yaw=signf(berth(j).z-AISLE)*(swing(j,s)-SKEW*smoothstep(turn(j)+PULL*PI*.5,turn(j)+REVERSE,s))
     return [sample_path(j,s),Vector3(cos(yaw),0.,-sin(yaw)),back]
 
 # A new round: the cows leave one by one, the westmost first.
@@ -411,8 +424,11 @@ func leave(j):
     var points=[[Vector3(THROUGH,0.,AISLE),Vector3.RIGHT,.6]]
     if stall[j]>=0:
         var s=berth(j)
-        points=[[Vector3(s.x,0.,s.z),Vector3(0.,0.,signf(AISLE-s.z)),.8],[Vector3(s.x+1.,0.,AISLE),Vector3.RIGHT,.6]]
-    points+=[[EXIT,Vector3.RIGHT,.64],
+        var on=Vector3(0.,0.,signf(AISLE-s.z))
+        # The quarter of a circle she came in on, so that she passes the tub and the rails the same way.
+        points=[[Vector3(s.x,0.,s.z),askew(j),.4],[Vector3(s.x,0.,AISLE)-on*PULL,on,PULL*.5523,.4],[Vector3(s.x+PULL,0.,AISLE),Vector3.RIGHT,.6,PULL*.5523]]
+    if points[-1][0].x<EXIT.x-1.:points.append([EXIT,Vector3.RIGHT,.64])
+    points+=[
         [Vector3(EAST,0.,-8.25),Vector3.FORWARD,1.32],
         [Vector3(EAST,0.,ORCHARD+2.52),Vector3.FORWARD,1.33],
         [Vector3(12.48,0.,ORCHARD),Vector3.LEFT,1.33],
@@ -456,7 +472,7 @@ func quiet(j):
 
 # The easternmost free stall, or -1.
 func vacant():
-    for s in STALLS:if not range(get_child_count()).any(func(i):return stall[i]==s and (phase[i]!=OUT or distance[i]<2.6)):return s
+    for s in STALLS:if not range(get_child_count()).any(func(i):return stall[i]==s and (phase[i]!=OUT or distance[i]<3.)):return s
     return -1
 
 # Day progress 0..1: laps done plus how far each cow is through the current one.
@@ -566,10 +582,13 @@ func advance(dt,call_next=false):
                     returned.emit(j)
         if j==petted:coast=maxf(0.,coast-absf(moved))
         fond[j]=move_toward(fond[j],1. if j==petted else 0.,dt/.8)
+        feed[j]=move_toward(feed[j],1. if phase[j]==STALL and timer[j]<STAND-2. else 0.,dt/1.6)
         # The first steps are short, the stride grows over a metre; backwards and in a bend the steps are short too.
         still[j]=still[j]+dt if moved==0. else 0.
         var size=.25 if phase[j]==MEADOW else .5 if moved==0. else .6 if moved<0. else clampf(.75/maxf(bend(j),.1),.5,1.)
         if phase[j]==OUT:size=minf(size,.25+.35*(route[j].get_baked_length()-distance[j]))
+        # Careful past the tub.
+        if phase[j]==OUT and stall[j]>=0 and distance[j]<2.:size=minf(size,.5)
         amble[j]=move_toward(amble[j],size,dt*2. if moved==0. else absf(moved)*(2. if size<amble[j] else .6))
         var rate=duty(j)/(REACH*amble[j])
         # She times her steps to come to the stool with the near hind leg back, out of the way of the pail.
@@ -631,13 +650,15 @@ func animate(j,t,beat,back,pitch,low):
     # A petted cow raises her head from the grass, half closes her eyes, lets her ears hang and turns to the hand or stretches to it.
     var joy=smoothstep(0.,1.,fond[j])
     var a=answer[j] if joy>0. else {turn=0.,roll=0.,neck=0.,head=0.,tail=0.}
-    low*=1.-joy
+    # In the stall she eats from the tub, on that side of her where the exit is.
+    var dip=smoothstep(0.,1.,feed[j])*(1.-joy)
+    low=low*(1.-joy)+FEED.x*dip
     var eats=back*(1.-joy)
     var breath=sin(2.3*t)
     s.set_bone_pose_scale(1,Vector3(1,1+.011*breath,1+.023*breath))
     # The head dips as each fore leg takes the weight.
     var nod=lerpf(-3+1.5*breath,-17+4*sin(t*1.12),maxf(eats,low))-3.4*w*cos(2*(beat-2.))
-    var glance=lerpf(23*smoothstep(0.,1.,attention[j]),a.turn,joy)+5*sin(.73*t)+2*sin(.37*t)+sway+2.5*w*sin(beat)
+    var glance=lerpf(23*smoothstep(0.,1.,attention[j]),a.turn,joy)+(5*sin(.73*t)+2*sin(.37*t))*(1.-.6*dip)+FEED.y*dip*signf(get_child(j).rotation.y)+sway+2.5*w*sin(beat)
     var bent=nod*.55-42.*low-12.*eats+a.neck*joy
     rotate_joint(s,"Neck",0,glance*.32,bent)
     # The neck reaches forward to the grass, else the dewlap would fold into the chest.
@@ -663,7 +684,7 @@ func animate(j,t,beat,back,pitch,low):
     var inverse=body.transform.affine_inverse()
     for k in 4:
         var shift=fidget*pow(maxf(0.,sin(.8*t)*(5-2*k)),8) if k>1 else 0.
-        var sole=inverse*tread(j,k,body,back,low,shift)
+        var sole=inverse*tread(j,k,body,back,low if phase[j]==MEADOW else 0.,shift)
         limb(s,k,sole,hooves[j][k],body.rotation.y,pitch)
 
 # Height of the ground under a hoof, and its slope along the heading.

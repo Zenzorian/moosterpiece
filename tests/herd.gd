@@ -64,6 +64,10 @@ func day(name,bought,ways,work):
     var ends=[]
     var fence=INF
     var lowest=INF
+    # The hooves and the feed tubs of the barn, and how far from the middle of her tub a cow eats.
+    var tubs=range(1,herd.STALLS+1).map(func(i):return farm.get_node("Barn/Stalls/Solid/Tub %d"%i).global_position)
+    var spill=INF
+    var eats=0.
     var worst=[INF,-1,-1,0.]
     var met=[]
     var lap=0
@@ -118,6 +122,14 @@ func day(name,bought,ways,work):
                 if p.x< -13.5 and p.z< -7.:
                     var nose=sk.global_transform*(sk.get_bone_global_pose(head)*muzzle)
                     fence=minf(fence,nose.distance_to(Vector3(clampf(nose.x,-17.5,2.5),nose.y,-9.)))
+                if absf(p.x-7.5)<6.5 and absf(p.z-herd.AISLE)<3.:
+                    for foot in feet:
+                        var sole=sk.global_transform*(sk.get_bone_global_pose(foot)*Vector3(.041,-.151,0.))
+                        for at in tubs:spill=minf(spill,Vector2(sole.x-at.x,sole.z-at.z).length())
+                    if herd.feed[j]==1.:
+                        var nose=sk.global_transform*(sk.get_bone_global_pose(head)*muzzle)
+                        var at=tubs[herd.stall[j]]
+                        eats=maxf(eats,Vector2(nose.x-at.x,nose.z-at.z).length())
                 if k%20==0 and p.x< -13.:
                     for foot in feet:
                         var sole=sk.global_transform*(sk.get_bone_global_pose(foot)*Vector3(.041,-.151,0.))
@@ -133,10 +145,12 @@ func day(name,bought,ways,work):
     check(herd.trips.all(func(r):return r==3. or ways.has("grow") and r>0.),"%s: rounds of the cows %s"%[name,herd.trips])
     check(worst[0]>.6,"%s: closest %.2f m between cows %d and %d at %.1f s"%([name]+worst))
     check(fence>.2,"%s: muzzle %.2f m from the fence"%[name,fence])
+    check(spill>.18,"%s: a hoof %.2f m from the middle of a feed tub"%[name,spill])
+    check(eats>0. and eats<.22,"%s: a cow eats %.2f m beside her tub"%[name,eats])
     check(lowest>=-.02,"%s: hoof %.3f under the meadow"%[name,lowest])
     check(is_equal_approx(herd.progress(),1.),"%s: progress %.2f"%[name,herd.progress()])
     if work>=30.:check(visits==n*3,"%s: %d visits at the stool"%[name,visits])
-    print("%s: rounds end at %s s, day %.0f s, %d at the stool, %d stalls, closest %.2f, fence %.2f, sole %.3f, stool empty %.0f s"%[name,ends.map(func(e):return roundi(e)),t,visits,stalls.size(),worst[0],fence,lowest,stood])
+    print("%s: rounds end at %s s, day %.0f s, %d at the stool, %d stalls, closest %.2f, fence %.2f, sole %.3f, tub %.2f %.2f, stool empty %.0f s"%[name,ends.map(func(e):return roundi(e)),t,visits,stalls.size(),worst[0],fence,lowest,spill,eats,stood])
     herd.dawn()
     check(not herd.day_over and herd.progress()<.01 and herd.phase.all(func(p):return p==herd.MEADOW),name+": the next morning")
     for k in 2400:herd.advance(.05)

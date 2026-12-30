@@ -2,7 +2,7 @@ extends CanvasLayer
 # The hand slot closes: the stool is lifted by the deck, carried through a fade and set down in the corner of the barn.
 
 const CORNER=Transform3D(Basis(Vector3.UP,-2.665),Vector3(3.15,0.,-3.25))
-const STAND=Vector3(4.55,.03,-4.45)
+const STAND=Vector3(4.05,.03,-4.5)
 # The stool in the hands, seen from the middle between the shoulders, and how near to it the player stands to set it down.
 const HOLD=Vector3(0.,-.72,-.37)
 const NEAR=.55
