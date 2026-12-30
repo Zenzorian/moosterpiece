@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/cat.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://art/CatGinger.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/CatGingerRelief.png" id="3"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/coat = ExtResource("2")
+shader_parameter/relief = ExtResource("3")
+shader_parameter/iris = Vector3(0.88, 0.82, 0.48)
+shader_parameter/iris_rim = Vector3(0.64, 0.58, 0.27)
+shader_parameter/pupil = 0.4

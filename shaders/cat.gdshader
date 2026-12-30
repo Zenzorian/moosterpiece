@@ -3,6 +3,8 @@ render_mode cull_disabled, ambient_light_disabled, specular_disabled;
 #include "daylight.gdshaderinc"
 // The painted coat from Source/cat_coat.py, alpha is the hair alone, .5 on the average.
 uniform sampler2D coat : filter_linear_mipmap_anisotropic, repeat_disable;
+// The locks of her detailed model; he has none, his stays flat.
+uniform sampler2D relief : hint_normal, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec3 iris=vec3(.83,.86,.62);
 uniform vec3 iris_rim=vec3(.60,.67,.40);
 // 0 a slit in the sun, 1 round in the dark.
@@ -10,13 +12,21 @@ uniform float pupil : hint_range(0.,1.)=.12;
 varying vec3 wp;
 varying float stroke;
 varying float wet;
+// The sun stays out from between the legs: on the folds there it would light single triangles.
+varying float open;
 void vertex(){
     wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+    open=1.-COLOR.g;
 }
 void fragment(){
     FOG=valley_air((INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz,length(VERTEX),TIME);
     // Tufts are seen from both sides with the normal of the skin under them; only the inside of ears and mouth turns it.
-    if(dot(NORMAL,VIEW)<-.35){NORMAL=-NORMAL;}
+    // Where the skin is folded over, its back would be a dark slit: it takes the light of the skin around it.
+    if(dot(NORMAL,VIEW)<(FRONT_FACING?-.35:0.)){NORMAL=-NORMAL;}
+    if(COLOR.r<.5){
+        vec2 lock=texture(relief,UV).xy*2.-1.;
+        NORMAL=normalize(TANGENT*lock.x+BINORMAL*lock.y+NORMAL*sqrt(max(0.,1.-dot(lock,lock))));
+    }
     float rim=1.-clamp(dot(VIEW,NORMAL),0.,1.);
     vec3 up=mat3(INV_VIEW_MATRIX)*NORMAL,col,glow;
     if(COLOR.r>.5){
@@ -60,5 +70,5 @@ void fragment(){
 void light(){
     float l=clamp(dot(NORMAL,LIGHT)*.74+.32+stroke,0.,1.);
     l+=1.4*wet*pow(max(0.,dot(NORMAL,normalize(LIGHT+VIEW))),60.);
-    DIFFUSE_LIGHT+=vec3((.47*l+.27*smoothstep(.08,.42,l)+.26*smoothstep(.45,.88,l))*ATTENUATION)*LIGHT_COLOR/PI;
+    DIFFUSE_LIGHT+=vec3((.47*l+.27*smoothstep(.08,.42,l)+.26*smoothstep(.45,.88,l))*ATTENUATION*open)*LIGHT_COLOR/PI;
 }
