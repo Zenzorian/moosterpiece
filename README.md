@@ -199,6 +199,7 @@ python3 Source/upgrade_sheet/render.py           # лист навыков, ну
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P Source/hands.py
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P Source/cats.py
 CAT=ginger /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P Source/cats.py  # кошка
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P Source/milk_truck.py  # молоковоз, потом --import
 sh Source/cat_sculpt/build.sh <папка cat_refs> Source/CatGingerHigh.blend  # подробная модель кошки по снимкам, снимки не в git
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P Source/cat_moves.py  # только движения кота, с CAT=ginger — кошки
 "$GODOT" --headless --import
