@@ -17,6 +17,9 @@ const END=9.2
 @onready var seat=player.seat
 var t=0.
 var moved=false
+# For game.gd, as in evening.gd.
+var away=false
+var hint=""
 var shade=ColorRect.new()
 var from:Transform3D
 var look:Vector2

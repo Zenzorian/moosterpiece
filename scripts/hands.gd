@@ -109,7 +109,7 @@ func _process(dt):
     gaze=gaze.slerp(Quaternion.from_euler(Vector3(player.eyes.rotation.x*.6,player.rotation.y,0.)),1.-exp(-dt*16.))
     for hand in 2:
         var now=Job.FLOAT
-        if game.scene:now=Job.LIFT if game.scene.held() else Job.FLOAT
+        if game.scene and game.scene.held():now=Job.LIFT
         elif moves.grip[hand]:now=Job.ACT+moves.turn[hand]
         elif hand==1 and (game.carried or moves.bucket):now=Job.CARRY
         elif hand!=side and joins():now=Job.WRING

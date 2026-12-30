@@ -305,8 +305,9 @@ func ground(at):
 func head(j):
     return game.herd.get_child(j).to_global(Vector3(1.2,1.3,0.))
 
+# Over the roof is outside.
 func within(at):
-    return barn.has_point(Vector3(at.x,barn.get_center().y,at.z))
+    return at.y<barn.end.y and barn.has_point(Vector3(at.x,barn.get_center().y,at.z))
 
 func _process(dt):
     clock+=dt
@@ -320,7 +321,7 @@ func _process(dt):
     var t=game.herd.progress()
     for n in loops:
         for p in loops[n]:p.volume_db=LOOPS[n].late*t-MUFFLE*indoors
-    indoors=move_toward(indoors,float(within(game.player.global_position)),dt/DOOR)
+    indoors=move_toward(indoors,float(within(game.player.eyes.global_position)),dt/DOOR)
     loops.Barn[0].volume_linear=indoors
     # The walls keep the wireless in, and beside it the other music is silent.
     loops.Radio[0].stream_paused=not game.herd.music

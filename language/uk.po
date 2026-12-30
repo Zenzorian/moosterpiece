@@ -108,9 +108,13 @@ msgstr "%s: тепер %s"
 msgid "Клавиши поменялись. %s: теперь %s, %s: %s"
 msgstr "Клавіші помінялися. %s: тепер %s, %s: %s"
 
-#: scripts/game.gd
+#: scripts/evening.gd
 msgid "День %d"
 msgstr "День %d"
+
+#: scripts/evening.gd
+msgid "Дальше"
+msgstr "Далі"
 
 #: scripts/game.gd
 msgid "Смочить тряпку"

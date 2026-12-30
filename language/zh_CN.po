@@ -108,9 +108,13 @@ msgstr "%s：现在是 %s"
 msgid "Клавиши поменялись. %s: теперь %s, %s: %s"
 msgstr "按键已互换。%s：现在是 %s，%s：%s"
 
-#: scripts/game.gd
+#: scripts/evening.gd
 msgid "День %d"
 msgstr "第 %d 天"
+
+#: scripts/evening.gd
+msgid "Дальше"
+msgstr "下一步"
 
 #: scripts/game.gd
 msgid "Смочить тряпку"

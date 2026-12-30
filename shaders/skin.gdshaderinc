@@ -1,4 +1,6 @@
 #include "daylight.gdshaderinc"
+#include "room.gdshaderinc"
+global uniform vec3 farm_evening;
 // The player's hands and boots, for skin.gdshader and skin_melt.gdshader: lit like meadow.gdshader, but the strokes stay on the model when it moves.
 uniform sampler2D bristle : filter_linear_mipmap, repeat_enable;
 // Tint and shape of the skin, baked by Source/skin.py. The tint is stored at 0.8 of its value.
@@ -68,6 +70,8 @@ void fragment(){
     ALBEDO=max(vec3(0.),lin(lit)-EMISSION);
     glaze=brush*.2+fine*.08;
     EMISSION*=farm_fill;
+    // The lamps of the house.
+    if(farm_evening.y>0. && indoors(wp))EMISSION+=lin(paint)*room_lamp(wp,n,farm_evening.y);
     ALBEDO*=passing_cloud(wp.xz,TIME);
 }
 void light(){

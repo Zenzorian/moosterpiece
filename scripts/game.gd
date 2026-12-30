@@ -61,7 +61,7 @@ var sound
 var upgrades
 var money=0
 var due=0.
-# The hand slot is closed, and the scene that closes it while it plays.
+# The hand slot is closed, and the scene that plays now: stool.gd closes it, evening.gd ends the day.
 var retired=false
 var scene=null
 var murk=0.
@@ -355,34 +355,9 @@ func soak():
     if spread[soaking]==0.:beds[soaking].get_child(1).material_override.set_shader_parameter("spot",target)
     soaking=-1
 
-# The whole herd is home for the third time: it gets dark, and the next day begins.
+# The whole herd is home for the third time.
 func night():
-    sound.cue("Evening")
-    var ui=CanvasLayer.new()
-    ui.layer=2
-    var dark=ColorRect.new()
-    dark.color=Color("1c120e")
-    dark.mouse_filter=Control.MOUSE_FILTER_IGNORE
-    var word=Label.new()
-    word.text=tr("День %d")%(day+1)
-    word.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-    word.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
-    word.add_theme_font_size_override("font_size",64)
-    word.add_theme_color_override("font_color",Color("fff0c8"))
-    add_child(ui)
-    ui.add_child(dark)
-    dark.add_child(word)
-    for n in [dark,word]:n.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    dark.modulate.a=0.
-    var t=ui.create_tween()
-    t.tween_property(dark,"modulate:a",1.,1.6).set_delay(2.5)
-    t.tween_callback(func():
-        day+=1
-        herd.dawn()
-        sound.cue("Morning")
-        pause.kept=Saves.write(self)).set_delay(.6)
-    t.tween_property(dark,"modulate:a",0.,1.6).set_delay(1.4)
-    t.tween_callback(ui.queue_free)
+    add_child(preload("res://scripts/evening.gd").new())
 
 func near(point,r=1.65):
     return Vector2(point.x,point.z).distance_to(Vector2(player.position.x,player.position.z))<=r
@@ -496,11 +471,11 @@ func _process(dt):
         elif player.can_rest():text="E   Присесть под яблоней"
         elif player.seated:text=milking.hint()+"\n"+("E   Встать и отпустить корову     " if player.parting() else "E   Встать     ")+("F   Следующая корова     " if herd.at_stool>=0 else "")+text
         else:text=standing(text)
-        if scene:text=""
+        if scene:text=scene.hint
         elif hands_free() and not player.seated and not text:text="Всё делают аппараты. Табурет у помоста больше не нужен"
     hints.text=text
     # The menu has the money in its title.
-    purse.visible=not upgrades.menu.visible
+    purse.visible=not upgrades.menu.visible and not (scene and scene.away)
     purse.text=tr("Деньги  %d")%money+("\nTab   Прокачка" if show_hints else "")+("" if pause.kept else "\n"+tr(pause.LOST))
     var fill=milking.pail/milking.capacity
     var surface=milk_pail.get_node("Fresh water")

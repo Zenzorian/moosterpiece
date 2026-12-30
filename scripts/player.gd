@@ -162,14 +162,15 @@ func settle(dt):
     sight()
 
 func _unhandled_input(event):
-    if not enabled:return
+    # The skill sheet has its own Esc.
+    if get_parent().upgrades.menu.visible:return
     if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_ESCAPE:
         get_parent().pause.toggle()
         return
     if Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
         Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
         return
-    if Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED or get_parent().moves.busy():return
+    if not enabled or Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED or get_parent().moves.busy():return
     if event is InputEventMouseMotion and fixed() and Input.is_action_pressed("milk"):
         get_parent().milking.work(event.screen_relative)
     elif event is InputEventMouseMotion and not fixed():
