@@ -28,6 +28,13 @@
 [ext_resource type="ArrayMesh" path="res://meshes/cottage_·_joinery.res" id="17_bh6ja"]
 [ext_resource type="ArrayMesh" path="res://meshes/cottage_·_overlapping_slate.res" id="18_optl2"]
 [ext_resource type="ArrayMesh" path="res://meshes/cottage_·_timberwork.res" id="19_5dlou"]
+[ext_resource type="Material" path="res://shaders/room.tres" id="room"]
+[ext_resource type="Material" path="res://shaders/pane.tres" id="pane"]
+[ext_resource type="ArrayMesh" path="res://meshes/cottage_panes.res" id="cottage_panes"]
+[ext_resource type="ArrayMesh" path="res://meshes/cottage_rooms.res" id="cottage_rooms"]
+[ext_resource type="ArrayMesh" path="res://meshes/cottage_girl_room.res" id="cottage_girl_room"]
+[ext_resource type="ArrayMesh" path="res://meshes/cottage_kitchen.res" id="cottage_kitchen"]
+[ext_resource type="ArrayMesh" path="res://meshes/cottage_bathroom.res" id="cottage_bathroom"]
 [ext_resource type="ArrayMesh" path="res://meshes/buttercups_and_chicory.res" id="20_8uban"]
 [ext_resource type="ArrayMesh" path="res://meshes/field_entrance.res" id="21_kq0q3"]
 [ext_resource type="ArrayMesh" path="res://meshes/hedgerows.res" id="22_3x6m1"]
@@ -85,6 +92,81 @@ shader_parameter/toning = 0.86
 shader_parameter/surface = 0.64
 shader_parameter/detail = 0.25
 shader_parameter/vignette = 0.102
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_house1"]
+size = Vector3(0.12, 3.18, 1.53)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_house2"]
+size = Vector3(0.12, 3.18, 0.24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_house3"]
+size = Vector3(5.94, 3.18, 0.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_house4"]
+size = Vector3(0.12, 3.18, 2.27)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_house5"]
+size = Vector3(1.63, 3.18, 0.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_house6"]
+size = Vector3(0.23, 3.18, 0.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_house7"]
+size = Vector3(0.12, 3.18, 1.86)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_house8"]
+size = Vector3(2.1, 0.6, 0.95)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_house9"]
+size = Vector3(1.5, 0.79, 0.65)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_house10"]
+size = Vector3(0.44, 0.9, 0.44)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_house11"]
+size = Vector3(1.24, 2, 0.56)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_house12"]
+size = Vector3(0.38, 0.5, 0.36)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_house13"]
+size = Vector3(0.76, 0.9, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_house14"]
+size = Vector3(0.66, 0.4, 0.38)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_house15"]
+size = Vector3(2.84, 0.9, 0.64)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_house16"]
+size = Vector3(1, 1.98, 0.46)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_house17"]
+size = Vector3(0.76, 0.77, 1.24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_house18"]
+size = Vector3(0.46, 0.9, 0.46)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_house19"]
+size = Vector3(0.44, 0.9, 0.44)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_house20"]
+size = Vector3(0.44, 0.9, 0.44)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_house21"]
+size = Vector3(1.38, 0.6, 0.38)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_house22"]
+size = Vector3(0.3, 0.34, 0.36)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_house23"]
+size = Vector3(0.7, 0.58, 1.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_house24"]
+size = Vector3(0.48, 0.85, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_house25"]
+size = Vector3(0.43, 0.9, 0.64)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_threshold"]
 size = Vector3(0.671, 0.08, 1.15)
@@ -229,12 +311,6 @@ size = Vector3(0.18, 3.45, 10)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_opd0m"]
 size = Vector3(5, 0.1, 10)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_i5s8h"]
-size = Vector3(1.41, 0.51, 2.43)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_vw4h1"]
-size = Vector3(0.94, 0.093, 1.85)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_nwr4o"]
 size = Vector3(0.17, 2.44, 0.18)
@@ -1267,7 +1343,7 @@ mesh = ExtResource("18_optl2")
 
 [node name="Cottage · timberwork" type="MeshInstance3D" parent="Cottage" unique_id=1142354485]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 5)
-material_override = ExtResource("2_j16sn")
+material_override = ExtResource("room")
 mesh = ExtResource("19_5dlou")
 
 [node name="Solid" type="StaticBody3D" parent="Cottage/Cottage · timberwork" unique_id=1130345315]
@@ -1296,13 +1372,139 @@ shape = SubResource("BoxShape3D_d3u8j")
 transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, 0, 0.05, 0)
 shape = SubResource("BoxShape3D_opd0m")
 
-[node name="Box7" type="CollisionShape3D" parent="Cottage/Cottage · timberwork/Solid" unique_id=1809708680]
-transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, 3.37, 0.39, 1.5300007)
-shape = SubResource("BoxShape3D_i5s8h")
+[node name="Cottage · rooms" type="MeshInstance3D" parent="Cottage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 5)
+material_override = ExtResource("room")
+mesh = ExtResource("cottage_rooms")
 
-[node name="Box8" type="CollisionShape3D" parent="Cottage/Cottage · timberwork/Solid" unique_id=139521219]
-transform = Transform3D(-1.1920929e-07, 0, -1.0000001, 0, 1, 0, 1.0000001, 0, -1.1920929e-07, -1.2500005, 0.88, 1.8200002)
-shape = SubResource("BoxShape3D_vw4h1")
+[node name="Solid" type="StaticBody3D" parent="Cottage/Cottage · rooms"]
+
+[node name="Bedroom wall north" type="CollisionShape3D" parent="Cottage/Cottage · rooms/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 1.69, -1.665)
+shape = SubResource("BoxShape3D_house1")
+
+[node name="Bedroom wall south" type="CollisionShape3D" parent="Cottage/Cottage · rooms/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 1.69, 0.04)
+shape = SubResource("BoxShape3D_house2")
+
+[node name="Long wall" type="CollisionShape3D" parent="Cottage/Cottage · rooms/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.96, 1.69, 0.1)
+shape = SubResource("BoxShape3D_house3")
+
+[node name="Closed room" type="CollisionShape3D" parent="Cottage/Cottage · rooms/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.69, 1.295)
+shape = SubResource("BoxShape3D_house4")
+
+[node name="Bathroom wall west" type="CollisionShape3D" parent="Cottage/Cottage · rooms/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.115, 1.69, 0.51)
+shape = SubResource("BoxShape3D_house5")
+
+[node name="Bathroom wall east" type="CollisionShape3D" parent="Cottage/Cottage · rooms/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.405, 1.69, 0.51)
+shape = SubResource("BoxShape3D_house6")
+
+[node name="Bathroom side" type="CollisionShape3D" parent="Cottage/Cottage · rooms/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.35, 1.69, 1.5)
+shape = SubResource("BoxShape3D_house7")
+
+[node name="Cottage · bedroom" type="MeshInstance3D" parent="Cottage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 5)
+material_override = ExtResource("room")
+mesh = ExtResource("cottage_girl_room")
+
+[node name="Solid" type="StaticBody3D" parent="Cottage/Cottage · bedroom"]
+
+[node name="Bed" type="CollisionShape3D" parent="Cottage/Cottage · bedroom/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.85, 0.4, -0.435)
+shape = SubResource("BoxShape3D_house8")
+
+[node name="Desk" type="CollisionShape3D" parent="Cottage/Cottage · bedroom/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.495, -2.065)
+shape = SubResource("BoxShape3D_house9")
+
+[node name="Chair" type="CollisionShape3D" parent="Cottage/Cottage · bedroom/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.55, -1.58)
+shape = SubResource("BoxShape3D_house10")
+
+[node name="Wardrobe" type="CollisionShape3D" parent="Cottage/Cottage · bedroom/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.675, 1.1, -2.125)
+shape = SubResource("BoxShape3D_house11")
+
+[node name="Stand" type="CollisionShape3D" parent="Cottage/Cottage · bedroom/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, 0.35, -0.19)
+shape = SubResource("BoxShape3D_house12")
+
+[node name="Cottage · kitchen" type="MeshInstance3D" parent="Cottage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 5)
+material_override = ExtResource("room")
+mesh = ExtResource("cottage_kitchen")
+
+[node name="Solid" type="StaticBody3D" parent="Cottage/Cottage · kitchen"]
+
+[node name="Stove" type="CollisionShape3D" parent="Cottage/Cottage · kitchen/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.58, 0.55, 1.575)
+shape = SubResource("BoxShape3D_house13")
+
+[node name="Firewood" type="CollisionShape3D" parent="Cottage/Cottage · kitchen/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.59, 0.3, 2.21)
+shape = SubResource("BoxShape3D_house14")
+
+[node name="Counter" type="CollisionShape3D" parent="Cottage/Cottage · kitchen/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.55, -2.11)
+shape = SubResource("BoxShape3D_house15")
+
+[node name="Cupboard" type="CollisionShape3D" parent="Cottage/Cottage · kitchen/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.53, 1.09, -2.2)
+shape = SubResource("BoxShape3D_house16")
+
+[node name="Table" type="CollisionShape3D" parent="Cottage/Cottage · kitchen/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.87, 0.485, 1.475)
+shape = SubResource("BoxShape3D_house17")
+
+[node name="Chair" type="CollisionShape3D" parent="Cottage/Cottage · kitchen/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.34, 0.55, 1.16)
+shape = SubResource("BoxShape3D_house18")
+
+[node name="Chair 2" type="CollisionShape3D" parent="Cottage/Cottage · kitchen/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.48, 0.55, 1.8)
+shape = SubResource("BoxShape3D_house19")
+
+[node name="Chair 3" type="CollisionShape3D" parent="Cottage/Cottage · kitchen/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.87, 0.55, 0.86)
+shape = SubResource("BoxShape3D_house20")
+
+[node name="Bench" type="CollisionShape3D" parent="Cottage/Cottage · kitchen/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.4, 2.21)
+shape = SubResource("BoxShape3D_house21")
+
+[node name="Boots" type="CollisionShape3D" parent="Cottage/Cottage · kitchen/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.74, 0.27, -1.39)
+shape = SubResource("BoxShape3D_house22")
+
+[node name="Cottage · bathroom" type="MeshInstance3D" parent="Cottage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 5)
+material_override = ExtResource("room")
+mesh = ExtResource("cottage_bathroom")
+
+[node name="Solid" type="StaticBody3D" parent="Cottage/Cottage · bathroom"]
+
+[node name="Tub" type="CollisionShape3D" parent="Cottage/Cottage · bathroom/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.54, 0.39, 1.54)
+shape = SubResource("BoxShape3D_house23")
+
+[node name="Basin" type="CollisionShape3D" parent="Cottage/Cottage · bathroom/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.78, 0.525, 0.77)
+shape = SubResource("BoxShape3D_house24")
+
+[node name="Toilet" type="CollisionShape3D" parent="Cottage/Cottage · bathroom/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.95, 0.55, 2.1)
+shape = SubResource("BoxShape3D_house25")
+
+[node name="Cottage · panes" type="MeshInstance3D" parent="Cottage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 5)
+material_override = ExtResource("pane")
+cast_shadow = 0
+mesh = ExtResource("cottage_panes")
 
 [node name="Valley" type="Node3D" parent="." unique_id=413559321]
 
@@ -1574,8 +1776,8 @@ material_override = ExtResource("hedge")
 mesh = ExtResource("48_vx7mq")
 
 [node name="Brush crock" type="MeshInstance3D" parent="Garden" unique_id=1587772032]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.23, 0.103, 10.64)
-material_override = ExtResource("2_j16sn")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0.103, 8.14)
+material_override = ExtResource("room")
 mesh = ExtResource("49_rw7l8")
 
 [node name="Solid" type="StaticBody3D" parent="Garden/Brush crock" unique_id=1243233402]
@@ -1602,8 +1804,8 @@ cast_shadow = 0
 mesh = ExtResource("51_aaur8")
 
 [node name="Unfinished study" type="MeshInstance3D" parent="Garden" unique_id=1406914449]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.219999, 0.103, 9.78)
-material_override = ExtResource("2_j16sn")
+transform = Transform3D(0.70710678, 0, 0.70710678, 0, 1, 0, -0.70710678, 0, 0.70710678, 11.5, 0.103, 8.5)
+material_override = ExtResource("room")
 mesh = ExtResource("52_yv3oa")
 
 [node name="Solid" type="StaticBody3D" parent="Garden/Unfinished study" unique_id=375672415]

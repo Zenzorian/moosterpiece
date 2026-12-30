@@ -6,8 +6,8 @@ export GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
 export LOGS="$(mktemp -d)"
 "$GODOT" --headless --import >"$LOGS/import.log" 2>&1 || { cat "$LOGS/import.log"; exit 1; }
 printf '%s\n' "herd 0 1" "herd 2 4" "herd 3" petting language moves rig automation menu controls milking figure check upgrades sound saves \
-    settings daylight cats | xargs -P 3 -I{} sh -c '
-    set -- {}
+    settings daylight cats house | xargs -P 3 -I{} sh -c '
+    set -- $1
     log="$LOGS/$(echo "$*" | tr " " _).log"
     name=$1
     shift
@@ -19,4 +19,4 @@ printf '%s\n' "herd 0 1" "herd 2 4" "herd 3" petting language moves rig automati
         echo "FAIL  $name $*  exit $code, $log"
         grep "FAIL\|SCRIPT ERROR\|Parse Error" "$log" | head -5
         exit 1
-    fi' && echo "All tests passed"
+    fi' _ {} && echo "All tests passed"
