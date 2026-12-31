@@ -111,7 +111,7 @@ func run():
     # With the pipes an intake comes under the udder by itself, the player only sits there. It goes when the player gets up or pats the cow.
     farm.money=1000000
     var up=farm.upgrades
-    for key in ["pail16","pail24","pipes"]:up.buy(key)
+    for key in ["sprint","pail16","pail24","pipes"]:up.buy(key)
     await stage(Vector3(-8.2,.03,-3.9),.2)
     await act("Sit down with the pipes",player.toggle_seat,func():return player.seated)
     farm.herd.release(0)
@@ -134,7 +134,7 @@ func run():
     check(farm.herd.distance[j]>0. and early.is_empty(),"It is away before her first step")
     await act("Get up from the stool",player.toggle_seat,func():return not player.seated)
     # The milking machine at the stool: the cups go on and come off in one go, the right hand works the pump.
-    for key in ["basin","dip2","dip1","washer","pull","both","steady","rig"]:up.buy(key)
+    for key in ["water4","water6","basin","dip2","dip1","washer","quick1","quick2","pull","both","steady","rhythm1","rhythm2","rig"]:up.buy(key)
     await stage(Vector3(-8.2,.03,-3.9),.2)
     await act("Sit down at the machine",player.toggle_seat,func():return player.seated)
     farm.herd.release(0)
@@ -155,7 +155,7 @@ func run():
     m.milk[j]=[0.,0.,0.,0.]
     await act("The cups come off, then a pat",player.send,func():return farm.herd.at_stool<0 and farm.machines.cups[0].is_empty() and farm.machines.carried==0.,0.,.42)
     await act("Get up from the machine",player.toggle_seat,func():return not player.seated)
-    for key in up.SKILLS:if not key.begins_with("herd"):while up.buy(key):pass
+    for i in 2:for key in up.SKILLS:if not key.begins_with("herd"):up.buy(key)
     await stage(Vector3(-8.1,.03,-3.8),.2)
     await act("Take the stool to the corner",func():farm.interact(true),func():return farm.retired and farm.scene==null and player.enabled,10.,.2)
     # The effects of the actions, see scripts/effects.gd, and none stays behind.

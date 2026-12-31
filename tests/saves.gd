@@ -48,7 +48,9 @@ func run():
     Saves.path=FILE
     check(Saves.read()==null and not farm.saved and Saves.broken=="","A first start has no file")
     farm.money=100000
-    for k in ["quick1","pull","both","pail16","step15","herd15","milk8","warm"]:check(farm.upgrades.buy(k),"Buy "+k)
+    # As in a farm from before 31.12.2026: two hands and 15 cows without all the side shoots that they need now. They stay bought.
+    for k in ["quick1","pull","both","pail16","step15","herd15","milk8","warm"]:farm.upgrades.level[k]=1
+    farm.upgrades.apply()
     farm.money=1234
     farm.due=.4
     farm.day=3

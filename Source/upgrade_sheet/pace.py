@@ -28,10 +28,15 @@ T=[("q1","Дойка","Быстрая рука I",20,[]),("q2","Дойка","Б�
 ("y1","Молоко","Надой 8 л",500,[]),("y2","Молоко","Надой 12 л",2200,["y1"]),("c1","Молоко","Тёплые руки",180,[]),("c2","Молоко","Классика",450,["c1"]),
 ("c3","Молоко","Фильтр",850,["c2"]),("c4","Молоко","Охлаждение",2400,["c3"]),("c5","Молоко","Своя этикетка",3800,["c4"])]
 NAME={x[0]:x[2] for x in T};BRANCH={x[0]:x[1] for x in T};NEED={x[0]:x[4] for x in T};PRICE={x[0]:x[3] for x in T}
+# The side shoots, TRIM of scripts/upgrades.gd. A skill on a stem needs all of them from the skill before it, as in the game since 31.12.2026.
+TRIM="q1 q2 np hold r1 r2 a2 a3 b1 b2 d2 d1 w2 w3 own run p1 p2 s1 s2 sen y1 y2 c1 c4 c5".split()
+def stem(k):return k if k not in TRIM else stem(NEED[k][0]) if NEED[k] else BRANCH[k]
+def past(k):return [stem(n) for n in NEED[k]] or [BRANCH[k]]
+GATED={k:NEED[k]+[t for t in TRIM if k not in TRIM and stem(t) in past(k) and t not in NEED[k]] for k in NEED}
 class Farm:
     # slots: how much closer the cows come with every machine; 1. is the game of today.
-    def __init__(s,player="mean",slots=(1.,1.,1.,1.),tail=TAIL,pause=PAUSE,yields=(5,8,12),extra=None):
-        s.o=set();s.p=PLAYER[player];s.slots=slots;s.tail=tail;s.pause=pause;s.yields=yields;s.x=extra or {}
+    def __init__(s,player="mean",slots=(1.,1.,1.,1.),tail=TAIL,pause=PAUSE,yields=(5,8,12),extra=None,needs=NEED):
+        s.o=set();s.p=PLAYER[player];s.slots=slots;s.tail=tail;s.pause=pause;s.yields=yields;s.x=extra or {};s.needs=needs
         s.water=0;s.pail=0.
     def n(s):return 20 if "n2" in s.o else 15 if "n1" in s.o else 10
     def litres(s):return s.yields[2 if "y2" in s.o else 1 if "y1" in s.o else 0]
@@ -106,7 +111,7 @@ def income(f,rounds=1):
     g=copy.copy(f);g.o=set(f.o);g.water=g.cows();g.pail=0.
     end=play(g,lambda t,l,s:l>=3,lambda t,c:None)
     return g.sold/end*60
-def open_(f):return [k for k in PRICE if k not in f.o and all(n in f.o for n in NEED[k])]
+def open_(f):return [k for k in PRICE if k not in f.o and all(n in f.o for n in f.needs[k])]
 def choose(f,price,how):
     """cheap: the lowest price. smart: what pays back soonest, but cheap things at once."""
     c=open_(f)
@@ -138,7 +143,7 @@ OLD=dict(q1=20,q2=70,np=50,two=130,r1=180,r2=280,hold=400,a1=600,a2=600,a3=800,k
     n1=800,n2=2200,s1=100,s2=350,sen=900,y1=300,y2=1100,c1=150,c2=300,c3=500,c4=1300,c5=2000)
 # D: with one, two and three machines the time between cows is 23, 39 and 48 % shorter, the machines beat the hands, the next round begins a minute after
 # the last cow is let go instead of 200 s.
-CHANGES=dict(slots=(1.,.77,.61,.52),tail=45.,pause=15.,extra=dict(cups=2.5,pump=[6.,4.5,3.],wash=[3.,2.,1.]))
+CHANGES=dict(needs=GATED,slots=(1.,.77,.61,.52),tail=45.,pause=15.,extra=dict(cups=2.5,pump=[6.,4.5,3.],wash=[3.,2.,1.]))
 if __name__=="__main__":
     old="old" in sys.argv[1:];price=OLD if old else PRICE;kw={} if old else CHANGES
     r=through("mean","cheap",price,**kw)

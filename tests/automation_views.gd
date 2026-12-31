@@ -14,7 +14,10 @@ func step(n):
         m.advance(.05)
 
 func buy(keys):
-    for i in 3:for key in keys:farm.upgrades.buy(key)
+    for key in keys:
+        if farm.upgrades.has(key):continue
+        buy(farm.upgrades.needs[key])
+        farm.upgrades.buy(key)
 
 func shot(cam,label,eye,aim,fov=57):
     herd.pose(herd.clock)

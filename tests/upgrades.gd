@@ -128,15 +128,25 @@ func run():
         check(k.cost>0 or not key in up.TRIM and up.has(key) and not up.can_buy(key),"There from the start: "+key)
     check(up.TRIM.all(func(key):return up.SKILLS.has(key)) and up.SKILLS.keys().filter(func(key):return up.SKILLS[key].cost==0).size()==5,"Five stems, each begins with a skill of its own")
     # Everything can be bought one after the other as soon as it is open.
-    var left=up.SKILLS.keys()
-    var reached={}
+    var left=up.SKILLS.keys().filter(func(k):return not up.has(k))
     while left:
-        var next=left.filter(func(k):return up.SKILLS[k].need.all(func(n):return reached.has(n)))
+        var next=left.filter(up.open)
         check(next.size()>0,"Closed for ever: %s"%[left])
         if next.is_empty():break
+        # A closed skill always names one that is open.
+        for k in left:check(up.missing(k)=="" if k in next else up.missing(k) in next,"%s names %s"%[k,up.missing(k)])
         for k in next:
-            reached[k]=true
+            up.level[k]=1
             left.erase(k)
+    for k in up.level:up.level[k]=0
+    # A skill on a stem opens after every side shoot of the one before it, a side shoot only after its own need.
+    var gates={both=["pull","quick1","quick2"],rig=["steady","rhythm1","rhythm2"],bay2=["pump1","pump2","washer","brush1","brush2","spring"],bay3=["bay2"],bay4=["bay3"],
+        basin=["water4","water6"],washer=["dip2","dip1"],pipes=["sprint","pail16","pail24"],herd15=["step15","step2","sensor"],herd20=["herd15"],music=["milk8","milk12","warm"],filter=["music"]}
+    check(up.SKILLS.keys().filter(func(k):return up.SKILLS[k].cost>0 and not k in up.TRIM).all(func(k):return gates.has(k)),"A gate for every skill on a stem")
+    for key in gates:
+        var asked=up.needs[key].filter(func(k):return up.SKILLS[k].cost>0)
+        check(asked.size()==gates[key].size() and gates[key].all(asked.has),"%s needs %s"%[key,asked])
+    check(up.TRIM.all(func(k):return up.needs[k]==up.SKILLS[k].need or not up.SKILLS[k].need and up.open(k)),"The rule leaves the side shoots alone")
     # Cows start on the meadow: bring the first one to the stool and let the queue fill behind her.
     player.position=Vector3(-8.2,.03,-3.9)
     player.toggle_seat()
@@ -153,9 +163,16 @@ func run():
     # Washing.
     check(dips(farm)==6,"Water for two cows, three dips each")
     var base=rubbed(milking)
+    # The bigger water pails come before the basin.
+    farm.money=1000
+    check(not up.buy("basin") and up.missing("basin")=="water4","No basin before the water")
+    buy(up,"water4")
+    check(dips(farm)==12 and up.price("water4")==-1 and up.price("water6")==300,"The bigger water pail lasts for four cows")
+    buy(up,"water6")
+    check(dips(farm)==18,"And for six")
     farm.money=1000
     # The basin rinses the cloth by itself, but it needs water. The dips grow from it.
-    check(not up.buy("dip2") and up.missing("dip2")=="basin" and up.missing("dip1")=="dip2","Two dips grow from the basin, one dip from two")
+    check(not up.buy("dip2") and up.missing("dip2")=="basin" and up.missing("dip1")=="basin","Two dips grow from the basin, one dip from two")
     check(up.buy("basin") and farm.money==960 and up.level.basin==1,"Buy the basin")
     milking.refresh(0)
     milking.cloth=0.
@@ -167,14 +184,10 @@ func run():
     check(rinses(farm)==3,"The hand rinses the cloth by itself, three times a cow")
     buy(up,"dip2")
     check(base>1. and absf(rubbed(milking)/base-1.5)<.01,"Two dips rub 1.5 times faster")
-    check(dips(farm)==4 and scrub(farm,.55)==2 and scrub(farm,1.)==2 and rinses(farm)==2,"Two dips a cow, still two cows a pail")
+    check(dips(farm)==12 and scrub(farm,.55)==2 and scrub(farm,1.)==2 and rinses(farm)==2,"Two dips a cow, still six cows a pail")
     buy(up,"dip1")
-    check(dips(farm)==2 and scrub(farm,.55)==1 and scrub(farm,1.)==1 and rinses(farm)==1,"One dip a cow, still two cows a pail")
-    buy(up,"water4")
-    check(dips(farm)==4 and up.price("water4")==-1 and up.price("water6")==300,"The bigger water pail lasts for four cows")
+    check(dips(farm)==6 and scrub(farm,.55)==1 and scrub(farm,1.)==1 and rinses(farm)==1,"One dip a cow, still six cows a pail")
     farm.money=10000
-    buy(up,"water6")
-    check(dips(farm)==6,"And for six")
     # Milking: the mouse pulls one hand.
     milking.dirt[0]=0.
     # The pail goes under the clean udder.
@@ -250,12 +263,23 @@ func run():
         herd.advance(.05,false)
         fast+=1
     check(herd.at_stool==2 and fast<slow*.55,"The next cow comes twice as fast, %d vs %d steps"%[fast,slow])
+    buy(up,"sensor")
     for i in 40:herd.advance(.05,false)
     var rig=herd.rigs[2]
     check(shuffle(herd,rig)>.02,"Cold hands: the cow at the stool shifts her hind legs")
     check(shuffle(herd,herd.rigs[5])<.00001,"Cows away from the stool stand still")
     herd.pose(.5)
     var head=rig.get_bone_pose_rotation(rig.find_bone("Head"))
+    # Yield: 5, 8 and 12 l, a half milked udder keeps its share.
+    farm.money=2700
+    milking.refresh(5)
+    milking.milk[5][0]=.625
+    check(up.buy("milk8") and is_equal_approx(milking.milk[5][0],1.) and is_equal_approx(milking.left(5),7.),"8 l: the udder keeps its share")
+    milking.refresh(5)
+    check(milking.left(5)==8.,"8 l of milk")
+    check(up.buy("milk12") and farm.money==0 and up.price("milk12")==-1,"12 l")
+    milking.refresh(5)
+    check(milking.left(5)==12.,"12 l of milk")
     farm.money=5000
     buy(up,"warm")
     check(herd.warm and is_equal_approx(farm.price(),5.5),"Warm hands: +10% milk price")
@@ -281,16 +305,6 @@ func run():
     farm.interact(true)
     farm.moves.finish()
     check(farm.money==160,"8 l paid at 7.5: %d"%farm.money)
-    # Yield: 5, 8 and 12 l, a half milked udder keeps its share.
-    farm.money=2700
-    milking.refresh(5)
-    milking.milk[5][0]=.625
-    check(up.buy("milk8") and is_equal_approx(milking.milk[5][0],1.) and is_equal_approx(milking.left(5),7.),"8 l: the udder keeps its share")
-    milking.refresh(5)
-    check(milking.left(5)==8.,"8 l of milk")
-    check(up.buy("milk12") and farm.money==0 and up.price("milk12")==-1,"12 l")
-    milking.refresh(5)
-    check(milking.left(5)==12.,"12 l of milk")
     # More cows: every one of them with an own coat, dirt and milk, on a place of her own.
     farm.money=4330
     buy(up,"herd15")
@@ -320,6 +334,10 @@ func run():
     farm.money=0
     up.level.dip1=0
     up.level.quick2=0
+    # Two hands stay closed for the one side shoot that is not bought.
+    up.level.both=0
+    check(up.menu.state("both")==up.menu.CLOSED and up.missing("both")=="quick2","Closed without the second quick hand")
+    up.level.both=1
     # Opened with Tab, a real click on a cell. The headless window is only 64 pixels wide.
     root.size=Vector2i(1440,810)
     await tap(KEY_TAB)

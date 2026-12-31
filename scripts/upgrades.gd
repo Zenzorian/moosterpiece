@@ -76,10 +76,23 @@ const PUMP=[6.,4.5,3.]
 @onready var game=get_parent()
 # 1 for a skill that is bought.
 var level={}
+# What has to be bought before each skill. One on a stem needs every side shoot of the skill before it, not only those in its need.
+var needs={}
 var menu:Control
 
 func _ready():
-    for key in SKILLS:level[key]=0
+    # The skill on a stem that each one belongs to: a side shoot to the one it grows from, the others to themselves.
+    var stem={}
+    var start=""
+    for key in SKILLS:
+        level[key]=0
+        if SKILLS[key].cost==0:start=key
+        needs[key]=SKILLS[key].need if SKILLS[key].need or key==start else [start]
+        stem[key]=stem[needs[key][0]] if key in TRIM else key
+    for key in SKILLS:
+        if key in TRIM:continue
+        var past=needs[key].map(func(k):return stem[k])
+        needs[key]=needs[key]+TRIM.filter(func(k):return stem[k] in past and not k in needs[key])
     var ui=CanvasLayer.new()
     add_child(ui)
     menu=preload("res://scripts/sheet.gd").new()
@@ -95,12 +108,16 @@ func price(key):
     return -1 if has(key) else SKILLS[key].cost
 
 func open(key):
-    return SKILLS[key].need.all(has)
+    return needs[key].all(has)
 
-# The skill that has to be bought first, or "".
+# The cheapest open skill on the way to this one, or "" when nothing is missing.
 func missing(key):
-    for k in SKILLS[key].need:if not has(k):return k
-    return ""
+    var best=""
+    for k in needs[key]:
+        if has(k):continue
+        var next=k if open(k) else missing(k)
+        if not best or price(next)<price(best):best=next
+    return best
 
 func can_buy(key):
     return price(key)>=0 and open(key) and game.money>=price(key)
