@@ -35,14 +35,14 @@ func start():
     f.player.set_physics_process(false)
     return f
 
-# A pail of used water over bed i, as the player does it.
-func water(i):
+# A pail of water over bed i, as the player does it.
+func water(i,fill=farm.Fill.MUDDY):
     var player=farm.player
     var spots=[Vector3(.1,.03,8.1),Vector3(6.,.03,4.9),Vector3(.1,.03,11.5)]
     player.global_position=spots[i]
     player.rotation.y=PI if i==1 else -PI*.5
     farm.carried=farm.pail
-    farm.set_level(farm.Fill.MUDDY)
+    farm.set_level(fill)
     await physics_frame
     check(farm.interact(false)=="R   Полить цветы","The bed %d can be watered"%i)
     farm.interact(true)
@@ -82,6 +82,21 @@ func run():
     farm.day+=30
     farm._process(1.)
     check(farm.bloom==[1.,1.,1.] and farm.wet==[0.,0.,0.] and share(times[0],0)==1.,"Dry for a month they do not wither")
+    # With own water for the washers nothing muddies the pail any more: until the last bed is in full bloom clean water does it too.
+    farm.machines.spring=true
+    farm.bloom=[.9,1.,1.]
+    farm.carried=null
+    for fill in [farm.Fill.EMPTY,farm.Fill.FRESH]:
+        farm.set_level(fill)
+        farm.player.global_position=farm.rack+Vector3(0.,.03,.6)
+        check(farm.interact(false)=="R   Взять ведро для воды","The pail for the beds: "+farm.interact(false))
+    await water(0,farm.Fill.FRESH)
+    check(farm.bloom[0]==1. and farm.contents==farm.Fill.EMPTY,"Clean water opens the last flowers")
+    farm.carried=null
+    farm.player.global_position=farm.rack+Vector3(0.,.03,.6)
+    check(farm.interact(false)=="У автомойки своя вода, ведро не нужно","The pail has served: "+farm.interact(false))
+    farm.machines.spring=false
+    for k in 60:farm._process(1.)
     # A saved game, and an old one that knows nothing of it.
     farm.bloom=[.3,1.,0.]
     var kept=bytes_to_var(var_to_bytes(Saves.collect(farm)))

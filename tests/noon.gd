@@ -70,7 +70,12 @@ func days():
         check(until(func():return herd.day_over) and herd.lap==2 and not herd.noon and not herd.phase.has(herd.IN) and is_equal_approx(herd.progress(),1.),"Two milkings on day %d"%day)
         check(herd.phase.all(func(p):return p==herd.MEADOW)==(day==3),"The end of day %d: %s"%[day,herd.phase])
         if farm.carried:farm.carry(null)
+    # Cows bought on such an evening wait for the morning.
+    herd.day_over=false
+    herd.grow(15)
+    check(until(func():return herd.day_over) and not herd.phase.has(herd.IN) and herd.done.slice(10).count(true)==0,"New cows do not make the evening longer")
     herd.dawn()
+    check(herd.went.count(true)==0,"In the morning they are milked with the others")
     check(farm.noon_deed=="" and not herd.noon and herd.spot[0]==herd.spot.min(),"The new day forgets the deed, Rowan has the first place")
     drop()
 

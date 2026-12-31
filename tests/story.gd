@@ -19,6 +19,7 @@ func due():
 
 # Every way through the letters by the days alone.
 func letters():
+    for port in Story.PORTS:check(ResourceLoader.exists("res://art/Postcard%s.webp"%port),"The postcard of "+port)
     for ways in [["show","show","show","show"],["cows","cows","cows","cows"],["cows","show","cows","show"],["show","cows","cows","cows"]]:
         stage()
         var evenings=[]
@@ -322,12 +323,15 @@ func stool():
         stage()
         player.global_position=player.seat.global_position+Vector3(0.,.03,1.)
         check(not "табурет" in farm.interact(false),"She still needs it")
+        check(farm.upgrades.menu.waiting("music")!="","Before the first answer the sheet knows what a skill waits for")
         if way=="farm":for k in farm.upgrades.SKILLS:farm.upgrades.level[k]=1
         else:story.over=true
         farm.upgrades.apply()
         check(farm.interact(false)=="R   Убрать табурет в угол     F   Отнести к мольберту","The two ways of the stool: "+farm.interact(false))
         press(way)
+        farm.upgrades.toggle()
         farm.moves.finish()
+        check(not farm.upgrades.menu.visible,"The sheet does not cover the scene")
         var scene=farm.scene
         scene.set_process(false)
         while farm.scene:

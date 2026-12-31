@@ -18,6 +18,7 @@ func run():
     farm.day=2
     check(not feeding.offer() and litres()==5.,"No feeding in the morning")
     check(until(func():return farm.herd.noon),"It is noon")
+    check(feeding.pail.get_node("Solid/Box").shape.size.is_equal_approx(farm.pail.get_node("Solid/Box").shape.size),"The red pail is as wide as the others")
     print("At noon: %d cows in the stalls, %d on the way in, %d on the way out"%[farm.herd.phase.count(farm.herd.STALL),farm.herd.phase.count(farm.herd.IN),farm.herd.phase.count(farm.herd.OUT)])
     for n in [farm.milking,hands,farm.machines,farm.herd]:n.set_process(true)
     player.set_physics_process(true)

@@ -115,6 +115,8 @@ func refresh():
     # The first thing to look at is the cheapest one that can be bought.
     if not chosen:
         for key in tree.SKILLS:if tree.open(key) and tree.price(key)>=0 and (not chosen or tree.price(key)<tree.price(chosen)):chosen=key
+        # Everything is bought, or waits for a letter.
+        if not chosen:chosen=tree.SKILLS.keys()[0]
     if not states:
         before=now
         bloom.resize(now.size())
@@ -231,7 +233,7 @@ func waiting(key):
     if tree.price(key)<0 or not tree.waits(key):return ""
     # What he has told, what he will tell of the last answer and the answers that are still to come.
     var story=tree.game.story
-    var most=story.opened+int(story.answers.back()=="cows")+4-story.answers.size()
+    var most=story.opened+int(story.answers.slice(-1)==["cows"])+4-story.answers.size()
     return "Расскажет отец, если сходит на конференцию" if story.letters<5 and tree.CARE.find(key)<=most else "На конференцию отец больше не попадёт"
 
 # What the chosen skill gives, its price and what is left after it.

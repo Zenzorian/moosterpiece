@@ -64,7 +64,6 @@ func _ready():
     pail.name="Feed pail"
     pail.mesh=game.tinted(game.pail.mesh,func(c):return Color(.62,.17,.12).lerp(Color(.80,.30,.20),c.v) if c.g>c.r*1.6 else c)
     for n in ["Fresh water","Muddy water","Cloth"]:pail.get_node(n).free()
-    game.solid(pail)
     pail.position=PLACE
     game.swing(pail,game.LIES)
     game.get_node("Platform").add_child(pail)

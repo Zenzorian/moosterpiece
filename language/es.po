@@ -189,6 +189,10 @@ msgid "Чистая вода · к табурету"
 msgstr "Agua limpia · al taburete"
 
 #: scripts/game.gd
+msgid "Чистая вода · к клумбе"
+msgstr "Agua limpia · a las flores"
+
+#: scripts/game.gd
 msgid "Грязная вода · к клумбе"
 msgstr "Agua sucia · a las flores"
 

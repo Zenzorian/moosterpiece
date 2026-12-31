@@ -416,6 +416,8 @@ func hands_free():
     return (upgrades.automatic() or story.over) and not retired
 
 func stow(way):
+    # The sheet may have been opened while she got up.
+    if upgrades.menu.visible:upgrades.toggle()
     scene=preload("res://scripts/stool.gd").new()
     scene.way=way
     add_child(scene)
@@ -440,9 +442,11 @@ func interact(use,other=false):
     if not carried:
         # The nearest thing in reach: [point, hint, action, the other action if it is a choice]. A pail that is not worth a walk stays where it is and has no action.
         var things=[[rack,"R   Взять ведро с грязной водой" if contents==Fill.MUDDY else "R   Взять ведро для воды",moves.take.bind(pail)]]
-        if contents==Fill.FRESH:things=[[rack,"Вода в ведре чистая, менять не нужно"]]
+        # With own water the washers muddy no more of it: until the beds are in full bloom she fetches clean water for them.
+        var thirsty=machines.spring and bloom.min()<1.
+        if contents==Fill.FRESH and not thirsty:things=[[rack,"Вода в ведре чистая, менять не нужно"]]
         if rain.caught>0. and rain.now>.2:things=[[rack,"Дождь наполнит ведро сам"]]
-        if machines.spring and contents!=Fill.MUDDY:things=[[rack,"У автомойки своя вода, ведро не нужно"]]
+        if machines.spring and contents!=Fill.MUDDY and not thirsty:things=[[rack,"У автомойки своя вода, ведро не нужно"]]
         if not machines.pipes:things.append([spot,"R   Взять ведро для молока",moves.take.bind(milk_pail)] if milking.pail>0 else [spot,"Ведро для молока пустое, нести нечего"])
         if hands_free():things.append([player.seat.position,"R   Убрать табурет в угол     F   Отнести к мольберту",moves.stow.bind("farm"),moves.stow.bind("self")])
         if story.apron() and sound.within(player.global_position):things.append([apron.NAIL,"R   Надеть мамин фартук     F   Забрать под кисти",apron.take.bind("farm"),apron.take.bind("self")])
@@ -468,7 +472,7 @@ func interact(use,other=false):
             return "R   Поставить ведро"
         return "Молоко · к резервуару" if milking.pail>0 else "Пустое ведро · к табурету"
     if carried==feeding.pail:return feeding.carrying(use)
-    if contents==Fill.MUDDY:
+    if contents==Fill.MUDDY or contents==Fill.FRESH and machines.spring:
         var best=1.33
         var which=-1
         var pour_point=Vector3.ZERO
@@ -491,7 +495,7 @@ func interact(use,other=false):
             if use:
                 pour_point.y=.035
                 soaking=which
-                moves.tip_out(moves.by(pour_point,.85),pour_point,.22,TIP,Color("b08a66",.6),["plop","patter"],func():
+                moves.tip_out(moves.by(pour_point,.85),pour_point,.22,TIP,Color("b08a66",.6) if contents==Fill.MUDDY else Color("bcd6da",.6),["plop","patter"],func():
                     soak()
                     set_level(Fill.EMPTY))
             return "R   Полить цветы"
@@ -501,7 +505,7 @@ func interact(use,other=false):
     if near(rack):
         if use:moves.put()
         return "R   Поставить ведро"
-    return ["Пустое ведро · к корыту с водой","Чистая вода · к табурету","Грязная вода · к клумбе"][contents]
+    return ["Пустое ведро · к корыту с водой","Чистая вода · к клумбе" if machines.spring else "Чистая вода · к табурету","Грязная вода · к клумбе"][contents]
 
 # The hints of a standing player: the key E pets a cow or sits down.
 func standing(text):

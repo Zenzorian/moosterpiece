@@ -217,7 +217,8 @@ func join(j):
     hooves.append(range(4).map(func(_k):return Hoof.new()))
     route.append(null)
     done.append(false)
-    went.append(false)
+    # Bought after the last milking she waits for the morning.
+    went.append(lap>=laps())
     rigs.append(get_child(j).get_node("Rig"))
     fit(rigs[j])
     rigs[j].get_node("Hide").material_override.set_shader_parameter("plain",j in PLAIN)

@@ -436,7 +436,9 @@ func advance(dt):
 func hold(dt):
     var j=cow()
     shut=false
-    if game.machines.rig:return game.machines.pump(dt)
+    if game.machines.rig:
+        treat=false
+        return game.machines.pump(dt)
     if j<0 or slot()>0 or dirt[j]>0:
         # A button still held from washing or from the last cow does not start a stroke.
         spent=true

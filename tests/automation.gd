@@ -119,7 +119,10 @@ func stool():
     check(under==1. and herd.tray==0. and m.handle.visible,"With the machine the pail stays beside the stool")
     full(0)
     milking.pail=0.
+    # A stroke for the cat that was not over yet does not hold the button of the machine.
+    milking.treat=true
     milking.hold(1.)
+    check(not milking.treat,"The machine does not work by itself")
     check(milking.pail==0. and farm.interact(false)=="R   Надеть стаканы","Without the cups no milk: "+farm.interact(false))
     farm.interact(true)
     farm.moves.finish()
