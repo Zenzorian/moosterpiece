@@ -121,6 +121,10 @@ msgid "Смочить тряпку"
 msgstr "Mojar el trapo"
 
 #: scripts/game.gd
+msgid "Брызнуть коту"
+msgstr "Echar un chorrito al gato"
+
+#: scripts/game.gd
 msgid "Надеть стаканы"
 msgstr "Poner las pezoneras"
 

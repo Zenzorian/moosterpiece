@@ -56,6 +56,7 @@ var milking
 var moves
 var petting
 var names
+var cat
 var machines
 var effects
 var sound
@@ -155,6 +156,9 @@ func _ready():
     names=preload("res://scripts/names.gd").new()
     names.name="Names"
     add_child(names)
+    cat=preload("res://scripts/cat.gd").new()
+    cat.name="Cat"
+    add_child(cat)
     sound=preload("res://scripts/sound.gd").new()
     sound.name="Sound"
     add_child(sound)
@@ -391,6 +395,9 @@ func interact(use):
         if machines.ready_for_cups():
             if use:moves.attach()
             return "R   Надеть стаканы"
+        if cat.thirsty():
+            if use and cat.gulp<0.:milking.give()
+            return "R   Брызнуть коту"
         return ""
     if not carried:
         # The nearest thing in reach: [point, hint, action]. A pail that is not worth a walk stays where it is and has no action.

@@ -121,6 +121,10 @@ msgid "Смочить тряпку"
 msgstr "بلّل قطعة القماش"
 
 #: scripts/game.gd
+msgid "Брызнуть коту"
+msgstr "رشّ الحليب للقط"
+
+#: scripts/game.gd
 msgid "Надеть стаканы"
 msgstr "ركّب أكواب الحلب"
 

@@ -121,6 +121,10 @@ msgid "Смочить тряпку"
 msgstr "Wet the cloth"
 
 #: scripts/game.gd
+msgid "Брызнуть коту"
+msgstr "Squirt milk to the cat"
+
+#: scripts/game.gd
 msgid "Надеть стаканы"
 msgstr "Attach the cups"
 

@@ -121,6 +121,10 @@ msgid "Смочить тряпку"
 msgstr "浸湿抹布"
 
 #: scripts/game.gd
+msgid "Брызнуть коту"
+msgstr "给猫咪挤一口奶"
+
+#: scripts/game.gd
 msgid "Надеть стаканы"
 msgstr "套上奶杯"
 

@@ -121,6 +121,10 @@ msgid "Смочить тряпку"
 msgstr "कपड़ा गीला करें"
 
 #: scripts/game.gd
+msgid "Брызнуть коту"
+msgstr "बिल्ली को दूध की धार दें"
+
+#: scripts/game.gd
 msgid "Надеть стаканы"
 msgstr "कप लगाएँ"
 

@@ -121,6 +121,10 @@ msgid "Смочить тряпку"
 msgstr "Змочити ганчірку"
 
 #: scripts/game.gd
+msgid "Брызнуть коту"
+msgstr "Бризнути коту"
+
+#: scripts/game.gd
 msgid "Надеть стаканы"
 msgstr "Надіти стакани"
 

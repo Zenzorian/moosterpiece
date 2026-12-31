@@ -17,6 +17,8 @@ const BASE=.403
 const WAY=.086
 # Seconds an open hand waits at the base for the next press.
 const STAY=.9
+# The share of a stroke that goes to the cat.
+const SIP=.04
 # Speed of the streams and radius they must hit in an empty and in a full pail.
 const JET=2.9
 const BASIN=[.055,.1]
@@ -48,6 +50,8 @@ var pull=[0.,0.,0.,0.]
 var down=false
 var active=0
 var spent=false
+# This stroke is for the cat, see cat.gd: the hand makes it by itself and lets go.
+var treat=false
 # How far down the mouse has led the hand, 0..1.
 var tug=0.
 # The fingers of the pulling hand are to be closed.
@@ -436,7 +440,12 @@ func hold(dt):
     if j<0 or slot()>0 or dirt[j]>0:
         # A button still held from washing or from the last cow does not start a stroke.
         spent=true
+        treat=false
         return
+    if treat:
+        treat=herd.tray==1.
+        spent=false
+        tug=1.
     if spent and not steady or herd.tray<1.:
         tug=0.
         return
@@ -456,6 +465,7 @@ func hold(dt):
     close[active]=drag[active]
     # Milk runs for as long as the hand moves down.
     squeeze(j,at[active],SQUIRT*(drag[active]-was))
+    if drag[active]>=1.:treat=false
     # A hand that the mouse pulls stays down until the button is let go.
     if not pulled and drag[active]>=1.:
         drag[active]=0.
@@ -466,6 +476,11 @@ func hold(dt):
         shut=false
     stretch()
 
+# The next squirt, or what is left of this one, goes to the cat. A hand that is held down comes up for it first.
+func give():
+    if drag[active]>=1.:release()
+    treat=true
+
 func release():
     # Let go in the middle of a stroke, the next press is for the other hand.
     if both and drag[active]>0.:active^=1
@@ -475,6 +490,10 @@ func release():
     spent=false
 
 func squeeze(j,q,amount=SQUIRT):
+    if treat:
+        milk[j][q]=maxf(0.,milk[j][q]-amount*SIP)
+        game.cat.catch(tip(j,q))
+        return 0.
     # The last drops leave with the stroke that reaches them.
     amount=milk[j][q] if milk[j][q]-amount<.001 else amount
     if amount<=0 or not ready_pail():return 0.
@@ -503,7 +522,7 @@ func hint():
     return how+("     Молоко уходит в резервуар" if game.machines.pipes else "")
 
 func _process(dt):
-    down=game.player.seated and not game.moves.busy() and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and Input.is_action_pressed("milk")
+    down=game.player.seated and not game.moves.busy() and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and Input.is_action_pressed("milk") or treat
     work_on(dt)
     show_state(dt)
 

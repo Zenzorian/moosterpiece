@@ -12,6 +12,8 @@ const KINDS={
     "patter":{shape=DROP,amount=4,life=.28,size=[.006,.014],speed=[.35,.85],cone=46.,fall=9.8,room=.02,colors=["ffffff"]},
     "drip":{shape=DROP,amount=9,life=.5,size=[.009,.016],speed=[0.,.05],cone=10.,fall=9.8,room=.10,burst=0.,colors=WATER},
     "trickle":{shape=DROP,amount=1,life=.42,size=[.008,.013],speed=[0.,.05],cone=10.,fall=9.8,room=.04,colors=["b59a7c"]},
+    # Milk that flies from a teat to the cat, see cat.gd for its speed.
+    "squirt":{shape=DROP,amount=64,life=.5,size=[.02,.036],speed=[5.95,6.05],cone=.4,fall=9.8,room=.003,burst=.55,colors=["fbf6ea"]},
     "wave":{shape=RING,amount=2,life=1.3,size=[.58,.62],speed=[0.,0.],cone=0.,fall=0.,room=.01,grow=Vector2(.5,1.),burst=.6,colors=["dceff460"]},
     "ring":{shape=RING,amount=1,life=.8,size=[.24,.27],speed=[0.,0.],cone=0.,fall=0.,room=.01,grow=Vector2(.25,1.),colors=["d5edf358"]},
     "dust":{shape=PUFF,amount=13,life=.8,size=[.10,.18],speed=[.03,.12],cone=40.,fall=-.05,hoop=.2,push=.7,grow=Vector2(.5,1.),colors=["e2cda6a0","d0b48aa0"]},

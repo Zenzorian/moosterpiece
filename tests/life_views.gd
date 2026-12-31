@@ -1,6 +1,6 @@
 extends SceneTree
 # --resolution 1440x810 --fixed-fps 60 -s res://tests/life_views.gd -- names
-# The slates of the barn in previews/life.
+# The slates of the barn, or with -- cat the grey cat as the player on the stool sees him, in previews/life.
 var farm
 var cam
 func _initialize():
@@ -37,13 +37,80 @@ func names():
     herd.pose(2.)
     await shot("name_night",Vector3(9.9,1.7,-5.),Vector3(9.,1.4,-8.8),70)
 
+# The clip, its second and the turn of the look from the udder: right and down, radians.
+const POSES=[["sit",1.,0.,0.],["wash",2.2,0.,0.],["sleep_curl",1.,0.,0.]]
+func cat():
+    var herd=farm.herd
+    var cat=farm.cat
+    var player=farm.player
+    farm.day=cat.FIRST
+    farm.daylight(.4)
+    farm.daylight_cycle.phase=.4
+    for i in 90000:
+        herd.advance(.05)
+        if herd.at_stool>=0:break
+    farm.milking.dirt[herd.at_stool]=0.
+    for i in 60:herd.pose(herd.clock+i/60.)
+    player.seated=true
+    player.base=player.LEAN
+    player.global_position=player.seat.global_position
+    for i in 100:herd.advance(.05)
+    herd.pose(herd.clock)
+    player.eyes.global_position=player.LEAN
+    cat.advance(.01)
+    cat.advance(1.5)
+    var fit=player.eyes.fov
+    for p in POSES:
+        cat.level=1
+        cat.take(p[0],0.,null,p[1])
+        cat.gaze=0.
+        cat.until=0.
+        for i in 50:cat.advance(.02)
+        await shot("cat_"+p[0],player.LEAN,player.UDDER,fit)
+    # The squirt flies, he catches it.
+    var milking=farm.milking
+    milking.hands.show()
+    cat.level=1
+    cat.take("sit",0.)
+    cat.until=9.
+    cam.global_position=player.LEAN
+    cam.look_at(player.UDDER)
+    cam.fov=fit
+    herd.tray=1.
+    for i in 60:
+        milking.show_state(1./60.)
+        await process_frame
+    milking.give()
+    for i in 90:
+        var before=cat.gulp
+        milking.down=milking.treat
+        milking.work_on(1./60.)
+        milking.show_state(1./60.)
+        cat.advance(1./60.)
+        await process_frame
+        for k in [[.22,"cat_squirt"],[.42,"cat_catch"]]:
+            if before<k[0] and cat.gulp>=k[0]:
+                await RenderingServer.frame_post_draw
+                root.get_texture().get_image().save_png("res://previews/life/"+k[1]+".png")
+    milking.hands.hide()
+    await shot("cat_near",Vector3(-7.4,.9,-9.4),cat.global_position+Vector3.UP*.15,40)
+    for k in [[.75,"cat_comes"],[4.3,"cat_fence"]]:
+        cat.path(cat.COMING)
+        cat.walking=true
+        cat.state=cat.COME
+        cat.gone=k[0]
+        cat.end=5.8
+        cat.take("walk",0.)
+        for i in 10:cat.advance(1./60.)
+        await shot(k[1],Vector3(-7.2,1.1,-8.2),cat.global_position+Vector3.UP*.15,45)
+
 func run():
     DirAccess.make_dir_recursive_absolute("res://previews/life")
     farm=load("res://farm.tscn").instantiate()
     root.add_child(farm)
     var player=farm.player
     cam=player.eyes
-    for n in [farm.herd,farm,farm.milking,farm.machines]:n.set_process(false)
+    for n in [farm.herd,farm,farm.milking,farm.machines,farm.cat]:n.set_process(false)
     player.set_physics_process(false)
     player.set_process(false)
     player.set_process_unhandled_input(false)
@@ -51,5 +118,5 @@ func run():
     Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
     await process_frame
     farm.daylight(.5)
-    await names()
+    await call(OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args() else "names")
     quit()
