@@ -14,6 +14,10 @@ func stage():
     root.add_child(farm)
     player=farm.player
     herd=farm.herd
+    # No letters and nothing left to say: tests/story.gd has them.
+    farm.story.letters=5
+    farm.story.choices.school="farm"
+    farm.story.said=farm.story.VOICE.keys()
     for n in [farm,herd,farm.milking,farm.machines,farm.moves,player]:
         n.set_process(false)
         n.set_physics_process(false)
@@ -43,6 +47,7 @@ func finish():
 func morning(kept):
     var d=kept.duplicate(true)
     d["."].day+=1
+    d.Story.noons+={feed=1,sketch=-1}.get(d["."].noon_deed,0)
     d["."].noon_deed=""
     d.Herd.merge({day_over=false,noon=false,lap=0,last=-1,due=0.},true)
     # Rowan has the first place.

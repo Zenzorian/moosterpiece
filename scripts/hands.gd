@@ -187,13 +187,14 @@ func palm(hand,point,out,along,claw=0.):
         var n=k+(3 if i==4 else 0)
         bend(hand,i,k,lerpf(FLAT[n],CURVED[n],.7)+(claw if i<4 else 0.))
 
-# Hold a pencil or a brush with its tip on a sheet, up is the way out of it. The arm comes from the elbow.
-func pen(hand,tip,up):
+# Hold a pencil or a brush with its tip on a sheet, up is the way out of it. The arm comes from the elbow. Held so many metres from its tip,
+# at .03 the fingertips are there.
+func pen(hand,tip,up,held=0.):
     var side=hand*2.-1.
     var back=(player.shoulder(hand)+player.global_basis*Vector3(side*.22,-.28,.12)-tip).slide(up).normalized()
     var y=up.rotated(back,-side*.45)
     var pose=Basis(y.cross(back)*side,y,back)
-    model(hand).global_transform=Transform3D(pose,tip-pose*LEAD)
+    model(hand).global_transform=Transform3D(pose,tip-pose*(LEAD+REED.normalized()*held))
     for i in 5:for k in 3:bend(hand,i,k,PINCH[i*3+k])
 
 # Where a thing with its tip at the origin and the rest along +Y sits in the model of the right hand.

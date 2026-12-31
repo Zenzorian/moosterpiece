@@ -28,6 +28,11 @@ func run():
             await RenderingServer.frame_post_draw
             root.get_texture().get_image().save_jpg(folder+"/%03d.jpg"%(frame/6),.9)
         await process_frame
+        # The letter of the first evening waits for the player, who is there only with play.
+        var letter=farm.scene.letter if farm.scene else null
+        if letter and not "play" in OS.get_cmdline_user_args():
+            if letter.step==letter.ANSWER and letter.t>1.:letter.answer("show")
+            elif letter.t>2.5:letter.next()
         frame+=1
     print("Frames: ",frame)
     quit()

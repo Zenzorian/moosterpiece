@@ -353,6 +353,6 @@ func ring():
         {time=TAU*1.5/bell.BEAT,reach=[null,at],grip=hold,each=bell.pull,end=game.herd.ring},
         {time=.5,back=true,free=true}])
 
-func stow():
+func stow(way):
     var at=player.seat.global_position
-    play([{time=.4,stand=by(at,.5),face=at+Vector3.UP*.3,end=game.stow}])
+    play([{time=.4,stand=by(at,.5),face=at+Vector3.UP*.3,end=game.stow.bind(way)}])

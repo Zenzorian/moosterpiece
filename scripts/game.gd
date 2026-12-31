@@ -60,6 +60,10 @@ var cat
 var machines
 var painter
 var feeding
+var story
+var rain
+var apron
+var father
 var effects
 var sound
 var upgrades
@@ -159,6 +163,9 @@ func _ready():
     feeding=preload("res://scripts/feeding.gd").new()
     feeding.name="Feeding"
     add_child(feeding)
+    story=preload("res://scripts/story.gd").new()
+    story.name="Story"
+    add_child(story)
     upgrades=preload("res://scripts/upgrades.gd").new()
     upgrades.name="Upgrades"
     add_child(upgrades)
@@ -169,6 +176,15 @@ func _ready():
     painter=preload("res://scripts/painter.gd").new()
     painter.name="Painter"
     add_child(painter)
+    rain=preload("res://scripts/rain.gd").new()
+    rain.name="Rain"
+    add_child(rain)
+    apron=preload("res://scripts/apron.gd").new()
+    apron.name="Apron"
+    add_child(apron)
+    father=preload("res://scripts/father.gd").new()
+    father.name="Father"
+    add_child(father)
     cat=preload("res://scripts/cat.gd").new()
     cat.name="Cat"
     add_child(cat)
@@ -395,15 +411,17 @@ func noon_free():
 func near(point,r=1.65):
     return Vector2(point.x,point.z).distance_to(Vector2(player.position.x,player.position.z))<=r
 
-# The machines work without hands, so nothing is left to do at the stool.
+# The machines work without hands, or the summer is over: nothing is left to do at the stool.
 func hands_free():
-    return upgrades.automatic() and not retired
+    return (upgrades.automatic() or story.over) and not retired
 
-func stow():
+func stow(way):
     scene=preload("res://scripts/stool.gd").new()
+    scene.way=way
     add_child(scene)
 
-func interact(use):
+# With other it is the key F: what goes the second way, see below.
+func interact(use,other=false):
     if scene or moves.busy():return ""
     if player.seated:
         var j=herd.at_stool
@@ -420,12 +438,15 @@ func interact(use):
             return "R   Брызнуть коту"
         return ""
     if not carried:
-        # The nearest thing in reach: [point, hint, action]. A pail that is not worth a walk stays where it is and has no action.
+        # The nearest thing in reach: [point, hint, action, the other action if it is a choice]. A pail that is not worth a walk stays where it is and has no action.
         var things=[[rack,"R   Взять ведро с грязной водой" if contents==Fill.MUDDY else "R   Взять ведро для воды",moves.take.bind(pail)]]
         if contents==Fill.FRESH:things=[[rack,"Вода в ведре чистая, менять не нужно"]]
+        if rain.caught>0. and rain.now>.2:things=[[rack,"Дождь наполнит ведро сам"]]
         if machines.spring and contents!=Fill.MUDDY:things=[[rack,"У автомойки своя вода, ведро не нужно"]]
         if not machines.pipes:things.append([spot,"R   Взять ведро для молока",moves.take.bind(milk_pail)] if milking.pail>0 else [spot,"Ведро для молока пустое, нести нечего"])
-        if hands_free():things.append([player.seat.position,"R   Убрать табурет в угол",moves.stow])
+        if hands_free():things.append([player.seat.position,"R   Убрать табурет в угол     F   Отнести к мольберту",moves.stow.bind("farm"),moves.stow.bind("self")])
+        if story.apron() and sound.within(player.global_position):things.append([apron.NAIL,"R   Надеть мамин фартук     F   Забрать под кисти",apron.take.bind("farm"),apron.take.bind("self")])
+        if father.offer():things.append([father.STAND,"R   Подписать картину",father.sign_])
         things.append_array(feeding.offer())
         if herd.noon:things.append([bell.grip(),"R   Позвонить в колокол",moves.ring])
         var flat=Vector2(player.position.x,player.position.z)
@@ -434,6 +455,7 @@ func interact(use):
         things.sort_custom(func(a,b):return flat.distance_to(Vector2(a[0].x,a[0].z))<flat.distance_to(Vector2(b[0].x,b[0].z)))
         if things.is_empty():return painter.offer(use)
         if use and things[0].size()>2:things[0][2].call()
+        if other and things[0].size()>3:things[0][3].call()
         return things[0][1]
     if carried==milk_pail:
         var hopper=machines.HOPPER
@@ -517,7 +539,7 @@ func _process(dt):
             # On the grass the sketch is on offer everywhere: it does not hide what the bell is for.
             text+=("\n" if text else "")+"Полдень. Вечернюю дойку начинает колокол у помоста"
             if noon_free() and feeding.offer():text+="     Корм для коров лежит в коровнике у сена"
-        elif hands_free() and not player.seated and not text:text="Всё делают аппараты. Табурет у помоста больше не нужен"
+        elif hands_free() and not player.seated and not text:text="Всё делают аппараты. Табурет у помоста больше не нужен" if upgrades.automatic() else "Лето кончилось. Табурет у помоста больше не нужен"
     hints.text=text
     # The menu has the money in its title.
     purse.visible=not upgrades.menu.visible and not (scene and scene.away)
@@ -528,7 +550,7 @@ func _process(dt):
     lift=move_toward(lift,1. if milking.rag else 0.,dt/.35)
     if carried:hold()
     var over=slosh(milk_pail,surface,minf(left,milking.level()) if fill>0. else 0.)
-    room=slosh(pail,pail.get_node("Muddy water" if contents==Fill.MUDDY else "Fresh water"),minf(left,BRIM) if contents!=Fill.EMPTY else 0.)
+    room=slosh(pail,pail.get_node("Muddy water" if contents==Fill.MUDDY else "Fresh water"),minf(left,BRIM) if contents!=Fill.EMPTY else BRIM*rain.caught)
     if carried==milk_pail:room=over
     since=Vector2(since.x+dt,0. if pouring else since.y+dt)
     flow.visible=since.y<fall+EBB

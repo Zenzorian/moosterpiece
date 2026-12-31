@@ -47,6 +47,7 @@ func render():
     buy(["pump1","pump2","bay2","bay3","bay4"])
     step(1150)
     await shot(cam,"MachineBays",Vector3(-1.2,1.9,-2.4),Vector3(-4.6,.9,-5.9),65)
+    farm.story.opened=4
     buy(farm.upgrades.SKILLS)
     step(40)
     await shot(cam,"Pipes",Vector3(-9.9,1.9,-2.6),Vector3(-8.6,.4,-5.6),60)
@@ -59,7 +60,7 @@ func render():
     cam.fov=57
     farm.player.global_position=Vector3(-9.4,.03,-3.5)
     farm.player.rotation.y=-.6
-    farm.stow()
+    farm.stow("farm")
     var scene=farm.scene
     scene.set_process(false)
     for a in [["Stool1",.9],["Stool2",1.9],["Stool3",2.6],["Stool4",4.1],["Stool5",6.4],["Stool6",9.1]]:

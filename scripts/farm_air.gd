@@ -63,11 +63,11 @@ func show_motes(p,amount):
     p.visible=amount>.001
     p.material_override.set_shader_parameter("amount",amount)
 
-func paint(t,sun):
-    active=t<.95
+func paint(t,sun,wet):
+    active=t<.95 and wet<.3
     show_motes(leaves,.96)
-    show_motes(seeds,.85*(1.-smoothstep(.76,.98,t)))
-    var light=smoothstep(.18,.57,sun.y)*smoothstep(.14,.51,sun.z)
+    show_motes(seeds,.85*(1.-smoothstep(.76,.98,t))*(1.-wet))
+    var light=smoothstep(.18,.57,sun.y)*smoothstep(.14,.51,sun.z)*(1.-wet)
     for b in beams:b.visible=light>.001
     beam_material.set_shader_parameter("strength",.15*light)
     beam_material.set_shader_parameter("sun",sun)

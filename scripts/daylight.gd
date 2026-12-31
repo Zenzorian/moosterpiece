@@ -16,6 +16,9 @@ var air=ramp(["b3c9ec","92c4e4","7fb2df","719fd6","a6afdc","d69ebb","ac80b1"])
 var glow=curve([.39,.36,.29,.26,.32,.43,.38])
 var fog=curve([.32,.17,0.,0.,0.,.035,.10])
 var haze=curve([.99,.95,.90,.87,.92,.99,1.])
+# The same under the clouds of rain.gd: one soft grey light without shadows.
+const RAIN={sunlight="dde6ec",fill="dce8f0",horizon="c4cfd2",middle="a0b0ba",zenith="7c909f",clouds="a9b4bd",cloud_base="6d7b8b",air="9fb2bf"}
+var wet=0.
 var phase=0.
 var herd_size=0
 var raw_start=0.
@@ -98,31 +101,37 @@ func update(dt):
     herd_size=n
     if phase!=last or day!=last_day:apply(phase)
 
+# A colour of the hour, greyer in the rain.
+func tone(colors,t,name):
+    return colors.sample(t).lerp(Color(RAIN[name]),wet)
+
 func apply(t):
     last=t
     last_day=farm.day
+    wet=smoothstep(0.,.7,preload("res://scripts/rain.gd").share(farm.day,t))
     var sun=farm.sun
     var paper=farm.grade
     var a=deg_to_rad(azimuth.sample(t))
     var e=deg_to_rad(altitude.sample(t))
     var direction=Vector3(cos(a)*cos(e),sin(e),sin(a)*cos(e))
     sun.basis=Basis.looking_at(-direction)
-    sun.light_color=sunlight.sample(t)
-    sun.light_energy=energy.sample(t)
-    RenderingServer.global_shader_parameter_set("farm_fill",rgb(fill.sample(t).srgb_to_linear()))
-    RenderingServer.global_shader_parameter_set("farm_cloud",sin(t*PI)*.24)
+    sun.light_color=tone(sunlight,t,"sunlight")
+    sun.light_energy=energy.sample(t)*lerpf(1.,.3,wet)
+    RenderingServer.global_shader_parameter_set("farm_fill",rgb(tone(fill,t,"fill").srgb_to_linear())*lerpf(1.,1.12,wet))
+    RenderingServer.global_shader_parameter_set("farm_cloud",sin(t*PI)*.24*(1.-wet))
     var weather=sin(float(farm.day-1)*2.4)
     sky.set_shader_parameter("stars",smoothstep(.945,1.,t))
-    sky.set_shader_parameter("cover",1.-.12*absf(weather))
+    sky.set_shader_parameter("cover",lerpf(1.-.12*absf(weather),1.,wet))
+    sky.set_shader_parameter("veil",wet)
     sky.set_shader_parameter("day_turn",fposmod(float(farm.day-1)*.382,1.))
-    sky.set_shader_parameter("horizon",rgb(horizon.sample(t)))
-    sky.set_shader_parameter("middle",rgb(middle.sample(t)))
-    sky.set_shader_parameter("zenith",rgb(zenith.sample(t)))
-    sky.set_shader_parameter("highlights",rgb(clouds.sample(t).srgb_to_linear()))
-    sky.set_shader_parameter("lowlight",rgb(cloud_base.sample(t).srgb_to_linear()))
-    valley.set_shader_parameter("air_color",rgb(air.sample(t).srgb_to_linear()))
+    sky.set_shader_parameter("horizon",rgb(tone(horizon,t,"horizon")))
+    sky.set_shader_parameter("middle",rgb(tone(middle,t,"middle")))
+    sky.set_shader_parameter("zenith",rgb(tone(zenith,t,"zenith")))
+    sky.set_shader_parameter("highlights",rgb(tone(clouds,t,"clouds").srgb_to_linear()))
+    sky.set_shader_parameter("lowlight",rgb(tone(cloud_base,t,"cloud_base").srgb_to_linear()))
+    valley.set_shader_parameter("air_color",rgb(tone(air,t,"air").srgb_to_linear()))
     valley.set_shader_parameter("haze",haze.sample(t))
-    valley.set_shader_parameter("mist_amount",fog.sample(t)*(1.+.5*weather))
+    valley.set_shader_parameter("mist_amount",lerpf(fog.sample(t)*(1.+.5*weather),.22,wet))
     var hour=HOURS.rfind_custom(func(h):return h<=t)
     hour=mini(hour,HOURS.size()-2)
     sky.set_shader_parameter("far_hour",hour+inverse_lerp(HOURS[hour],HOURS[hour+1],t))
@@ -132,4 +141,4 @@ func apply(t):
     env.glow_intensity=glow.sample(t)
     paper.set_shader_parameter("vignette",.082+.042*smoothstep(.72,1.,t))
     RenderingServer.global_shader_parameter_set("farm_evening",Vector3(t,smoothstep(.83,.98,t),1.-smoothstep(.04,.27,t)))
-    local_air.paint(t,direction)
+    local_air.paint(t,direction,wet)

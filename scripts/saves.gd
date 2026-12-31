@@ -13,6 +13,7 @@ const KEEP={
     "Milking":["dirt","milk","soil","ways","clock","pail","cloth"],
     "Painter":["paints","works","sketch"],
     "Feeding":["tubs","scoops"],
+    "Story":["answers","letters","wrote","opened","choices","noons","said","over","home","last"],
 }
 # "" keeps nothing: the tests.
 static var path=""
@@ -44,6 +45,8 @@ static func swap(to,fill):
 static func write(game):
     # Nothing is played yet under the opening menu.
     if not path or game.herd.grazing_only:return true
+    # She signs: the file stays as it was before that, see finale.gd.
+    if game.father.signing:return game.pause.kept
     var pictures=game.painter.keep()
     var raw=var_to_bytes(collect(game))
     var small=raw.compress(FileAccess.COMPRESSION_ZSTD)
@@ -88,16 +91,23 @@ static func fill(game,d):
     if d.murk>0.:game.cloud(d.murk)
     if game.retired:
         herd.halt[0]=false
-        game.player.seat.global_transform=preload("res://scripts/stool.gd").CORNER
+        game.player.seat.global_transform=preload("res://scripts/stool.gd").PLACES[game.story.choices.get("stool","farm")][0]
         game.machines.build()
     # A day of three rounds, saved in the pause after the first one: now this is noon.
     if not d.Herd.has("noon"):herd.noon=herd.lap==1 and herd.laps()>1 and herd.served()
-    # Saved while the night fell.
+    # From a summer without letters: the kinds of care that are bought need no letter any more.
+    if not d.has("Story"):
+        game.story.opened=game.upgrades.count(game.upgrades.CARE.slice(1))
+        # The stool in the corner was no choice then, but there it is.
+        if game.retired:game.story.choices.stool="farm"
+    # Saved while the night fell. A letter that is not answered yet comes again, and so does the supper with the father: the herd ends
+    # the day anew as soon as the game goes on.
+    if herd.day_over and (game.story.post() or game.day==game.story.home):herd.day_over=false
     if herd.day_over:
-        game.day+=1
-        herd.dawn()
+        game.story.wake()
         game.painter.turn_in()
     game.painter.hang_all()
+    game.father.show_picture()
     # The sun goes straight to its place.
     game.daylight_cycle.day=0
     game.daylight_cycle.update(0.)

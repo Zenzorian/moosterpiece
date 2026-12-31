@@ -7,6 +7,7 @@ uniform sampler2D bristle : filter_linear_mipmap, repeat_enable;
 uniform sampler2D tint : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D relief : filter_linear_mipmap_anisotropic, repeat_disable, hint_normal;
 uniform bool baked=false;
+uniform float old=0.;
 varying vec3 at;
 varying vec3 wp;
 varying vec3 wn;
@@ -57,6 +58,14 @@ void fragment(){
     // Skin is smooth: only a hint of the strokes.
     if(baked){brush*=.4;fine*=.4;}
     paint*=1.+.22*brush+.12*fine;
+    // The hand of the old painter: paler, creased, spotted, and with the paint of a long day on it.
+    if(baked&&old>0.){
+        float crease=smoothstep(.12,.42,abs(texture(bristle,vec2(at.x*5.,at.z*24.)).r-.5));
+        float spots=smoothstep(.60,.70,texture(bristle,at.xz*13.+.3).g),dabs=smoothstep(.61,.64,texture(bristle,at.zx*6.+.7).r);
+        paint=mix(paint,vec3(dot(paint,vec3(.33)))*vec3(1.08,1.,.93),.35*old);
+        paint*=1.-old*(.30*crease+.22*spots);
+        paint=mix(paint,at.x+at.z>.0?vec3(.20,.42,.58):vec3(.86,.68,.24),dabs*.8*old);
+    }
     // Warmer in the shade than the farm around: blood shines through skin.
     vec3 ambient=paint*(vec3(.640,.605,.650)+n.y*vec3(.097,.094,.082));
     // The light scattered in the skin warms the edges.

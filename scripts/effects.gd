@@ -15,6 +15,8 @@ const KINDS={
     # Milk that flies from a teat to the cat, see cat.gd for its speed.
     "squirt":{shape=DROP,amount=64,life=.5,size=[.02,.036],speed=[5.95,6.05],cone=.4,fall=9.8,room=.003,burst=.55,colors=["fbf6ea"]},
     "wave":{shape=RING,amount=2,life=1.3,size=[.58,.62],speed=[0.,0.],cone=0.,fall=0.,room=.01,grow=Vector2(.5,1.),burst=.6,colors=["dceff460"]},
+    # Over the hot mug on the bench, see father.gd.
+    "steam":{shape=PUFF,amount=3,life=2.2,size=[.05,.09],speed=[.05,.10],cone=12.,fall=-.02,room=.012,burst=0.,grow=Vector2(.4,1.),colors=["ffffff38","f4f1ea30"]},
     "ring":{shape=RING,amount=1,life=.8,size=[.24,.27],speed=[0.,0.],cone=0.,fall=0.,room=.01,grow=Vector2(.25,1.),colors=["d5edf358"]},
     "dust":{shape=PUFF,amount=13,life=.8,size=[.10,.18],speed=[.03,.12],cone=40.,fall=-.05,hoop=.2,push=.7,grow=Vector2(.5,1.),colors=["e2cda6a0","d0b48aa0"]},
     # Feed that falls into a tub from the pail and from a spout of the feeder.

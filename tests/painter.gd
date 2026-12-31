@@ -4,7 +4,8 @@ extends "res://tests/check.gd"
 # empty painting here; how it looks is shown by tests/painter_views.gd.
 const Evening=preload("res://scripts/evening.gd")
 const Saves=preload("res://scripts/saves.gd")
-const FILE="user://test_painter.save"
+# tests/story.gd has its own.
+var FILE="user://test_painter.save"
 # From the shoulder to the wrist, with the few centimetres that show nowhere, as in tests/moves.gd.
 const ARM=preload("res://scripts/figure.gd").UPPER+preload("res://scripts/figure.gd").FOREARM+.07
 var painter
@@ -15,6 +16,9 @@ func stage():
     player=farm.player
     herd=farm.herd
     painter=farm.painter
+    # The evenings have no letters here, tests/story.gd has them.
+    farm.story.letters=5
+    farm.story.choices.school="farm"
     for n in [farm,herd,farm.milking,farm.machines,farm.moves,player]:
         n.set_process(false)
         n.set_physics_process(false)
@@ -24,7 +28,7 @@ func drop():
     farm.free()
 
 func files():
-    return Array(DirAccess.get_files_at("user://")).filter(func(n):return n.begins_with("test_painter"))
+    return Array(DirAccess.get_files_at("user://")).filter(func(n):return n.begins_with(FILE.get_file().get_basename()))
 
 func clean():
     Saves.path=""

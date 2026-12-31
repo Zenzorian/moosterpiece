@@ -23,11 +23,13 @@ const GOLD=Color("f0a818")
 const NOTE=Rect2(1288.,112.,268.,158.)
 # Size of its text.
 const TEXT=26.
-# The height for it.
+# The height for it, and for what a skill waits for.
 const LINES=92.
+const WAIT=56.
 # Seconds a bought skill takes to bloom.
 const BLOOM=1.8
 const BUTTON=Rect2(1290.,290.,258.,64.)
+const SLIP=Rect2(1262.,700.,314.,130.)
 const COIN=preload("res://art/SkillCoin.png")
 
 var tree
@@ -40,6 +42,8 @@ var money=-1
 var paint=ShaderMaterial.new()
 var sheet=ColorRect.new()
 var button=preload("res://scripts/paper_button.gd").new()
+# What the chosen skill made the painter remember when it was bought, see MEMORY in story.gd.
+var memory=preload("res://scripts/paper_button.gd").new()
 const Bindings=preload("res://scripts/bindings.gd")
 var tab=preload("res://scripts/key.gd").new()
 # Where the corner of the page is on the canvas.
@@ -68,7 +72,12 @@ func _ready():
     button.add_theme_font_size_override("font_size",30)
     button.position=BUTTON.position
     button.size=BUTTON.size
-    for n in [button,tab]:sheet.add_child(n)
+    memory.focus_mode=FOCUS_NONE
+    memory.mouse_filter=MOUSE_FILTER_IGNORE
+    memory.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+    memory.position=SLIP.position
+    memory.custom_minimum_size.x=SLIP.size.x
+    for n in [button,memory,tab]:sheet.add_child(n)
     for s in [resized,visibility_changed]:s.connect(place)
     place()
 
@@ -120,6 +129,11 @@ func refresh():
     paint.set_shader_parameter("bloom",bloom)
     button.text="Купить" if tree.price(chosen)>=0 else "Куплено" if tree.SKILLS[chosen].cost else "Уже есть"
     button.disabled=not tree.can_buy(chosen)
+    var says_=tree.game.story.MEMORY.get(chosen,"") if tree.price(chosen)<0 else ""
+    memory.visible=says_!=""
+    memory.text=says_
+    if says_:memory.add_theme_font_size_override("font_size",small(tr(says_),SLIP.size.y-20.,SLIP.size.x-52.,28))
+    memory.size=SLIP.size
     queue_redraw()
 
 func choose(key):
@@ -207,11 +221,15 @@ func tag(key):
 func says(key):
     return tr(tree.SKILLS[key].text).format({run=tr(Bindings.key("run"))})
 
-# The size at which the text of a skill ends above what has to be bought first.
-func small(text):
-    var z=roundi(TEXT)
-    while get_theme_default_font().get_multiline_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,NOTE.size.x,z).y>LINES:z-=1
+# The size at which the text of a skill ends above what has to be bought first, or another one fits its place.
+func small(text,lines=LINES,room=NOTE.size.x,z=roundi(TEXT)):
+    while get_theme_default_font().get_multiline_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,room,z).y>lines:z-=1
     return z
+
+# A skill that comes with a letter: what it waits for, or that it will not come any more.
+func waiting(key):
+    if tree.price(key)<0 or not tree.waits(key):return ""
+    return "Расскажет отец, если сходит на конференцию" if tree.game.story.letters<5 else "На конференцию отец больше не попадёт"
 
 # What the chosen skill gives, its price and what is left after it.
 func note():
@@ -223,16 +241,21 @@ func note():
     var name_size=fitted(skill.name,42.,NOTE.size.x)
     write(skill.name,NOTE.position+side.call(skill.name,name_size),name_size)
     var text=says(chosen)
-    draw_multiline_string(get_theme_default_font(),NOTE.position+Vector2(0.,34.),text,HORIZONTAL_ALIGNMENT_RIGHT if right else HORIZONTAL_ALIGNMENT_LEFT,NOTE.size.x,small(text),-1,INK)
+    var side_=HORIZONTAL_ALIGNMENT_RIGHT if right else HORIZONTAL_ALIGNMENT_LEFT
+    var wait=waiting(chosen)
+    draw_multiline_string(get_theme_default_font(),NOTE.position+Vector2(0.,34.),text,side_,NOTE.size.x,small(text,LINES-(WAIT-20. if wait else 0.)),-1,INK)
     var low=NOTE.position+Vector2(0.,NOTE.size.y)
     var need=tree.missing(chosen)
-    if need:
+    if wait:
+        var z=small(tr(wait),WAIT,NOTE.size.x,23)
+        draw_multiline_string(get_theme_default_font(),low+Vector2(0.,-70.),tr(wait),side_,NOTE.size.x,z,-1,RED)
+    elif need:
         var s=tr("Сначала: %s")%tr(tree.SKILLS[need].name)
         var z=fitted(s,23.,NOTE.size.x)
         write(s,low+Vector2(0.,-35.)+side.call(s,z),z,RED)
     if n<0:return
     var room=NOTE.size.x-price(n,low,40.)-14.
-    if not need:
+    if not need and not wait:
         var left=money-n
         var s=tr("останется %s")%number(left) if left>=0 else tr("не хватает %s")%number(-left)
         var z=fitted(s,23.,room)

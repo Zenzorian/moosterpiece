@@ -1040,3 +1040,331 @@ msgstr "Mover el lápiz"
 #: scripts/sketch.gd
 msgid "Закончить набросок"
 msgstr "Terminar el boceto"
+
+#: scripts/letter.gd
+msgid "Отсоединить конверт"
+msgstr "Separar el sobre"
+
+#: scripts/letter.gd
+msgid "Отложить письмо"
+msgstr "Dejar la carta"
+
+#: scripts/sheet.gd
+msgid "Расскажет отец, если сходит на конференцию"
+msgstr "Lo contará papá si va a la conferencia"
+
+#: scripts/sheet.gd
+msgid "На конференцию отец больше не попадёт"
+msgstr "Papá ya no irá a otra conferencia"
+
+#: scripts/story.gd
+msgid "Дочка, как договорились, пишу. Последний рейс, а волнуюсь, как в первый. В Роттердаме пускают на берег один раз, а там и выставка картин, и съезд по коровам. Скажи, куда сходить, расскажу всё как есть. Как ты там одна? Как Зорька?"
+msgstr "Hija, te escribo, como quedamos. Es mi último viaje y estoy tan nervioso como en el primero. En Róterdam nos dejan bajar a tierra una sola vez, y hay una exposición de cuadros y un congreso de vacas. Dime adónde ir y te lo contaré todo tal cual. ¿Cómo estás ahí sola? ¿Cómo está Aurora?"
+
+#: scripts/story.gd
+msgid "Сидел с фермерами. Один голландец клянётся, что коровы любят Гайдна и доятся лучше. Все смеялись, а он вынул тетрадку с цифрами. Поставь им радио, хуже не будет."
+msgstr "Estuve sentado con los granjeros. Un holandés jura que a las vacas les gusta Haydn y dan más leche. Todos se reían, y él sacó un cuaderno con cifras. Ponles una radio, mal no les hará."
+
+#: scripts/story.gd
+msgid "Показывали молоко через марлю и через новый фильтр, рядом, в двух стаканах. Я на вид не отличил, а на вкус отличил. Чертёж на обороте, прости за пятно."
+msgstr "Enseñaron leche colada con gasa y leche pasada por un filtro nuevo, juntas, en dos vasos. A la vista no las distinguí, pero por el sabor sí. El dibujo va al dorso, perdona la mancha."
+
+#: scripts/story.gd
+msgid "Молоко, говорят, надо охлаждать сразу, тогда его берут и в городе. Ты писала про новый аппарат, так это как раз к нему. Половины я не понял, но всё записал."
+msgstr "Dicen que la leche hay que enfriarla enseguida, y entonces la compran también en la ciudad. Me escribiste de la máquina nueva, pues esto es justo para ella. La mitad no la entendí, pero lo apunté todo."
+
+#: scripts/story.gd
+msgid "Молоко, говорят, надо охлаждать сразу, тогда его берут и в городе. Половины я не понял, но всё записал."
+msgstr "Dicen que la leche hay que enfriarla enseguida, y entonces la compran también en la ciudad. La mitad no la entendí, pero lo apunté todo."
+
+#: scripts/story.gd
+msgid "Хорошее молоко, оказывается, подписывают. Нарисуй на этикетке нашу яблоню, ты же умеешь. Мама гордилась бы тобой."
+msgstr "Resulta que la leche buena se firma. Dibuja nuestro manzano en la etiqueta, tú sabes hacerlo. Mamá estaría orgullosa de ti."
+
+#: scripts/story.gd
+msgid "Видел море во всю стену. Я на это море смотрю двадцать лет и такого цвета не замечал. Спросил у сторожа, что за краска. Записал тебе: кобальт. Нашёл тюбик, посылаю."
+msgstr "Vi un mar que ocupaba toda la pared. Llevo veinte años mirando ese mar y nunca había notado ese color. Le pregunté al vigilante qué pintura era. Te lo apunté: cobalto. Encontré un tubo y te lo mando."
+
+#: scripts/story.gd
+msgid "Там был один подсолнух, старый, голову повесил. Народу перед ним стояло больше, чем перед королём. Вспомнил наши у забора. Жёлтую посылаю, две штуки, вторая помялась."
+msgstr "Había un girasol, viejo, con la cabeza caída. Delante de él había más gente que delante del rey. Me acordé de los nuestros, junto a la valla. Te mando el amarillo, dos tubos, el segundo se aplastó."
+
+#: scripts/story.gd
+msgid "Один художник всю жизнь писал свой сарай. Сарай как сарай, а я простоял час и опоздал на вахту. Посылаю красную. Наш ведь тоже был красный?"
+msgstr "Un pintor pintó su granero toda la vida. Un granero como cualquiera, y yo me quedé una hora delante y llegué tarde a la guardia. Te mando el rojo. El nuestro también era rojo, ¿no?"
+
+#: scripts/story.gd
+msgid "Мне объяснили: чтобы написать человека, надо много белил. Напиши маму. У меня карточка размокла, а ты помнишь. Она гордилась бы тобой."
+msgstr "Me lo explicaron: para pintar a una persona hace falta mucho blanco. Pinta a mamá. A mí se me mojó la foto, pero tú te acuerdas. Ella estaría orgullosa de ti."
+
+#: scripts/story.gd
+msgid "Мама гордилась бы тобой."
+msgstr "Mamá estaría orgullosa de ti."
+
+#: scripts/story.gd
+msgid "Теперь стоим в Гданьске, чинят винт. Опять то же самое: картины и коровы, через улицу друг от друга. Выбирай. Крышу в коровнике починила?"
+msgstr "Ahora estamos en Gdansk, están arreglando la hélice. Otra vez lo mismo: cuadros y vacas, una cosa enfrente de la otra. Elige tú. ¿Arreglaste el tejado del establo?"
+
+#: scripts/story.gd
+msgid "Дошли до Марселя, жара. Картины и коровы опять на одной улице, я уже и не удивляюсь. Куда идти? Как Рябина? Видишь, запомнил."
+msgstr "Llegamos a Marsella, hace calor. Cuadros y vacas otra vez en la misma calle, ya ni me sorprende. ¿Adónde voy? ¿Cómo está Serbal? Ya ves, me acordé."
+
+#: scripts/story.gd
+msgid "Стоим в Лиссабоне, красим борт. Я весь в краске, прямо как ты. Спрашиваю в последний раз: на картины или к коровам?"
+msgstr "Estamos en Lisboa, pintando el casco. Estoy lleno de pintura, igual que tú. Te lo pregunto por última vez: ¿a los cuadros o a las vacas?"
+
+#: scripts/story.gd
+msgid "Всё, отплавал. Еду домой, теперь насовсем. Буду к концу лета. Калитку не перекрашивай, а то не узнаю."
+msgstr "Ya está, se acabó navegar. Vuelvo a casa, esta vez para siempre. Llegaré a finales del verano. No repintes el portillo, que no lo reconoceré."
+
+#: scripts/story.gd
+msgid "Сходи на выставку"
+msgstr "Ve a la exposición"
+
+#: scripts/story.gd
+msgid "Сходи на конференцию"
+msgstr "Ve a la conferencia"
+
+#: scripts/story.gd
+msgid "Рябина. Он всегда путал."
+msgstr "Serbal. Siempre se confundía."
+
+#: scripts/story.gd
+msgid "Рябина умерла весной, отец только ушёл в рейс. Я ему не написала. А сюда вернула."
+msgstr "Serbal murió en primavera, papá acababa de zarpar. No se lo escribí. Pero aquí la traje de vuelta."
+
+#: scripts/story.gd
+msgid "Мамину кружку я оставила на скамье. Пусть стоит."
+msgstr "Dejé la taza de mamá en el banco. Que se quede ahí."
+
+#: scripts/story.gd
+msgid "Отец писал коротко. Я перечитывала долго."
+msgstr "Papá escribía poco. Yo lo releía mucho rato."
+
+#: scripts/story.gd
+msgid "Он написал «еду». Я три раза вымыла пол."
+msgstr "Escribió «vuelvo». Fregué el suelo tres veces."
+
+#: scripts/story.gd
+msgid "Раньше за день болели руки. Теперь болело что-то другое."
+msgstr "Antes, al final del día me dolían las manos. Ahora me dolía otra cosa."
+
+#: scripts/story.gd
+msgid "Радио в коровнике у нас не было. Это у меня в мастерской играет."
+msgstr "En el establo no teníamos radio. Es la que suena en mi taller."
+
+#: scripts/story.gd
+msgid "Начну с утра. Утро я помню лучше всего."
+msgstr "Empezaré por la mañana. Es lo que mejor recuerdo."
+
+#: scripts/story.gd
+msgid "Раньше всех вставала мама. В то лето первой вставала я."
+msgstr "Mamá era siempre la primera en levantarse. Aquel verano era yo."
+
+#: scripts/story.gd
+msgid "Коров было десять. Может, девять. Пусть будет десять."
+msgstr "Eran diez vacas. Quizá nueve. Que sean diez."
+
+#: scripts/story.gd
+msgid "Людей я так и не научилась писать. Руки ещё выходят, а дальше бросаю."
+msgstr "Nunca aprendí a pintar personas. Las manos aún me salen, y luego lo dejo."
+
+#: scripts/story.gd
+msgid "Мама не любила, когда хлопают калиткой. Я и теперь придерживаю."
+msgstr "A mamá no le gustaba que dieran portazos con el portillo. Todavía lo sujeto."
+
+#: scripts/story.gd
+msgid "Подсолнухи отцветали до дождей, яблоки поспевали после. Мне всё равно, пусть будут вместе."
+msgstr "Los girasoles se marchitaban antes de las lluvias, las manzanas maduraban después. Me da igual, que estén juntos."
+
+#: scripts/story.gd
+msgid "За оградой была дорога. Весной по ней уехал отец. Что там дальше, я не помню."
+msgstr "Al otro lado de la cerca había un camino. Por él se fue papá en primavera. Qué hay más allá, no lo recuerdo."
+
+#: scripts/story.gd
+msgid "Тишина была не такая. Её я не умею."
+msgstr "El silencio no era así. El silencio no sé pintarlo."
+
+#: scripts/story.gd
+msgid "Сегодня писала до темноты и забыла про чай."
+msgstr "Hoy pinté hasta que oscureció y me olvidé del té."
+
+#: scripts/story.gd
+msgid "Мама грела ладони дыханием. Корова ждала."
+msgstr "Mamá se calentaba las manos con el aliento. La vaca esperaba."
+
+#: scripts/story.gd
+msgid "Мама доила двумя. Я научилась к августу."
+msgstr "Mamá ordeñaba con las dos. Yo aprendí para agosto."
+
+#: scripts/story.gd
+msgid "По утрам вода была ледяная. Она мыла ею всех."
+msgstr "Por las mañanas el agua estaba helada. Con ella las lavaba a todas."
+
+#: scripts/story.gd
+msgid "Она видела такой на ярмарке. Постояла и пошла дальше."
+msgstr "Vio una así en la feria. Se quedó un rato y siguió su camino."
+
+#: scripts/story.gd
+msgid "Это ведро она носила двадцать лет."
+msgstr "Ese cubo lo llevó ella veinte años."
+
+#: scripts/story.gd
+msgid "Коровы уходят сами. Похлопать всё равно можно."
+msgstr "Las vacas se van solas. Aun así se les puede dar una palmada."
+
+#: scripts/story.gd
+msgid "Папа"
+msgstr "Papá"
+
+#: scripts/story.gd
+msgid "Здравствуйте. Мы посмотрели рисунки, которые вы прислали весной. Коровы у вас живые, а людей нет совсем. Этому мы научим.\nЗанятия начинаются в сентябре. Место держим за вами до конца лета. Напишите, приедете ли вы."
+msgstr "Buenos días. Hemos visto los dibujos que nos envió en primavera. Sus vacas están vivas, pero no hay ni una persona. Eso se lo enseñaremos.\nLas clases empiezan en septiembre. Le guardamos la plaza hasta el final del verano. Escríbanos si vendrá."
+
+#: scripts/story.gd
+msgid "Художественная школа"
+msgstr "Escuela de Arte"
+
+#: scripts/story.gd
+msgid "Убрать в ящик"
+msgstr "Guardarla en el cajón"
+
+#: scripts/story.gd
+msgid "Ответить"
+msgstr "Contestar"
+
+#: scripts/story.gd
+msgid "Мамин фартук так и висел в коровнике, на гвозде."
+msgstr "El delantal de mamá seguía colgado en el establo, en su clavo."
+
+#: scripts/story.gd
+msgid "Крыша протекла там же, где в прошлые дожди."
+msgstr "El tejado goteó en el mismo sitio que con las lluvias pasadas."
+
+#: scripts/game.gd
+msgid "Дождь наполнит ведро сам"
+msgstr "La lluvia llenará el cubo sola"
+
+#: scripts/letter.gd
+msgid "Открыть конверт"
+msgstr "Abrir el sobre"
+
+#: scripts/game.gd
+msgid "Надеть мамин фартук"
+msgstr "Ponerse el delantal de mamá"
+
+#: scripts/game.gd
+msgid "Забрать под кисти"
+msgstr "Llevárselo para los pinceles"
+
+#: scripts/game.gd
+msgid "Отнести к мольберту"
+msgstr "Llevarlo al caballete"
+
+#: scripts/game.gd
+msgid "Лето кончилось. Табурет у помоста больше не нужен"
+msgstr "El verano ha terminado. El taburete junto a la plataforma ya no hace falta"
+
+#: scripts/story.gd
+msgid "В то утро я проснулась не первой."
+msgstr "Aquella mañana no fui la primera en despertar."
+
+#: scripts/story.gd
+msgid "Осталось немного. Угол и подпись."
+msgstr "Queda poco. Una esquina y la firma."
+
+#: scripts/evening.gd
+msgid "Лето кончилось"
+msgstr "Se acabó el verano"
+
+#: scripts/game.gd
+msgid "Подписать картину"
+msgstr "Firmar el cuadro"
+
+#: scripts/story.gd
+msgid "«Зорька!»"
+msgstr "«¡Aurora!»"
+
+#: scripts/story.gd
+msgid "Ни одну корову у нас так не звали. Пришли все."
+msgstr "Ninguna de nuestras vacas se llamaba así. Vinieron todas."
+
+#: scripts/story.gd
+msgid "Повесил на колонку, да там она и осталась. В море он больше не ходил."
+msgstr "La colgó en la bomba y allí se quedó. No volvió a salir al mar."
+
+#: scripts/story.gd
+msgid "Лицо у меня опять не вышло. Зато видно, как он смеётся."
+msgstr "La cara tampoco me salió esta vez. Pero se ve cómo se ríe."
+
+#: scripts/story.gd
+msgid "«А подпись где?» — спросил он."
+msgstr "—¿Y la firma? —preguntó."
+
+#: scripts/story.gd
+msgid "Молоко с этой фермы пили в трёх городах. Мама бы не поверила."
+msgstr "En tres ciudades bebían leche de esta granja. Mamá no lo habría creído."
+
+#: scripts/story.gd
+msgid "Мольберт я накрыла простынёй и сняла её через пятьдесят лет."
+msgstr "Cubrí el caballete con una sábana y la quité cincuenta años después."
+
+#: scripts/story.gd
+msgid "Это первая картина с тех пор. Коровы вышли лучше всего."
+msgstr "Es el primer cuadro desde entonces. Las vacas son lo que mejor salió."
+
+#: scripts/story.gd
+msgid "Я рисовала этикетки. Выставка у меня была в каждой кухне в округе."
+msgstr "Dibujaba etiquetas. Tenía una exposición en cada cocina de la comarca."
+
+#: scripts/story.gd
+msgid "Каких картин я не написала, уже не узнаю. Думаю о них, когда не спится."
+msgstr "Qué cuadros no pinté, ya no lo sabré. Pienso en ellos cuando no duermo."
+
+#: scripts/story.gd
+msgid "Теперь доит внучка. Говорит, что руки у меня тёплые."
+msgstr "Ahora ordeña mi nieta. Dice que tengo las manos calientes."
+
+#: scripts/story.gd
+msgid "Ей и оставлю. И ферму, и это."
+msgstr "A ella se lo dejaré. La granja y esto."
+
+#: scripts/story.gd
+msgid "Большой фермы не вышло, и большой художницы тоже."
+msgstr "No salió una gran granja, ni tampoco una gran pintora."
+
+#: scripts/story.gd
+msgid "Вышло утро, потом дойка, потом час света до темноты."
+msgstr "Salió una mañana, luego el ordeño, luego una hora de luz antes de la noche."
+
+#: scripts/story.gd
+msgid "Отец сидел вот тут и советов не давал. Говорил, что своё уже насоветовал."
+msgstr "Papá se sentaba aquí mismo y no daba consejos. Decía que ya había dado los suyos."
+
+#: scripts/story.gd
+msgid "Весь год я училась, на лето возвращалась. Стадо поделили с соседом."
+msgstr "Estudiaba todo el año y volvía en verano. El rebaño lo repartimos con el vecino."
+
+#: scripts/story.gd
+msgid "С каждым летом я знала коров всё хуже, а писала всё лучше."
+msgstr "Cada verano conocía peor a las vacas y las pintaba mejor."
+
+#: scripts/story.gd
+msgid "Знаменитой не стала. Зато каждое утро иду писать, и никто не торопит."
+msgstr "No me hice famosa. Pero cada mañana voy a pintar y nadie me mete prisa."
+
+#: scripts/story.gd
+msgid "Дом стоит. Ключ у меня."
+msgstr "La casa sigue en pie. La llave la tengo yo."
+
+#: scripts/story.gd
+msgid "Ферму я продала в сентябре. На это и выучилась."
+msgstr "Vendí la granja en septiembre. Con eso estudié."
+
+#: scripts/story.gd
+msgid "Потом всю жизнь писала её по памяти. Коровник был не такой красный."
+msgstr "Luego la pinté de memoria toda la vida. El establo no era tan rojo."
+
+#: scripts/story.gd
+msgid "А какой, уже никто не скажет. Теперь он такой."
+msgstr "Cómo era, ya nadie lo dirá. Ahora es así."

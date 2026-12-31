@@ -5,6 +5,8 @@ uniform sampler2D paper : filter_linear_mipmap, repeat_enable;
 
 uniform float stars=0.;
 uniform float cover=1.;
+// Rain hides the sun.
+uniform float veil=0.;
 // Turns the painted banks, so that every day begins under other clouds.
 uniform float day_turn=0.;
 // The colours of noon for the editor, scripts/daylight.gd sets those of the hour.
@@ -58,7 +60,7 @@ vec3 bank(vec3 sky_color, float u, float elevation, float layer, float bottom, f
 void sky(){
     vec3 ray = normalize(EYEDIR);
     float y = max(0.,ray.y);
-    float sun = pow(max(0.,dot(ray,LIGHT0_DIRECTION)),8.);
+    float sun = pow(max(0.,dot(ray,LIGHT0_DIRECTION)),8.)*(1.-veil);
     // Stereographic coordinates keep the high veil continuous over the zenith.
     vec2 p = ray.xz/(1.+y);
     vec3 texture_wash = textureLod(paper,p*2.1,1.).rgb-.5;
@@ -70,7 +72,7 @@ void sky(){
     sky_color = pow(max(vec3(0.),sky_color),vec3(2.2));
     float r=length(ray-LIGHT0_DIRECTION)+texture_wash.g*.003;
     float disk=1.-smoothstep(.014,.020,r);
-    sky_color+=vec3(1.,.79,.45)*(disk*1.9+.42/(1.+r*r*360.));
+    sky_color+=vec3(1.,.79,.45)*(disk*1.9+.42/(1.+r*r*360.))*(1.-veil);
     if(stars>0. && y>.16){
         vec2 tile=p*61.;
         vec2 cell=floor(tile);

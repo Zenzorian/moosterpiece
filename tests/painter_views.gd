@@ -31,6 +31,9 @@ func run():
     for i in 900:herd.advance(.05,false)
     herd.pose(herd.clock)
     farm.day=maxi(farm.day,2)
+    # No letters on the desk, tests/story_views.gd has them.
+    farm.story.letters=5
+    farm.story.choices.school="farm"
     herd.noon=true
     farm.daylight(.5)
     farm.daylight_cycle.phase=.5

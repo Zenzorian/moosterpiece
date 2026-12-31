@@ -88,7 +88,8 @@ func _ready():
 
 func wanted():
     var t=game.daylight_cycle.phase
-    return game.day>=FIRST and t>HOURS[0] and t<HOURS[1] and not herd.day_over
+    # He stays at home on the wet day.
+    return game.day>=FIRST and game.day!=game.rain.DAY and t>HOURS[0] and t<HOURS[1] and not herd.day_over
 
 # Nobody sees him come out of nothing or go. On the stool the cow, the fence and the trunk are before the place.
 func seen(place):
