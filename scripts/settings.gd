@@ -68,9 +68,20 @@ static func apply(k):
         "quality":Engine.get_main_loop().call_group("farm","quality")
         # The counter looks at its value itself.
         "meter":pass
-        "language":TranslationServer.set_locale(language())
+        "language":
+            TranslationServer.set_locale(language())
+            # The font of the game, theme/custom_font. Only for Chinese: this second file takes 20 MB of memory, and its taller
+            # lines would move the texts of the other languages.
+            ThemeDB.fallback_font.fallbacks=[han()] if language()=="zh_CN" else []
         "sync":DisplayServer.window_set_vsync_mode(SYNCS[values.sync])
         _:screen()
+
+# The Chinese letters of macOS and of Windows. The font macOS itself offers for them, PingFangUI.ttc, keeps its outlines in a table
+# only Apple reads, and Godot 4.8 draws squares. shortcut: remove this once Godot opens it, godotengine/godot#125835, meant for 4.9.
+static func han():
+    var f=SystemFont.new()
+    f.font_names=PackedStringArray(["Hiragino Sans GB","Microsoft YaHei"])
+    return f
 
 # A test has a script in place of the tree and speaks Russian until it chooses a language itself.
 static func language():
