@@ -1,19 +1,21 @@
 # A playthrough of the upgrade tree: when each purchase is made, how long the player waits for it and how the income grows.
-#   python3 pace.py          the tree of 31.12.2026: a slow first hand, every side shoot has to be bought, and prices for that
-#   python3 pace.py old      the prices of 22.12.2026 and the herd as it walked then
-# G was measured in the game on 23.12.2026 (scripts/herd.gd run headless, tests/moves.gd), D is a target of the design,
-# in the game since 23.12.2026, P is a guess about the player. A day of seven cows comes out within 1.5 % of the real herd.
-import copy,math,sys
+#   python3 pace.py          the tree and the day of 31.12.2026: every side shoot has to be bought, two milkings a day with a noon between them
+# G was measured in the game (scripts/herd.gd run headless, tests/moves.gd, tests/noon.gd), P is a guess about the player.
+# A milking comes out within 14 % of the real herd, the machines a little too fast.
+import copy,math
 STROKE=.25                                   # G litres per stroke of one hand
 FLOW={1:28.,1.5:21.,2:17.5}                  # G mean seconds between cows that nobody holds up
+CLOSE={10:1.,15:.77,20:.56}                  # G how much closer a bigger herd walks
 GAP={1:6.2,1.5:4.2,2:3.3}                    # G from letting a cow go until the next one stands
 FIRST={1:52.,1.5:35.,2:28.}                  # G from the start of a round to the first cow
-TAIL,PAUSE,NIGHT=140.,60.,60.                # G last cow gone until all are back, grazing between rounds; the evening is a guess
+HOME={1:148.,1.5:120.,2:88.}                 # G from the last cow let go until all are back
+EVENING=37.                                  # G the scene of the evening
+NOON=60.                                     # P one deed at noon, sketch or feed, and the way to the bell
 WALK,RUN=2.65,4.5
 WATER=(35.8,9.46,6)                          # G metres, seconds of the actions, number of them: stool, bed, trough, stool
 MILK=(29.6,7.41,5)                           #   stool, tank, stool
 RINSE,TRAY,PAT=3.32,1.4,2.88                 # G
-AUTO=5.5;OWN=1.75           # G a machine that milks, washer with its own water, seconds a cow
+AUTO=22.;OWN=1.75                            # G a machine that milks, washer with its own water, seconds a cow
 PLAYER=dict(fast=dict(act=.25,pull=.35,click=.12,wipe=5.),mean=dict(act=.5,pull=.55,click=.2,wipe=8.),slow=dict(act=1.,pull=.8,click=.35,wipe=13.))  # P
 # key, branch, name, price, needs
 T=[("q1","Дойка","Быстрая рука I",40,[]),("q2","Дойка","Быстрая рука II",110,["q1"]),("np","Дойка","Тянуть не нужно",80,[]),("two","Дойка","Две руки",120,["np"]),
@@ -34,12 +36,9 @@ def stem(k):return k if k not in TRIM else stem(NEED[k][0]) if NEED[k] else BRAN
 def past(k):return [stem(n) for n in NEED[k]] or [BRANCH[k]]
 GATED={k:NEED[k]+[t for t in TRIM if k not in TRIM and stem(t) in past(k) and t not in NEED[k]] for k in NEED}
 class Farm:
-    # slots: how much closer the cows come with every machine; 1. is the game of today.
-    def __init__(s,player="mean",slots=(1.,1.,1.,1.),tail=TAIL,pause=PAUSE,yields=(5,8,12),extra=None,needs=NEED):
-        s.o=set();s.p=PLAYER[player];s.slots=slots;s.tail=tail;s.pause=pause;s.yields=yields;s.x=extra or {};s.needs=needs
-        s.water=0;s.pail=0.
+    def __init__(s,player="mean"):s.o=set();s.p=PLAYER[player];s.water=0;s.pail=0.
     def n(s):return 20 if "n2" in s.o else 15 if "n1" in s.o else 10
-    def litres(s):return s.yields[2 if "y2" in s.o else 1 if "y1" in s.o else 0]
+    def litres(s):return (5,8,12)[2 if "y2" in s.o else 1 if "y1" in s.o else 0]
     def coin(s):return 5.*(1+.1*sum(c in s.o for c in("c1","c2","c3","c4","c5")))
     def pace(s):return 2 if "s2" in s.o else 1.5 if "s1" in s.o else 1
     def cap(s):return 24. if "p2" in s.o else 16. if "p1" in s.o else 10.
@@ -49,12 +48,12 @@ class Farm:
     def wash(s):
         o,p=s.o,s.p
         if "own" in o:return .4+OWN*.8
-        if "w1" in o:return .4+.8*s.x.get("wash",[6.,4.5,3.])[("w2" in o)+("w3" in o)]
+        if "w1" in o:return .4+.8*[3.,2.,1.][("w2" in o)+("w3" in o)]
         dips=1 if "d1" in o else 2 if "d2" in o else 3
         return dips*(RINSE+(0 if "cl" in o else p["act"]))+p["wipe"]/[3.64,1.58,1.][dips-1]+p["act"]
     def milk(s,l):
         o,p=s.o,s.p
-        if "a1" in o:return s.x.get("cups",4*1.1+1.5)+p["act"]+s.x.get("pump",[6.,5.,4.])[("a2" in o)+("a3" in o)]*(l/s.litres())
+        if "a1" in o:return 2.5+p["act"]+[6.,4.5,3.][("a2" in o)+("a3" in o)]*(l/s.litres())
         strokes=l/STROKE;q=("q1" in o)+("q2" in o)
         if "two" in o:
             beat=[1.,.85,.7][("r1" in o)+("r2" in o)]*(1.4-.2*q)
@@ -62,56 +61,56 @@ class Farm:
         slow=[1.5,1.,.67][q]
         return strokes*((.67*slow if "np" in o else max(p["pull"],.3*slow)+.34*slow)+p["click"])+.6
     def send(s):return .3 if "sen" in s.o else PAT+s.p["act"]
-def play(f,day,buy,limit=60*60*15):
-    """One round after another. buy(t) is called whenever milk is sold."""
-    t=0.;laps=0;f.rate=[]
-    f.sold=0.
+def milking(f,t,sell):
+    """One milking from t on, sell(at) whenever milk is paid. Returns when the last cow is let go."""
+    me=t                                     # when the player is free
+    if f.water==0 and "own" not in f.o:me+=f.trip(WATER)
+    f.water=f.cows();come=t+FIRST[f.pace()];left=[-1e9]*4
+    for i in range(f.n()):
+        # Every machine takes one cow of three in a row, the far slots first. Nobody passes anybody: she comes when the slots up to
+        # hers are free and leaves when those ahead of her are.
+        k=f.k();slot=max(0,k-i%3);at=max([come]+[x+GAP[f.pace()] for x in left[:slot+1]]);litres=f.litres()
+        if slot:                             # Own water comes before the first machine, see GATED.
+            at+=f.wash()+.8
+            if "pipe" not in f.o and f.pail+litres>f.cap()+.01:
+                trip=f.trip(MILK);me=max(me,at)+trip;sell(me-trip/2);at=me
+            at+=AUTO;f.pail+=litres
+            if "sen" not in f.o:at=me=max(me,at)+f.send()
+            if "pipe" in f.o:sell(at)
+        else:
+            stand=at;at=max(at,me)
+            if f.water<=0 and "own" not in f.o:at+=f.trip(WATER);f.water=f.cows()
+            at=max(stand+f.wash(),at) if "w1" in f.o else at+f.wash()
+            at+=TRAY;f.water-=1
+            while litres>1e-6:
+                room=f.cap()-f.pail
+                if "pipe" not in f.o and room<1e-6:
+                    trip=f.trip(MILK);sell(at+trip/2);at+=trip;continue
+                part=litres if "pipe" in f.o else min(room,litres)
+                at+=f.milk(part);f.pail+=part;litres-=part
+                if "pipe" in f.o:sell(at)
+            at=me=at+f.send()
+        left[slot]=max([at]+left[slot+1:]);come+=FLOW[f.pace()]*CLOSE[f.n()]
+    # The milk and the water are seen to while the cows walk home.
+    if f.pail>0:sell(max(left)+f.trip(MILK)/2)
+    f.water=f.cows()
+    return max(left)
+def play(f,day,buy,limit=60*60*15,first=1):
+    """One day after another. buy(t,coins) is called whenever milk is sold, day(t) after every evening."""
+    t=0.;n=first;f.sold=0.
     def sell(at):
-        c=f.pail*f.coin();f.pail=0.;f.sold+=c;f.rate.append((at,c));buy(at,c)
+        c=f.pail*f.coin();f.pail=0.;f.sold+=c;buy(at,c)
     while t<limit:
-        start=t;clock=t+(f.trip(WATER) if f.water==0 and "own" not in f.o else 0.)
-        f.water=f.cows()
-        gone=-1e9;i=0;come=t+FIRST[f.pace()]
-        while i<f.n():
-            k=f.k();flow=FLOW[f.pace()]*f.slots[k]
-            stand=max(come,gone+GAP[f.pace()]);at=max(stand,clock)
-            litres=f.litres()
-            if k:
-                # Machines wash and milk by themselves, side by side. The player brings water, carries the pail and sends the cows.
-                done=at+(f.wash()+.8+AUTO)/k+(0 if "sen" in f.o else 1.+f.p["act"]);hand=0.
-                if "own" not in f.o:
-                    f.water-=1
-                    if f.water<=0:f.water=f.cows();hand+=f.trip(WATER)
-                f.pail+=litres
-                if "pipe" in f.o:sell(done)
-                elif f.pail>=f.cap()-.01:
-                    trip=f.trip(MILK);hand+=trip;sell(done+trip/2)
-                gone=done-GAP[f.pace()]*(1-1/k);clock=max(clock,done-GAP[f.pace()])+hand
-            else:
-                if f.water<=0:at+=f.trip(WATER);f.water=f.cows()
-                at=max(stand+f.wash(),at) if "w1" in f.o else at+f.wash()
-                at+=TRAY;f.water-=1
-                while litres>1e-6:
-                    room=f.cap()-f.pail
-                    if "pipe" not in f.o and room<1e-6:
-                        trip=f.trip(MILK);sell(at+trip/2);at+=trip;continue
-                    part=litres if "pipe" in f.o else min(room,litres)
-                    at+=f.milk(part);f.pail+=part;litres-=part
-                    if "pipe" in f.o:sell(at)
-                gone=at+f.send();clock=gone
-            come+=flow;i+=1
-        # The milk and the water are seen to while the cows walk home.
-        if f.pail>0:sell(gone+f.trip(MILK)/2)
-        f.water=f.cows()
-        laps+=1;t=gone+f.tail+f.pause+(NIGHT if laps%3==0 else 0.)
-        if day(t,laps,start):break
+        if n>1:t=milking(f,t,sell)+NOON      # The first day has only one milking and no noon.
+        t=milking(f,t,sell)+HOME[f.pace()]+EVENING;n+=1
+        if day(t):break
     return t
-def income(f,rounds=1):
+def income(f):
     """Coins a minute with what is bought now."""
     g=copy.copy(f);g.o=set(f.o);g.water=g.cows();g.pail=0.
-    end=play(g,lambda t,l,s:l>=3,lambda t,c:None)
+    end=play(g,lambda t:True,lambda t,c:None,first=2)
     return g.sold/end*60
-def open_(f):return [k for k in PRICE if k not in f.o and all(n in f.o for n in f.needs[k])]
+def open_(f):return [k for k in PRICE if k not in f.o and all(n in f.o for n in GATED[k])]
 def choose(f,price,how):
     """cheap: the lowest price. smart: what pays back soonest, but cheap things at once."""
     c=open_(f)
@@ -122,34 +121,26 @@ def choose(f,price,how):
         w=price[k]/max(gain,.01*now)
         if best is None or w<best[0]:best=(w,k)
     return best[1]
-def through(player="mean",how="cheap",price=PRICE,after=0.,**kw):
-    f=Farm(player,**kw);log=[];purse=[0.];aim=[None];last=[0.];days=[]
+def through(player="mean",how="cheap",price=PRICE):
+    f=Farm(player);log=[];purse=[0.];aim=[None];last=[0.];days=[]
     def buy(t,c):
         purse[0]+=c
         while len(f.o)<len(PRICE):
             if aim[0] is None:aim[0]=choose(f,price,how)
             k=aim[0]
             if purse[0]<price[k]-1e-6:return
-            was=income(f);purse[0]-=price[k];f.o.add(k);now=income(f);aim[0]=None
+            t=max(t,last[0]);was=income(f);purse[0]-=price[k];f.o.add(k);now=income(f);aim[0]=None
             log.append(dict(k=k,t=t/60,gap=(t-last[0])/60,price=price[k],was=was,now=now,back=price[k]/(now-was) if now-was>.05 else math.inf));last[0]=t
-    def day(t,l,s):
-        if l%3==0:days.append(t/60)
+    def day(t):
+        days.append(t/60)
         return len(f.o)==len(PRICE)
-    end=play(f,day,buy)
-    return dict(log=log,days=days,end=log[-1]["t"],rate=f.rate,f=f)
-# The prices of 22.12.2026.
-OLD=dict(q1=20,q2=70,np=50,two=130,r1=180,r2=280,hold=400,a1=600,a2=600,a3=800,k1=2200,k2=3000,k3=4000,
-    d2=40,d1=120,cl=220,w1=600,w2=600,w3=800,own=1800,b1=60,b2=220,run=30,p1=60,p2=220,pipe=1500,
-    n1=800,n2=2200,s1=100,s2=350,sen=900,y1=300,y2=1100,c1=150,c2=300,c3=500,c4=1300,c5=2000)
-# D: with one, two and three machines the time between cows is 23, 39 and 48 % shorter, the machines beat the hands, the next round begins a minute after
-# the last cow is let go instead of 200 s.
-CHANGES=dict(needs=GATED,slots=(1.,.77,.61,.52),tail=45.,pause=15.,extra=dict(cups=2.5,pump=[6.,4.5,3.],wash=[3.,2.,1.]))
+    play(f,day,buy)
+    return dict(log=log,days=days,end=log[-1]["t"],f=f)
 if __name__=="__main__":
-    old="old" in sys.argv[1:];price=OLD if old else PRICE;kw={} if old else CHANGES
-    r=through("mean","cheap",price,**kw)
+    r=through("mean","cheap")
     for x in r["log"]:print("%4.0f min +%4.1f  %-7s %-20s %5d   %5.1f -> %5.1f a min   %s"%(x["t"],x["gap"],BRANCH[x["k"]],NAME[x["k"]],x["price"],x["was"],x["now"],"brings nothing" if x["back"]==math.inf else "back in %.0f min"%x["back"]))
-    print("%d purchases, %d coins"%(len(price),sum(price.values())))
+    print("%d purchases, %d coins"%(len(PRICE),sum(PRICE.values())))
     for how in("cheap","smart"):
         for who in PLAYER:
-            r=through(who,how,price,**kw);e=r["end"]
-            print("%-5s first, %s player: last purchase %d:%02d, day %d, longest wait %.0f min"%(how,who,e//60,e%60,len(r["days"])+1,max(x["gap"] for x in r["log"])))
+            r=through(who,how);e=r["end"]
+            print("%-5s first, %s player: last purchase %d:%02d, day %d, longest wait %.0f min"%(how,who,e//60,e%60,len(r["days"]),max(x["gap"] for x in r["log"])))
