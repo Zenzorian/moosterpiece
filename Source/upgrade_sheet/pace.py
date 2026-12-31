@@ -1,5 +1,6 @@
 # A playthrough of the upgrade tree: when each purchase is made, how long the player waits for it and how the income grows.
-#   python3 pace.py          the tree and the day of 31.12.2026: every side shoot has to be bought, two milkings a day with a noon between them
+#   python3 pace.py          the tree and the day of 31.12.2026: every side shoot has to be bought, two milkings a day with a noon between them,
+#                            in which the player feeds the herd always, never or every other day
 # G was measured in the game (scripts/herd.gd run headless, tests/moves.gd, tests/noon.gd), P is a guess about the player.
 # A milking comes out within 14 % of the real herd, the machines a little too fast.
 import copy,math
@@ -27,8 +28,9 @@ T=[("q1","Дойка","Быстрая рука I",40,[]),("q2","Дойка","Б�
 ("b1","Мытьё","Ведро для воды, 4",50,[]),("b2","Мытьё","Ведро для воды, 6",100,["b1"]),
 ("run","Сбор","Спринт",50,[]),("p1","Сбор","Ведро 16 л",110,[]),("p2","Сбор","Ведро 24 л",180,["p1"]),("pipe","Сбор","Трубы",1200,["p2"]),
 ("n1","Стадо","15 коров",600,[]),("n2","Стадо","20 коров",2600,["n1"]),("s1","Стадо","Шаг ×1,5",160,[]),("s2","Стадо","Шаг ×2",260,["s1"]),("sen","Стадо","Датчик",450,["s2"]),
-("y1","Молоко","Надой 8 л",240,[]),("y2","Молоко","Надой 12 л",850,["y1"]),("c1","Молоко","Тёплые руки",210,[]),("c2","Молоко","Классика",320,["c1"]),
-("c3","Молоко","Фильтр",550,["c2"]),("c4","Молоко","Охлаждение",1200,["c3"]),("c5","Молоко","Своя этикетка",2200,["c4"])]
+("y1","Молоко","Клевер",240,[]),("y2","Молоко","Яблоки с отрубями",850,["y1"]),("c1","Молоко","Тёплые руки",210,[]),("c2","Молоко","Классика",320,["c1"]),
+("c3","Молоко","Фильтр",550,["c2"]),("c4","Молоко","Охлаждение",1200,["c3"]),("c5","Молоко","Своя этикетка",2200,["c4"]),
+("fd","Молоко","Кормораздатчик",1000,["c2"])]
 NAME={x[0]:x[2] for x in T};BRANCH={x[0]:x[1] for x in T};NEED={x[0]:x[4] for x in T};PRICE={x[0]:x[3] for x in T}
 # The side shoots, TRIM of scripts/upgrades.gd. A skill on a stem needs all of them from the skill before it, as in the game since 31.12.2026.
 TRIM="q1 q2 np hold r1 r2 a2 a3 b1 b2 d2 d1 w2 w3 own run p1 p2 s1 s2 sen y1 y2 c1 c4 c5".split()
@@ -36,9 +38,11 @@ def stem(k):return k if k not in TRIM else stem(NEED[k][0]) if NEED[k] else BRAN
 def past(k):return [stem(n) for n in NEED[k]] or [BRANCH[k]]
 GATED={k:NEED[k]+[t for t in TRIM if k not in TRIM and stem(t) in past(k) and t not in NEED[k]] for k in NEED}
 class Farm:
-    def __init__(s,player="mean"):s.o=set();s.p=PLAYER[player];s.water=0;s.pail=0.
+    # feed: at which noons the player feeds the herd by hand. fed: whether it has got its feed at the last one.
+    def __init__(s,player="mean",feed="always"):s.o=set();s.p=PLAYER[player];s.water=0;s.pail=0.;s.feed=feed;s.fed=False
     def n(s):return 20 if "n2" in s.o else 15 if "n1" in s.o else 10
-    def litres(s):return (5,8,12)[2 if "y2" in s.o else 1 if "y1" in s.o else 0]
+    def noon(s,day):s.fed="fd" in s.o or s.feed=="always" or s.feed=="half" and day%2==0
+    def litres(s):return ((6.5,9,12) if s.fed else (5,7,9))[2 if "y2" in s.o else 1 if "y1" in s.o else 0]
     def coin(s):return 5.*(1+.1*sum(c in s.o for c in("c1","c2","c3","c4","c5")))
     def pace(s):return 2 if "s2" in s.o else 1.5 if "s1" in s.o else 1
     def cap(s):return 24. if "p2" in s.o else 16. if "p1" in s.o else 10.
@@ -101,14 +105,16 @@ def play(f,day,buy,limit=60*60*15,first=1):
     def sell(at):
         c=f.pail*f.coin();f.pail=0.;f.sold+=c;buy(at,c)
     while t<limit:
-        if n>1:t=milking(f,t,sell)+NOON      # The first day has only one milking and no noon.
+        if n>1:                              # The first day has only one milking and no noon.
+            t=milking(f,t,sell)+NOON;f.noon(n)
         t=milking(f,t,sell)+BARN[f.pace()]+EVENING;n+=1
         if day(t):break
     return t
 def income(f):
     """Coins a minute with what is bought now."""
-    g=copy.copy(f);g.o=set(f.o);g.water=g.cows();g.pail=0.
-    end=play(g,lambda t:True,lambda t,c:None,first=2)
+    g=copy.copy(f);g.o=set(f.o);g.water=g.cows();g.pail=0.;g.noon(1);ends=[]
+    # Two days, fed every other noon they differ.
+    end=play(g,lambda t:ends.append(t) or len(ends)==2,lambda t,c:None,first=2)
     return g.sold/end*60
 def open_(f):return [k for k in PRICE if k not in f.o and all(n in f.o for n in GATED[k])]
 def choose(f,price,how):
@@ -121,8 +127,8 @@ def choose(f,price,how):
         w=price[k]/max(gain,.01*now)
         if best is None or w<best[0]:best=(w,k)
     return best[1]
-def through(player="mean",how="cheap",price=PRICE):
-    f=Farm(player);log=[];purse=[0.];aim=[None];last=[0.];days=[]
+def through(player="mean",how="cheap",price=PRICE,feed="always"):
+    f=Farm(player,feed);log=[];purse=[0.];aim=[None];last=[0.];days=[]
     def buy(t,c):
         purse[0]+=c
         while len(f.o)<len(PRICE):
@@ -141,6 +147,6 @@ if __name__=="__main__":
     for x in r["log"]:print("%4.0f min +%4.1f  %-7s %-20s %5d   %5.1f -> %5.1f a min   %s"%(x["t"],x["gap"],BRANCH[x["k"]],NAME[x["k"]],x["price"],x["was"],x["now"],"brings nothing" if x["back"]==math.inf else "back in %.0f min"%x["back"]))
     print("%d purchases, %d coins"%(len(PRICE),sum(PRICE.values())))
     for how in("cheap","smart"):
-        for who in PLAYER:
-            r=through(who,how);e=r["end"]
-            print("%-5s first, %s player: last purchase %d:%02d, day %d, longest wait %.0f min"%(how,who,e//60,e%60,len(r["days"]),max(x["gap"] for x in r["log"])))
+        for who,feed in[(p,"always") for p in PLAYER]+[("mean","half"),("mean","never")]:
+            r=through(who,how,feed=feed);e=r["end"];fd=next(x["t"] for x in r["log"] if x["k"]=="fd")
+            print("%-5s first, %s player, feeds %s: last purchase %d:%02d, day %d, longest wait %.0f min, the feeder at %d:%02d"%(how,who,feed,e//60,e%60,len(r["days"]),max(x["gap"] for x in r["log"]),fd//60,fd%60))

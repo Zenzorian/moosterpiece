@@ -70,7 +70,7 @@ func run():
     check(milked>=0 and farm.herd.at_stool==milked and farm.milk_pail.position.is_equal_approx(farm.UNDER),"Saved in the middle of the milking")
     var j=farm.herd.held.find_custom(func(c):return c>=0)
     farm.milking.pail=7.5
-    farm.milking.milk[2]=[0.,.3,1.,2.]
+    farm.milking.milk[2]=[0.,.3,1.,1.5]
     farm.milking.dirt[4]=0.
     farm.milking.soil[4].fill(0.)
     check([farm.herd.IN,farm.herd.STALL,farm.herd.OUT].all(func(p):return p in farm.herd.phase),"Cows everywhere: %s"%[farm.herd.phase])

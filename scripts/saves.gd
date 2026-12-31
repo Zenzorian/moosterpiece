@@ -11,6 +11,7 @@ const KEEP={
     "Herd":["phase","distance","walk","attention","timer","clear","steps","amble","still","stall","spot","wander","ahead","trips","done","went",
         "held","clock","given","last","due","lap","noon","day_over"],
     "Milking":["dirt","milk","soil","ways","clock","pail","cloth"],
+    "Feeding":["tubs","scoops"],
 }
 # "" keeps nothing: the tests.
 static var path=""
@@ -62,7 +63,10 @@ static func fill(game,d):
     for k in d.skills:if k in game.upgrades.level:game.upgrades.level[k]=1
     game.upgrades.apply()
     for n in KEEP:
-        for k in KEEP[n]:if d[n].has(k):game.get_node(n).set(k,d[n][k])
+        for k in KEEP[n]:if d.get(n,{}).has(k):game.get_node(n).set(k,d[n][k])
+    # What a cow gives follows from the feed. In a file from before it she may hold more than that.
+    game.milking.quota=game.feeding.litres()/4.
+    for m in game.milking.milk:for q in 4:m[q]=minf(m[q],game.milking.quota)
     for j in d.routes.size():
         if d.routes[j].is_empty():continue
         herd.route[j]=herd.way([])

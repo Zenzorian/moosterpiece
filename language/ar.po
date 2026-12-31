@@ -236,6 +236,41 @@ msgstr "اقرع الجرس"
 msgid "Полдень. Вечернюю дойку начинает колокол у помоста"
 msgstr "الظهيرة. الجرس بجانب المنصة يبدأ حلبة المساء"
 
+#: scripts/feeding.gd
+msgid "Взять ведро для корма"
+msgstr "خذ دلو العلف"
+
+#: scripts/feeding.gd
+msgid "Все кадки полные"
+msgstr "كل الأحواض ممتلئة"
+
+#: scripts/feeding.gd
+msgid "Насыпать корм в кадку"
+msgstr "صُبّ العلف في الحوض"
+
+#: scripts/feeding.gd
+msgid "Набрать корм"
+msgstr "املأ الدلو بالعلف"
+
+#: scripts/feeding.gd
+msgid "Ведро для корма · на место к сену"
+msgstr "دلو العلف · أعده إلى مكانه عند التبن"
+
+#: scripts/feeding.gd
+msgid "Корм · к кадкам в стойлах"
+msgstr "العلف · إلى أحواض المرابط"
+
+msgid "Здесь корова · отойдите и пропустите её"
+msgstr "هنا بقرة · ابتعد ودعها تمر"
+
+#: scripts/feeding.gd
+msgid "Пустое ведро · к сену в коровнике"
+msgstr "دلو فارغ · إلى التبن في الحظيرة"
+
+#: scripts/game.gd
+msgid "Корм для коров лежит в коровнике у сена"
+msgstr "علف الأبقار في الحظيرة عند التبن"
+
 #: scripts/game.gd
 msgid "Деньги  %d"
 msgstr "المال  %d"
@@ -854,24 +889,24 @@ msgid "Надой 5 л"
 msgstr "إنتاج 5 لترات"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 5 л молока"
-msgstr "تعطي البقرة 5 لترات من الحليب"
+msgid "Корова даёт 5 л молока, а после корма в полдень 6,5 л"
+msgstr "تعطي البقرة 5 لترات من الحليب، وبعد علف الظهيرة 6.5"
 
 #: scripts/upgrades.gd
-msgid "Надой 8 л"
-msgstr "إنتاج 8 لترات"
+msgid "Клевер"
+msgstr "برسيم"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 8 л вместо 5"
-msgstr "تعطي البقرة 8 لترات بدلًا من 5"
+msgid "Корова даёт 7 л вместо 5, а после корма в полдень 9 л"
+msgstr "تعطي البقرة 7 لترات بدلًا من 5، وبعد علف الظهيرة 9"
 
 #: scripts/upgrades.gd
-msgid "Надой 12 л"
-msgstr "إنتاج 12 لترًا"
+msgid "Яблоки с отрубями"
+msgstr "تفاح ونخالة"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 12 л"
-msgstr "تعطي البقرة 12 لترًا"
+msgid "Корова даёт 9 л, а после корма в полдень 12 л"
+msgstr "تعطي البقرة 9 لترات، وبعد علف الظهيرة 12"
 
 #: scripts/upgrades.gd
 msgid "Тёплые руки"
@@ -904,6 +939,14 @@ msgstr "التبريد"
 #: scripts/upgrades.gd
 msgid "Своя этикетка"
 msgstr "ملصق خاص"
+
+#: scripts/upgrades.gd
+msgid "Кормораздатчик"
+msgstr "موزّع العلف"
+
+#: scripts/upgrades.gd
+msgid "Каждый полдень сам наполняет кадки кормом"
+msgstr "يملأ أحواض العلف وحده كل ظهيرة"
 
 #: scripts/game.gd
 msgctxt "decimal sign"

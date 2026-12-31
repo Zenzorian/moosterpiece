@@ -7,6 +7,8 @@ extends Node3D
 signal joined(j)
 signal returned(j)
 signal day_ended
+signal noon_began
+signal noon_ended
 # Cow j puts a hoof down at a place.
 signal stepped(j,at)
 
@@ -390,6 +392,7 @@ func laps():
 # The bell ends the noon: the evening milking begins.
 func ring():
     noon=false
+    noon_ended.emit()
     begin()
 
 # A new round: the cows leave one by one, the westmost first.
@@ -546,6 +549,9 @@ func space(j):
         if i==j or phase[i]!=OUT and (phase[j]==IN or phase[i]!=IN):continue
         var off=aisle(i)-x
         if off>0. and off<best:best=off
+    # Nor does she walk over the player who feeds the herd.
+    var off=get_parent().feeding.here()-x
+    if off>0. and off<best:best=off
     return maxf(0.,best-SPACE)
 
 # How far a cow on the way back may go for the next one there, who may stand still because she is petted. From the exit on all go the same way.
@@ -560,7 +566,8 @@ func queue(j):
 # Nobody walks beside the stall or comes along before the cow is out of it.
 func quiet(j):
     var x=berth(j).x
-    return range(get_child_count()).all(func(i):return i==j or aisle(i)<x-3.-3.*pace or aisle(i)>x+SPACE+.5)
+    var player=get_parent().feeding.here()
+    return (player<x-1.5 or player>x+SPACE+.5) and range(get_child_count()).all(func(i):return i==j or aisle(i)<x-3.-3.*pace or aisle(i)>x+SPACE+.5)
 
 # The easternmost free stall, or -1.
 func vacant():
@@ -614,6 +621,7 @@ func advance(dt,call_next=false):
         if lap<laps() and served():
             lap+=1
             noon=lap<laps()
+            if noon:noon_began.emit()
         # The last cow is in the barn. Whoever still carries a pail has time until the whole herd is home.
         if lap>=laps() and not phase.has(IN) and (not get_parent().carried or phase.all(func(p):return p==MEADOW)):
             day_over=true

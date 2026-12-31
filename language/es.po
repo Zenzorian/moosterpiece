@@ -236,6 +236,41 @@ msgstr "Tocar la campana"
 msgid "Полдень. Вечернюю дойку начинает колокол у помоста"
 msgstr "Mediodía. La campana de la plataforma da comienzo al ordeño de la tarde"
 
+#: scripts/feeding.gd
+msgid "Взять ведро для корма"
+msgstr "Tomar el cubo de pienso"
+
+#: scripts/feeding.gd
+msgid "Все кадки полные"
+msgstr "Todas las tinas están llenas"
+
+#: scripts/feeding.gd
+msgid "Насыпать корм в кадку"
+msgstr "Echar pienso en la tina"
+
+#: scripts/feeding.gd
+msgid "Набрать корм"
+msgstr "Llenar el cubo de pienso"
+
+#: scripts/feeding.gd
+msgid "Ведро для корма · на место к сену"
+msgstr "Cubo de pienso · a su sitio junto al heno"
+
+#: scripts/feeding.gd
+msgid "Корм · к кадкам в стойлах"
+msgstr "Pienso · a las tinas de los puestos"
+
+msgid "Здесь корова · отойдите и пропустите её"
+msgstr "Aquí hay una vaca · apártate y déjala pasar"
+
+#: scripts/feeding.gd
+msgid "Пустое ведро · к сену в коровнике"
+msgstr "Cubo vacío · al heno del establo"
+
+#: scripts/game.gd
+msgid "Корм для коров лежит в коровнике у сена"
+msgstr "El pienso de las vacas está en el establo, junto al heno"
+
 #: scripts/game.gd
 msgid "Деньги  %d"
 msgstr "Dinero  %d"
@@ -854,24 +889,24 @@ msgid "Надой 5 л"
 msgstr "Producción 5 l"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 5 л молока"
-msgstr "Una vaca da 5 l de leche"
+msgid "Корова даёт 5 л молока, а после корма в полдень 6,5 л"
+msgstr "Una vaca da 5 l de leche; con pienso a mediodía, 6,5 l"
 
 #: scripts/upgrades.gd
-msgid "Надой 8 л"
-msgstr "Producción 8 l"
+msgid "Клевер"
+msgstr "Trébol"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 8 л вместо 5"
-msgstr "Una vaca da 8 l en vez de 5"
+msgid "Корова даёт 7 л вместо 5, а после корма в полдень 9 л"
+msgstr "Una vaca da 7 l en vez de 5; con pienso a mediodía, 9 l"
 
 #: scripts/upgrades.gd
-msgid "Надой 12 л"
-msgstr "Producción 12 l"
+msgid "Яблоки с отрубями"
+msgstr "Manzanas con salvado"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 12 л"
-msgstr "Una vaca da 12 l"
+msgid "Корова даёт 9 л, а после корма в полдень 12 л"
+msgstr "Una vaca da 9 l; con pienso a mediodía, 12 l"
 
 #: scripts/upgrades.gd
 msgid "Тёплые руки"
@@ -904,6 +939,14 @@ msgstr "Refrigeración"
 #: scripts/upgrades.gd
 msgid "Своя этикетка"
 msgstr "Etiqueta propia"
+
+#: scripts/upgrades.gd
+msgid "Кормораздатчик"
+msgstr "Comedero automático"
+
+#: scripts/upgrades.gd
+msgid "Каждый полдень сам наполняет кадки кормом"
+msgstr "Cada mediodía llena solo las tinas de pienso"
 
 #: scripts/game.gd
 msgctxt "decimal sign"

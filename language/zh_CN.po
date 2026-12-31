@@ -236,6 +236,41 @@ msgstr "敲钟"
 msgid "Полдень. Вечернюю дойку начинает колокол у помоста"
 msgstr "正午。敲响挤奶台旁的钟，就开始傍晚挤奶"
 
+#: scripts/feeding.gd
+msgid "Взять ведро для корма"
+msgstr "拿起饲料桶"
+
+#: scripts/feeding.gd
+msgid "Все кадки полные"
+msgstr "食桶都满了"
+
+#: scripts/feeding.gd
+msgid "Насыпать корм в кадку"
+msgstr "往食桶里倒饲料"
+
+#: scripts/feeding.gd
+msgid "Набрать корм"
+msgstr "装饲料"
+
+#: scripts/feeding.gd
+msgid "Ведро для корма · на место к сену"
+msgstr "饲料桶 · 放回干草旁"
+
+#: scripts/feeding.gd
+msgid "Корм · к кадкам в стойлах"
+msgstr "饲料 · 送到牛栏的食桶"
+
+msgid "Здесь корова · отойдите и пропустите её"
+msgstr "这里有奶牛 · 让开，让它过去"
+
+#: scripts/feeding.gd
+msgid "Пустое ведро · к сену в коровнике"
+msgstr "空桶 · 去牛棚的干草旁"
+
+#: scripts/game.gd
+msgid "Корм для коров лежит в коровнике у сена"
+msgstr "牛的饲料放在牛棚的干草旁"
+
 #: scripts/game.gd
 msgid "Деньги  %d"
 msgstr "金钱  %d"
@@ -854,24 +889,24 @@ msgid "Надой 5 л"
 msgstr "产奶 5 升"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 5 л молока"
-msgstr "一头牛产 5 升奶"
+msgid "Корова даёт 5 л молока, а после корма в полдень 6,5 л"
+msgstr "一头牛产 5 升奶，正午喂过后产 6.5 升"
 
 #: scripts/upgrades.gd
-msgid "Надой 8 л"
-msgstr "产奶 8 升"
+msgid "Клевер"
+msgstr "三叶草"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 8 л вместо 5"
-msgstr "一头牛产 8 升，而不是 5 升"
+msgid "Корова даёт 7 л вместо 5, а после корма в полдень 9 л"
+msgstr "一头牛产 7 升，而不是 5 升，正午喂过后产 9 升"
 
 #: scripts/upgrades.gd
-msgid "Надой 12 л"
-msgstr "产奶 12 升"
+msgid "Яблоки с отрубями"
+msgstr "苹果拌麸皮"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 12 л"
-msgstr "一头牛产 12 升"
+msgid "Корова даёт 9 л, а после корма в полдень 12 л"
+msgstr "一头牛产 9 升，正午喂过后产 12 升"
 
 #: scripts/upgrades.gd
 msgid "Тёплые руки"
@@ -904,6 +939,14 @@ msgstr "冷却"
 #: scripts/upgrades.gd
 msgid "Своя этикетка"
 msgstr "自家标签"
+
+#: scripts/upgrades.gd
+msgid "Кормораздатчик"
+msgstr "自动喂料机"
+
+#: scripts/upgrades.gd
+msgid "Каждый полдень сам наполняет кадки кормом"
+msgstr "每天正午自动把饲料装满食桶"
 
 #: scripts/game.gd
 msgctxt "decimal sign"

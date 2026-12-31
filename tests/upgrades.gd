@@ -118,10 +118,10 @@ func run():
     player.set_physics_process(false)
     for n in [herd,farm,milking,farm.machines]:n.set_process(false)
     await process_frame
-    # The tree itself: 38 purchases, every need is a skill, and nothing needs itself.
+    # The tree itself: 39 purchases, every need is a skill, and nothing needs itself.
     var all=up.SKILLS.values().filter(func(k):return k.cost>0).size()
     var sum=up.SKILLS.values().reduce(func(s,k):return s+k.cost,0)
-    check(all==38 and sum==23860,"38 purchases for 23 860 coins: %d for %d"%[all,sum])
+    check(all==39 and sum==24860,"39 purchases for 24 860 coins: %d for %d"%[all,sum])
     for key in up.SKILLS:
         var k=up.SKILLS[key]
         check(k.text and k.need.all(func(n):return up.SKILLS.has(n)),"Skill "+key)
@@ -146,7 +146,7 @@ func run():
     for k in up.level:up.level[k]=0
     # A skill on a stem opens after every side shoot of the one before it, a side shoot only after its own need.
     var gates={both=["pull","quick1","quick2"],rig=["steady","rhythm1","rhythm2"],bay2=["pump1","pump2","washer","brush1","brush2","spring"],bay3=["bay2"],bay4=["bay3"],
-        basin=["water4","water6"],washer=["dip2","dip1"],pipes=["sprint","pail16","pail24"],herd15=["step15","step2","sensor"],herd20=["herd15"],music=["milk8","milk12","warm"],filter=["music"]}
+        basin=["water4","water6"],washer=["dip2","dip1"],pipes=["sprint","pail16","pail24"],herd15=["step15","step2","sensor"],herd20=["herd15"],music=["milk8","milk12","warm"],filter=["music"],feeder=["music"]}
     check(up.SKILLS.keys().filter(func(k):return up.SKILLS[k].cost>0 and not k in up.TRIM).all(func(k):return gates.has(k)),"A gate for every skill on a stem")
     for key in gates:
         var asked=up.needs[key].filter(func(k):return up.SKILLS[k].cost>0)
@@ -275,16 +275,16 @@ func run():
     check(shuffle(herd,herd.rigs[5])<.00001,"Cows away from the stool stand still")
     herd.pose(.5)
     var head=rig.get_bone_pose_rotation(rig.find_bone("Head"))
-    # Yield: 5, 8 and 12 l, a half milked udder keeps its share.
+    # Yield: 5, 7 and 9 l, a half milked udder keeps its share.
     farm.money=1090
     milking.refresh(5)
     milking.milk[5][0]=.625
-    check(up.buy("milk8") and is_equal_approx(milking.milk[5][0],1.) and is_equal_approx(milking.left(5),7.),"8 l: the udder keeps its share")
+    check(up.buy("milk8") and is_equal_approx(milking.milk[5][0],1.75*.5) and is_equal_approx(milking.left(5),7.*.875),"7 l: the udder keeps its share")
     milking.refresh(5)
-    check(milking.left(5)==8.,"8 l of milk")
-    check(up.buy("milk12") and farm.money==0 and up.price("milk12")==-1,"12 l")
+    check(milking.left(5)==7.,"7 l of milk")
+    check(up.buy("milk12") and farm.money==0 and up.price("milk12")==-1,"9 l")
     milking.refresh(5)
-    check(milking.left(5)==12.,"12 l of milk")
+    check(milking.left(5)==9.,"9 l of milk")
     farm.money=5000
     buy(up,"warm")
     check(herd.warm and is_equal_approx(farm.price(),5.5),"Warm hands: +10% milk price")
@@ -313,7 +313,7 @@ func run():
     # More cows: every one of them with an own coat, dirt and milk, on a place of her own.
     farm.money=3250
     buy(up,"herd15")
-    check(herd.get_child_count()==15 and milking.dirt.size()==15 and milking.left(14)==12. and herd.spot.size()==15,"15 cows")
+    check(herd.get_child_count()==15 and milking.dirt.size()==15 and milking.left(14)==9. and herd.spot.size()==15,"15 cows")
     buy(up,"herd20")
     var coats=herd.get_children().map(func(c):return c.get_node("Rig/Hide").material_override)
     check(herd.get_child_count()==20 and milking.milk.size()==20 and coats.all(func(c):return coats.count(c)==1 and c.get_shader_parameter("grime")!=null),"20 cows, each with her own coat")

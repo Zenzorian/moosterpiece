@@ -41,14 +41,15 @@ const SKILLS={
     sensor={name="Датчик",cost=450,need=["step2"],text="Подоенная корова уходит сама"},
     herd15={name="15 коров",cost=600,need=[],text="В стаде 15 коров вместо 10, идут они чаще"},
     herd20={name="20 коров",cost=2600,need=["herd15"],text="В стаде 20 коров, идут они ещё чаще"},
-    milk5={name="Надой 5 л",cost=0,need=[],text="Корова даёт 5 л молока"},
-    milk8={name="Надой 8 л",cost=240,need=[],text="Корова даёт 8 л вместо 5"},
-    milk12={name="Надой 12 л",cost=850,need=["milk8"],text="Корова даёт 12 л"},
+    milk5={name="Надой 5 л",cost=0,need=[],text="Корова даёт 5 л молока, а после корма в полдень 6,5 л"},
+    milk8={name="Клевер",cost=240,need=[],text="Корова даёт 7 л вместо 5, а после корма в полдень 9 л"},
+    milk12={name="Яблоки с отрубями",cost=850,need=["milk8"],text="Корова даёт 9 л, а после корма в полдень 12 л"},
     warm={name="Тёплые руки",cost=210,need=[],text="Молоко дороже на 10 %, корова не переминается"},
     music={name="Классика в коровнике",cost=320,need=["warm"],text="Молоко дороже на 10 %, коровы качают головой"},
     filter={name="Фильтр",cost=550,need=["music"],text="Молоко дороже на 10 %"},
     cool={name="Охлаждение",cost=1200,need=["filter"],text="Молоко дороже на 10 %"},
     label={name="Своя этикетка",cost=2200,need=["cool"],text="Молоко дороже на 10 %"},
+    feeder={name="Кормораздатчик",cost=1000,need=["music"],text="Каждый полдень сам наполняет кадки кормом"},
 }
 const TRIM=["pull","quick1","quick2","steady","rhythm1","rhythm2","pump1","pump2","water4","water6","dip2","dip1","brush1","brush2","spring","sprint","pail16","pail24","step15","step2","sensor","milk8","milk12","warm","cool","label"]
 # Each of these makes the milk dearer by BONUS.
@@ -64,7 +65,6 @@ const DIPS=[3,2,1]
 const WATER=[2,4,6]
 const PAIL=[10.,16.,24.]
 const PACE=[1.,1.5,2.]
-const YIELD=[5.,8.,12.]
 const HERD=[10,15,20]
 # Seconds between two cows by their pace, and how much closer a bigger herd walks, so that its round takes little longer.
 const FLOW=[28.,21.,17.5]
@@ -158,7 +158,9 @@ func apply():
     milking.rub=RUB[dips]
     m.water=WATER[count(["water4","water6"])]
     milking.dips=DIPS[dips]*m.water
-    milking.enrich(YIELD[count(["milk8","milk12"])])
+    game.feeding.kind=count(game.feeding.SKILLS)
+    game.feeding.feeder=has("feeder")
+    milking.enrich(game.feeding.litres())
     milking.capacity=PAIL[count(["pail16","pail24"])]
     game.player.sprint=has("sprint")
     m.basin=has("basin")

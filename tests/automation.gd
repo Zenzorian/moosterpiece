@@ -142,7 +142,7 @@ func stool():
     full(0)
     milking.pail=milking.capacity-1.
     for i in 60:milking.hold(.05)
-    check(is_equal_approx(milking.pail,milking.capacity) and is_equal_approx(milking.left(0),11.) and "полное" in milking.hint(),"The pump stops at a full pail: %.2f"%milking.left(0))
+    check(is_equal_approx(milking.pail,milking.capacity) and is_equal_approx(milking.left(0),8.) and "полное" in milking.hint(),"The pump stops at a full pail: %.2f"%milking.left(0))
     # The player pats her: the cups come off first.
     full(0)
     milking.milk[0]=[0.,0.,0.,0.]
@@ -393,7 +393,7 @@ func day():
         if herd.noon:
             var purse=farm.money
             farm.money=100000
-            for key in up.SKILLS:if not key in ["herd20","milk8","milk12"]+up.CARE:buy(key)
+            for key in up.SKILLS:if not key in ["herd20","milk8","milk12","feeder"]+up.CARE:buy(key)
             farm.money=purse
             check(up.automatic() and farm.hands_free(),"Everything works by itself")
             retire()
@@ -434,4 +434,4 @@ func retire():
     player.global_position=stool.global_position+Vector3(.9,.03,0.)
     player.toggle_seat()
     farm.moves.finish()
-    check(not player.seated and not farm.hands_free() and farm.interact(false)=="","The stool stays in its corner")
+    check(not player.seated and not farm.hands_free() and farm.interact(false)=="R   Взять ведро для корма","The stool stays in its corner, the pail for the feed is beside it: "+farm.interact(false))

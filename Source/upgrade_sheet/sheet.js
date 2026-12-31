@@ -59,7 +59,7 @@ function card(x,y,w,h,rot,col){const g=B,s=R()*99,e=(d,k)=>{const q=[],n=(a,b,i)
   for(let k=0;k<3;k++){const a=x+rr(0,w),b=y+rr(0,h),t=rr(0,3.1),l=rr(30,90);for(const[o,c]of[[0,'rgba(60,34,50,.09)'],[1.6,'rgba(255,255,255,.2)']]){g.globalAlpha=1;g.strokeStyle=c;g.lineWidth=1.5;g.beginPath();g.moveTo(a-Math.cos(t)*l,b-Math.sin(t)*l+o);g.quadraticCurveTo(a+rr(-8,8),b+rr(-8,8)+o,a+Math.cos(t)*l,b+Math.sin(t)*l+o);g.stroke()}}g.restore()}
 // The plant of the game: key of the skill, x, y, icon, side of the price (d under, u over, l, r). The order of the keys is the number
 // of the cell in art/SkillCells.png and the order of SKILLS in scripts/upgrades.gd, the places are repeated in scripts/sheet.gd.
-const KEYS=['hand','pull','quick1','quick2','both','steady','rhythm1','rhythm2','rig','pump1','pump2','bay2','bay3','bay4','cloth','water4','water6','basin','dip2','dip1','washer','brush1','brush2','spring','pail','sprint','pail16','pail24','pipes','herd10','step15','step2','sensor','herd15','herd20','milk5','milk8','milk12','warm','music','filter','cool','label'];
+const KEYS=['hand','pull','quick1','quick2','both','steady','rhythm1','rhythm2','rig','pump1','pump2','bay2','bay3','bay4','cloth','water4','water6','basin','dip2','dip1','washer','brush1','brush2','spring','pail','sprint','pail16','pail24','pipes','herd10','step15','step2','sensor','herd15','herd20','milk5','milk8','milk12','warm','music','filter','cool','label','feeder'];
 const F={milk:{c:['#d64f63','#f7a59c','#efae2c'],n:5,r:19},wash:{c:['#2f6fc4','#7fb4f0'],kind:'bell'},pail:{c:['#eda01c','#f9d13c','#7a3f1e'],n:9,r:18,w:.4},herd:{c:['#c93a20','#f5803c','#4a2a20'],n:4,r:19,w:.8},cash:{c:['#6a4cb8','#b094ec','#f0b62e'],n:9,r:18,w:.34}};
 const nd=(key,i,at,o)=>({key,i,at,r:36,...o}),td=(key,i,at,o)=>nd(key,i,at,{r:28,...o});
 // path points: x, y, half-width, cell? The five stems carry the main skills, a side shoot starts in the cell of the skill that it makes better.
@@ -78,11 +78,13 @@ const BR=[
   ['pail',[[660,640,4.2],[628,586,3.4],[592,525,2.6,td('sprint','sprint','u')]]],
   ['pail',[[660,640,4.4],[702,596,3.6],[728,535,3,td('pail16','pail16','d')],[748,484,2.7],[725,435,2.3,td('pail24','pail24','u')]]],
   ['cash',[[638,790,11],[700,728,9.4],[775,640,8,nd('milk5','bottle5','r')],[838,614,6.8],[906,574,6.2],[960,500,5.6,nd('music','music','r')],[1010,446,4.8],[1085,400,4.4,nd('filter','filter','r')],[1140,410,3],[1186,376,2],[1196,340,1]]],
-  ['cash',[[775,640,4.4],[790,582,3.6],[830,530,3,td('milk8','bottle8','d')],[846,476,2.7],[815,425,2.3,td('milk12','bottle12','u')]]],
+  ['cash',[[775,640,4.4],[790,582,3.6],[830,530,3,td('milk8','clover','d')],[846,476,2.7],[815,425,2.3,td('milk12','apples','u')]]],
   ['cash',[[775,640,4.4],[820,672,3.4],[868,656,2.6,td('warm','mitten','r')]]],
   ['cash',[[1085,400,4],[1136,356,3.3],[1150,298,2.9,td('cool','cool','d')],[1118,250,2.6],[1060,245,2.2,td('label','label','d')]]],
   ['herd',[[637,792,11],[706,772,9.4],[775,770,8,nd('herd10','herd','r')],[832,812,7],[896,816,6.3],[965,785,5.6,nd('herd15','herd','d',{t:15})],[1026,756,4.8],[1080,780,4.4],[1130,765,4,nd('herd20','herd','d',{t:20})],[1174,752,2.2],[1198,728,1]]],
-  ['herd',[[775,770,4.4],[826,762,3.7],[880,745,3.2,td('step15','step','d')],[940,732,2.9],[1000,704,2.6,td('step2','step','r')],[1032,660,2.3],[1075,630,2,td('sensor','sensor','u')]]]];
+  ['herd',[[775,770,4.4],[826,762,3.7],[880,745,3.2,td('step15','step','d')],[940,732,2.9],[1000,704,2.6,td('step2','step','r')],[1032,660,2.3],[1075,630,2,td('sensor','sensor','u')]]],
+  // A main skill that nothing grows from.
+  ['cash',[[960,500,4.8],[1030,528,4.2],[1092,522,3.8],[1160,505,3.4,nd('feeder','feeder','d')]]]];
 // Titles, written by the game: [x, y, width]
 const ROOM=[[400,222,110],[76,852,110],[690,240,80],[880,330,125],[1112,690,95]];
 // Every stem, leaf and flower has its place and its own seed, so the four pictures of the plant match line by line.

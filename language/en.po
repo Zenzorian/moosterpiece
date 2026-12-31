@@ -236,6 +236,41 @@ msgstr "Ring the bell"
 msgid "Полдень. Вечернюю дойку начинает колокол у помоста"
 msgstr "Noon. The bell by the platform begins the evening milking"
 
+#: scripts/feeding.gd
+msgid "Взять ведро для корма"
+msgstr "Take the feed pail"
+
+#: scripts/feeding.gd
+msgid "Все кадки полные"
+msgstr "All the tubs are full"
+
+#: scripts/feeding.gd
+msgid "Насыпать корм в кадку"
+msgstr "Fill the tub with feed"
+
+#: scripts/feeding.gd
+msgid "Набрать корм"
+msgstr "Fill the pail with feed"
+
+#: scripts/feeding.gd
+msgid "Ведро для корма · на место к сену"
+msgstr "Feed pail · back to its place by the hay"
+
+#: scripts/feeding.gd
+msgid "Корм · к кадкам в стойлах"
+msgstr "Feed · to the tubs in the stalls"
+
+msgid "Здесь корова · отойдите и пропустите её"
+msgstr "A cow is here · step back and let her pass"
+
+#: scripts/feeding.gd
+msgid "Пустое ведро · к сену в коровнике"
+msgstr "Empty pail · to the hay in the barn"
+
+#: scripts/game.gd
+msgid "Корм для коров лежит в коровнике у сена"
+msgstr "The feed for the cows is in the barn by the hay"
+
 #: scripts/game.gd
 msgid "Деньги  %d"
 msgstr "Money  %d"
@@ -854,24 +889,24 @@ msgid "Надой 5 л"
 msgstr "Yield 5 l"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 5 л молока"
-msgstr "A cow gives 5 l of milk"
+msgid "Корова даёт 5 л молока, а после корма в полдень 6,5 л"
+msgstr "A cow gives 5 l of milk, 6.5 l once fed at noon"
 
 #: scripts/upgrades.gd
-msgid "Надой 8 л"
-msgstr "Yield 8 l"
+msgid "Клевер"
+msgstr "Clover"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 8 л вместо 5"
-msgstr "A cow gives 8 l instead of 5"
+msgid "Корова даёт 7 л вместо 5, а после корма в полдень 9 л"
+msgstr "A cow gives 7 l instead of 5, 9 l once fed at noon"
 
 #: scripts/upgrades.gd
-msgid "Надой 12 л"
-msgstr "Yield 12 l"
+msgid "Яблоки с отрубями"
+msgstr "Apples and bran"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 12 л"
-msgstr "A cow gives 12 l"
+msgid "Корова даёт 9 л, а после корма в полдень 12 л"
+msgstr "A cow gives 9 l, 12 l once fed at noon"
 
 #: scripts/upgrades.gd
 msgid "Тёплые руки"
@@ -904,6 +939,14 @@ msgstr "Cooling"
 #: scripts/upgrades.gd
 msgid "Своя этикетка"
 msgstr "Our own label"
+
+#: scripts/upgrades.gd
+msgid "Кормораздатчик"
+msgstr "Feeder"
+
+#: scripts/upgrades.gd
+msgid "Каждый полдень сам наполняет кадки кормом"
+msgstr "Fills the tubs with feed every noon by itself"
 
 #: scripts/game.gd
 msgctxt "decimal sign"
