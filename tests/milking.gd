@@ -15,7 +15,7 @@ func press(milking,time,way=0.):
         milking.hold(1./60.)
         milking.advance(1./60.)
     milking.release()
-    milking.advance(milking.OPEN)
+    milking.advance(milking.OPEN*milking.brisk)
 # Rows of the cloth past both rims of the udder as it looks from LEAN, up and down, until it is dry or the udder is clean.
 func sweep(milking,j,pixels=20.):
     milking.advance(milking.SOAK)
@@ -140,7 +140,7 @@ func run():
     for i in 30:milking.hold(1./60.)
     check(is_equal_approx(milking.pail,.125) and is_equal_approx(milking.pull[0],.5),"Up and down again on the same way gives no milk")
     milking.release()
-    milking.advance(milking.OPEN)
+    milking.advance(milking.OPEN*milking.brisk)
     check(is_equal_approx(milking.pail,.125) and milking.pull[0]==0.,"An early release keeps the milk and lets the teat go")
     milking.milk[0][0]=1.25
     milking.pail=0.
@@ -152,7 +152,7 @@ func run():
         milking.hold(1./60.)
         milking.advance(1./60.)
         pulled+=1
-    check(absf(pulled/60.-milking.QUICK-milking.SHUT)<.03,"A stroke takes %.2f s at least"%(pulled/60.))
+    check(milking.brisk==1.5 and absf(pulled/60.-(milking.QUICK+milking.SHUT)*1.5)<.03,"A stroke takes %.2f s at least"%(pulled/60.))
     for i in 120:
         milking.work(Vector2(0.,20.))
         milking.hold(1./60.)
@@ -161,10 +161,10 @@ func run():
     # The hand shuts the teat off at its base, pulls it down, opens and goes back up.
     check(milking.clasp[0]==1. and is_equal_approx(milking.fist(0,0,0).y,milking.BASE-milking.WAY+.0188*.2),"The fist is at the end of the teat")
     milking.release()
-    for i in 8:milking.advance(1./60.)
+    for i in 12:milking.advance(1./60.)
     var half=milking.fist(0,0,0).y
     check(milking.clasp[0]==0. and milking.pull[0]==0. and half>milking.BASE-milking.WAY*.8 and half<milking.BASE,"The open hand is on its way back up: %.3f"%half)
-    milking.advance(milking.OPEN)
+    milking.advance(milking.OPEN*milking.brisk)
     press(milking,.75,milking.PULL)
     check(milking.active==0 and is_equal_approx(milking.milk[0][0],.75) and milking.milk[0][1]==1.25,"The next press takes the same teat again")
     # Getting up in the middle puts the pail down, the cow waits with the rest of her milk, and the pail comes back to a player who sits.

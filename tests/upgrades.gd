@@ -84,7 +84,7 @@ func press(milking,time,way=0.):
         milking.hold(1./60.)
         milking.advance(1./60.)
     milking.release()
-    milking.advance(milking.OPEN)
+    milking.advance(milking.OPEN*milking.brisk)
 # Rows of the cloth over the udder, up and down, until it is dry or the udder is clean.
 func sweep(milking,j,pixels=20.):
     milking.advance(milking.SOAK)
@@ -121,12 +121,17 @@ func run():
     # The tree itself: 38 purchases, every need is a skill, and nothing needs itself.
     var all=up.SKILLS.values().filter(func(k):return k.cost>0).size()
     var sum=up.SKILLS.values().reduce(func(s,k):return s+k.cost,0)
-    check(all==38 and sum==36760,"38 purchases for 36 760 coins: %d for %d"%[all,sum])
+    check(all==38 and sum==23860,"38 purchases for 23 860 coins: %d for %d"%[all,sum])
     for key in up.SKILLS:
         var k=up.SKILLS[key]
         check(k.text and k.need.all(func(n):return up.SKILLS.has(n)),"Skill "+key)
         check(k.cost>0 or not key in up.TRIM and up.has(key) and not up.can_buy(key),"There from the start: "+key)
     check(up.TRIM.all(func(key):return up.SKILLS.has(key)) and up.SKILLS.keys().filter(func(key):return up.SKILLS[key].cost==0).size()==5,"Five stems, each begins with a skill of its own")
+    # The first full pail pays for one skill, never for two at once.
+    var first=up.SKILLS.keys().filter(func(k):return up.price(k)>0 and up.open(k)).map(up.price)
+    first.sort()
+    var pail=up.PAIL[0]*farm.price()
+    check(first[0]<=pail and first[0]+first[1]>pail,"One skill for the first pail: %d coins, the cheapest are %d and %d"%[pail,first[0],first[1]])
     # Everything can be bought one after the other as soon as it is open.
     var left=up.SKILLS.keys().filter(func(k):return not up.has(k))
     while left:
@@ -167,13 +172,13 @@ func run():
     farm.money=1000
     check(not up.buy("basin") and up.missing("basin")=="water4","No basin before the water")
     buy(up,"water4")
-    check(dips(farm)==12 and up.price("water4")==-1 and up.price("water6")==300,"The bigger water pail lasts for four cows")
+    check(dips(farm)==12 and up.price("water4")==-1 and up.price("water6")==100,"The bigger water pail lasts for four cows")
     buy(up,"water6")
     check(dips(farm)==18,"And for six")
     farm.money=1000
     # The hand rinses the cloth by itself, but it needs water. The dips grow from that.
     check(not up.buy("dip2") and up.missing("dip2")=="basin" and up.missing("dip1")=="basin","Two dips grow from the basin, one dip from two")
-    check(up.buy("basin") and farm.money==960 and up.level.basin==1,"Buy the basin")
+    check(up.buy("basin") and farm.money==940 and up.level.basin==1,"Buy the basin")
     milking.refresh(0)
     milking.cloth=0.
     milking.soak=0.
@@ -200,11 +205,11 @@ func run():
     press(milking,2.)
     check(is_equal_approx(milking.milk[0][0],.75) and milking.milk[0][1]==1.25 and is_equal_approx(milking.pail,.5),"The hand goes down by itself, once a press")
     milking.capacity=99.
-    var one=empty(milking,.55,.12)
+    var one=empty(milking,.8,.22)
     buy(up,"quick1")
     buy(up,"quick2")
     var quick=empty(milking,.4,.05)
-    check(absf(one-8.*.67)<1.2 and quick<one*.88,"A quick hand: %.1f s instead of %.1f s"%[quick,one])
+    check(absf(one-8.*.67*1.5)<1.2 and quick<one*.6,"A quick hand: %.1f s instead of %.1f s"%[quick,one])
     # Two hands: one press leads the left, then the right hand, on both near teats.
     buy(up,"both")
     milking.milk[0]=[1.25,1.25,1.25,1.25]
@@ -271,7 +276,7 @@ func run():
     herd.pose(.5)
     var head=rig.get_bone_pose_rotation(rig.find_bone("Head"))
     # Yield: 5, 8 and 12 l, a half milked udder keeps its share.
-    farm.money=2700
+    farm.money=1090
     milking.refresh(5)
     milking.milk[5][0]=.625
     check(up.buy("milk8") and is_equal_approx(milking.milk[5][0],1.) and is_equal_approx(milking.left(5),7.),"8 l: the udder keeps its share")
@@ -306,7 +311,7 @@ func run():
     farm.moves.finish()
     check(farm.money==160,"8 l paid at 7.5: %d"%farm.money)
     # More cows: every one of them with an own coat, dirt and milk, on a place of her own.
-    farm.money=4330
+    farm.money=3250
     buy(up,"herd15")
     check(herd.get_child_count()==15 and milking.dirt.size()==15 and milking.left(14)==12. and herd.spot.size()==15,"15 cows")
     buy(up,"herd20")
@@ -323,7 +328,7 @@ func run():
     Input.parse_input_event(shift)
     Input.flush_buffered_events()
     check(player.pace()==2.65,"Shift does nothing before the sprint is bought")
-    check(up.buy("sprint") and farm.money==0 and player.pace()==4.5,"The sprint is bought for 30")
+    check(up.buy("sprint") and farm.money==0 and player.pace()==4.5,"The sprint is bought for 50")
     # The painted sheet: the cell of every skill is on the map under its own number, a click on it chooses the skill.
     var map=load("res://art/SkillCells.png").get_image()
     var keys=up.SKILLS.keys()
@@ -347,7 +352,7 @@ func run():
     check(up.menu.states[keys.find("quick1")+1]==up.menu.BOUGHT and up.menu.states[keys.find("quick2")+1]==up.menu.DEAR and up.menu.states[keys.find("hand")+1]==up.menu.BOUGHT,"One stage of two is in bloom, and so is what is there from the start")
     await click(up.menu.corner+up.menu.cell("dip1")*up.menu.K)
     check(up.menu.button.disabled and up.menu.states[keys.find("dip1")+1]==up.menu.DEAR,"No money: a pale cell")
-    farm.money=280
+    farm.money=130
     await process_frame
     check(not up.menu.button.disabled and up.menu.states[keys.find("dip1")+1]==up.menu.OPEN,"Money enough: a golden cell")
     await click(up.menu.button.get_global_rect().get_center())

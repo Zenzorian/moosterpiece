@@ -183,9 +183,9 @@ func intake():
     buy("sprint")
     var purse=farm.money
     buy("pipes")
-    check(farm.money==purse-1400 and not farm.milk_pail.visible and m.intake.visible and herd.tray==0.,"The pail is gone, the intake is still behind the deck")
+    check(farm.money==purse-1200 and not farm.milk_pail.visible and m.intake.visible and herd.tray==0.,"The pail is gone, the intake is still behind the deck")
     step()
-    check(farm.money==purse-1400+15 and milking.pail==0.,"The milk in the pail is paid: %d"%[farm.money-purse+1400])
+    check(farm.money==purse-1200+15 and milking.pail==0.,"The milk in the pail is paid: %d"%[farm.money-purse+1200])
     check(farm.milk_pail.get_node("Solid/Box").disabled==false,"The pail is solid until the end of the frame")
     await physics_frame
     check(farm.milk_pail.get_node("Solid/Box").disabled,"Nobody runs into the pail that is gone")
@@ -279,7 +279,7 @@ func intake():
 # The pipes are bought while the player does something with the milk pail: nothing is lost and nothing is paid twice.
 func sold():
     for when in ["take","carry","pour","put"]:
-        await farm_with(1400)
+        await farm_with(1200)
         for key in ["sprint","pail16","pail24"]:up.level[key]=1
         up.apply()
         milking.pail=6.
@@ -344,7 +344,7 @@ func bays():
     purse=farm.money
     buy("pipes")
     m.advance(.05)
-    check(milking.pail<1. and absi(farm.money-purse+1400-roundi(litres*5.))<=2,"The pipes take the milk to the tank, it is paid at once: %d"%[farm.money-purse+1400])
+    check(milking.pail<1. and absi(farm.money-purse+1200-roundi(litres*5.))<=2,"The pipes take the milk to the tank, it is paid at once: %d"%[farm.money-purse+1200])
     player.position=farm.spot+Vector3(-.3,0.,.9)
     check(not "молока" in farm.interact(false),"Nobody has to carry the milk any more: "+farm.interact(false))
     buy("sensor")
