@@ -208,105 +208,93 @@ msgstr "Встати й відпустити корову"
 msgid "Сесть"
 msgstr "Сісти"
 
-#: scripts/names.gd
-msgid "Рябина"
-msgstr "Горобина"
-
-#: scripts/names.gd
-msgid "Ночка"
-msgstr "Нічка"
-
-#: scripts/names.gd
-msgid "Корица"
-msgstr "Кориця"
-
-#: scripts/names.gd
-msgid "Ириска"
-msgstr "Іриска"
-
-#: scripts/names.gd
-msgid "Сорока"
-msgstr "Сорока"
-
-#: scripts/names.gd
-msgid "Вишня"
-msgstr "Вишня"
-
-#: scripts/names.gd
-msgid "Белка"
-msgstr "Білка"
-
-#: scripts/names.gd
-msgid "Каштанка"
-msgstr "Каштанка"
-
-#: scripts/names.gd
-msgid "Тучка"
-msgstr "Хмарка"
-
-#: scripts/names.gd
-msgid "Берёзка"
-msgstr "Берізка"
-
-#: scripts/names.gd
-msgid "Дымка"
-msgstr "Імла"
-
-#: scripts/names.gd
-msgid "Клякса"
-msgstr "Клякса"
-
-#: scripts/names.gd
-msgid "Гречка"
-msgstr "Гречка"
-
-#: scripts/names.gd
-msgid "Зорька"
-msgstr "Зоря"
-
-#: scripts/names.gd
-msgid "Лисичка"
-msgstr "Лисичка"
-
-#: scripts/names.gd
-msgid "Смородина"
-msgstr "Смородина"
-
-#: scripts/names.gd
-msgid "Пеструшка"
-msgstr "Рябка"
-
-#: scripts/names.gd
-msgid "Сметанка"
-msgstr "Сметанка"
-
-#: scripts/names.gd
-msgid "Изюмка"
-msgstr "Родзинка"
-
-#: scripts/names.gd
-msgid "Ласточка"
-msgstr "Ластівка"
+#: scripts/petting.gd
+msgid "Почесать %s"
+msgstr "Почухати %s"
 
 #: scripts/petting.gd
-msgid "Почесать лоб"
-msgstr "Почухати лоб"
+msgid "Погладить %s"
+msgstr "Погладити %s"
 
 #: scripts/petting.gd
-msgid "Почесать щёку"
-msgstr "Почухати щоку"
+msgid "Рябину"
+msgstr "Горобину"
 
 #: scripts/petting.gd
-msgid "Погладить шею"
-msgstr "Погладити шию"
+msgid "Ночку"
+msgstr "Нічку"
 
 #: scripts/petting.gd
-msgid "Погладить бок"
-msgstr "Погладити бік"
+msgid "Гвоздику"
+msgstr "Гвоздику"
 
 #: scripts/petting.gd
-msgid "Почесать у хвоста"
-msgstr "Почухати біля хвоста"
+msgid "Мимозу"
+msgstr "Мімозу"
+
+#: scripts/petting.gd
+msgid "Ромашку"
+msgstr "Ромашку"
+
+#: scripts/petting.gd
+msgid "Розу"
+msgstr "Троянду"
+
+#: scripts/petting.gd
+msgid "Бурёнку"
+msgstr "Буренку"
+
+#: scripts/petting.gd
+msgid "Мальву"
+msgstr "Мальву"
+
+#: scripts/petting.gd
+msgid "Примулу"
+msgstr "Примулу"
+
+#: scripts/petting.gd
+msgid "Незабудку"
+msgstr "Незабудку"
+
+#: scripts/petting.gd
+msgid "Вербу"
+msgstr "Вербу"
+
+#: scripts/petting.gd
+msgid "Астру"
+msgstr "Айстру"
+
+#: scripts/petting.gd
+msgid "Календулу"
+msgstr "Календулу"
+
+#: scripts/petting.gd
+msgid "Звёздочку"
+msgstr "Зірочку"
+
+#: scripts/petting.gd
+msgid "Лилию"
+msgstr "Лілію"
+
+#: scripts/petting.gd
+msgid "Фиалку"
+msgstr "Фіалку"
+
+#: scripts/petting.gd
+msgid "Ласточку"
+msgstr "Ластівку"
+
+#: scripts/petting.gd
+msgid "Магнолию"
+msgstr "Магнолію"
+
+#: scripts/petting.gd
+msgid "Камелию"
+msgstr "Камелію"
+
+#: scripts/petting.gd
+msgid "Марту"
+msgstr "Марту"
 
 #: scripts/game.gd
 msgid "Всё делают аппараты. Табурет у помоста больше не нужен"

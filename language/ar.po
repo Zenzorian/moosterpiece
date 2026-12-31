@@ -208,105 +208,93 @@ msgstr "انهض وأطلق البقرة"
 msgid "Сесть"
 msgstr "اجلس"
 
-#: scripts/names.gd
-msgid "Рябина"
+#: scripts/petting.gd
+msgid "Почесать %s"
+msgstr "حك %s"
+
+#: scripts/petting.gd
+msgid "Погладить %s"
+msgstr "ربّت على %s"
+
+#: scripts/petting.gd
+msgid "Рябину"
 msgstr "غبيراء"
 
-#: scripts/names.gd
-msgid "Ночка"
+#: scripts/petting.gd
+msgid "Ночку"
 msgstr "ليلى"
 
-#: scripts/names.gd
-msgid "Корица"
-msgstr "قرفة"
+#: scripts/petting.gd
+msgid "Гвоздику"
+msgstr "قرنفلة"
 
-#: scripts/names.gd
-msgid "Ириска"
-msgstr "كراميل"
+#: scripts/petting.gd
+msgid "Мимозу"
+msgstr "ميموزا"
 
-#: scripts/names.gd
-msgid "Сорока"
-msgstr "عقعق"
+#: scripts/petting.gd
+msgid "Ромашку"
+msgstr "أقحوانة"
 
-#: scripts/names.gd
-msgid "Вишня"
-msgstr "كرزة"
+#: scripts/petting.gd
+msgid "Розу"
+msgstr "وردة"
 
-#: scripts/names.gd
-msgid "Белка"
-msgstr "سنجابة"
+#: scripts/petting.gd
+msgid "Бурёнку"
+msgstr "سمراء"
 
-#: scripts/names.gd
-msgid "Каштанка"
-msgstr "كستناء"
+#: scripts/petting.gd
+msgid "Мальву"
+msgstr "خطمية"
 
-#: scripts/names.gd
-msgid "Тучка"
-msgstr "غيمة"
+#: scripts/petting.gd
+msgid "Примулу"
+msgstr "زهرة الربيع"
 
-#: scripts/names.gd
-msgid "Берёзка"
-msgstr "بتولا"
+#: scripts/petting.gd
+msgid "Незабудку"
+msgstr "لا تنسيني"
 
-#: scripts/names.gd
-msgid "Дымка"
-msgstr "سديم"
+#: scripts/petting.gd
+msgid "Вербу"
+msgstr "صفصافة"
 
-#: scripts/names.gd
-msgid "Клякса"
-msgstr "بقعة"
+#: scripts/petting.gd
+msgid "Астру"
+msgstr "أستر"
 
-#: scripts/names.gd
-msgid "Гречка"
-msgstr "حنطة"
+#: scripts/petting.gd
+msgid "Календулу"
+msgstr "آذريون"
 
-#: scripts/names.gd
-msgid "Зорька"
-msgstr "فجر"
+#: scripts/petting.gd
+msgid "Звёздочку"
+msgstr "نجمة"
 
-#: scripts/names.gd
-msgid "Лисичка"
-msgstr "ياقوتة"
+#: scripts/petting.gd
+msgid "Лилию"
+msgstr "زنبقة"
 
-#: scripts/names.gd
-msgid "Смородина"
-msgstr "توتة"
+#: scripts/petting.gd
+msgid "Фиалку"
+msgstr "بنفسجة"
 
-#: scripts/names.gd
-msgid "Пеструшка"
-msgstr "مبرقشة"
-
-#: scripts/names.gd
-msgid "Сметанка"
-msgstr "قشدة"
-
-#: scripts/names.gd
-msgid "Изюмка"
-msgstr "زبيبة"
-
-#: scripts/names.gd
-msgid "Ласточка"
+#: scripts/petting.gd
+msgid "Ласточку"
 msgstr "سنونوة"
 
 #: scripts/petting.gd
-msgid "Почесать лоб"
-msgstr "حك الجبين"
+msgid "Магнолию"
+msgstr "ماغنوليا"
 
 #: scripts/petting.gd
-msgid "Почесать щёку"
-msgstr "حك الخد"
+msgid "Камелию"
+msgstr "كاميليا"
 
 #: scripts/petting.gd
-msgid "Погладить шею"
-msgstr "ربّت على العنق"
-
-#: scripts/petting.gd
-msgid "Погладить бок"
-msgstr "ربّت على الجنب"
-
-#: scripts/petting.gd
-msgid "Почесать у хвоста"
-msgstr "حك قرب الذيل"
+msgid "Марту"
+msgstr "مرتا"
 
 #: scripts/game.gd
 msgid "Всё делают аппараты. Табурет у помоста больше не нужен"

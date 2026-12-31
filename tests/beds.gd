@@ -31,7 +31,7 @@ func share(times,i):
 func start():
     var f=load("res://farm.tscn").instantiate()
     root.add_child(f)
-    for n in [f,f.herd,f.milking,f.machines,f.names,f.cat]:n.set_process(false)
+    for n in [f,f.herd,f.milking,f.machines,f.cat]:n.set_process(false)
     f.player.set_physics_process(false)
     return f
 

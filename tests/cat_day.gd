@@ -57,7 +57,7 @@ func measure():
 func run():
     farm=load("res://farm.tscn").instantiate()
     root.add_child(farm)
-    for n in [farm,farm.herd,farm.milking,farm.machines,farm.names,farm.cat]:n.set_process(false)
+    for n in [farm,farm.herd,farm.milking,farm.machines,farm.cat]:n.set_process(false)
     farm.player.set_physics_process(false)
     cat=farm.cat
     var herd=farm.herd

@@ -14,10 +14,6 @@ const LITTER=[Color("9c6b35"),Color("d9a54a"),Color("f3cd7c")]
 const STALKS=[Color("eeba52"),Color("ffdb87"),Color("d59d4c")]
 const HAY=Color("a9a651")
 const ROPE=Color("d8bb84")
-# Strokes of the numbers on the plates.
-const DIGITS=[[[1,0],[0,1.4],[0,3.2],[1,4.6],[2,3.2],[2,1.4],[1,0]],[[.3,3.7],[1.2,4.6],[1.2,0]],[[0,4],[1.2,4.6],[2,3.6],[0,0],[2.1,0]],[[0,4.4],[2,4.4],[.9,2.7],[2,1.6],[1,0],[0,.4]],[[1.5,0],[1.5,4.6],[0,1.4],[2.2,1.4]],
-    [[2,4.5],[.2,4.5],[.1,2.6],[1.5,2.7],[2,1.4],[1.2,0],[0,.3]],[[1.8,4.5],[.5,3],[0,1.2],[1,0],[2,1.1],[1.1,2.3],[.1,1.5]],[[0,4.5],[2.1,4.5],[.8,0]],
-    [[1,2.5],[.2,3.6],[1,4.6],[1.8,3.6],[1,2.5],[0,1.2],[1,0],[2,1.2],[1,2.5]],[[1.9,3.1],[1,2.2],[0,3.4],[1,4.6],[1.9,3.4],[1.6,1.5],[.6,0]]]
 
 # The rails, the litter and the slabs of the old stalls.
 func old(p):
@@ -121,39 +117,6 @@ func box_at(p,angle,size,color):
     box(Vector3.ZERO,size,color,"x")
     frame=was
 
-# An enamel plate with the number, over the cow on the wall.
-func plate_(number,back):
-    var was=frame
-    frame=frame*Transform3D(Basis(U,PI),Vector3(0.,1.96,back))
-    var ring=func(rx,ry,z,c,n):
-        var first=vertices.size()
-        vert(Vector3(0.,0.,z),n,c,4.)
-        for i in 21:
-            var t=TAU*i/20.
-            vert(Vector3(rx*cos(t),ry*sin(t),z),n,c,4.)
-            if i:tri(first,first+i+1,first+i)
-    ring.call(.150,.112,.016,TEAL*.8,Z)
-    ring.call(.134,.096,.019,LINEN,Z)
-    var first=vertices.size()
-    for i in 21:
-        var t=TAU*i/20.
-        var e=Vector3(cos(t)*.150,sin(t)*.112,0.)
-        vert(e,e.normalized(),DARK,4.)
-        vert(e+Z*.016,e.normalized(),TEAL*.7,4.)
-        if i:quad(first+2*i-2,first+2*i-1,first+2*i+1,first+2*i)
-    var text=[number] if number<10 else [1,0]
-    for n in text.size():
-        var strokes=DIGITS[text[n]]
-        var at=Vector3((n-(text.size()-1)*.5)*.082,-.064,.0205)
-        for i in range(1,strokes.size()):
-            var a=at+Vector3(strokes[i-1][0]-1.,strokes[i-1][1],0.)*.0278
-            var b=at+Vector3(strokes[i][0]-1.,strokes[i][1],0.)*.0278
-            var d=(b-a).normalized()*.006
-            var s=Vector3(-d.y,d.x,0.)
-            plane(a-d-s,b+d-s,b+d+s,a-d+s,Z,INK,4.)
-    for x in [-.118,.118]:stud(Vector3(x,0.,.018),Z,.008,.008,BRASS,6)
-    frame=was
-
 # What hangs on the rails, seen from the aisle: every side has something else.
 func hang(k,x,s):
     var at=Vector3(x+s*.066,1.02,FRONT+.30)
@@ -239,7 +202,6 @@ func stalls():
         var e=1. if south else -1.
         place(Vector3(x,0.,BARN.z),0. if south else PI)
         bed(k)
-        plate_(k+1,3.135 if k/2!=2 else 2.945)
         if k<9:tub(Vector3(TUB.x*e,0.,TUB.z),k)
         else:store_room()
         # The rails on the west side of the stall, both its faces have something on them.

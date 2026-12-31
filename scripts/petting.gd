@@ -2,6 +2,10 @@ extends RefCounted
 # Petting: any cow in reach that the player looks at, on the meadow, on her way, on the deck or in a stall. The side the player comes from
 # decides what the hand does and how she answers. She stops for it, see herd.pet(), the hand lies on her live skin, bones and all.
 
+# The cows by number, in the case in which the hint names them: flowers and a few usual names, most of them fit the coat, see PLAIN in
+# herd.gd. To swap one, change it here and in language/*.po. Nobody may be called «Зорька», the story may need that name.
+const NAMES=["Рябину","Ночку","Гвоздику","Мимозу","Ромашку","Розу","Бурёнку","Мальву","Примулу","Незабудку",
+    "Вербу","Астру","Календулу","Звёздочку","Лилию","Фиалку","Ласточку","Магнолию","Камелию","Марту"]
 # How near the skin has to be, how far to the side of the look, and how high above the feet a hand still gets.
 const NEAR=1.25
 const AHEAD=.85
@@ -26,15 +30,15 @@ const CLAW=[18.,.022]
 #   comes  metres she brings the place nearer to the hand by it
 #   pose   her answer in degrees: turn and roll of the head to the player, neck and head up, tail to the player
 const SIDES={
-    "face":{hint="E   Почесать лоб",path=[Vector3(1.24,1.42,.012),Vector3(1.38,1.28,.012)],from=Vector3(1.,.9,0.),look=Vector3(0.,-.03,0.),
+    "face":{hint="Почесать %s",path=[Vector3(1.24,1.42,.012),Vector3(1.38,1.28,.012)],from=Vector3(1.,.9,0.),look=Vector3(0.,-.03,0.),
         times=[4,.6],rub=true,pose={turn=0.,roll=0.,neck=-3.,head=-9.,tail=0.}},
-    "cheek":{hint="E   Почесать щёку",path=[Vector3(1.33,1.24,0.),Vector3(1.22,1.17,0.)],from=Vector3(0.,.1,1.),look=Vector3(.06,.06,0.),
+    "cheek":{hint="Почесать %s",path=[Vector3(1.33,1.24,0.),Vector3(1.22,1.17,0.)],from=Vector3(0.,.1,1.),look=Vector3(.06,.06,0.),
         times=[4,.6],rub=true,comes=.18,pose={turn=20.,roll=8.,neck=-3.,head=-3.,tail=0.}},
-    "neck":{hint="E   Погладить шею",path=[Vector3(.77,1.25,0.),Vector3(.50,1.05,0.)],from=Vector3(0.,.25,1.),drop=.25,look=Vector3(.05,.08,0.),
+    "neck":{hint="Погладить %s",path=[Vector3(.77,1.25,0.),Vector3(.50,1.05,0.)],from=Vector3(0.,.25,1.),drop=.25,look=Vector3(.05,.08,0.),
         times=[3,1.],pose={turn=-6.,roll=-5.,neck=7.,head=10.,tail=0.}},
-    "side":{hint="E   Погладить бок",path=[Vector3(.2,1.2,0.),Vector3(-.2,1.17,0.)],from=Vector3(0.,.35,1.),drop=.3,slide=[-.45,.3],look=Vector3(.3,.1,0.),
+    "side":{hint="Погладить %s",path=[Vector3(.2,1.2,0.),Vector3(-.2,1.17,0.)],from=Vector3(0.,.35,1.),drop=.3,slide=[-.45,.3],look=Vector3(.3,.1,0.),
         times=[3,1.1],pose={turn=34.,roll=0.,neck=0.,head=-2.,tail=0.}},
-    "rump":{hint="E   Почесать у хвоста",path=[Vector3(-.62,1.4,0.),Vector3(-.76,1.38,0.)],from=Vector3(0.,.5,1.),drop=.4,look=Vector3(0.,-.03,0.),
+    "rump":{hint="Почесать %s",path=[Vector3(-.62,1.4,0.),Vector3(-.76,1.38,0.)],from=Vector3(0.,.5,1.),drop=.4,look=Vector3(0.,-.03,0.),
         times=[5,.5],rub=true,pose={turn=14.,roll=0.,neck=5.,head=4.,tail=-24.}}}
 # Points of the skin along a stroke.
 const STEPS=9
@@ -119,10 +123,9 @@ func reach(at,from=null):
     if from!=null:player.bend(points,Transform3D(Basis(Vector3.UP,atan2(from.x-at.x,from.z-at.z)),from))
     return points
 
-# Her name has a sheet of its own.
 func hint():
     var found=find()
-    return game.names.NAMES[found.j]+"     "+SIDES[found.key].hint if found else ""
+    return "E   "+tr(SIDES[found.key].hint)%tr(NAMES[found.j]) if found else ""
 
 # Pet the cow in reach. Returns whether there is one.
 func begin():

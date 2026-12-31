@@ -208,105 +208,93 @@ msgstr "起身并放走牛"
 msgid "Сесть"
 msgstr "坐下"
 
-#: scripts/names.gd
-msgid "Рябина"
+#: scripts/petting.gd
+msgid "Почесать %s"
+msgstr "挠挠%s"
+
+#: scripts/petting.gd
+msgid "Погладить %s"
+msgstr "抚摸%s"
+
+#: scripts/petting.gd
+msgid "Рябину"
 msgstr "花楸"
 
-#: scripts/names.gd
-msgid "Ночка"
+#: scripts/petting.gd
+msgid "Ночку"
 msgstr "小夜"
 
-#: scripts/names.gd
-msgid "Корица"
-msgstr "肉桂"
+#: scripts/petting.gd
+msgid "Гвоздику"
+msgstr "康乃馨"
 
-#: scripts/names.gd
-msgid "Ириска"
-msgstr "太妃"
+#: scripts/petting.gd
+msgid "Мимозу"
+msgstr "含羞草"
 
-#: scripts/names.gd
-msgid "Сорока"
-msgstr "喜鹊"
+#: scripts/petting.gd
+msgid "Ромашку"
+msgstr "雏菊"
 
-#: scripts/names.gd
-msgid "Вишня"
-msgstr "樱桃"
+#: scripts/petting.gd
+msgid "Розу"
+msgstr "玫瑰"
 
-#: scripts/names.gd
-msgid "Белка"
-msgstr "松鼠"
+#: scripts/petting.gd
+msgid "Бурёнку"
+msgstr "小棕"
 
-#: scripts/names.gd
-msgid "Каштанка"
-msgstr "栗子"
+#: scripts/petting.gd
+msgid "Мальву"
+msgstr "锦葵"
 
-#: scripts/names.gd
-msgid "Тучка"
-msgstr "乌云"
+#: scripts/petting.gd
+msgid "Примулу"
+msgstr "报春"
 
-#: scripts/names.gd
-msgid "Берёзка"
-msgstr "白桦"
+#: scripts/petting.gd
+msgid "Незабудку"
+msgstr "勿忘我"
 
-#: scripts/names.gd
-msgid "Дымка"
-msgstr "薄雾"
+#: scripts/petting.gd
+msgid "Вербу"
+msgstr "柳儿"
 
-#: scripts/names.gd
-msgid "Клякса"
-msgstr "墨点"
+#: scripts/petting.gd
+msgid "Астру"
+msgstr "紫菀"
 
-#: scripts/names.gd
-msgid "Гречка"
-msgstr "荞麦"
+#: scripts/petting.gd
+msgid "Календулу"
+msgstr "金盏"
 
-#: scripts/names.gd
-msgid "Зорька"
-msgstr "朝霞"
+#: scripts/petting.gd
+msgid "Звёздочку"
+msgstr "星星"
 
-#: scripts/names.gd
-msgid "Лисичка"
-msgstr "小狐"
+#: scripts/petting.gd
+msgid "Лилию"
+msgstr "百合"
 
-#: scripts/names.gd
-msgid "Смородина"
-msgstr "黑加仑"
+#: scripts/petting.gd
+msgid "Фиалку"
+msgstr "紫罗兰"
 
-#: scripts/names.gd
-msgid "Пеструшка"
-msgstr "花花"
-
-#: scripts/names.gd
-msgid "Сметанка"
-msgstr "奶油"
-
-#: scripts/names.gd
-msgid "Изюмка"
-msgstr "葡萄干"
-
-#: scripts/names.gd
-msgid "Ласточка"
+#: scripts/petting.gd
+msgid "Ласточку"
 msgstr "燕子"
 
 #: scripts/petting.gd
-msgid "Почесать лоб"
-msgstr "挠挠额头"
+msgid "Магнолию"
+msgstr "木兰"
 
 #: scripts/petting.gd
-msgid "Почесать щёку"
-msgstr "挠挠脸颊"
+msgid "Камелию"
+msgstr "山茶"
 
 #: scripts/petting.gd
-msgid "Погладить шею"
-msgstr "抚摸脖子"
-
-#: scripts/petting.gd
-msgid "Погладить бок"
-msgstr "抚摸身侧"
-
-#: scripts/petting.gd
-msgid "Почесать у хвоста"
-msgstr "挠挠尾根"
+msgid "Марту"
+msgstr "玛莎"
 
 #: scripts/game.gd
 msgid "Всё делают аппараты. Табурет у помоста больше не нужен"

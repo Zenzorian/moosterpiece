@@ -138,7 +138,7 @@ func rows():
     for code in Settings.LANGUAGES:
         Settings.put("language",code)
         for p in phrases:
-            if not phrases[p] in ["game.gd","milking.gd","machines.gd","petting.gd","names.gd"]:continue
+            if not phrases[p] in ["game.gd","milking.gd","machines.gd","petting.gd"]:continue
             probe.text=p
             check(probe.get_minimum_size().x<=farm.hints.size.x,"%s: \"%s\" is wider than the row of the hints: %d"%[code,probe.atr(p),probe.get_minimum_size().x])
     probe.free()

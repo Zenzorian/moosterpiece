@@ -208,105 +208,93 @@ msgstr "उठें और गाय को जाने दें"
 msgid "Сесть"
 msgstr "बैठें"
 
-#: scripts/names.gd
-msgid "Рябина"
+#: scripts/petting.gd
+msgid "Почесать %s"
+msgstr "%s को खुजलाएँ"
+
+#: scripts/petting.gd
+msgid "Погладить %s"
+msgstr "%s को सहलाएँ"
+
+#: scripts/petting.gd
+msgid "Рябину"
 msgstr "रोवन"
 
-#: scripts/names.gd
-msgid "Ночка"
+#: scripts/petting.gd
+msgid "Ночку"
 msgstr "निशा"
 
-#: scripts/names.gd
-msgid "Корица"
-msgstr "दालचीनी"
+#: scripts/petting.gd
+msgid "Гвоздику"
+msgstr "कार्नेशन"
 
-#: scripts/names.gd
-msgid "Ириска"
-msgstr "टॉफ़ी"
+#: scripts/petting.gd
+msgid "Мимозу"
+msgstr "मिमोसा"
 
-#: scripts/names.gd
-msgid "Сорока"
-msgstr "मैना"
+#: scripts/petting.gd
+msgid "Ромашку"
+msgstr "डेज़ी"
 
-#: scripts/names.gd
-msgid "Вишня"
-msgstr "चेरी"
+#: scripts/petting.gd
+msgid "Розу"
+msgstr "गुलाब"
 
-#: scripts/names.gd
-msgid "Белка"
-msgstr "गिलहरी"
+#: scripts/petting.gd
+msgid "Бурёнку"
+msgstr "भूरी"
 
-#: scripts/names.gd
-msgid "Каштанка"
-msgstr "बादामी"
+#: scripts/petting.gd
+msgid "Мальву"
+msgstr "मैलो"
 
-#: scripts/names.gd
-msgid "Тучка"
-msgstr "बदली"
+#: scripts/petting.gd
+msgid "Примулу"
+msgstr "प्रिमरोज़"
 
-#: scripts/names.gd
-msgid "Берёзка"
-msgstr "बर्च"
+#: scripts/petting.gd
+msgid "Незабудку"
+msgstr "नीलोफ़र"
 
-#: scripts/names.gd
-msgid "Дымка"
-msgstr "धुंध"
+#: scripts/petting.gd
+msgid "Вербу"
+msgstr "चमेली"
 
-#: scripts/names.gd
-msgid "Клякса"
-msgstr "स्याही"
+#: scripts/petting.gd
+msgid "Астру"
+msgstr "एस्टर"
 
-#: scripts/names.gd
-msgid "Гречка"
-msgstr "कुट्टू"
+#: scripts/petting.gd
+msgid "Календулу"
+msgstr "केसर"
 
-#: scripts/names.gd
-msgid "Зорька"
-msgstr "उषा"
+#: scripts/petting.gd
+msgid "Звёздочку"
+msgstr "तारा"
 
-#: scripts/names.gd
-msgid "Лисичка"
-msgstr "लोमड़ी"
+#: scripts/petting.gd
+msgid "Лилию"
+msgstr "लिली"
 
-#: scripts/names.gd
-msgid "Смородина"
-msgstr "जामुन"
+#: scripts/petting.gd
+msgid "Фиалку"
+msgstr "वायलेट"
 
-#: scripts/names.gd
-msgid "Пеструшка"
-msgstr "चितकबरी"
-
-#: scripts/names.gd
-msgid "Сметанка"
-msgstr "मलाई"
-
-#: scripts/names.gd
-msgid "Изюмка"
-msgstr "किशमिश"
-
-#: scripts/names.gd
-msgid "Ласточка"
+#: scripts/petting.gd
+msgid "Ласточку"
 msgstr "अबाबील"
 
 #: scripts/petting.gd
-msgid "Почесать лоб"
-msgstr "माथा खुजलाएँ"
+msgid "Магнолию"
+msgstr "चंपा"
 
 #: scripts/petting.gd
-msgid "Почесать щёку"
-msgstr "गाल खुजलाएँ"
+msgid "Камелию"
+msgstr "कैमेलिया"
 
 #: scripts/petting.gd
-msgid "Погладить шею"
-msgstr "गर्दन सहलाएँ"
-
-#: scripts/petting.gd
-msgid "Погладить бок"
-msgstr "बगल सहलाएँ"
-
-#: scripts/petting.gd
-msgid "Почесать у хвоста"
-msgstr "पूँछ के पास खुजलाएँ"
+msgid "Марту"
+msgstr "गौरी"
 
 #: scripts/game.gd
 msgid "Всё делают аппараты. Табурет у помоста больше не нужен"

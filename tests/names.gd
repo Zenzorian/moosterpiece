@@ -1,7 +1,6 @@
 extends SceneTree
-# The names of the cows: one for each, in every language another one and never the wrong one of the father. The slates of the barn show
-# who stands there, through a round of twenty cows and at night.
-const Names=preload("res://scripts/names.gd")
+# The names of the cows, scripts/petting.gd: one for each, another one in every language, and the hint says it whole to a player who
+# looks at her.
 const Settings=preload("res://scripts/settings.gd")
 var failures=0
 func _initialize():
@@ -14,46 +13,48 @@ func check(condition,msg):
 func run():
     var farm=load("res://farm.tscn").instantiate()
     root.add_child(farm)
-    for n in [farm,farm.herd,farm.milking,farm.machines,farm.names]:n.set_process(false)
+    for n in [farm,farm.herd,farm.milking,farm.machines,farm.cat]:n.set_process(false)
     var herd=farm.herd
-    var names=farm.names
-    check(Names.NAMES.size()==herd.SPOTS.size() and Names.NAMES[0]=="Рябина","Twenty names, the first is Рябина: %d"%Names.NAMES.size())
-    # The daisy, as each language calls it.
-    var wrong=RegEx.create_from_string("(?i)ромашк|daisy|c(h)?amomile|margarita|manzanilla|菊|डेज़ी|बबून|أقحوان|بابونج")
+    var player=farm.player
+    var names=farm.petting.NAMES
+    player.set_physics_process(false)
+    check(names.size()==herd.SPOTS.size() and names[0]=="Рябину","Twenty names, the first is Рябина: %d"%names.size())
+    check(not names.any(func(n):return n.begins_with("Зор")),"Nobody is called Зорька")
+    var probe=preload("res://scripts/paper_button.gd").new()
+    farm.hints.get_parent().add_child(probe)
+    probe.key="E"
     for code in Settings.LANGUAGES:
         TranslationServer.set_locale(code)
         var said={}
-        for n in Names.NAMES:
-            said[tr(n)]=true
+        for n in names:
             check(code=="ru" or n in load("res://language/%s.po"%code).get_message_list(),"%s: no name for %s"%[code,n])
-            check(wrong.search(tr(n))==null,"%s: nobody is called %s"%[code,tr(n)])
-        check(said.size()==Names.NAMES.size(),"%s: two cows have one name"%code)
-        # On the slates, with the first nine at home.
-        herd.grow(20)
-        herd.asleep=true
-        names._process(0.)
-        for s in herd.STALLS:
-            var label=names.chalk[s]
-            var wide=label.font.get_string_size(tr(label.text),HORIZONTAL_ALIGNMENT_LEFT,-1,label.font_size).x*label.pixel_size
-            check(label.text==Names.NAMES[s] and wide<=names.ROOM+.001 and label.pixel_size*label.font_size>.07,"%s: %s on slate %d, %.2f m wide, %.3f m tall"%[code,tr(label.text),s,wide,label.pixel_size*label.font_size])
-        herd.asleep=false
+            for side in farm.petting.SIDES.values():
+                probe.text=tr(side.hint)%tr(n)
+                said[probe.text]=true
+                check(tr(n) in probe.text and probe.get_minimum_size().x<farm.hints.size.x*.5,"%s: \"%s\" is too wide, %d"%[code,probe.text,probe.get_minimum_size().x])
+        check(said.size()==names.size()*2,"%s: two cows have one name, or the verbs are one: %d"%[code,said.size()])
     TranslationServer.set_locale("ru")
-    # Every cow finds her name over her stall, and a free stall has none.
-    var seen={}
-    var places={}
-    for i in 40000:
-        herd.advance(.05,herd.at_stool>=0)
-        if i%20:continue
-        names._process(0.)
-        for s in herd.STALLS:
-            var here=range(20).filter(func(j):return herd.stall[j]==s and herd.phase[j] in [herd.IN,herd.STALL])
-            check(names.chalk[s].text==(Names.NAMES[here[0]] if here else ""),"Slate %d says \"%s\" for %s"%[s,names.chalk[s].text,here])
-            if here:
-                seen[here[0]]=true
-                places[s]=places.get(s,{})
-                places[s][here[0]]=true
-        if failures>5 or seen.size()==20 and herd.lap>0:break
-    check(places.values().any(func(p):return p.size()>1),"More than one cow has stood in one stall")
-    print("Slates: %d cows seen, by stall %s"%[seen.size(),places.values().map(func(p):return p.size())])
-    print("Checked the names. Failures: ",failures)
+    probe.free()
+    # Every cow on the meadow is called by her own name when the player comes up to her side and looks at her.
+    herd.grow(20)
+    herd.pose(0.)
+    var met={}
+    for j in 20:
+        var cow=herd.get_child(j)
+        for side in [1.,-1.]:
+            var place=cow.to_global(Vector3(-.1,0.,1.1*side))
+            place.y=herd.ground(place)+.03
+            var way=cow.global_position-place
+            player.global_position=place
+            player.rotation.y=atan2(-way.x,-way.z)
+            player.eyes.rotation.x=-.12
+            player.sight()
+            for i in 2:await physics_frame
+            var found=farm.petting.find()
+            if found.get("j")!=j:continue
+            met[j]=true
+            check(farm.standing("")=="E   Погладить %s     "%names[j],"The hint beside cow %d: %s"%[j,farm.standing("")])
+            break
+    check(met.size()>=15,"Cows met on the meadow: %d"%met.size())
+    print("Checked the names. Cows met: %d. Failures: %d"%[met.size(),failures])
     quit(0 if failures==0 else 1)

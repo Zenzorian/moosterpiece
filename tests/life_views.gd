@@ -1,6 +1,6 @@
 extends SceneTree
 # --resolution 1440x810 --fixed-fps 60 -s res://tests/life_views.gd -- names
-# The slates of the barn, with -- cat the grey cat as the player on the stool sees him, with -- beds the flowers, in previews/life.
+# The hint that names a cow and the barn from inside, with -- cat the grey cat as the player on the stool sees him, with -- beds the flowers, in previews/life.
 var farm
 var cam
 func _initialize():
@@ -21,7 +21,7 @@ func names():
         herd.advance(.05,herd.at_stool>=0)
         if herd.at_stool!=herd.stall.find(0) and herd.stall.has(0) and herd.timer[herd.stall.find(0)]>4.:break
     for i in 60:herd.pose(herd.clock+i/60.)
-    # Beside her, with the hint.
+    # In the barn beside her, with the hint.
     var player=farm.player
     player.global_position=Vector3(10.35,.03,-6.6)
     player.rotation.y=-.72
@@ -32,10 +32,30 @@ func names():
     farm.hints.get_parent().show()
     print(farm.hints.text)
     await shot("name_hint",player.eyes.global_position,player.eyes.global_position-player.eyes.global_basis.z,62)
+    # On the meadow at the neck of the fifth cow.
+    var cow=herd.get_child(4)
+    for i in 90000:
+        if herd.phase[4]==herd.MEADOW and herd.course[4]==Vector2.ZERO:break
+        herd.advance(.05,herd.at_stool>=0)
+    for i in 60:herd.pose(herd.clock+i/60.)
+    player.global_position=cow.to_global(Vector3(.75,0.,1.1))
+    player.global_position.y=herd.ground(player.global_position)+.03
+    var way=cow.to_global(Vector3(1.3,0.,0.))-player.global_position
+    player.rotation.y=atan2(-way.x,-way.z)
+    player.eyes.rotation.x=-.2
+    player.sight()
+    for i in 4:await physics_frame
+    farm.hints.text=farm.standing("")
+    farm.hints.get_parent().show()
+    print(farm.hints.text)
+    await shot("name_meadow",player.eyes.global_position,player.eyes.global_position-player.eyes.global_basis.z,62)
     farm.hints.get_parent().hide()
-    herd.asleep=true
-    herd.pose(2.)
-    await shot("name_night",Vector3(9.9,1.7,-5.),Vector3(9.,1.4,-8.8),70)
+    # Both walls of the barn, with the cows and with nobody.
+    for full in [true,false]:
+        for c in herd.get_children():c.visible=full
+        await shot("barn_north_"+("cows" if full else "empty"),Vector3(11.6,1.7,-4.6),Vector3(7.,1.3,-8.6),72)
+        await shot("barn_south_"+("cows" if full else "empty"),Vector3(11.6,1.7,-6.9),Vector3(7.,1.3,-2.9),72)
+        await shot("barn_middle_"+("cows" if full else "empty"),Vector3(7.5,1.7,-7.4),Vector3(7.5,1.6,-2.6),72)
 
 # The clip, its second and the turn of the look from the udder: right and down, radians.
 const POSES=[["sit",1.,0.,0.],["wash",2.2,0.,0.],["sleep_curl",1.,0.,0.]]

@@ -208,105 +208,93 @@ msgstr "Stand up and let the cow go"
 msgid "Сесть"
 msgstr "Sit down"
 
-#: scripts/names.gd
-msgid "Рябина"
+#: scripts/petting.gd
+msgid "Почесать %s"
+msgstr "Scratch %s"
+
+#: scripts/petting.gd
+msgid "Погладить %s"
+msgstr "Stroke %s"
+
+#: scripts/petting.gd
+msgid "Рябину"
 msgstr "Rowan"
 
-#: scripts/names.gd
-msgid "Ночка"
+#: scripts/petting.gd
+msgid "Ночку"
 msgstr "Midnight"
 
-#: scripts/names.gd
-msgid "Корица"
-msgstr "Cinnamon"
+#: scripts/petting.gd
+msgid "Гвоздику"
+msgstr "Carnation"
 
-#: scripts/names.gd
-msgid "Ириска"
-msgstr "Toffee"
+#: scripts/petting.gd
+msgid "Мимозу"
+msgstr "Mimosa"
 
-#: scripts/names.gd
-msgid "Сорока"
-msgstr "Magpie"
+#: scripts/petting.gd
+msgid "Ромашку"
+msgstr "Daisy"
 
-#: scripts/names.gd
-msgid "Вишня"
-msgstr "Cherry"
+#: scripts/petting.gd
+msgid "Розу"
+msgstr "Rose"
 
-#: scripts/names.gd
-msgid "Белка"
-msgstr "Squirrel"
+#: scripts/petting.gd
+msgid "Бурёнку"
+msgstr "Brownie"
 
-#: scripts/names.gd
-msgid "Каштанка"
-msgstr "Chestnut"
+#: scripts/petting.gd
+msgid "Мальву"
+msgstr "Mallow"
 
-#: scripts/names.gd
-msgid "Тучка"
-msgstr "Cloud"
+#: scripts/petting.gd
+msgid "Примулу"
+msgstr "Primrose"
 
-#: scripts/names.gd
-msgid "Берёзка"
-msgstr "Birch"
+#: scripts/petting.gd
+msgid "Незабудку"
+msgstr "Forget-me-not"
 
-#: scripts/names.gd
-msgid "Дымка"
-msgstr "Misty"
+#: scripts/petting.gd
+msgid "Вербу"
+msgstr "Willow"
 
-#: scripts/names.gd
-msgid "Клякса"
-msgstr "Inkblot"
+#: scripts/petting.gd
+msgid "Астру"
+msgstr "Aster"
 
-#: scripts/names.gd
-msgid "Гречка"
-msgstr "Buckwheat"
+#: scripts/petting.gd
+msgid "Календулу"
+msgstr "Marigold"
 
-#: scripts/names.gd
-msgid "Зорька"
-msgstr "Dawn"
+#: scripts/petting.gd
+msgid "Звёздочку"
+msgstr "Star"
 
-#: scripts/names.gd
-msgid "Лисичка"
-msgstr "Russet"
+#: scripts/petting.gd
+msgid "Лилию"
+msgstr "Lily"
 
-#: scripts/names.gd
-msgid "Смородина"
-msgstr "Currant"
+#: scripts/petting.gd
+msgid "Фиалку"
+msgstr "Violet"
 
-#: scripts/names.gd
-msgid "Пеструшка"
-msgstr "Speckles"
-
-#: scripts/names.gd
-msgid "Сметанка"
-msgstr "Cream"
-
-#: scripts/names.gd
-msgid "Изюмка"
-msgstr "Raisin"
-
-#: scripts/names.gd
-msgid "Ласточка"
+#: scripts/petting.gd
+msgid "Ласточку"
 msgstr "Swallow"
 
 #: scripts/petting.gd
-msgid "Почесать лоб"
-msgstr "Scratch her forehead"
+msgid "Магнолию"
+msgstr "Magnolia"
 
 #: scripts/petting.gd
-msgid "Почесать щёку"
-msgstr "Scratch her cheek"
+msgid "Камелию"
+msgstr "Camellia"
 
 #: scripts/petting.gd
-msgid "Погладить шею"
-msgstr "Stroke her neck"
-
-#: scripts/petting.gd
-msgid "Погладить бок"
-msgstr "Stroke her side"
-
-#: scripts/petting.gd
-msgid "Почесать у хвоста"
-msgstr "Scratch by the tail"
+msgid "Марту"
+msgstr "Martha"
 
 #: scripts/game.gd
 msgid "Всё делают аппараты. Табурет у помоста больше не нужен"
