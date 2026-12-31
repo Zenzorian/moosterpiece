@@ -24,7 +24,7 @@ func render():
     up.menu.show()
     up.menu.refresh()
     await view(cam,"UiMenu",Vector3(-8.73,1.6,-2.),Vector3(-8.83,.9,-5.88),57)
-    for key in ["pull","both","basin","dip2","sprint","pail16","step15","quick1","water4"]:up.level[key]=1
+    for key in ["pull","both","basin","dip2","sprint","pail16","step15","quick1","quick2","water4","water6"]:up.level[key]=1
     farm.money=1240
     up.menu.choose("rhythm1")
     await create_timer(1.).timeout

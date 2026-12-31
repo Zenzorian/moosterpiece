@@ -37,7 +37,7 @@ func farm_with(money):
 # Buy a skill with everything it grows from.
 func buy(key):
     if up.has(key):return
-    up.SKILLS[key].need.map(buy)
+    up.needs[key].map(buy)
     check(up.buy(key),"Buy "+key)
 
 func step(n=1):
@@ -82,6 +82,9 @@ func stool():
     step(100)
     # Washing: takes water from the wash pail.
     buy("washer")
+    # The bigger water pails came with it, here they are measured one by one.
+    for key in ["water4","water6"]:up.level[key]=0
+    up.apply()
     check(m.wash and m.stands[0].mesh!=null and m.stands[1].mesh==null,"The autowasher stands at the stool")
     milking.dirt[0]=1.
     farm.set_level(farm.Fill.MUDDY)
@@ -177,6 +180,7 @@ func intake():
     # Bought while the pail with some milk is there.
     milking.pail=3.
     buy("pail24")
+    buy("sprint")
     var purse=farm.money
     buy("pipes")
     check(farm.money==purse-1400 and not farm.milk_pail.visible and m.intake.visible and herd.tray==0.,"The pail is gone, the intake is still behind the deck")
@@ -276,8 +280,7 @@ func intake():
 func sold():
     for when in ["take","carry","pour","put"]:
         await farm_with(1400)
-        up.level.pail16=1
-        up.level.pail24=1
+        for key in ["sprint","pail16","pail24"]:up.level[key]=1
         up.apply()
         milking.pail=6.
         player.position=Vector3(-9.4,.03,-4.4)
@@ -299,6 +302,9 @@ func bays():
     check(herd.halt==[true,true,false,false] and m.stands[1].mesh!=null and m.stands[2].mesh==null and m.line.mesh!=null,"One machine, on slot 2")
     buy("bay4")
     check(herd.halt==[true,true,true,true],"Machines on slots 2..4")
+    # A farm from before the rule of the side shoots may have machines without own water.
+    up.level.spring=0
+    up.apply()
     # Nobody sits at the stool. The far slots fill first, a cow stays at slot 1 only as long as the others are taken.
     farm.set_level(farm.Fill.MUDDY)
     step(3000)
@@ -334,6 +340,7 @@ func bays():
     var purse=farm.money
     var litres=milking.pail
     buy("pail24")
+    buy("sprint")
     purse=farm.money
     buy("pipes")
     m.advance(.05)
