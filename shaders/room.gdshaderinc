@@ -56,7 +56,7 @@ vec3 room_day(vec3 p,vec3 n){
 // The lamps of the evening, linear.
 vec3 room_lamp(vec3 p,vec3 n,float on){
     int room=room_of(p);
-    vec4 lamp=room==0?vec4(7.04,1.33,7.86,1.15):room==1?vec4(6.1,2.02,11.3,1.5):vec4(3.72,2.12,10.75,.7);
+    vec4 lamp=room==0?vec4(7.04,1.33,7.925,1.15):room==1?vec4(6.1,2.02,11.3,1.5):vec4(3.72,2.12,10.75,.7);
     vec3 way=lamp.xyz-p;
     float far=dot(way,way);
     float l=clamp(dot(n,way/sqrt(far))*.72+.28,0.,1.)/(.32+.42*far);

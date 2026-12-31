@@ -4,7 +4,7 @@ extends "res://tools/vessels.gd"
 # Then it makes the rooms and what stands in them. Arguments: which of ROOMS to make, all without any.
 # The light of the rooms is in shaders/room.gdshaderinc: it knows the partitions, the windows, the lamps and the large furniture.
 const HOUSE=Vector3(7.5,0.,10.)
-const FLOOR=.1
+const FLOOR=.096
 const TOP=3.28
 const ROOMS={"rooms":"cottage_rooms","girl":"cottage_girl_room","kitchen":"cottage_kitchen","bath":"cottage_bathroom"}
 const WALLS="cottage_·_timberwork"
@@ -239,6 +239,46 @@ func cut():
     err=maxi(err,store(out,JOINERY))
     return maxi(err,store(panes,"cottage_panes"))
 
+# Once: the straps of the shutters and the vents in the gables hung in the air, the front door stood in the rail of the porch
+# and the jar of brushes over its crate.
+func mend():
+    var list=parts(corners(load("res://meshes/%s.res"%JOINERY)))
+    var door=list.filter(func(p):return absf(p.box.position.z-.376)<.004 and absf(p.box.size.z-1.088)<.006 and p.box.end.y<2.2)
+    if door.size()!=3:return OK
+    var out=[]
+    for p in list:
+        var c=p.box.get_center()
+        var shift=Vector3.ZERO
+        var side=2 if absf(c.z)>2.8 else 0
+        var strap=absf(p.box.size[2-side]-.466)<.004 and absf(p.box.size.y-.053)<.004
+        var nail=p.list.size()==84 and absf(p.box.size.y-.032)<.003
+        if (strap or nail) and absf(absf(c[side])-(2.83 if side else 5.33))<.02:shift[side]=-signf(c[side])*.014
+        if c.y>3.7 and c.y<4.6 and absf(c.x)>5.15 and absf(c.x)<5.31:shift.x=-signf(c.x)*.034
+        for k in p.list:
+            if p in door:
+                # Open at a right angle, along the rail: it stands on the boards of the porch and shuts under the head.
+                var v=k[0]
+                k[0]=Vector3(-4.855-v.z,.34+(v.y-.08)*.876,5.513+v.x)
+                k[1]=Vector3(-k[1].z,k[1].y,k[1].x)
+            k[0]+=shift
+        out.append_array(p.list)
+    var err=store(out,JOINERY)
+    out=[]
+    for p in parts(corners(load("res://meshes/brush_crock.res"))):
+        if p.box.position.y>.44:for k in p.list:k[0].y-=.013
+        out.append_array(p.list)
+    err=maxi(err,store(out,"brush_crock"))
+    # The shade of the lamp over the door ends at its stem.
+    out=[]
+    for p in parts(corners(load("res://meshes/barn_fittings.res"))):
+        if absf(p.box.size.x-.532)<.004 and absf(p.box.size.y-.147)<.004:
+            var c=p.box.get_center()
+            for k in p.list:if k[0].y>p.box.end.y-.02:
+                var a=Vector2(k[0].x-c.x,k[0].z-c.z).normalized()*.035
+                k[0]=Vector3(c.x+a.x,k[0].y,c.z+a.y)
+        out.append_array(p.list)
+    return maxi(err,store(out,"barn_fittings"))
+
 # ---- The rooms.
 
 # A partition from a to b with a door between two distances from a, both on the ground plan.
@@ -261,10 +301,10 @@ func partition(a,b,door):
     var wide=door[1]-door[0]
     box(Vector3(middle,(high+TOP)*.5,0.),Vector3(wide,TOP-high,.12),PLASTER,"xXyY",6.)
     for side in [-1.,1.]:
-        box(Vector3(middle+side*(wide*.5-.01),(FLOOR+high)*.5,0.),Vector3(.022,high-FLOOR,.125),OAK,"yYzZ")
+        box(Vector3(middle+side*(wide*.5-.01),(FLOOR+high)*.5,0.),Vector3(.022,high-FLOOR,.125),OAK,"yY")
         for x in [door[0]-.03,door[1]+.03]:box(Vector3(x,(FLOOR+high)*.5,side*.073),Vector3(.08,high-FLOOR,.026),OAK,"yY"+("Z" if side<0. else "z"))
         box(Vector3(middle,high+.04,side*.076),Vector3(wide+.18,.1,.032),OAK,"Z" if side<0. else "z")
-    box(Vector3(middle,high-.01,0.),Vector3(wide,.02,.125),OAK,"xXYzZ")
+    box(Vector3(middle,high-.01,0.),Vector3(wide,.02,.125),OAK,"xXY")
 
 # A leaf .8 m wide, the hinge at 0, it goes along x. Both sides have two panels, a side can be left plain.
 func leaf_of(color,sides=[-1.,1.]):
@@ -300,9 +340,24 @@ func rooms():
     # The skirting of the end walls, the long ones have theirs.
     for s in [[2.58,7.58,8.98],[2.58,10.57,12.42],[12.42,7.58,10.04]]:
         box(Vector3(s[0]+(.031 if s[0]<5. else -.031),.2,(s[1]+s[2])*.5),Vector3(.062,.19,s[2]-s[1]),OAK,"yzZ"+("x" if s[0]<5. else "X"))
+    entrance()
     # A lath in the corner of the bathroom hides the end of a rail of the fence.
     box(Vector3(2.60,(FLOOR+TOP)*.5,12.40),Vector3(.05,TOP-FLOOR,.05),PLASTER,"xyYZ",6.)
-    for i in WINDOWS.size():window(WINDOWS[i],[LINEN,Color("e9d9c4"),Color("e9d9c4"),Color("e9d9c4"),LINEN,Color("bfd6d3")][i],[1.72,.93,.78,1.,.78,1.72][i])
+    for i in WINDOWS.size():window(WINDOWS[i],[LINEN,Color("e9d9c4"),Color("e9d9c4"),Color("e9d9c4"),LINEN,Color("bfd6d3")][i],[1.72,.97,.78,1.,.78,1.72][i])
+
+# The porch lies 23 cm over the floor of the rooms: a step down behind the front door, and boards over the raw ends of the wall.
+func entrance():
+    box(Vector3(2.485,.17,9.65),Vector3(.02,.15,1.28),OAK,"xyYzZ")
+    box(Vector3(2.645,(FLOOR+.185)*.5,9.65),Vector3(.29,.185-FLOOR,1.24),OAK,"xyY")
+    box(Vector3(2.65,.2,9.65),Vector3(.32,.03,1.27),PINE,"xy")
+    for s in [-1.,1.]:
+        var hide="Z" if s>0. else "z"
+        box(Vector3(2.545,(FLOOR+2.39)*.5,9.65+s*.63),Vector3(.13,2.39-FLOOR,.02),OAK,"xXyY"+hide)
+        box(Vector3(2.594,1.33,9.65+s*.67),Vector3(.028,2.06,.1),OAK,"xyY")
+        box(Vector3(2.616,(FLOOR+.31)*.5,9.65+s*.67),Vector3(.072,.31-FLOOR,.115),OAK,"xy")
+    box(Vector3(2.611,.2,10.41),Vector3(.062,.19,.08),OAK,"xyzZ")
+    box(Vector3(2.545,2.38,9.65),Vector3(.13,.02,1.28),OAK,"xXY")
+    box(Vector3(2.597,2.41,9.65),Vector3(.034,.1,1.48),OAK,"x")
 
 # The lining of the opening through the wall, the boards round it and the curtains.
 func window(w,color,foot):
@@ -320,6 +375,9 @@ func window(w,color,foot):
     box(Vector3(0.,high+.045,-.016),Vector3(2.*x+.2,.09,.034),OAK,"Z")
     box(Vector3(0.,low-.02,-.055),Vector3(2.*x+.24,.04,.12),PINE,"Z")
     rod(Vector3(-.86,2.68,-.145),Vector3(.86,2.68,-.145),.011,.011,BRASS,5,4.,false)
+    for side in [-1.,1.]:
+        box(Vector3(side*.8,2.68,-.073),Vector3(.018,.018,.146),BRASS,"Zz",4.)
+        stud(Vector3(side*.86,2.68,-.145),X*side,.02,.035,BRASS,5)
     # Gathered at the sides, in front of the sill and down to what stands there.
     for side in [-1.,1.]:
         cloth(func(u,v):
@@ -339,7 +397,7 @@ func chair(color,cushion=null):
     box(Vector3(0.,.445,-.005),Vector3(.42,.032,.41),color*1.06)
     for y in [.62,.83]:box(Vector3(0.,y,.166+y*.068),Vector3(.33,.075 if y<.7 else .1,.02),color*1.03,"xX")
     for z in [-.17,.18]:box(Vector3(0.,.2,z),Vector3(.33,.03,.022),color,"xXy")
-    if cushion!=null:pad(Vector3(0.,.462,-.01),Vector3(.38,.045,.36),cushion)
+    if cushion!=null:pad(Vector3(0.,.455,-.01),Vector3(.38,.045,.36),cushion)
 
 # A soft flat thing: a pillow or a cushion, full in the middle and thin at the seam. The lower half is not seen.
 func pad(at,size,color,n=5):
@@ -398,13 +456,13 @@ func girl():
         frame=frame*Transform3D(Basis(U,s[1]),s[0])
         plane(Vector3(-.105,0,-.148),Vector3(.105,0,-.148),Vector3(.105,0,.148),Vector3(-.105,0,.148),U,s[2],0.)
         frame=was
-    lamp(Vector3(-.56,.7725,-.075))
+    lamp(Vector3(-.56,.7725,-.01))
     book(Vector3(.56,.7725,-.14),Vector3(.24,.035,.17),RED,.12)
     book(Vector3(.56,.8075,-.14),Vector3(.21,.028,.15),INK,-.1)
-    mug(Vector3(.34,.7725,-.23),SEA)
+    mug(Vector3(.33,.7725,-.18),SEA)
     for i in 4:
-        var tip=Vector3(.34,.7725,-.23)+Vector3((i%2-.5)*.045,.19+.012*i,(i/2-.5)*.04)
-        plank(Vector3(.34,.79,-.23),tip,.007,.007,[BRASS,CLAY,OAK,TEAL][i])
+        var tip=Vector3(.33,.7725,-.18)+Vector3((i%2-.5)*.045,.19+.012*i,(i/2-.5)*.04)
+        plank(Vector3(.33,.79,-.18),tip,.007,.007,[BRASS,CLAY,OAK,TEAL][i])
     place(Vector3(7.60,FLOOR,8.42),.16)
     chair(PINE,RED)
     # The wardrobe, a straw hat and an old suitcase on it.
@@ -421,7 +479,7 @@ func girl():
     place(Vector3(9.55,FLOOR+2.01,7.90))
     spun([[0.,.205,STRAW],[.012,.20,STRAW],[.018,.105,RED],[.045,.10,STRAW],[.095,.085,STRAW],[.112,.05,STRAW],[.114,0.,STRAW]],12)
     # A shelf over the left end of the desk: books, shells and a bottle from the father's ports.
-    place(Vector3(6.61,0.,8.10))
+    place(Vector3(6.61,0.,8.26))
     for y in [1.48,1.86]:
         box(Vector3(.095,y,0.),Vector3(.19,.026,.92),PINE,"x")
         for z in [-.38,.38]:plank(Vector3(.01,y-.13,z),Vector3(.15,y-.013,z),.02,.024,OAK,Z)
@@ -432,12 +490,12 @@ func girl():
         var z=(-.41+i*.047) if row==0 else (.18+(i-7)*.05)
         box(Vector3(.092,1.493+.38*row+h*.5,z),Vector3(.13,h,.040),spines[(i*3)%8],"xy",0.)
     # A conch: a cone with a wide lip, a round shell and a bottle.
-    frame=Transform3D(Basis(Vector3(.3,.2,1.).normalized(),-1.1).scaled(Vector3.ONE),Vector3(6.70,1.535,8.33))
+    frame=Transform3D(Basis(Vector3(.3,.2,1.).normalized(),-1.1).scaled(Vector3.ONE),Vector3(6.70,1.535,8.49))
     spun([[-.075,0.,LINEN],[-.03,.03,Color("e8a98a")],[.0,.046,LINEN],[.02,.040,Color("e8a98a")],[.045,.022,LINEN],[.08,0.,CLAY]],7)
     place(Vector3(6.70,0.,0.))
-    oval(Vector3(0.,1.515,8.46),Vector3(.034,.022,.04),Color("f3cfb4"),7,4)
-    oval(Vector3(.01,1.89,7.80),Vector3(.045,.026,.036),Color("d9b48e"),7,4)
-    place(Vector3(6.70,1.873,7.95))
+    oval(Vector3(0.,1.515,8.62),Vector3(.034,.022,.04),Color("f3cfb4"),7,4)
+    oval(Vector3(.01,1.895,7.97),Vector3(.045,.026,.036),Color("d9b48e"),7,4)
+    place(Vector3(6.70,1.873,8.11))
     spun([[0.,.036,SEA],[.10,.038,SEA],[.135,.015,SEA],[.175,.014,SEA],[.176,.011,OAK],[.195,.011,OAK],[.196,0.,OAK]],7,4.)
     # The bedside stand: a candle and a book, face down.
     place(Vector3(10.05,FLOOR,9.81))
@@ -451,7 +509,7 @@ func girl():
     # The rug by the bed, woven in stripes.
     place(Vector3(9.35,FLOOR,8.95))
     var stripes=[RED,LINEN,RED,TEAL,LINEN,TEAL,LINEN,RED,LINEN,RED]
-    cloth(func(u,v):return Vector3((u-.5)*1.65,.012+.004*sin(u*23.),(v-.5)*.85),10,1,func(i,_j):return stripes[i],0.,-1.)
+    cloth(func(u,v):return Vector3((u-.5)*1.65,.006+.004*sin(u*23.),(v-.5)*.85),10,1,func(i,_j):return stripes[i],0.,-1.)
     frame=Transform3D.IDENTITY
 
 # A lamp with a shade, its light is in room.gdshaderinc.
@@ -482,7 +540,7 @@ func kitchen():
     place(Vector3(8.09,FLOOR,12.21))
     for x in [-.31,.31]:box(Vector3(x,.17,0.),Vector3(.03,.34,.36),OAK,"yz")
     for i in 7:
-        var at=Vector3([-.20,0.,.20,-.10,.10,-.19,.03][i],[.07,.075,.07,.20,.205,.325,.33][i],0.)
+        var at=Vector3([-.20,0.,.20,-.103,.106,-.228,.005][i],[.07,.075,.07,.171,.165,.194,.249][i],0.)
         log_of(at,[.075,.08,.07,.075,.07,.062,.07][i],i)
     # The counter along the north wall, a white sink under the window.
     place(Vector3(0.,FLOOR,7.89))
@@ -537,7 +595,7 @@ func kitchen():
     for i in 6:
         # The plates lean on the back wall.
         var x=-.29+.29*(i%3)
-        plate_of(Vector3(x,(1.40 if i<3 else 1.75),-.145),.115,[SEA,LINEN,CLAY][(i+int(i>2))%3])
+        plate_of(Vector3(x,(1.392 if i<3 else 1.742),-.145),.115,[SEA,LINEN,CLAY][(i+int(i>2))%3])
     for i in 4:mug(Vector3(-.33+.21*i,.9125,-.06),[LINEN,RED,SEA,STRAW][i],.7)
     # The table: three chairs, but one of them is hers and one cup is out.
     place(Vector3(5.63,FLOOR,11.475))
@@ -552,7 +610,7 @@ func kitchen():
         chair(OAK,c[2])
     # The lamp over it.
     place(Vector3(6.10,0.,11.30))
-    pipe([Vector2(0.,3.26),Vector2(0.,2.26)],.006,DARK,4)
+    pipe([Vector2(0.,3.285),Vector2(0.,2.26)],.006,DARK,4)
     spun([[2.0,.20,SAGE],[2.012,.20,SAGE],[2.13,.12,SAGE],[2.21,.045,SAGE],[2.27,.03,BRASS],[2.28,0.,BRASS]],11,4.)
     spun([[1.985,0.,LIGHT],[2.0,.03,LIGHT],[2.04,.045,LIGHT],[2.09,.02,LIGHT]],7,5.)
     # The mother's place under the south window: the basket with her knitting, the shawl.
@@ -812,9 +870,9 @@ func bath():
     place(Vector3(5.09,0.,11.72),-PI*.5)
     rod(Vector3(-.24,1.30,.06),Vector3(.24,1.30,.06),.009,.009,BRASS,5,4.,false)
     for x in [-.23,.23]:box(Vector3(x,1.30,.03),Vector3(.02,.03,.06),BRASS,"z",4.)
-    cloth(func(u,v):return Vector3(-.17+u*.34,1.315-v*.52,.072+.010*sin(u*TAU*2.)*v),7,5,func(_i,j):return SEA if j in [3] else LINEN,0.,-1.)
+    cloth(func(u,v):return Vector3(-.17+u*.34,1.309-v*.52,.0695+.010*sin(u*TAU*2.)*v),7,5,func(_i,j):return SEA if j in [3] else LINEN,0.,-1.)
     place(Vector3(3.72,FLOOR,11.35))
-    cloth(func(u,v):return Vector3((u-.5)*.74,.012+.003*sin(u*17.),(v-.5)*.48),6,4,func(i,j):return LINEN if i in [0,5] or j in [0,3] else SEA,0.,-1.)
+    cloth(func(u,v):return Vector3((u-.5)*.74,.005+.003*sin(u*17.),(v-.5)*.48),6,4,func(i,j):return LINEN if i in [0,5] or j in [0,3] else SEA,0.,-1.)
     # The lamp over the shelf.
     place(Vector3(3.72,2.12,10.57))
     box(Vector3(0.,.05,.035),Vector3(.03,.03,.07),BRASS,"z",4.)
@@ -825,7 +883,7 @@ func globe(at):
     oval(at,Vector3.ONE*.055,LIGHT,8,5,0.,5.)
 
 func _initialize():
-    var status=cut()
+    var status=maxi(cut(),mend())
     var args=OS.get_cmdline_user_args()
     for what in ROOMS:
         if args and not args.has(what):continue

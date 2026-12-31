@@ -678,7 +678,7 @@ func porch():
         for i in range(1,7):
             path.append(base+Vector3(-.143,2.811+.059*cos(i*1.02),-.128*i*sign_z))
         rambler(path,3 if sign_z==1 else 2)
-        var other=base+Z*sign_z*.25
+        var other=base+Z*sign_z*.35
         rosette(other,.32,Color("59702c"))
         pot(other,.39)
         posy(other+U*.39,.293,Color("fea454"),12)
@@ -695,7 +695,7 @@ func porch():
                 leaf(end_point,end_point+radial(j*2.39)*.109-U*.057,.039,Color("8db23a"))
                 start_point=end_point
     finish()
-    var p=PORCH+X*1.646+U*.349
+    var p=PORCH+X*1.646+U*.3385
     start("Woven welcome mat",p)
     plank(p-Z*.54,p+Z*.54,.646,.016,Color("296b64"))
     for side in [-1,1]:
@@ -976,6 +976,7 @@ func _initialize():
             source.add_surface(Mesh.PRIMITIVE_TRIANGLES,yard.get_node(label).mesh.surface_get_arrays(0))
             source.generate_lods(25.,60.,[])
             scene.get_node(label).mesh=source.get_mesh()
+            scene.get_node(label).position=yard.get_node(label).position
             print(label,": ",source.get_surface_arrays(0)[Mesh.ARRAY_INDEX].size()/3," triangles")
         yard.free()
         yard=scene
