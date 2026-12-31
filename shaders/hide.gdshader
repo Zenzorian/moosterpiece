@@ -225,6 +225,26 @@ vec4 grubby(vec3 p,float stuck,float texel,inout float relief,inout float gloss)
     }
     return mud;
 }
+// Shades of a coat of one colour, by the place at rest: pale under the belly, inside the legs and down them, grey over the hooves,
+// richer along the back and the rump, dusky in the face and dark down the tail. w breaks the edges, own 0..1 differs by cow,
+// fair 0..1 is how light the coat is: a black one gets only a brown glint.
+vec3 shades(vec3 p,float w,float own,float fair,vec3 pale,float tail){
+    float side=abs(p.z),y=p.y+w;
+    vec3 c=patch*mix(vec3(1.),vec3(1.02,.92,.82),smoothstep(1.02,1.42,y-.25*smoothstep(-.35,-.75,p.x))*(1.-smoothstep(.75,1.05,p.x)));
+    // The outer side of a leg keeps the colour of the coat further down than the belly, the groin and the brisket.
+    float leg=smoothstep(.215,.265,side+.3*w)*max(1.-smoothstep(.12,.24,abs(p.x-.56)),smoothstep(-.40,-.56,p.x));
+    float rise=.10*own+.15*exp(-pow((p.x+.36)/.16,2.))+.12*smoothstep(.55,.85,p.x);
+    float under=(1.-smoothstep(.66,.98,y-rise))*(1.-leg);
+    under=max(under,1.-smoothstep(.22,.78,y));
+    under=max(under,.8*smoothstep(-.72,-.86,p.x)*(1.-smoothstep(.07,.16,side))*(1.-smoothstep(1.,1.28,y))*(1.-tail));
+    // The model is painted darker towards the ground, the hair of the legs has to stay pale there.
+    c=mix(c,pale*(1.+.28*(1.-smoothstep(.15,.65,p.y))),under*mix(.6,.95,fair)*(1.-smoothstep(1.,1.1,p.x)));
+    c=mix(c,c*vec3(.60,.62,.68),(1.-smoothstep(.10,.19,p.y+.4*w))*mix(.3,.8,fair));
+    // The bridge of the nose and the forehead, thinning out down the cheek.
+    float down=1.54-.80*(p.x-1.2)-y;
+    c=mix(c,patch*mix(vec3(1.32,1.22,1.05),vec3(.50,.53,.60),fair),smoothstep(1.13,1.30,p.x+w)*(1.-.65*smoothstep(.14,.38,down))*mix(.8,1.,own));
+    return mix(c,mix(patch*.8,vec3(.23,.155,.125),fair),tail*.9*(1.-smoothstep(.62,1.02,y)));
+}
 void fragment(){
     FOG=valley_air((INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz,length(VERTEX),TIME);
     vec3 p=rest.xyz*vec3(1.,1.,-1.);
@@ -247,22 +267,31 @@ void fragment(){
     // Its hair thins out over the hollows when the milk is to be seen.
     float edge_coat=udder?smoothstep(.83,.93,COLOR.g/COLOR.r+.08*hair):1.;
     float coat=edge_coat*(udder?1.-.9*max(clear.x,clear.y)*(1.-smoothstep(.085,.135,length(p.xy-vec2(p.x<-.506?-.607:-.405,.585)))):1.);
+    // Of a cow of one colour: how light she is, her own share of everything, and the colour of the palest hair.
+    float fair=smoothstep(.20,.50,dot(patch,vec3(.35,.5,.15))),own=fract(seed*.37+patch.r*7.);
+    vec3 pale=mix(patch*vec3(1.2,1.1,.8)+vec3(.12,.07,.05),vec3(1.02,.90,.75),fair*.85);
     if(kind<.5||udder&&coat>0.){
         // Rounded patches with a few loose spots, white legs and belly, and a blaze down the face.
         // The tail stretches the pattern of its root, or it would come out striped.
         float tail=(1.-smoothstep(-.962,-.942,p.x))*(1.-smoothstep(.052,.060,m.z));
         vec3 at=mix(p,vec3(-.92,1.40+.22*(p.y-1.42),0.),tail);
         vec3 o=at+seed*vec3(7.3,3.1,5.7);
-        float field=.60*cloud(o*3.3)+.29*cloud(o*7.1)+.11*cloud(o*16.)-.52-.075*sin(seed*2.4+.6);
-        field+=.36*(1.-smoothstep(.56,.86,at.y+.10*sin(seed*4.+at.x*5.)));
-        field-=.17*smoothstep(.62,1.,p.x)*smoothstep(.85,1.1,p.y);
-        field=min(field,max(.80-cloud(o*9.3+9.),field-.17));
-        float blaze=mix(.066,.036,smoothstep(1.2,1.42,p.x))-abs(p.z+.012*sin(p.y*19.+seed*2.))+.05*(cloud(o*11.)-.5)+.017*sin(2.36*seed);
-        blaze+=(tag==4||tag==6?.055:0.)+.12*smoothstep(1.45,1.54,p.x+.35*(1.13-p.y));
-        field=mix(field,blaze*1.6,smoothstep(1.07,1.19,p.x));
-        field=plain?-1.:field*(1.+5.*tail)+fine*.018+hair*.03;
-        col*=mix(patch,vec3(.951,.93,.873),smoothstep(-.012,.012,field));
-        col*=1.+.13*(cloud(p*4.)-.5)+brush*.19+fine*.10+hair*.33;
+        float tone=cloud((plain?o:p)*4.)-.5;
+        vec3 fleece=patch;
+        if(plain)fleece=shades(p,.16*tone+.10*brush+.05*hair,own,fair,pale,tail);
+        else{
+            float field=.60*cloud(o*3.3)+.29*cloud(o*7.1)+.11*cloud(o*16.)-.52-.075*sin(seed*2.4+.6);
+            field+=.36*(1.-smoothstep(.56,.86,at.y+.10*sin(seed*4.+at.x*5.)));
+            field-=.17*smoothstep(.62,1.,p.x)*smoothstep(.85,1.1,p.y);
+            field=min(field,max(.80-cloud(o*9.3+9.),field-.17));
+            float blaze=mix(.066,.036,smoothstep(1.2,1.42,p.x))-abs(p.z+.012*sin(p.y*19.+seed*2.))+.05*(cloud(o*11.)-.5)+.017*sin(2.36*seed);
+            blaze+=(tag==4||tag==6?.055:0.)+.12*smoothstep(1.45,1.54,p.x+.35*(1.13-p.y));
+            field=mix(field,blaze*1.6,smoothstep(1.07,1.19,p.x));
+            field=field*(1.+5.*tail)+fine*.018+hair*.03;
+            fleece=mix(patch,vec3(.951,.93,.873),smoothstep(-.012,.012,field));
+        }
+        col*=fleece;
+        col*=1.+.13*tone+brush*.19+fine*.10+hair*.33;
         // Ribs show faintly behind the shoulder.
         col*=1.+.05*sin(54.*(p.x+.25*(p.y-1.1)))*exp(-dot((p.xy-vec2(.02,1.1))*vec2(3.4,4.6),(p.xy-vec2(.02,1.1))*vec2(3.4,4.6)));
         if(p.x>1.12){
@@ -270,6 +299,7 @@ void fragment(){
             float lid=length(look/vec2(.0265,.0155));
             float upper=smoothstep(-.3,.7,look.y/.0155);
             relief+=.0016*folds*sin((lid-1.)*10.5)*smoothstep(1.35,1.8,lid)*(1.-smoothstep(2.5,3.5,lid))*mix(.45,1.,upper);
+            if(plain)col*=mix(vec3(1.),pale/fleece,.48*(1.-smoothstep(1.9,4.2,lid+.8*hair)));
             col*=1.-.30*groove(lid-1.5,.8);
             col=mix(col,vec3(.17,.115,.105),.86*(1.-smoothstep(1.12,1.5,lid+.25*hair)));
             // The vein from the eye to the jaw and the edge of the cheek muscle.
@@ -285,6 +315,8 @@ void fragment(){
             float edge=max(m.z-mix(.040,.077,smoothstep(1.098,1.150,p.y)),max(p.y-1.197+.12*m.z,max(lip-p.y,1.578-p.x)));
             edge+=.007*(cloud(p*52.)-.5)+.006*hair;
             float bare=1.-smoothstep(-.0035,.0035,edge);
+            // A mealy ring round the nose.
+            if(plain)col*=mix(vec3(1.),pale*vec3(1.02,1.07,1.13)/fleece,mix(.6,.95,fair)*(1.-smoothstep(.018,.080,edge+.06*brush+.03*hair)));
             float lips=(1.-smoothstep(.004,.009,abs(p.y-lip+.002)))*smoothstep(1.445,1.475,p.x);
             float freckle=smoothstep(.60,.68,cloud(p*58.+seed));
             vec3 skin=mix(vec3(.86,.635,.585),vec3(.33,.285,.295),tag==2||tag==7?1.-.3*freckle:.62*freckle);
@@ -308,7 +340,18 @@ void fragment(){
         }
     }else if(kind<1.5){col*=leather*(1.+fine*.47);}
     else if(kind>6.5&&kind<10.5){
-        if(kind>8.5)col*=patch*1.13;
+        if(plain&&kind<7.5)col*=patch*mix(vec3(1.05),vec3(.86,.66,.56),fair);
+        else if(plain&&kind>8.5&&kind<9.5)col*=mix(patch*.9,vec3(.24,.19,.21),fair);
+        else if(kind>8.5){
+            col*=patch*1.13;
+            if(plain){
+                // Ears: a dark rim and lighter hair in the hollow.
+                float along=(m.z-.066)/.238;
+                float rim=length(vec2((along-.48)/.53,(p.y-1.472-.010*sin(PI*along)+.022*along)/.075));
+                col=mix(col,pale*.72,.45*(1.-smoothstep(.3,.8,COLOR.r))*(1.-smoothstep(.5,.8,rim)));
+                col*=mix(vec3(1.),vec3(.48,.42,.42),smoothstep(.74,.96,rim+.3*hair)*smoothstep(.1,.4,along));
+            }
+        }
         else if(kind<7.5&&(tag==2||tag==5||tag==7))col*=mix(patch,vec3(.84,.79,.76),.19);
         col*=1.+hair*.43+brush*.26;
     }else{col*=1.+fine*.205+brush*.13;}

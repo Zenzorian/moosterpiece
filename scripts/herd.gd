@@ -86,7 +86,7 @@ const HUSH=.5
 const TURN=1.3
 var hush=0.
 var bound=0.
-# The player takes the pail away before letting the cow go.
+# The player takes the pail away before letting the cow go or getting up.
 var clearing=false
 var departing=-1
 enum {MEADOW,IN,STALL,OUT}
@@ -567,16 +567,18 @@ func speed(j,top,left):
 func advance(dt,call_next=false):
     if call_next:release(0)
     clock+=dt
-    # The pail goes under a washed udder of a standing cow, and out before her first step.
+    # The pail goes under a washed udder of a standing cow while the player sits, and out before her first step.
     var old_tray=tray
     var hands=get_parent().player.seated
     var pipes=get_parent().machines.pipes
-    var arrived=at_stool>=0 and walk[at_stool]<=.001 and not brushed and not clearing and not get_parent().machines.rig and get_parent().milking.dirt[at_stool]==0. and (hands or not pipes)
+    # The hands reach the pail only after the player has sat down.
+    var ready=hands and (pipes or not get_parent().moves.beat.has("sit"))
+    var arrived=at_stool>=0 and walk[at_stool]<=.001 and not brushed and not clearing and not get_parent().machines.rig and get_parent().milking.dirt[at_stool]==0. and ready
     if bound!=float(arrived):
         bound=float(arrived)
         hush=HUSH if hands and not pipes and tray!=bound else 0.
     hush=maxf(0.,hush-dt)
-    if hush==0.:tray=move_toward(tray,bound,dt/(TURN if pipes else .9 if hands else .6))
+    if hush==0.:tray=move_toward(tray,bound,dt/(TURN if pipes else .9))
     if old_tray!=tray:tray_moved.emit(smoothstep(0.,1.,tray))
     if tray==0.:departing=-1
     # Nobody sits at the stool: the cow there goes on to a machine as soon as one is free and the way to it is.

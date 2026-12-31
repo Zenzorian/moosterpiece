@@ -18,8 +18,7 @@ const AUTO=5.5
 const COLUMN=Vector3(-8.74,0.,-6.645)
 const IN=Vector2(-.118,.745)
 const RISE=Vector2(.29,.61)
-# The basin of the cloth that is rinsed by itself, and the cooler, seen from the tank.
-const BASIN=Vector3(-7.32,0.,-4.98)
+# The cooler, seen from the tank.
 const COOLER=Vector3(-.72,0.,-1.5)
 const TEAL=Color("1d6468")
 const STEEL=Color("94a5ae")
@@ -33,6 +32,7 @@ const RUBBER=Color("4a4650")
 @onready var herd=game.get_node("Herd")
 @onready var milking=game.milking
 # Set by upgrades: what there is, how many of the slots 2..4 have a machine, and which of the things for better milk stand at the tank.
+# The hand rinses the cloth by itself.
 var basin=false
 var wash=false
 var spring=false
@@ -61,13 +61,12 @@ var cup_meshes=[]
 var hoses=[]
 var handle:MeshInstance3D
 var line:MeshInstance3D
-var tub:MeshInstance3D
 var extras:MeshInstance3D
 # The intake, the milk in its funnel and how much of it there is, 0..1.
 var intake:MeshInstance3D
 var pool:MeshInstance3D
 var fed=0.
-var solids=[]
+var solid=CollisionShape3D.new()
 # What the models were built for.
 var built=[]
 var shapes={}
@@ -110,7 +109,6 @@ func _ready():
     for q in 4:hoses.append(piece(model([[tube(.007,1.,8),Vector3.ZERO,RUBBER]]),POST))
     handle=piece(model([[tube(.01,HANDLE),Vector3(HANDLE*.5,0.,0.),STEEL,Vector3(0,0,90)],[tube(.016,.12,12),Vector3(HANDLE,0.,0.),Color("9b6236"),Vector3(90,0,0)]]),POST+Vector3.UP*HIGH)
     line=piece(null,Vector3.ZERO)
-    tub=piece(model([[ring(.25,.2,.17),Vector3(0.,.1,0.),TEAL],[tube(.245,.01,24),Vector3(0.,.168,0.),Color("a9c4c4")],[hoop(.235,.262),Vector3(0.,.185,0.),NAVY],[block(.2,.03,.13),Vector3(-.02,.17,.02),Color("fff0c8"),Vector3(4,25,6)],[block(.2,.032,.02),Vector3(-.02,.171,.05),Color("b44637"),Vector3(4,25,6)]]),BASIN)
     extras=piece(null,game.tank.position)
     var far=IN.length()
     intake=piece(model(bent([Vector3(0.,-.4,0.),Vector3(0.,-.045,0.),Vector3(.013,-.013,0.),Vector3(.045,0.,0.),Vector3(far-.04,0.,0.),Vector3(far-.012,.01,0.),Vector3(far,.035,0.)],.018,COPPER)
@@ -119,16 +117,13 @@ func _ready():
     pool.mesh=tube(game.ROUND,.002,24)
     pool.material_override=milking.surface
     intake.add_child(pool)
-    # The player does not walk through the basin and the cooler.
-    for s in [[tub,Vector3(.5,.6,.5)],[extras,Vector3(.7,1.8,.6),COOLER]]:
-        var body=StaticBody3D.new()
-        var shape=CollisionShape3D.new()
-        shape.shape=BoxShape3D.new()
-        shape.shape.size=s[1]
-        s[0].add_child(body)
-        body.add_child(shape)
-        if s.size()>2:body.position=s[2]
-        solids.append(shape)
+    # The player does not walk through the cooler.
+    var body=StaticBody3D.new()
+    solid.shape=BoxShape3D.new()
+    solid.shape.size=Vector3(.7,1.8,.6)
+    extras.add_child(body)
+    body.add_child(solid)
+    body.position=COOLER
     build()
 
 func piece(mesh,at,mat=paint):
@@ -216,7 +211,7 @@ func model(parts):
 
 # Rebuild the models after a purchase that changes them. Heights are from the deck, which is .56 above the ground.
 func build():
-    var now=[bays,wash,spring,sensor,rig,pipes,basin,care,game.retired]
+    var now=[bays,wash,spring,sensor,rig,pipes,care,game.retired]
     if now==built:return
     built=now
     for k in 4:
@@ -259,9 +254,7 @@ func build():
         else:parts+=bent([high+Vector3.RIGHT*last,high+Vector3.RIGHT*-8.74,Vector3(-8.82,.36,-5.13),Vector3(-8.82,.24,-5.08)],.024,COPPER)
         for k in range(1,bays+1):parts+=bent([Vector3(herd.station.x+herd.SLOTS[k],.36,-5.21),Vector3(herd.station.x+herd.SLOTS[k],.5,-5.24)],.018,COPPER)
     line.mesh=model(parts) if parts else null
-    solids[0].disabled=not basin or wash
-    solids[1].disabled=not care[3]
-    tub.visible=basin and not wash
+    solid.disabled=not care[3]
     handle.visible=rig and not game.retired
     # The milking machine has its own hose.
     intake.visible=pipes and not rig

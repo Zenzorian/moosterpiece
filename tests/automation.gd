@@ -85,7 +85,7 @@ func stool():
     # The bigger water pails came with it, here they are measured one by one.
     for key in ["water4","water6"]:up.level[key]=0
     up.apply()
-    check(m.wash and m.stands[0].mesh!=null and m.stands[1].mesh==null and not m.tub.visible,"The autowasher stands at the stool, the basin is gone")
+    check(m.wash and m.stands[0].mesh!=null and m.stands[1].mesh==null,"The autowasher stands at the stool")
     milking.dirt[0]=1.
     farm.set_level(farm.Fill.MUDDY)
     m.advance(2.)

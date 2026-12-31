@@ -24,8 +24,8 @@ const BASIN=[.055,.1]
 const DAMP=.25
 # Washing: seconds of a dip with the wringing, how much a pixel of motion takes off, the radius of the cloth, the share of the mud in sight that no longer counts,
 # and the share one wet cloth takes off at washing level 1. It grows with the square of rub, so a cow needs three, two and one dips.
-const SOAK=2.64
-const WIPE=.035
+const SOAK=3.3
+const WIPE=.007
 const RAG=.07
 const CLEAN=.07
 const SHARE=.34
@@ -400,7 +400,7 @@ func advance(dt):
     soak=maxf(0.,soak-dt)
     # With the pail in the other hand there is no wringing.
     if game.carried and soak<SOAK*.4:soak=0.
-    # With the basin the hand rinses a dry cloth by itself as long as the water is clean.
+    # With this skill the hand rinses a dry cloth by itself as long as the water is clean.
     var dirty=j>=0 and dirt[j]>0 and herd.walk[j]<=.001 and not game.machines.wash and game.player.seated
     if dirty and game.machines.basin and cloth==0. and not game.moves.busy() and game.contents==game.Fill.FRESH:
         game.dip()
