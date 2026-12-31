@@ -60,6 +60,21 @@ func letters():
     check("аппарат" in story.told(),"The new machine")
     drop()
 
+# Who sends him to an exhibition every time still gets every skill for money, but for the four kinds of care he never hears of.
+func artist():
+    stage()
+    for n in 5:
+        farm.day=Story.DAYS[n]
+        story.read("show" if n<4 else "")
+    check(story.answers==["show","show","show","show"] and story.opened==0,"Four exhibitions: %s"%[story.answers])
+    var up=farm.upgrades
+    farm.money=1000000
+    for i in up.SKILLS.size():
+        if not up.SKILLS.keys().any(up.buy):break
+    var left=up.SKILLS.keys().filter(func(k):return not up.has(k)).map(func(k):return String(k))
+    check(left==["music","filter","cool","label"],"What she cannot buy: %s"%[left])
+    drop()
+
 func numbers():
     stage()
     var cases=[[["show","show","show","show"],{},0,-4],[["cows","cows","cows","cows"],{apron="farm",school="farm",stool="farm"},14,9],[["show","show","show","show"],{apron="self",school="self",stool="self"},-14,-9],
@@ -402,6 +417,7 @@ func check_all():
     FILE="user://test_story.save"
     root.size=Vector2i(1440,810)
     letters()
+    artist()
     numbers()
     lines()
     held()
