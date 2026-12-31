@@ -1,7 +1,8 @@
 extends SceneTree
 
 # The languages: every Russian text in the scripts has a translation into each of them with the same places for numbers and keys, the
-# row of the settings changes all open texts at once, they fit their sheets, the choice is kept and a spoiled file does no harm.
+# row of the settings changes all open texts at once, they fit their sheets, no letter is a square, the choice is kept and a spoiled
+# file does no harm.
 const Settings=preload("res://scripts/settings.gd")
 const FILE="user://language_test.cfg"
 var farm
@@ -56,6 +57,20 @@ func tables():
         for p in table.get_message_list():check(p in phrases or p in ["decimal sign\u0004,","menu\u0004Назад"],"%s: nobody says \"%s\""%[code,p])
         check(tr("Назад","menu")!="" and (code=="uk" or not russian(tr("Назад","menu"))),"%s: the way back"%code)
         check(farm.tenth(4.5)==("4,5" if code in ["uk","es"] else "4.5"),"%s: the decimal sign, %s"%[code,farm.tenth(4.5)])
+
+# Without a glyph in the font of the game, its fallbacks or the fonts of this system Godot draws a letter as a square.
+func letters():
+    var ts=TextServerManager.get_primary_interface()
+    for code in Settings.LANGUAGES:
+        Settings.put("language",code)
+        var bare={}
+        for p in phrases.keys()+[Settings.LANGUAGES[code]]:
+            var t=tr(p)
+            var line=TextLine.new()
+            line.add_string(t,farm.hints.get_theme_default_font(),26,code)
+            for g in ts.shaped_text_get_glyphs(line.get_rid()):
+                if not g.font_rid.is_valid():bare[t[g.start]]=1
+        check(bare.is_empty(),"%s: %d letters are drawn as squares: %s"%[code,bare.size(),"".join(bare.keys().slice(0,20))])
 
 # What stands on the screen now, in the language of now.
 func seen(code,place):
@@ -188,6 +203,7 @@ func run():
     for i in 3:await process_frame
     collect()
     tables()
+    letters()
     Settings.put("language","")
     await sheets(farm.get_node("Opening/Menu"))
     await hints()
