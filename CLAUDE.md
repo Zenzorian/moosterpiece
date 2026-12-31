@@ -29,6 +29,7 @@ sh tests/all.sh                                              # все тесты
 "$GODOT" --headless --fixed-fps 60 -s res://tests/evening.gd # вечер: путь камеры, день, деньги и сохранение после него
 "$GODOT" --headless --fixed-fps 60 -s res://tests/noon.gd    # две дойки, полдень, колокол, трети станков; части: -- day, -- 10 15, -- 20
 "$GODOT" --headless --fixed-fps 60 -s res://tests/feeding.gd # корм в полдень: руками и кормораздатчиком, надой, сохранение
+"$GODOT" --headless --fixed-fps 60 -s res://tests/whole_summer.gd -- cows 1 # бот играет всё лето подряд: покупки, письма, полдни, выходы из игры, концовка; ещё show и lazy, 2–4 минуты, в all.sh не входит
 "$GODOT" --headless --fixed-fps 60 -s res://tests/language.gd # переводы: полнота, подстановки, ширина на листах
 "$GODOT" --headless --fixed-fps 60 -s res://tests/gauges.gd  # вёдра в углах: когда видны, числа, уровень, место на всех языках
 "$GODOT" --resolution 1440x810 -s res://tests/views.gd       # снимки в previews/*.png, нужен графический режим
