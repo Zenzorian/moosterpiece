@@ -195,6 +195,15 @@ func check_all():
     check(herd.day_over and farm.get_child_count()==before+1 and farm.get_child(-1).get_script()==Evening,"The last cow brings the evening")
     scene=farm.get_child(-1)
     scene.set_process(false)
+    check(not herd.phase.has(herd.IN) and herd.phase.has(herd.STALL) and herd.phase.has(herd.OUT),"The last cow is in the barn, others are on the way home: %s"%[herd.phase])
+    # In the dark they are home. Whoever leaves the game before that finds them there too.
+    var late=Saves.collect(farm)
+    var next=load("res://farm.tscn").instantiate()
+    root.add_child(next)
+    Saves.fill(next,late)
+    check(next.day==farm.day+1 and next.herd.phase.all(func(p):return p==herd.MEADOW) and next.herd.trips.all(func(r):return r==0.),"The herd is home after leaving at dusk")
+    next.free()
+    herd.home()
     farm.money=1234
     farm.noon_deed="sketch"
     farm.due=.4

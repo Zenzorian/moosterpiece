@@ -2,7 +2,7 @@ extends Node3D
 # The herd's day: two rounds, the morning and the evening milking, the first day has only one. Cows graze on the meadow north of the
 # chute, walk one by one down the chute, over the milking deck into a free stall of the barn or straight through it, leave at the far
 # end and return through the orchard. Between the rounds it is noon: it begins when the last cow of the morning has been let go, while
-# others are still on their way home, and lasts until the player rings the bell.
+# others are still on their way home, and lasts until the player rings the bell. The evening comes when the last cow is in the barn.
 
 signal joined(j)
 signal returned(j)
@@ -567,16 +567,17 @@ func vacant():
     for s in STALLS:if not range(get_child_count()).any(func(i):return stall[i]==s and (phase[i]!=OUT or distance[i]<3.)):return s
     return -1
 
-# Day progress 0..1: laps done plus how far each cow is through the current one.
+# Day progress 0..1: laps done plus how far each cow is through the current one. The last one ends in the barn, not on the meadow.
 func progress():
-    var f=0.
+    var sum=0.
     for j in get_child_count():
+        var f=0.
         match phase[j]:
-            IN:f+=.5*clampf(inverse_lerp(ENTRY.x-station.x-8.,turn(j)+REVERSE,distance[j]),0.,1.)
-            STALL:f+=.5+.1*minf(timer[j]/STAND,1.)
-            OUT:f+=.6+.4*distance[j]/route[j].get_baked_length()
-        f+=trips[j]
-    return clampf(f/get_child_count()/laps(),0.,1.)
+            IN:f=.5*clampf(inverse_lerp(ENTRY.x-station.x-8.,turn(j)+REVERSE,distance[j]),0.,1.)
+            STALL:f=.5+.1*minf(timer[j]/STAND,1.)
+            OUT:f=.6+.4*distance[j]/route[j].get_baked_length()
+        sum+=trips[j]+(f if trips[j]<laps()-1 else minf(1.,f*2.))
+    return clampf(sum/get_child_count()/laps(),0.,1.)
 
 # Share of a stride a hoof stands on the ground. A faster cow takes longer strides, with small steps she stands more.
 func duty(j):
@@ -613,7 +614,8 @@ func advance(dt,call_next=false):
         if lap<laps() and served():
             lap+=1
             noon=lap<laps()
-        if lap>=laps() and phase.all(func(p):return p==MEADOW):
+        # The last cow is in the barn. Whoever still carries a pail has time until the whole herd is home.
+        if lap>=laps() and not phase.has(IN) and (not get_parent().carried or phase.all(func(p):return p==MEADOW)):
             day_over=true
             day_ended.emit()
     for j in get_child_count():
@@ -720,9 +722,20 @@ func free_way(j):
         at=p[0]
     return true
 
+# In the dark: whoever is still in the barn or on the way back is on the meadow at once.
+func home():
+    for j in get_child_count():
+        if phase[j]==MEADOW:continue
+        if phase[j]!=OUT:leave(j)
+        phase[j]=MEADOW
+        walk[j]=0.
+        trips[j]+=1.
+        returned.emit(j)
+
 # The next morning: the herd is on the meadow and a new day begins. The first cow, Rowan, is the first to come every morning: in the
 # dark she has changed places with whoever had the first one.
 func dawn():
+    home()
     day_over=false
     noon=false
     get_parent().noon_deed=""

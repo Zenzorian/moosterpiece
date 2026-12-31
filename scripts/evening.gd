@@ -135,6 +135,7 @@ func fly():
     hands.hide()
     # The windows shine, however far the sun has come behind the herd.
     game.daylight_cycle.phase=1.
+    game.herd.home()
     game.herd.asleep=true
 
 func bodiless(on):

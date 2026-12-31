@@ -151,7 +151,7 @@ func day(name,bought,ways,work):
                 print("  %.2f m at %.0f s: %s"%[c[0],t,met.map(func(j):return "cow %d %s %.1f %.1f place %d stall %d"%[j,["meadow","in","stall","out"][herd.phase[j]],herd.get_child(j).position.x,herd.get_child(j).position.z,herd.spot[j],herd.stall[j]])])
         if herd.day_over:break
     check(herd.day_over and herd.lap==2 and idle>0. and not herd.noon,"%s: day over after two rounds, lap %d at %.0f s"%[name,herd.lap,t])
-    check(herd.trips.all(func(r):return r==2. or ways.has("grow") and r>0.),"%s: rounds of the cows %s"%[name,herd.trips])
+    check(range(n).all(func(j):return herd.phase[j]!=herd.IN and (herd.trips[j]+float(herd.phase[j]!=herd.MEADOW)==2. or ways.has("grow") and herd.trips[j]>0.)),"%s: rounds of the cows %s"%[name,herd.trips])
     check(worst[0]>.6,"%s: closest %.2f m between cows %d and %d at %.1f s"%([name]+worst))
     check(fence>.2,"%s: muzzle %.2f m from the fence"%[name,fence])
     check(spill>.18,"%s: a hoof %.2f m from the middle of a feed tub"%[name,spill])
@@ -160,8 +160,14 @@ func day(name,bought,ways,work):
     check(is_equal_approx(herd.progress(),1.),"%s: progress %.2f"%[name,herd.progress()])
     if work>=30.:check(visits==n*2,"%s: %d visits at the stool"%[name,visits])
     print("%s: rounds end at %s s, day %.0f s, %d at the stool, %d stalls, closest %.2f, fence %.2f, sole %.3f, tub %.2f %.2f, stool empty %.0f s"%[name,ends.map(func(e):return roundi(e)),t,visits,stalls.size(),worst[0],fence,lowest,spill,eats,stood])
+    milking.dirt.fill(0.)
+    var away=range(n).filter(func(j):return herd.phase[j]!=herd.MEADOW)
     herd.dawn()
     check(not herd.day_over and herd.progress()<.01 and herd.phase.all(func(p):return p==herd.MEADOW),name+": the next morning")
+    # Those who were still in the barn or on the way are home over night, each at a place of her own, with a full udder.
+    herd.pose(t)
+    check(away.size()>0 and range(n).all(func(j):return herd.spot.count(herd.spot[j])==1 and herd.get_child(j).position.z<-7.6 and herd.hooves[j].all(func(h):return h.at.distance_to(herd.get_child(j).position)<2.)),name+": all are home over night")
+    check(away.all(func(j):return milking.dirt[j]>0. and is_equal_approx(milking.left(j),milking.quota*4.)),name+": new milk over night")
     var first=-1
     for k in 2400:
         herd.advance(.05)

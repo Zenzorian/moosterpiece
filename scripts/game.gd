@@ -363,7 +363,7 @@ func soak():
     if spread[soaking]==0.:beds[soaking].get_child(1).material_override.set_shader_parameter("spot",target)
     soaking=-1
 
-# The whole herd is home after the last milking.
+# The last cow of the last milking is in the barn.
 func night():
     add_child(preload("res://scripts/evening.gd").new())
 

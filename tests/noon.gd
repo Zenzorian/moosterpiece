@@ -65,7 +65,11 @@ func days():
         check(farm.interact(true)=="R   Позвонить в колокол" and farm.moves.busy() and herd.noon,"The bell: "+farm.interact(false))
         farm.moves.finish()
         check(not herd.noon and not farm.noon_free() and farm.interact(false)!="R   Позвонить в колокол","The bell ends the noon")
-        check(until(func():return herd.day_over) and herd.lap==2 and not herd.noon and herd.trips.all(func(r):return r==2.),"Two milkings on day %d"%day)
+        # The evening comes when the last cow is in the barn, with a pail in the hand it waits until they are all home.
+        if day==3:farm.carry(farm.pail)
+        check(until(func():return herd.day_over) and herd.lap==2 and not herd.noon and not herd.phase.has(herd.IN) and is_equal_approx(herd.progress(),1.),"Two milkings on day %d"%day)
+        check(herd.phase.all(func(p):return p==herd.MEADOW)==(day==3),"The end of day %d: %s"%[day,herd.phase])
+        if farm.carried:farm.carry(null)
     herd.dawn()
     check(farm.noon_deed=="" and not herd.noon and herd.spot[0]==herd.spot.min(),"The new day forgets the deed, Rowan has the first place")
     drop()

@@ -8,7 +8,7 @@ FLOW={1:28.,1.5:21.,2:17.5}                  # G mean seconds between cows that 
 CLOSE={10:1.,15:.77,20:.56}                  # G how much closer a bigger herd walks
 GAP={1:6.2,1.5:4.2,2:3.3}                    # G from letting a cow go until the next one stands
 FIRST={1:52.,1.5:35.,2:28.}                  # G from the start of a round to the first cow
-HOME={1:148.,1.5:120.,2:88.}                 # G from the last cow let go until all are back
+BARN={1:33.,1.5:23.,2:19.}                   # G from the last cow let go until she is in the barn and the evening comes
 EVENING=37.                                  # G the scene of the evening
 NOON=60.                                     # P one deed at noon, sketch or feed, and the way to the bell
 WALK,RUN=2.65,4.5
@@ -102,7 +102,7 @@ def play(f,day,buy,limit=60*60*15,first=1):
         c=f.pail*f.coin();f.pail=0.;f.sold+=c;buy(at,c)
     while t<limit:
         if n>1:t=milking(f,t,sell)+NOON      # The first day has only one milking and no noon.
-        t=milking(f,t,sell)+HOME[f.pace()]+EVENING;n+=1
+        t=milking(f,t,sell)+BARN[f.pace()]+EVENING;n+=1
         if day(t):break
     return t
 def income(f):
