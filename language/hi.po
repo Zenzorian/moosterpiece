@@ -121,6 +121,10 @@ msgid "Смочить тряпку"
 msgstr "कपड़ा गीला करें"
 
 #: scripts/game.gd
+msgid "Брызнуть коту"
+msgstr "बिल्ली को दूध की धार दें"
+
+#: scripts/game.gd
 msgid "Надеть стаканы"
 msgstr "कप लगाएँ"
 
@@ -205,24 +209,92 @@ msgid "Сесть"
 msgstr "बैठें"
 
 #: scripts/petting.gd
-msgid "Почесать лоб"
-msgstr "माथा खुजलाएँ"
+msgid "Почесать %s"
+msgstr "%s को खुजलाएँ"
 
 #: scripts/petting.gd
-msgid "Почесать щёку"
-msgstr "गाल खुजलाएँ"
+msgid "Погладить %s"
+msgstr "%s को सहलाएँ"
 
 #: scripts/petting.gd
-msgid "Погладить шею"
-msgstr "गर्दन सहलाएँ"
+msgid "Рябину"
+msgstr "रोवन"
 
 #: scripts/petting.gd
-msgid "Погладить бок"
-msgstr "बगल सहलाएँ"
+msgid "Ночку"
+msgstr "निशा"
 
 #: scripts/petting.gd
-msgid "Почесать у хвоста"
-msgstr "पूँछ के पास खुजलाएँ"
+msgid "Гвоздику"
+msgstr "कार्नेशन"
+
+#: scripts/petting.gd
+msgid "Мимозу"
+msgstr "मिमोसा"
+
+#: scripts/petting.gd
+msgid "Ромашку"
+msgstr "डेज़ी"
+
+#: scripts/petting.gd
+msgid "Розу"
+msgstr "गुलाब"
+
+#: scripts/petting.gd
+msgid "Бурёнку"
+msgstr "भूरी"
+
+#: scripts/petting.gd
+msgid "Мальву"
+msgstr "मैलो"
+
+#: scripts/petting.gd
+msgid "Примулу"
+msgstr "प्रिमरोज़"
+
+#: scripts/petting.gd
+msgid "Незабудку"
+msgstr "नीलोफ़र"
+
+#: scripts/petting.gd
+msgid "Вербу"
+msgstr "चमेली"
+
+#: scripts/petting.gd
+msgid "Астру"
+msgstr "एस्टर"
+
+#: scripts/petting.gd
+msgid "Календулу"
+msgstr "केसर"
+
+#: scripts/petting.gd
+msgid "Звёздочку"
+msgstr "तारा"
+
+#: scripts/petting.gd
+msgid "Лилию"
+msgstr "लिली"
+
+#: scripts/petting.gd
+msgid "Фиалку"
+msgstr "वायलेट"
+
+#: scripts/petting.gd
+msgid "Ласточку"
+msgstr "अबाबील"
+
+#: scripts/petting.gd
+msgid "Магнолию"
+msgstr "चंपा"
+
+#: scripts/petting.gd
+msgid "Камелию"
+msgstr "कैमेलिया"
+
+#: scripts/petting.gd
+msgid "Марту"
+msgstr "गौरी"
 
 #: scripts/game.gd
 msgid "Всё делают аппараты. Табурет у помоста больше не нужен"

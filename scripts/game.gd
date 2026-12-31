@@ -56,6 +56,7 @@ var milk_pail:MeshInstance3D
 var milking
 var moves
 var petting
+var cat
 var machines
 var painter
 var effects
@@ -97,6 +98,12 @@ var left=1.
 # The bed that gets the water, how far each is wet round the spot, and the milk in the hopper, 0..1.
 var soaking=-1
 var spread=[0.,0.,0.]
+# How far each bed has come from its first day to full bloom, 0..1, by OPEN with every pail, and how much of it is to be seen already.
+# It never goes back. On the first day the share MODEST of the flowers is open.
+const OPEN=.1
+const MODEST=.3
+var bloom=[0.,0.,0.]
+var blown=[0.,0.,0.]
 var full=0.
 var pool=MeshInstance3D.new()
 var hints=preload("res://scripts/notes.gd").new()
@@ -158,6 +165,9 @@ func _ready():
     painter=preload("res://scripts/painter.gd").new()
     painter.name="Painter"
     add_child(painter)
+    cat=preload("res://scripts/cat.gd").new()
+    cat.name="Cat"
+    add_child(cat)
     sound=preload("res://scripts/sound.gd").new()
     sound.name="Sound"
     add_child(sound)
@@ -194,6 +204,7 @@ func _ready():
     pool.hide()
     add_child(pool)
     for bed in beds:
+        bed.material_override=preload("res://shaders/bed.tres")
         var mat=ShaderMaterial.new()
         mat.shader=preload("res://shaders/damp.gdshader")
         mat.set_shader_parameter("bristle",preload("res://art/Gouache.png"))
@@ -206,6 +217,7 @@ func _ready():
     var kept=null if Saves.anew else Saves.read()
     saved=kept!=null
     if saved:Saves.fill(self,kept)
+    blown=bloom.duplicate()
 
 func _notification(what):
     if what==NOTIFICATION_WM_CLOSE_REQUEST:Saves.write(self)
@@ -364,6 +376,7 @@ func spill(end,tint,splash):
 func soak():
     if soaking<0:return
     wet[soaking]=32.
+    bloom[soaking]=minf(1.,snappedf(bloom[soaking]+OPEN,.01))
     if spread[soaking]==0.:beds[soaking].get_child(1).material_override.set_shader_parameter("spot",target)
     soaking=-1
 
@@ -398,6 +411,9 @@ func interact(use):
         if machines.ready_for_cups():
             if use:moves.attach()
             return "R   Надеть стаканы"
+        if cat.thirsty():
+            if use and cat.gulp<0.:milking.give()
+            return "R   Брызнуть коту"
         return ""
     if not carried:
         # The nearest thing in reach: [point, hint, action]. A pail that is not worth a walk stays where it is and has no action.
@@ -482,6 +498,8 @@ func _process(dt):
         var damp=beds[i].get_child(1)
         damp.visible=spread[i]>0.
         damp.material_override.set_shader_parameter("wide",.08+spread[i])
+        blown[i]=move_toward(blown[i],bloom[i],dt*.015)
+        beds[i].set_instance_shader_parameter("bloom",lerpf(MODEST,1.,blown[i]))
     var text=interact(false) if show_hints and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED else ""
     if show_hints and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
         if player.resting:text="E   Встать"

@@ -26,7 +26,7 @@ func run():
     await stage(Vector3(-8.25,.03,-4.),0.)
     check(player.can_sit() and farm.standing("")=="E   Сесть     ","The stool ahead keeps its key")
     await stage(Vector3(-9.3,.03,-4.75),.35)
-    check(player.can_sit() and farm.standing("R")=="E   Почесать у хвоста     R","Beside the stool she can be petted: %s"%farm.standing("R"))
+    check(player.can_sit() and farm.standing("R")=="E   Почесать Рябину     R","Beside the stool she can be petted: %s"%farm.standing("R"))
     await stage(Vector3(-9.3,.03,-4.75),PI)
     check(petting.find().is_empty(),"Not behind the back")
     await stage(Vector3(-9.3,.03,-2.5),0.)

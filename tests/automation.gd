@@ -434,4 +434,4 @@ func retire():
     player.global_position=stool.global_position+Vector3(.9,.03,0.)
     player.toggle_seat()
     farm.moves.finish()
-    check(not player.seated and not farm.hands_free() and farm.interact(false)=="","The stool stays in its corner")
+    check(not player.seated and not farm.hands_free() and farm.interact(false)=="R   Сесть и рисовать","The stool stays in its corner, at noon only the sketch is on offer: "+farm.interact(false))

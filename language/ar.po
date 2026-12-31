@@ -121,6 +121,10 @@ msgid "Смочить тряпку"
 msgstr "بلّل قطعة القماش"
 
 #: scripts/game.gd
+msgid "Брызнуть коту"
+msgstr "رشّ الحليب للقط"
+
+#: scripts/game.gd
 msgid "Надеть стаканы"
 msgstr "ركّب أكواب الحلب"
 
@@ -205,24 +209,92 @@ msgid "Сесть"
 msgstr "اجلس"
 
 #: scripts/petting.gd
-msgid "Почесать лоб"
-msgstr "حك الجبين"
+msgid "Почесать %s"
+msgstr "حك %s"
 
 #: scripts/petting.gd
-msgid "Почесать щёку"
-msgstr "حك الخد"
+msgid "Погладить %s"
+msgstr "ربّت على %s"
 
 #: scripts/petting.gd
-msgid "Погладить шею"
-msgstr "ربّت على العنق"
+msgid "Рябину"
+msgstr "غبيراء"
 
 #: scripts/petting.gd
-msgid "Погладить бок"
-msgstr "ربّت على الجنب"
+msgid "Ночку"
+msgstr "ليلى"
 
 #: scripts/petting.gd
-msgid "Почесать у хвоста"
-msgstr "حك قرب الذيل"
+msgid "Гвоздику"
+msgstr "قرنفلة"
+
+#: scripts/petting.gd
+msgid "Мимозу"
+msgstr "ميموزا"
+
+#: scripts/petting.gd
+msgid "Ромашку"
+msgstr "أقحوانة"
+
+#: scripts/petting.gd
+msgid "Розу"
+msgstr "وردة"
+
+#: scripts/petting.gd
+msgid "Бурёнку"
+msgstr "سمراء"
+
+#: scripts/petting.gd
+msgid "Мальву"
+msgstr "خطمية"
+
+#: scripts/petting.gd
+msgid "Примулу"
+msgstr "زهرة الربيع"
+
+#: scripts/petting.gd
+msgid "Незабудку"
+msgstr "لا تنسيني"
+
+#: scripts/petting.gd
+msgid "Вербу"
+msgstr "صفصافة"
+
+#: scripts/petting.gd
+msgid "Астру"
+msgstr "أستر"
+
+#: scripts/petting.gd
+msgid "Календулу"
+msgstr "آذريون"
+
+#: scripts/petting.gd
+msgid "Звёздочку"
+msgstr "نجمة"
+
+#: scripts/petting.gd
+msgid "Лилию"
+msgstr "زنبقة"
+
+#: scripts/petting.gd
+msgid "Фиалку"
+msgstr "بنفسجة"
+
+#: scripts/petting.gd
+msgid "Ласточку"
+msgstr "سنونوة"
+
+#: scripts/petting.gd
+msgid "Магнолию"
+msgstr "ماغنوليا"
+
+#: scripts/petting.gd
+msgid "Камелию"
+msgstr "كاميليا"
+
+#: scripts/petting.gd
+msgid "Марту"
+msgstr "مرتا"
 
 #: scripts/game.gd
 msgid "Всё делают аппараты. Табурет у помоста больше не нужен"

@@ -1,6 +1,6 @@
 // Everything painted on the farm except the cows. The shaders that include it set what they need:
 // plant - see meadow.gdshader; LEAVES - cards cut out by the alpha of their picture; MODE - the kind of paint, if all vertices share it.
-// ROOM - it is in the house, see room.gdshaderinc. RIDE - it drives, see truck.gd.
+// ROOM - it is in the house, see room.gdshaderinc. RIDE - it drives, see truck.gd. BLOOM - its flowers open, see tools/blooms.gd.
 // A shader that may discard runs in full in the depth pass as well, so what has no cards must not define LEAVES.
 #include "daylight.gdshaderinc"
 uniform sampler2D bristle : filter_linear_mipmap, repeat_enable;
@@ -26,6 +26,10 @@ varying float glaze;
 varying vec3 own;
 uniform float roll=0.;
 #endif
+#ifdef BLOOM
+// How far the bed is in bloom, 0..1, see soak() in game.gd.
+instance uniform float bloom=1.;
+#endif
 void vertex(){
 #ifdef RIDE
     own=VERTEX;
@@ -34,6 +38,15 @@ void vertex(){
         mat2 turned=mat2(vec2(cos(roll),-sin(roll)),vec2(sin(roll),cos(roll)));
         VERTEX.yz=axle+turned*spoke;
         NORMAL.yz=turned*NORMAL.yz;
+    }
+#endif
+#ifdef BLOOM
+    // The middle of the flower and the share of the bloom that opens it, zero for all that is no flower. Before that it is a green bud,
+    // and in full bloom it is a third wider than on the first day.
+    if(CUSTOM0.w>.001){
+        float open=smoothstep(CUSTOM0.w-.05,CUSTOM0.w,bloom);
+        VERTEX=mix(CUSTOM0.xyz,VERTEX,mix(.36,.88+.42*bloom,open));
+        COLOR.rgb=mix(COLOR.rgb*vec3(.36,.52,.18)+vec3(.06,.12,.02),COLOR.rgb,open);
     }
 #endif
 #ifdef LAWN
