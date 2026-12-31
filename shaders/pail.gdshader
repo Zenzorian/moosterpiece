@@ -5,6 +5,8 @@ uniform bool milk=false;
 // How full it is and how dirty the water is, 0..1.
 uniform float level=0.;
 uniform float dirt=0.;
+// The strokes of the things on the farm, art/Gouache.png.
+uniform sampler2D bristle : filter_linear_mipmap, repeat_enable;
 const float FLOOR=.085;
 // Five short waves: where they begin and how long they are. They belong to the pail, the level opens them.
 const vec3 WAVES[5]={vec3(-22.,-6.,18.),vec3(4.,2.,20.),vec3(-18.,11.,16.),vec3(2.,19.,17.),vec3(-14.,27.,20.)};
@@ -14,6 +16,12 @@ const vec3 MUD=vec3(.49,.314,.2);
 
 // Half the width between the walls.
 float inner(float y){return 22.+10.5*(38.-y)/64.;}
+
+// How much lighter or darker the paint is here, mixed as in meadow.gdshaderinc. The strokes go along the way.
+float stroke(vec2 p,vec2 way){
+    vec2 q=vec2(dot(p,way),way.x*p.y-way.y*p.x)*vec2(.0018,.006)+way;
+    return .54*(texture(bristle,q).r-.5)+.15*(texture(bristle,q*3.).r-.5)+.34*(texture(bristle,q*.3).r-.5);
+}
 
 varying float opacity;
 void vertex(){opacity=COLOR.a;}
@@ -38,6 +46,10 @@ void fragment(){
     }
     vec3 fluid=mix(light,body,smoothstep(-soft,soft,d));
     fluid=mix(fluid,mix(dark,vec3(.227,.165,.133),.25),.9*smoothstep(.65+soft*.5,.65-soft*.5,abs(d)));
+    // The liquid has level strokes of its own colours, the pail slanting ones: steel with level strokes looks like water.
+    float s=stroke(p,vec2(.998,.06))*(milk?7.5:5.3);
+    fluid=mix(fluid,s>0.?light:dark*.9,clamp(abs(s),0.,1.));
+    c.rgb*=1.+1.7*stroke(p,vec2(.57,-.82));
     // Under the edge of the surface, over the floor and between the walls.
     float room=max(smoothstep(soft,-soft,d),step(top,p.y));
     room*=smoothstep(-soft,soft,inner(p.y)-1.-abs(p.x))*smoothstep(-soft,soft,38.-64.*FLOOR-1.-p.y)*smoothstep(0.,.03,level);

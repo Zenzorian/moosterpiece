@@ -39,6 +39,7 @@ func _init(farm,is_milk):
     picture.material=ShaderMaterial.new()
     picture.material.shader=preload("res://shaders/pail.gdshader")
     picture.material.set_shader_parameter("milk",milk)
+    picture.material.set_shader_parameter("bristle",preload("res://art/Gouache.png"))
     number.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
     number.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
     number.auto_translate_mode=AUTO_TRANSLATE_MODE_DISABLED

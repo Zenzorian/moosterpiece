@@ -41,6 +41,7 @@ func run():
     for n in [herd,farm,m,w,m.hands,farm.moves]:n.set_process(false)
     await physics_frame
     while herd.at_stool<0:herd.advance(.05,false)
+    for g in farm.gauges:check(painted(g,"bristle")!=null,"The strokes of the farm lie on the pail")
     # When they are there.
     player.global_position=Vector3(-3.,.03,4.)
     check(shown()==[false,false],"Nothing in the yard with empty hands")
