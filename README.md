@@ -164,6 +164,7 @@ sh tests/all.sh                                                         # все
 "$GODOT" --fixed-fps 60 --resolution 1440x810 -s res://tests/clipping_views.gd
 "$GODOT" --fixed-fps 60 --resolution 1440x810 -s res://tests/atmosphere.gd
 "$GODOT" --resolution 1440x810 -s res://tests/milking_views.gd
+"$GODOT" --resolution 1440x810 --fixed-fps 60 -s res://tests/coat_views.gd -- after
 "$GODOT" --resolution 1440x810 -s res://tests/views.gd
 "$GODOT" --resolution 1440x810 -s res://tests/yard_views.gd
 "$GODOT" --resolution 1440x810 -s res://tests/valley_views.gd
