@@ -1,7 +1,8 @@
 extends SceneTree
-# --resolution 1440x810 --fixed-fps 60 -s res://tests/story_views.gd [-- letters [one]|skills|school|apron|stool|rain [language]]
+# --resolution 1440x810 --fixed-fps 60 -s res://tests/story_views.gd [-- letters [one]|skills|school|apron|stool|rain|father|supper|finale [0..4] [language]]
 # The story as the player sees it, in previews/story: the letters on the desk with the answers, the cards of the days, the skill sheet,
-# the letter from the school, both ways of the apron and of the stool, the rain.
+# the letter from the school, both ways of the apron and of the stool, the rain, the day of
+# the father, his evening and the signature with its five rooms.
 const Evening=preload("res://scripts/evening.gd")
 const FOLDER="res://previews/story/"
 var farm
@@ -36,6 +37,9 @@ func run():
     if not only or "apron" in only:await apron()
     if not only or "stool" in only:await stool()
     if not only or "rain" in only:await rain()
+    if not only or "father" in only:await father()
+    if not only or "supper" in only:await supper()
+    if not only or "finale" in only:await finale()
     quit()
 
 # From the evening to the point where the letter does this.
@@ -209,3 +213,93 @@ func skills():
         await frames(3)
         await shot("skill-"+key)
     farm.upgrades.toggle()
+
+# The morning of the day he is at home.
+func arrive():
+    Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+    story.letters=5
+    story.choices.school="farm"
+    story.home=0
+    story.over=false
+    farm.upgrades.level.bay4=1
+    farm.day=11
+    story.wake()
+    farm.daylight_cycle.update(0.)
+
+func father():
+    arrive()
+    farm.herd.set_process(true)
+    for v in [["bow",Vector3(1.,.03,9.6),Vector3(-20.,6.,12.)],["chest",Vector3(-13.,.03,-1.6),Vector3(-16.6,.5,-4.2)],["cap",Vector3(-5.9,.03,9.9),Vector3(-6.7,1.4,11.5)],
+        ["mug",Vector3(-5.9,.03,3.6),Vector3(-4.6,.5,2.9)],["herd",Vector3(-15.,.03,-1.),Vector3(-30.,.6,-2.)]]:
+        stand(v[1],v[2])
+        await frames(30)
+        await shot("father-"+v[0])
+        if v[0]=="cap":farm.father.t=8.6
+    await frames(150)
+    await shot("father-calls")
+    await frames(260)
+    await shot("father-came")
+
+func supper():
+    arrive()
+    farm.herd.set_process(false)
+    farm.herd.day_over=true
+    farm.night()
+    var evening=farm.get_child(-1)
+    evening.set_process(false)
+    while evening.step!=Evening.FLIGHT:evening.advance(.1)
+    for t in [3.,7.]:
+        while evening.t<t:
+            evening.advance(1./30.)
+            await process_frame
+        await shot("supper%d"%t)
+    evening.skip()
+    while evening.step!=Evening.DESK or evening.t<3.:
+        evening.advance(1./30.)
+        await process_frame
+    await shot("supper-easel")
+    evening.skip()
+    while evening.step!=Evening.CARD or evening.t<1.6:evening.advance(1./30.)
+    await frames(3)
+    await shot("supper-card")
+    while is_instance_valid(evening) and not evening.is_queued_for_deletion():
+        evening.advance(.2)
+        await process_frame
+    farm.player.global_position=farm.father.STAND
+    farm.father.stand()
+    await frames(20)
+    await shot("supper-sign")
+
+func finale():
+    var which=Array(OS.get_cmdline_user_args()).filter(func(a):return a.is_valid_int())
+    for n in range(5) if which.is_empty() else which.map(func(a):return int(a)):
+        arrive()
+        farm.herd.day_over=false
+        if story.last.is_empty():
+            await farm.father.paint()
+        story.wake()
+        # So the summer has gone.
+        story.answers=[["cows","cows","cows","cows"],["cows","cows","cows","show"],["cows","cows","show","show"],["show","show","show","cows"],["show","show","show","show"]][n]
+        story.choices={"school":["farm","farm","farm","self","self"][n],"apron":["farm","farm","self","self","self"][n]}
+        story.noons=0
+        # Her own summer on the walls, here the views of the yard that this file has made before.
+        for i in 5:
+            var file="res://previews/story/father-%s.png"%["bow","chest","cap","mug","herd"][i]
+            if n>=3 and FileAccess.file_exists(file):
+                var img=Image.load_from_file(file)
+                img.resize(768,512)
+                farm.painter.gallery.show_work(i,img)
+        farm.father.sign_()
+        var scene=farm.get_child(-1)
+        scene.set_process(false)
+        for t in [[1.2,"looks"],[5.,"farm"],[7.5,"signs"],[9.6,"signed"],[12.,"flat"],[13.6,"edge"],[17.,"back"],[scene.lines[0]+1.5,"room"],[scene.lines[-1]+1.5,"end"]]:
+            while scene.t<t[0]:
+                scene.advance(1./30.)
+                await process_frame
+            if n==0 or t[1] in ["back","room","end"] or which.size()==1:await shot("finale%d-%s"%[n,t[1]])
+        scene.queue_free()
+        await frames(2)
+        farm.set_process(true)
+        farm.herd.set_process(true)
+        farm.player.enabled=true
+        farm.scene=null

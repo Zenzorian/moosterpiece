@@ -36,6 +36,8 @@ const LATER={"farm":"Убрать в ящик","self":"Ответить"}
 const EIGHTH=8
 # One of these stands under "День N", each only once: the first whose time has come, see ripe().
 const VOICE={
+    home="В то утро я проснулась не первой.",
+    name="Осталось немного. Угол и подпись.",
     rowan="Рябина умерла весной, отец только ушёл в рейс. Я ему не написала. А сюда вернула.",
     roof="Крыша протекла там же, где в прошлые дожди.",
     mug="Мамину кружку я оставила на скамье. Пусть стоит.",
@@ -52,6 +54,35 @@ const VOICE={
     road="За оградой была дорога. Весной по ней уехал отец. Что там дальше, я не помню.",
     silence="Тишина была не такая. Её я не умею.",
     tea="Сегодня писала до темноты и забыла про чай."}
+# The day he is at home and its evening under the apple tree, see father.gd and supper.gd.
+const FATHER={
+    call="«Зорька!»",
+    came="Ни одну корову у нас так не звали. Пришли все.",
+    cap="Повесил на колонку, да там она и осталась. В море он больше не ходил.",
+    face="Лицо у меня опять не вышло. Зато видно, как он смеётся.",
+    ask="«А подпись где?» — спросил он."}
+# The first and the last day on which he can come.
+const COMES=[12,15]
+# The five endings by the lean of the summer, from the farm to herself, and what is said in the room of each, see rooms.gd and finale.gd.
+const BORDERS=[5,2,-1,-4]
+const ENDS=[
+    ["Молоко с этой фермы пили в трёх городах. Мама бы не поверила.",
+    "Мольберт я накрыла простынёй и сняла её через пятьдесят лет.",
+    "Это первая картина с тех пор. Коровы вышли лучше всего."],
+    ["Я рисовала этикетки. Выставка у меня была в каждой кухне в округе.",
+    "Каких картин я не написала, уже не узнаю. Думаю о них, когда не спится.",
+    "Теперь доит внучка. Говорит, что руки у меня тёплые.",
+    "Ей и оставлю. И ферму, и это."],
+    ["Большой фермы не вышло, и большой художницы тоже.",
+    "Вышло утро, потом дойка, потом час света до темноты.",
+    "Отец сидел вот тут и советов не давал. Говорил, что своё уже насоветовал."],
+    ["Весь год я училась, на лето возвращалась. Стадо поделили с соседом.",
+    "С каждым летом я знала коров всё хуже, а писала всё лучше.",
+    "Знаменитой не стала. Зато каждое утро иду писать, и никто не торопит.",
+    "Дом стоит. Ключ у меня."],
+    ["Ферму я продала в сентябре. На это и выучилась.",
+    "Потом всю жизнь писала её по памяти. Коровник был не такой красный.",
+    "А какой, уже никто не скажет. Теперь он такой."]]
 # What a bought skill makes her remember.
 const MEMORY={
     warm="Мама грела ладони дыханием. Корова ждала.",
@@ -77,6 +108,9 @@ var choices={}
 var noons=0
 # The card "Лето кончилось" was shown: the picture waits for the name.
 var over=false
+# The day on which the father is at home, 0 while he is at sea, and the last picture as the bytes of its file, see father.gd.
+var home=0
+var last=PackedByteArray()
 # The keys of VOICE that were shown.
 var said=[]
 
@@ -128,9 +162,27 @@ func lean():
     for k in choices:n+=WEIGHT[k]*(1 if choices[k]=="farm" else -1)
     return roundi(n+clampf(noons*NOON,-1.,1.))
 
+func ending():
+    for i in BORDERS.size():if lean()>=BORDERS[i]:return i
+    return BORDERS.size()
+
+# Whether he comes over night: when the machines do the work of the hands, but only when all his letters are read.
+func coming():
+    return home==0 and letters>=DAYS.size() and choices.has("school") and game.day+1>=COMES[0] and (game.day+1>=COMES[1] or game.upgrades.has("bay4"))
+
+# The night: the next day begins, the summer ends after his.
+func wake():
+    if coming():home=game.day+1
+    elif game.day==home:over=true
+    game.day+=1
+    game.herd.dawn()
+    if game.day==home:game.father.morning()
+
 # In the evening, before the day changes.
 func ripe(k):
     match k:
+        "home":return coming()
+        "name":return game.day==home
         # Before he asks for her in the third letter.
         "rowan":return letters>=2 and game.day+1>=DAYS[2]
         "mug":return letters>=2

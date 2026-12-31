@@ -6,7 +6,7 @@ export GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
 export LOGS="$(mktemp -d)"
 "$GODOT" --headless --import >"$LOGS/import.log" 2>&1 || { cat "$LOGS/import.log"; exit 1; }
 printf '%s\n' "herd 0 1" "herd 2 4" "herd 3" "noon day" "noon 10 15" "noon 20" petting names cat_day language moves rig automation menu controls milking figure check \
-    upgrades sound saves settings daylight cats house evening truck gauges painter beds story | xargs -P 3 -I{} sh -c '
+    upgrades sound saves settings daylight cats house evening truck gauges painter beds story summer | xargs -P 3 -I{} sh -c '
     set -- $1
     log="$LOGS/$(echo "$*" | tr " " _).log"
     name=$1

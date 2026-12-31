@@ -62,6 +62,7 @@ var painter
 var story
 var rain
 var apron
+var father
 var effects
 var sound
 var upgrades
@@ -177,6 +178,9 @@ func _ready():
     apron=preload("res://scripts/apron.gd").new()
     apron.name="Apron"
     add_child(apron)
+    father=preload("res://scripts/father.gd").new()
+    father.name="Father"
+    add_child(father)
     cat=preload("res://scripts/cat.gd").new()
     cat.name="Cat"
     add_child(cat)
@@ -438,6 +442,7 @@ func interact(use,other=false):
         if not machines.pipes:things.append([spot,"R   Взять ведро для молока",moves.take.bind(milk_pail)] if milking.pail>0 else [spot,"Ведро для молока пустое, нести нечего"])
         if hands_free():things.append([player.seat.position,"R   Убрать табурет в угол     F   Отнести к мольберту",moves.stow.bind("farm"),moves.stow.bind("self")])
         if story.apron() and sound.within(player.global_position):things.append([apron.NAIL,"R   Надеть мамин фартук     F   Забрать под кисти",apron.take.bind("farm"),apron.take.bind("self")])
+        if father.offer():things.append([father.STAND,"R   Подписать картину",father.sign_])
         if herd.noon:things.append([bell.grip(),"R   Позвонить в колокол",moves.ring])
         var flat=Vector2(player.position.x,player.position.z)
         things=things.filter(func(a):return near(a[0]))

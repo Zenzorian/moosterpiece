@@ -95,6 +95,9 @@ var phase=[]
 var distance=[]
 var walk=[]
 var attention=[]
+# They have heard somebody call: no head stays in the grass, see father.gd.
+var hark=false
+var listen=0.
 var rigs=[]
 # The stall of a cow, -1 for none, UNSURE until she comes to the barn. Her place on the meadow, or -1 while she is away from it.
 const UNSURE=-2
@@ -591,6 +594,7 @@ func speed(j,top,left):
 func advance(dt,call_next=false):
     if call_next:release(0)
     clock+=dt
+    listen=move_toward(listen,float(hark),dt*1.3)
     # The pail goes under a washed udder of a standing cow while the player sits, and out before her first step.
     var old_tray=tray
     var hands=get_parent().player.seated
@@ -691,7 +695,7 @@ func advance(dt,call_next=false):
             var left=-distance[j]*rate
             rate*=clampf(1.-wrapf(steps[j]+left,-.5,.5)/left,.75,1.25)
         steps[j]+=moved*rate
-        attention[j]=move_toward(attention[j],1. if held.has(j) else 0.,dt*1.18)
+        attention[j]=move_toward(attention[j],1. if held.has(j) or hark else 0.,dt*1.18)
 
 # One by one, so that they come to the chute gap seconds apart. While the queue stands the rest go on grazing.
 func call_next_cow():
@@ -972,7 +976,7 @@ func pose(time):
             var bend=angle_difference(course[j].x,body.rotation.y)/made
             veer[j]=lerpf(veer[j],clampf(bend,-1.6,1.6) if absf(made)<.3 else 0.,1.-exp(-absf(made)*24.))
             course[j]=Vector2(body.rotation.y,steps[j])
-        animate(j,time,beat,back,pitch,1. if phase[j]==MEADOW and not housed(j) else 0.)
+        animate(j,time,beat,back,pitch,1.-smoothstep(0.,1.,listen) if phase[j]==MEADOW and not housed(j) else 0.)
 
 func _process(dt):
     advance(dt,false)

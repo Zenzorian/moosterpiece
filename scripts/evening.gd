@@ -3,7 +3,7 @@ extends CanvasLayer
 # lit barn, where the cows rest in the stalls, and on to the window of the house. The girl sits at the desk by the lamp, then comes the
 # card of the next day and the morning on the porch. SCENARIO.md, "Вечер". If there is a letter, letter.gd comes before the painting.
 # Whoever leaves the game before the morning finds it when the game loads, or this evening once more if the letter is not answered yet,
-# see fill() in saves.gd.
+# see fill() in saves.gd. On the day the father is at home there is a supper instead of the flight and the last picture instead of the desk.
 
 const Saves=preload("res://scripts/saves.gd")
 # Seconds of darkening and of getting light again, and how long each of the steps lasts.
@@ -38,6 +38,9 @@ var card=Label.new()
 var words=preload("res://scripts/voice.gd").new()
 var said=""
 var letter
+# See supper.gd, and what is said after it before the easel.
+var supper
+var asked
 var step=WAIT
 # Seconds of this step and when it ends.
 var t=0.
@@ -69,7 +72,7 @@ func _ready():
     shade.color=Color("1c120e00")
     shade.mouse_filter=Control.MOUSE_FILTER_IGNORE
     add_child(shade)
-    card.text=tr("День %d")%(game.day+1)
+    card.text=tr("Лето кончилось") if game.day==game.story.home else tr("День %d")%(game.day+1)
     card.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
     card.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
     card.add_theme_font_size_override("font_size",64)
@@ -111,7 +114,8 @@ func advance(dt):
     card.modulate.a=smoothstep(0.,.5,t) if step==CARD else dark if step==MORNING else 0.
     words.modulate.a=card.modulate.a*float(step==CARD)*smoothstep(.4,1.2,t)
     hint=letter.hint if letter else "R   Дальше" if away and dark==0. else ""
-    if step==FLIGHT:
+    if supper:supper.advance(dt)
+    elif step==FLIGHT:
         var at=t/LASTS[FLIGHT]*(WAY.size()-1)
         watch(at)
         doors(smoothstep(SHUT[0],SHUT[1],at))
@@ -119,6 +123,8 @@ func advance(dt):
     elif step==DESK and letter:
         letter.advance(dt)
         if letter.done:until=minf(until,t+DIM)
+    elif step==DESK and asked:
+        asked.modulate.a=smoothstep(1.6,2.3,t)*(1.-smoothstep(until-DIM-.6,until-DIM,t))
     elif step==DESK:
         # Out of the window first, then down to the sheet.
         var busy=game.painter.at_desk
@@ -151,17 +157,23 @@ func fly():
         game.moves.finish()
     if game.carried:game.carry(null)
     away=true
-    # While she flies the sketch of the noon comes from its file.
-    game.painter.lay(game.painter.sketch)
-    truck=preload("res://scripts/truck.gd").new()
-    truck.way=curve(truck.ROAD)
-    game.add_child(truck)
     bodiless(true)
     hands.hide()
     # The windows shine, however far the sun has come behind the herd.
     game.daylight_cycle.phase=1.
     game.herd.home()
+    if game.day==game.story.home:
+        game.father.paint()
+        supper=preload("res://scripts/supper.gd").new()
+        game.add_child(supper)
+        until=supper.LASTS
+        return
     game.herd.asleep=true
+    # While she flies the sketch of the noon comes from its file.
+    game.painter.lay(game.painter.sketch)
+    truck=preload("res://scripts/truck.gd").new()
+    truck.way=curve(truck.ROAD)
+    game.add_child(truck)
 
 func bodiless(on):
     player.get_node("Capsule").set_deferred("disabled",on)
@@ -184,6 +196,16 @@ func doors(share):
 
 func sit():
     player.eyes.rotation.z=0.
+    hands.show()
+    if supper:
+        supper.free()
+        supper=null
+        game.father.stand()
+        asked=words.get_script().new().low()
+        asked.text=game.story.FATHER.ask
+        add_child(asked)
+        until=LASTS[DESK]+1.6
+        return
     game.herd.asleep=false
     truck.queue_free()
     doors(0.)
@@ -191,7 +213,6 @@ func sit():
     player.rotation.y=0.
     player.base=Vector3(0.,.45+player.Body.SITTING,-player.Body.EYES.z)
     player.lean=.12
-    hands.show()
     game.moves.grip=[lay,lay]
     if game.story.post():
         # As long as she likes.
@@ -232,8 +253,7 @@ func dawn():
     player.enabled=true
     game.scene=null
     if said:game.story.said.append(said)
-    game.day+=1
-    game.herd.dawn()
+    game.story.wake()
     game.sound.cue("Morning")
     game.pause.kept=Saves.write(game)
 

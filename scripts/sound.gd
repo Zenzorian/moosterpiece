@@ -40,8 +40,12 @@ const CALLS={
     "Apple":{files=1,every=[80.,200.],unit=4.,late=0.,from="apple"},
     "Dog":{files=4,every=[170.,400.],unit=45.,late=3.,from="village"},
     "Rooster":{files=1,every=[160.,340.],unit=45.,late=-16.,from="village"},
+    # The father on the day he is home, see father.gd, made by Source/whistle.py: the fourth file is the call for the cow.
+    "Whistle":{files=3,every=[22.,48.],unit=13.,late=0.,from="father",kind="wav"},
     "Tractor":{sing=[14.,28.],ease=5.,every=[260.,560.],unit=45.,late=-8.,from="village"},
 }
+# Where the father whistles: behind the house, by the tank, in the orchard, behind the barn. He is never in sight.
+const FATHER=[Vector3(6.,1.6,14.5),Vector3(-19.,1.6,12.),Vector3(-3.,1.6,-15.),Vector3(9.,1.6,-11.5)]
 # What the player and the cows do, play() starts it where it happens. gap: seconds in which it does not come again, far: metres from
 # which nobody hears it, like: whose files it has, low: how much deeper it plays them.
 const DEEDS={
@@ -198,7 +202,7 @@ func _ready():
         if CALLS[n].has("sing"):
             voices[n]=load("res://sound/farm/%s.ogg"%n.to_lower())
             voices[n].loop=true
-        else:voices[n]=several("farm/"+n.to_lower(),CALLS[n].files)
+        else:voices[n]=several("farm/"+n.to_lower(),CALLS[n].files,CALLS[n].get("kind","ogg"))
         wait[n]=randf_range(RISE,CALLS[n].every[1])
     for n in DEEDS:
         deeds[n]=several("deeds/"+DEEDS[n].get("like",n).to_snake_case(),DEEDS[n].files)
@@ -231,9 +235,9 @@ func _ready():
     create_tween().tween_method(func(v):AudioServer.set_bus_volume_linear(0,v*settings.loud("sound")),0.,1.,RISE)
 
 # The files of one sound: each time another one, never the same twice in a row.
-func several(path,files):
+func several(path,files,kind="ogg"):
     var r=AudioStreamRandomizer.new()
-    for i in files:r.add_stream(-1,load("res://sound/%s_%d.ogg"%[path,i+1]))
+    for i in files:r.add_stream(-1,load("res://sound/%s_%d.%s"%[path,i+1,kind]))
     return r
 
 func source(n,k,stream,at):
@@ -356,6 +360,7 @@ func _process(dt):
         wait[n]=randf_range(CALLS[n].every[0],CALLS[n].every[1])
         # In the rain only the cows and the village are heard.
         if wet>.3 and not CALLS[n].from in ["herd","village","boards"]:continue
+        if n=="Whistle" and not game.father.near():continue
         call_out(n,t)
 
 func call_out(n,t=0.):
@@ -386,6 +391,14 @@ func call_out(n,t=0.):
         p.play()
     return p
 
+# He calls the cow.
+func summon(at):
+    heard.emit("Summon",at)
+    if mute:return
+    var p=source("Whistle",CALLS.Whistle,preload("res://sound/farm/whistle_4.wav"),at)
+    p.finished.connect(p.queue_free)
+    p.play()
+
 func side(at):
     var d=at-game.player.global_position
     return atan2(d.x,-d.z)
@@ -395,6 +408,7 @@ func place(from):
     match from:
         "sky":return game.player.global_position+around(randf_range(12.,40.))+Vector3.UP*24.
         "tree":return trees.pick_random().global_position+off+Vector3.UP*randf_range(3.5,6.) if randf()<.8 else LOOPS.Leaves.at[0]
+        "father":return FATHER.pick_random()+off*.4
         "roof":return Vector3(randf_range(barn.position.x,barn.end.x),barn.end.y,randf_range(barn.position.z,barn.end.z))
         "wood":return around(70.)+Vector3.UP*8.
         "flowers":return middle(FLOWERS.pick_random())
