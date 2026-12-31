@@ -119,9 +119,9 @@ func sheets(menu):
 # The hints follow the language although nothing else has changed.
 func hints():
     Settings.put("language","en")
-    farm.hints.text="ЛКМ   Доить: держать     R   Полить цветы     "+tr("Молоко %s л · к резервуару")%farm.tenth(4.5)
+    farm.hints.text="ЛКМ   Доить: держать     R   Полить цветы     "+tr("Осталось %s л")%farm.tenth(4.5)
     var said=func():return farm.hints.get_children().slice(0,3).map(func(b):return b.atr(b.text))
-    check(said.call()==["Milk: hold","Water the flowers","Milk 4.5\u00a0l · to the tank"] and farm.hints.get_child(0).key=="ЛКМ","English hints: %s"%[said.call()])
+    check(said.call()==["Milk: hold","Water the flowers","4.5\u00a0l left"] and farm.hints.get_child(0).key=="ЛКМ","English hints: %s"%[said.call()])
     var drawing=farm.hints.get_child(0).drawing
     check(drawing.material.get_shader_parameter("mouse")==1,"The mouse is drawn in every language")
     Settings.put("language","ar")

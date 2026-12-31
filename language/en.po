@@ -161,8 +161,8 @@ msgid "Поставить ведро"
 msgstr "Put the pail down"
 
 #: scripts/game.gd
-msgid "Молоко %s л · к резервуару"
-msgstr "Milk %s l · to the tank"
+msgid "Молоко · к резервуару"
+msgstr "Milk · to the tank"
 
 #: scripts/game.gd
 msgid "Пустое ведро · к табурету"

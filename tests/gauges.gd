@@ -49,6 +49,9 @@ func run():
     farm.carry(null)
     farm.carry(farm.milk_pail)
     check(shown()==[true,false],"The milk pail in the hand")
+    m.pail=4.5
+    check(not RegEx.create_from_string("\\d").search(farm.interact(false)),"The litres stand on the pail, not in the hint: "+farm.interact(false))
+    m.pail=0.
     farm.carry(null)
     player.global_position=Vector3(-8.2,.03,-3.9)
     player.toggle_seat()

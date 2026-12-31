@@ -411,7 +411,7 @@ func interact(use):
         if near(spot):
             if use:moves.put()
             return "R   Поставить ведро"
-        return tr("Молоко %s л · к резервуару")%tenth(milking.pail) if milking.pail>0 else "Пустое ведро · к табурету"
+        return "Молоко · к резервуару" if milking.pail>0 else "Пустое ведро · к табурету"
     if contents==Fill.MUDDY:
         var best=1.33
         var which=-1
