@@ -72,23 +72,23 @@ func run():
     m.pail=m.capacity
     pass_time(1.)
     check(milk.says()=="10/10" and milk.level==1.,"A full milk pail: "+milk.says())
-    # Water: as many dips as the pail is good for, its level stays, its colour turns.
+    # Water: the dips that are left, the level stays, its colour turns.
     pass_time(1.)
     check(water.says()=="" and water.level==0.,"No water, no number: "+water.says())
     farm.set_level(fill.FRESH)
     pass_time(1.)
-    check(water.says()=="0/6" and water.level==1. and painted(water,"dirt")==0.,"Clean water: "+water.says())
+    check(water.says()=="6/6" and water.level==1. and painted(water,"dirt")==0.,"Clean water: "+water.says())
     for all in [6,3,18,4]:
         m.dips=all
         farm.set_level(fill.FRESH)
         pass_time(1.)
         for i in all:
-            check(water.says()=="%d/%d"%[i,all],"Dip %d of %d: %s"%[i,all,water.says()])
+            check(water.says()=="%d/%d"%[all-i,all],"Dip %d of %d: %s"%[i,all,water.says()])
             var was=water.dirt
             farm.cloud(1./m.dips)
             pass_time(.7)
             check(water.dirt>was and water.level==1.,"Dip %d of %d makes it dirtier"%[i+1,all])
-        check(farm.contents==fill.MUDDY and water.says()=="%d/%d"%[all,all] and water.dirt==1.,"Dirty: "+water.says())
+        check(farm.contents==fill.MUDDY and water.says()=="0/%d"%all and water.dirt==1.,"Dirty: "+water.says())
         farm.set_level(fill.EMPTY)
         pass_time(.3)
         check(water.level>0. and water.level<1. and water.dirt==1.,"The mud runs out as mud")
@@ -120,7 +120,7 @@ func run():
         for g in [milk,water]:
             var z=g.number.get_theme_font_size("font_size")
             check(g.number.get_theme_font("font").get_string_size(g.number.text,HORIZONTAL_ALIGNMENT_LEFT,-1,z).x<=g.WIDE and z>20,"%s: \"%s\" fits at %d"%[code,g.number.text,z])
-        check(milk.number.text==("23,5/24" if code in ["ru","uk","es"] else "23.5/24") and water.number.text=="11/18","%s: %s, %s"%[code,milk.number.text,water.number.text])
+        check(milk.number.text==("23,5/24" if code in ["ru","uk","es"] else "23.5/24") and water.number.text=="7/18","%s: %s, %s"%[code,milk.number.text,water.number.text])
     Settings.put("language","ru")
     # Machines use the pails without the player.
     player.toggle_seat()
@@ -130,7 +130,7 @@ func run():
     w.water=4
     w.bays=1
     farm.murk=.25
-    check(shown()==[false,false] and water.says()=="1/4","The autowasher counts cows: "+water.says())
+    check(shown()==[false,false] and water.says()=="3/4","The autowasher counts cows: "+water.says())
     farm.set_level(fill.MUDDY)
     m.pail=m.capacity
     check(shown()==[true,true],"A full and a dirty pail call from everywhere")

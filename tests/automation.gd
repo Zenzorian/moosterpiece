@@ -246,7 +246,7 @@ func intake():
     check(herd.tray==1. and herd.at_stool==j,"It comes back when the player sits down again")
     # She goes only after it is away.
     milking.milk[j]=[0.,0.,0.,0.]
-    check(not player.parting(),"There is no full pail to go with")
+    check(player.parting(),"The pipes need no pail to let her go")
     player.send()
     check(farm.moves.queue.size()==2 and not farm.moves.queue.any(func(b):return b.has("follow")),"No beat for the pail before the pat")
     step()

@@ -189,10 +189,9 @@ func press(event):
     elif event.is_action_pressed("use"):get_parent().interact(true)
     elif event.is_action_pressed("hints"):get_parent().show_hints=not get_parent().show_hints
 
-# The cow is milked and the pail is full: nothing is left to do here, so getting up lets her go.
+# The cow is milked, however full the pail is: nothing is left to do with her, so getting up lets her go.
 func parting():
-    var milking=get_parent().milking
-    return fixed() and milking.left(herd.at_stool)<.001 and milking.pail>milking.capacity-.01
+    return fixed() and get_parent().milking.left(herd.at_stool)<.001
 
 # Let the cow go: the next one comes to the stool. With up the player gets up after that.
 func send(up=false):

@@ -67,9 +67,9 @@ func says():
         var room=game.milking.capacity
         return "%s/%d"%["0" if much<.05 else str(int(room)) if much>=room-.001 else game.tenth(much),room]
     if game.contents==game.Fill.EMPTY:return ""
-    # The cloth clouds the water a dip at a time, the autowasher a cow at a time.
+    # What the water is still good for: the cloth clouds it a dip at a time, the autowasher a cow at a time.
     var times=game.machines.water if game.machines.wash else game.milking.dips
-    return "%d/%d"%[times if game.contents==game.Fill.MUDDY else int(game.murk*times+.001),times]
+    return "%d/%d"%[0 if game.contents==game.Fill.MUDDY else times-int(game.murk*times+.001),times]
 
 func follow(dt):
     var goal=game.milking.pail/game.milking.capacity if milk else 0. if game.contents==game.Fill.EMPTY else 1.
