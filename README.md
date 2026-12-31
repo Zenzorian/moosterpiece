@@ -119,6 +119,7 @@ Tab открывает лист «Мастерство»: из одного ко
 - `tidy.gd` и `pack.gd` без аргументов обходят все модели. Чтобы не трогать чужие, назовите файлы: `-- cottage_kitchen.res cottage_rooms.res`.
 - `tools/pack.gd` запускайте самым последним, после `tidy.gd`, и обязательно с окном: он сжимает вершины с 40 до 24 байт, форма, порядок вершин и уровни детализации не меняются. Корову и дальние холмы (`far_land_*`) он пропускает.
 - `tools/tidy.gd` запускайте после любой генерации, перед `pack.gd`. Он убирает из моделей треугольники нулевой площади и добавляет моделям от 1500 треугольников уровни для расстояния. Уровень Godot выбирает сам по размеру на экране.
+- `scripts/names.gd` хранит имена двадцати коров и ведёт грифельные доски под номерами ячеек: на них мелом стоит имя той, кто сейчас в стойле.
 - `scripts/player.gd` отвечает за перемещение и посадку, `scripts/game.gd` за вёдра, полив, резервуар, деньги, подсказки и время суток, `scripts/effects.gd` за эффекты действий, `scripts/milking.gd` за грязь, молоко в долях вымени, тряпку и струйки, `scripts/upgrades.gd` за навыки, их цены и действие, `scripts/sheet.gd` за лист навыков на Tab, `scripts/bindings.gd` за клавиши, `scripts/controls.gd` за их лист на Esc, `scripts/saves.gd` за сохранение, `scripts/machines.gd` за автоматы и их модели (они собираются в коде), `scripts/moves.gd` за движения игрока (наклониться за ведром, зачерпнуть, вылить, сесть), `scripts/stool.gd` за сцену с табуретом. Состояние вымени передаётся в `shaders/hide.gdshader` параметрами `dirt`, `milk`, `pull`, `clear` (просвет ближней и дальней пары) и `slosh` (наклон молока). Полость доли шейдер находит сам, трассировкой луча от камеры, отдельной сетки у молока нет.
 - `scripts/paper_button.gd` и `shaders/paper.gdshader` рисуют бумажную кнопку, `scripts/notes.gd` кладёт на такие же листки подсказки и счётчики, каждый на свой. Клавишу перед текстом рисуют `scripts/key.gd` и `shaders/key.gdshader`, буква на ней набрана системным Arial. Шрифт игры — Marck Script из `fonts/`, лицензия SIL OFL 1.1 в `fonts/OFL.txt`, её текст прикладывают к сборке.
 - Лист навыков рисует страница `Source/upgrade_sheet/index.html`, `render.py` рядом с ней снимает его четыре раза, со всеми ячейками в одном состоянии (`art/SkillSheet0..3.webp`: куплено, можно купить, не хватает монет, закрыто), и карту `art/SkillCells.png`: красный канал — номер ячейки, зелёный — когда до этого места доходит цвет после покупки. `shaders/sheet.gdshader` берёт для каждой ячейки и её стебля нужную картинку, тексты, цены и точки пишет `scripts/sheet.gd`. В той же папке лежат принятый набросок, отклонённые варианты, обсуждение дерева (`DISCUSSION.md`) и расчёт темпа (`pace.py`). `Source/font_button/` — страница, на которой выбирали шрифт и кнопку, игра её не использует.
@@ -154,6 +155,7 @@ sh tests/all.sh                                                         # все
 "$GODOT" --headless --fixed-fps 60 -s res://tests/automation.gd
 "$GODOT" --headless --fixed-fps 60 -s res://tests/rig.gd                # с «-- report» покажет худшие места
 "$GODOT" --headless --fixed-fps 60 -s res://tests/house.gd              # проход по дому: все комнаты, закрытая дверь, ни в одном месте не застрять
+"$GODOT" --headless --fixed-fps 60 -s res://tests/names.gd              # имена коров на всех языках, доски в коровнике показывают, кто стоит
 "$GODOT" --headless --fixed-fps 60 -s res://tests/petting.gd            # погладить корову с пяти сторон: рука на коже, корова ждёт и отвечает
 "$GODOT" --headless --fixed-fps 60 -s res://tests/moves.gd              # каждое действие игрока целиком: руки достают, взгляд не дёргается, эффекты появляются и исчезают
 "$GODOT" --headless --fixed-fps 60 -s res://tests/figure.gd             # фигура-палочка, печатает, куда не достают руки и ноги
@@ -167,6 +169,7 @@ sh tests/all.sh                                                         # все
 "$GODOT" --fixed-fps 60 --resolution 1440x810 -s res://tests/atmosphere.gd
 "$GODOT" --resolution 1440x810 -s res://tests/milking_views.gd
 "$GODOT" --resolution 1440x810 --fixed-fps 60 -s res://tests/coat_views.gd -- after
+"$GODOT" --resolution 1440x810 --fixed-fps 60 -s res://tests/life_views.gd -- names  # доски с именами, previews/life
 "$GODOT" --resolution 1440x810 -s res://tests/views.gd
 "$GODOT" --resolution 1440x810 -s res://tests/yard_views.gd
 "$GODOT" --resolution 1440x810 -s res://tests/valley_views.gd

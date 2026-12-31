@@ -204,6 +204,86 @@ msgstr "起身并放走牛"
 msgid "Сесть"
 msgstr "坐下"
 
+#: scripts/names.gd
+msgid "Рябина"
+msgstr "花楸"
+
+#: scripts/names.gd
+msgid "Ночка"
+msgstr "小夜"
+
+#: scripts/names.gd
+msgid "Корица"
+msgstr "肉桂"
+
+#: scripts/names.gd
+msgid "Ириска"
+msgstr "太妃"
+
+#: scripts/names.gd
+msgid "Сорока"
+msgstr "喜鹊"
+
+#: scripts/names.gd
+msgid "Вишня"
+msgstr "樱桃"
+
+#: scripts/names.gd
+msgid "Белка"
+msgstr "松鼠"
+
+#: scripts/names.gd
+msgid "Каштанка"
+msgstr "栗子"
+
+#: scripts/names.gd
+msgid "Тучка"
+msgstr "乌云"
+
+#: scripts/names.gd
+msgid "Берёзка"
+msgstr "白桦"
+
+#: scripts/names.gd
+msgid "Дымка"
+msgstr "薄雾"
+
+#: scripts/names.gd
+msgid "Клякса"
+msgstr "墨点"
+
+#: scripts/names.gd
+msgid "Гречка"
+msgstr "荞麦"
+
+#: scripts/names.gd
+msgid "Зорька"
+msgstr "朝霞"
+
+#: scripts/names.gd
+msgid "Лисичка"
+msgstr "小狐"
+
+#: scripts/names.gd
+msgid "Смородина"
+msgstr "黑加仑"
+
+#: scripts/names.gd
+msgid "Пеструшка"
+msgstr "花花"
+
+#: scripts/names.gd
+msgid "Сметанка"
+msgstr "奶油"
+
+#: scripts/names.gd
+msgid "Изюмка"
+msgstr "葡萄干"
+
+#: scripts/names.gd
+msgid "Ласточка"
+msgstr "燕子"
+
 #: scripts/petting.gd
 msgid "Почесать лоб"
 msgstr "挠挠额头"

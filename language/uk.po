@@ -204,6 +204,86 @@ msgstr "Встати й відпустити корову"
 msgid "Сесть"
 msgstr "Сісти"
 
+#: scripts/names.gd
+msgid "Рябина"
+msgstr "Горобина"
+
+#: scripts/names.gd
+msgid "Ночка"
+msgstr "Нічка"
+
+#: scripts/names.gd
+msgid "Корица"
+msgstr "Кориця"
+
+#: scripts/names.gd
+msgid "Ириска"
+msgstr "Іриска"
+
+#: scripts/names.gd
+msgid "Сорока"
+msgstr "Сорока"
+
+#: scripts/names.gd
+msgid "Вишня"
+msgstr "Вишня"
+
+#: scripts/names.gd
+msgid "Белка"
+msgstr "Білка"
+
+#: scripts/names.gd
+msgid "Каштанка"
+msgstr "Каштанка"
+
+#: scripts/names.gd
+msgid "Тучка"
+msgstr "Хмарка"
+
+#: scripts/names.gd
+msgid "Берёзка"
+msgstr "Берізка"
+
+#: scripts/names.gd
+msgid "Дымка"
+msgstr "Імла"
+
+#: scripts/names.gd
+msgid "Клякса"
+msgstr "Клякса"
+
+#: scripts/names.gd
+msgid "Гречка"
+msgstr "Гречка"
+
+#: scripts/names.gd
+msgid "Зорька"
+msgstr "Зоря"
+
+#: scripts/names.gd
+msgid "Лисичка"
+msgstr "Лисичка"
+
+#: scripts/names.gd
+msgid "Смородина"
+msgstr "Смородина"
+
+#: scripts/names.gd
+msgid "Пеструшка"
+msgstr "Рябка"
+
+#: scripts/names.gd
+msgid "Сметанка"
+msgstr "Сметанка"
+
+#: scripts/names.gd
+msgid "Изюмка"
+msgstr "Родзинка"
+
+#: scripts/names.gd
+msgid "Ласточка"
+msgstr "Ластівка"
+
 #: scripts/petting.gd
 msgid "Почесать лоб"
 msgstr "Почухати лоб"

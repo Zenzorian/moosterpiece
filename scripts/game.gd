@@ -55,6 +55,7 @@ var milk_pail:MeshInstance3D
 var milking
 var moves
 var petting
+var names
 var machines
 var effects
 var sound
@@ -151,6 +152,9 @@ func _ready():
     moves.name="Moves"
     add_child(moves)
     petting=preload("res://scripts/petting.gd").new(self)
+    names=preload("res://scripts/names.gd").new()
+    names.name="Names"
+    add_child(names)
     sound=preload("res://scripts/sound.gd").new()
     sound.name="Sound"
     add_child(sound)

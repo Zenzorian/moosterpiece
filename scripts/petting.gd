@@ -119,9 +119,10 @@ func reach(at,from=null):
     if from!=null:player.bend(points,Transform3D(Basis(Vector3.UP,atan2(from.x-at.x,from.z-at.z)),from))
     return points
 
+# Her name has a sheet of its own.
 func hint():
     var found=find()
-    return SIDES[found.key].hint if found else ""
+    return game.names.NAMES[found.j]+"     "+SIDES[found.key].hint if found else ""
 
 # Pet the cow in reach. Returns whether there is one.
 func begin():

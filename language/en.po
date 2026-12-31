@@ -204,6 +204,86 @@ msgstr "Stand up and let the cow go"
 msgid "Сесть"
 msgstr "Sit down"
 
+#: scripts/names.gd
+msgid "Рябина"
+msgstr "Rowan"
+
+#: scripts/names.gd
+msgid "Ночка"
+msgstr "Midnight"
+
+#: scripts/names.gd
+msgid "Корица"
+msgstr "Cinnamon"
+
+#: scripts/names.gd
+msgid "Ириска"
+msgstr "Toffee"
+
+#: scripts/names.gd
+msgid "Сорока"
+msgstr "Magpie"
+
+#: scripts/names.gd
+msgid "Вишня"
+msgstr "Cherry"
+
+#: scripts/names.gd
+msgid "Белка"
+msgstr "Squirrel"
+
+#: scripts/names.gd
+msgid "Каштанка"
+msgstr "Chestnut"
+
+#: scripts/names.gd
+msgid "Тучка"
+msgstr "Cloud"
+
+#: scripts/names.gd
+msgid "Берёзка"
+msgstr "Birch"
+
+#: scripts/names.gd
+msgid "Дымка"
+msgstr "Misty"
+
+#: scripts/names.gd
+msgid "Клякса"
+msgstr "Inkblot"
+
+#: scripts/names.gd
+msgid "Гречка"
+msgstr "Buckwheat"
+
+#: scripts/names.gd
+msgid "Зорька"
+msgstr "Dawn"
+
+#: scripts/names.gd
+msgid "Лисичка"
+msgstr "Russet"
+
+#: scripts/names.gd
+msgid "Смородина"
+msgstr "Currant"
+
+#: scripts/names.gd
+msgid "Пеструшка"
+msgstr "Speckles"
+
+#: scripts/names.gd
+msgid "Сметанка"
+msgstr "Cream"
+
+#: scripts/names.gd
+msgid "Изюмка"
+msgstr "Raisin"
+
+#: scripts/names.gd
+msgid "Ласточка"
+msgstr "Swallow"
+
 #: scripts/petting.gd
 msgid "Почесать лоб"
 msgstr "Scratch her forehead"

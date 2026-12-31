@@ -204,6 +204,86 @@ msgstr "انهض وأطلق البقرة"
 msgid "Сесть"
 msgstr "اجلس"
 
+#: scripts/names.gd
+msgid "Рябина"
+msgstr "غبيراء"
+
+#: scripts/names.gd
+msgid "Ночка"
+msgstr "ليلى"
+
+#: scripts/names.gd
+msgid "Корица"
+msgstr "قرفة"
+
+#: scripts/names.gd
+msgid "Ириска"
+msgstr "كراميل"
+
+#: scripts/names.gd
+msgid "Сорока"
+msgstr "عقعق"
+
+#: scripts/names.gd
+msgid "Вишня"
+msgstr "كرزة"
+
+#: scripts/names.gd
+msgid "Белка"
+msgstr "سنجابة"
+
+#: scripts/names.gd
+msgid "Каштанка"
+msgstr "كستناء"
+
+#: scripts/names.gd
+msgid "Тучка"
+msgstr "غيمة"
+
+#: scripts/names.gd
+msgid "Берёзка"
+msgstr "بتولا"
+
+#: scripts/names.gd
+msgid "Дымка"
+msgstr "سديم"
+
+#: scripts/names.gd
+msgid "Клякса"
+msgstr "بقعة"
+
+#: scripts/names.gd
+msgid "Гречка"
+msgstr "حنطة"
+
+#: scripts/names.gd
+msgid "Зорька"
+msgstr "فجر"
+
+#: scripts/names.gd
+msgid "Лисичка"
+msgstr "ياقوتة"
+
+#: scripts/names.gd
+msgid "Смородина"
+msgstr "توتة"
+
+#: scripts/names.gd
+msgid "Пеструшка"
+msgstr "مبرقشة"
+
+#: scripts/names.gd
+msgid "Сметанка"
+msgstr "قشدة"
+
+#: scripts/names.gd
+msgid "Изюмка"
+msgstr "زبيبة"
+
+#: scripts/names.gd
+msgid "Ласточка"
+msgstr "سنونوة"
+
 #: scripts/petting.gd
 msgid "Почесать лоб"
 msgstr "حك الجبين"

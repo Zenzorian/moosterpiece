@@ -204,6 +204,86 @@ msgstr "Levantarse y soltar a la vaca"
 msgid "Сесть"
 msgstr "Sentarse"
 
+#: scripts/names.gd
+msgid "Рябина"
+msgstr "Serbal"
+
+#: scripts/names.gd
+msgid "Ночка"
+msgstr "Noche"
+
+#: scripts/names.gd
+msgid "Корица"
+msgstr "Canela"
+
+#: scripts/names.gd
+msgid "Ириска"
+msgstr "Caramelo"
+
+#: scripts/names.gd
+msgid "Сорока"
+msgstr "Urraca"
+
+#: scripts/names.gd
+msgid "Вишня"
+msgstr "Cereza"
+
+#: scripts/names.gd
+msgid "Белка"
+msgstr "Ardilla"
+
+#: scripts/names.gd
+msgid "Каштанка"
+msgstr "Castaña"
+
+#: scripts/names.gd
+msgid "Тучка"
+msgstr "Nube"
+
+#: scripts/names.gd
+msgid "Берёзка"
+msgstr "Abedul"
+
+#: scripts/names.gd
+msgid "Дымка"
+msgstr "Niebla"
+
+#: scripts/names.gd
+msgid "Клякса"
+msgstr "Mancha"
+
+#: scripts/names.gd
+msgid "Гречка"
+msgstr "Avellana"
+
+#: scripts/names.gd
+msgid "Зорька"
+msgstr "Aurora"
+
+#: scripts/names.gd
+msgid "Лисичка"
+msgstr "Amapola"
+
+#: scripts/names.gd
+msgid "Смородина"
+msgstr "Zarzamora"
+
+#: scripts/names.gd
+msgid "Пеструшка"
+msgstr "Pinta"
+
+#: scripts/names.gd
+msgid "Сметанка"
+msgstr "Nata"
+
+#: scripts/names.gd
+msgid "Изюмка"
+msgstr "Pasita"
+
+#: scripts/names.gd
+msgid "Ласточка"
+msgstr "Golondrina"
+
 #: scripts/petting.gd
 msgid "Почесать лоб"
 msgstr "Rascar la frente"
