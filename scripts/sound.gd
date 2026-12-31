@@ -289,7 +289,7 @@ func slide(_share):
 func step(at,speed):
     play("Step"+ground(at),at,lerpf(-9.,0.,speed))
     if game.carried:play("Creak",game.carried.global_position+Vector3.UP*.3,lerpf(-9.,0.,speed))
-    var full=game.contents!=game.Fill.EMPTY if game.carried==game.pail else game.milking.pail>1.
+    var full=game.contents!=game.Fill.EMPTY if game.carried==game.pail else game.carried==game.milk_pail and game.milking.pail>1.
     if game.carried and full:play("Slosh",game.carried.global_position,lerpf(-9.,0.,speed))
 
 func hoof(j,at):

@@ -308,6 +308,41 @@ msgstr "घंटी बजाएँ"
 msgid "Полдень. Вечернюю дойку начинает колокол у помоста"
 msgstr "दोपहर। चबूतरे के पास की घंटी से शाम की दुहाई शुरू होती है"
 
+#: scripts/feeding.gd
+msgid "Взять ведро для корма"
+msgstr "चारे की बाल्टी उठाएँ"
+
+#: scripts/feeding.gd
+msgid "Все кадки полные"
+msgstr "सभी नाँदें भर गईं"
+
+#: scripts/feeding.gd
+msgid "Насыпать корм в кадку"
+msgstr "नाँद में चारा डालें"
+
+#: scripts/feeding.gd
+msgid "Набрать корм"
+msgstr "चारा भरें"
+
+#: scripts/feeding.gd
+msgid "Ведро для корма · на место к сену"
+msgstr "चारे की बाल्टी · सूखी घास के पास वापस रखें"
+
+#: scripts/feeding.gd
+msgid "Корм · к кадкам в стойлах"
+msgstr "चारा · थानों की नाँदों तक ले जाएँ"
+
+msgid "Здесь корова · отойдите и пропустите её"
+msgstr "यहाँ गाय है · हट जाएँ और उसे जाने दें"
+
+#: scripts/feeding.gd
+msgid "Пустое ведро · к сену в коровнике"
+msgstr "खाली बाल्टी · गोशाला में सूखी घास तक ले जाएँ"
+
+#: scripts/game.gd
+msgid "Корм для коров лежит в коровнике у сена"
+msgstr "गायों का चारा गोशाला में सूखी घास के पास है"
+
 #: scripts/game.gd
 msgid "Деньги  %d"
 msgstr "पैसे  %d"
@@ -926,24 +961,24 @@ msgid "Надой 5 л"
 msgstr "5 ली दूध"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 5 л молока"
-msgstr "गाय 5 ली दूध देती है"
+msgid "Корова даёт 5 л молока, а после корма в полдень 6,5 л"
+msgstr "गाय 5 ली दूध देती है, दोपहर के चारे के बाद 6.5 ली"
 
 #: scripts/upgrades.gd
-msgid "Надой 8 л"
-msgstr "8 ली दूध"
+msgid "Клевер"
+msgstr "तिपतिया चारा"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 8 л вместо 5"
-msgstr "गाय 5 की जगह 8 ली देती है"
+msgid "Корова даёт 7 л вместо 5, а после корма в полдень 9 л"
+msgstr "गाय 5 की जगह 7 ली देती है, दोपहर के चारे के बाद 9 ली"
 
 #: scripts/upgrades.gd
-msgid "Надой 12 л"
-msgstr "12 ली दूध"
+msgid "Яблоки с отрубями"
+msgstr "सेब और चोकर"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 12 л"
-msgstr "गाय 12 ली देती है"
+msgid "Корова даёт 9 л, а после корма в полдень 12 л"
+msgstr "गाय 9 ली देती है, दोपहर के चारे के बाद 12 ली"
 
 #: scripts/upgrades.gd
 msgid "Тёплые руки"
@@ -976,6 +1011,14 @@ msgstr "ठंडक"
 #: scripts/upgrades.gd
 msgid "Своя этикетка"
 msgstr "अपना लेबल"
+
+#: scripts/upgrades.gd
+msgid "Кормораздатчик"
+msgstr "चारा मशीन"
+
+#: scripts/upgrades.gd
+msgid "Каждый полдень сам наполняет кадки кормом"
+msgstr "हर दोपहर खुद नाँदों में चारा भरती है"
 
 #: scripts/game.gd
 msgctxt "decimal sign"

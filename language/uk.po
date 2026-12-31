@@ -308,6 +308,41 @@ msgstr "Подзвонити в дзвін"
 msgid "Полдень. Вечернюю дойку начинает колокол у помоста"
 msgstr "Полудень. Вечірнє доїння починає дзвін біля помосту"
 
+#: scripts/feeding.gd
+msgid "Взять ведро для корма"
+msgstr "Взяти відро для корму"
+
+#: scripts/feeding.gd
+msgid "Все кадки полные"
+msgstr "Усі діжки повні"
+
+#: scripts/feeding.gd
+msgid "Насыпать корм в кадку"
+msgstr "Насипати корм у діжку"
+
+#: scripts/feeding.gd
+msgid "Набрать корм"
+msgstr "Набрати корму"
+
+#: scripts/feeding.gd
+msgid "Ведро для корма · на место к сену"
+msgstr "Відро для корму · на місце біля сіна"
+
+#: scripts/feeding.gd
+msgid "Корм · к кадкам в стойлах"
+msgstr "Корм · до діжок у стійлах"
+
+msgid "Здесь корова · отойдите и пропустите её"
+msgstr "Тут корова · відійдіть і пропустіть її"
+
+#: scripts/feeding.gd
+msgid "Пустое ведро · к сену в коровнике"
+msgstr "Порожнє відро · до сіна в корівнику"
+
+#: scripts/game.gd
+msgid "Корм для коров лежит в коровнике у сена"
+msgstr "Корм для корів лежить у корівнику біля сіна"
+
 #: scripts/game.gd
 msgid "Деньги  %d"
 msgstr "Гроші  %d"
@@ -926,24 +961,24 @@ msgid "Надой 5 л"
 msgstr "Надій 5 л"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 5 л молока"
-msgstr "Корова дає 5 л молока"
+msgid "Корова даёт 5 л молока, а после корма в полдень 6,5 л"
+msgstr "Корова дає 5 л молока, а після корму опівдні 6,5 л"
 
 #: scripts/upgrades.gd
-msgid "Надой 8 л"
-msgstr "Надій 8 л"
+msgid "Клевер"
+msgstr "Конюшина"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 8 л вместо 5"
-msgstr "Корова дає 8 л замість 5"
+msgid "Корова даёт 7 л вместо 5, а после корма в полдень 9 л"
+msgstr "Корова дає 7 л замість 5, а після корму опівдні 9 л"
 
 #: scripts/upgrades.gd
-msgid "Надой 12 л"
-msgstr "Надій 12 л"
+msgid "Яблоки с отрубями"
+msgstr "Яблука з висівками"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 12 л"
-msgstr "Корова дає 12 л"
+msgid "Корова даёт 9 л, а после корма в полдень 12 л"
+msgstr "Корова дає 9 л, а після корму опівдні 12 л"
 
 #: scripts/upgrades.gd
 msgid "Тёплые руки"
@@ -976,6 +1011,14 @@ msgstr "Охолодження"
 #: scripts/upgrades.gd
 msgid "Своя этикетка"
 msgstr "Власна етикетка"
+
+#: scripts/upgrades.gd
+msgid "Кормораздатчик"
+msgstr "Роздавач корму"
+
+#: scripts/upgrades.gd
+msgid "Каждый полдень сам наполняет кадки кормом"
+msgstr "Щополудня сам наповнює діжки кормом"
 
 #: scripts/game.gd
 msgctxt "decimal sign"

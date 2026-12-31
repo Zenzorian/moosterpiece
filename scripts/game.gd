@@ -59,6 +59,7 @@ var petting
 var cat
 var machines
 var painter
+var feeding
 var effects
 var sound
 var upgrades
@@ -155,6 +156,9 @@ func _ready():
     machines=preload("res://scripts/machines.gd").new()
     machines.name="Machines"
     add_child(machines)
+    feeding=preload("res://scripts/feeding.gd").new()
+    feeding.name="Feeding"
+    add_child(feeding)
     upgrades=preload("res://scripts/upgrades.gd").new()
     upgrades.name="Upgrades"
     add_child(upgrades)
@@ -248,7 +252,7 @@ func move_tray(amount):
 
 # Where a pail stands.
 func rest(held):
-    return rack if held==pail else spot
+    return rack if held==pail else feeding.PLACE if held==feeding.pail else spot
 
 # Pass a pail to pick it up, null to put the held one back in its place. It starts in the hand, or still in its place for moves.gd.
 func carry(item,below=false):
@@ -265,7 +269,7 @@ func carry(item,below=false):
             down=1.
         hold()
         return
-    held.transform=Transform3D(Basis.from_scale(WASH_SCALE if held==pail else PAIL_SCALE),rest(held))
+    held.transform=Transform3D(Basis.from_scale(PAIL_SCALE if held==milk_pail else WASH_SCALE),rest(held))
     swing(held,LIES)
 
 # The pail comes down here: on the ground with the bail laid down, or with its ears at a point and its mouth ahead.
@@ -422,6 +426,7 @@ func interact(use):
         if machines.spring and contents!=Fill.MUDDY:things=[[rack,"У автомойки своя вода, ведро не нужно"]]
         if not machines.pipes:things.append([spot,"R   Взять ведро для молока",moves.take.bind(milk_pail)] if milking.pail>0 else [spot,"Ведро для молока пустое, нести нечего"])
         if hands_free():things.append([player.seat.position,"R   Убрать табурет в угол",moves.stow])
+        things.append_array(feeding.offer())
         if herd.noon:things.append([bell.grip(),"R   Позвонить в колокол",moves.ring])
         var flat=Vector2(player.position.x,player.position.z)
         things=things.filter(func(a):return near(a[0]))
@@ -440,6 +445,7 @@ func interact(use):
             if use:moves.put()
             return "R   Поставить ведро"
         return "Молоко · к резервуару" if milking.pail>0 else "Пустое ведро · к табурету"
+    if carried==feeding.pail:return feeding.carrying(use)
     if contents==Fill.MUDDY:
         var best=1.33
         var which=-1
@@ -507,9 +513,10 @@ func _process(dt):
         elif player.seated:text=milking.hint()+"\n"+("E   Встать и отпустить корову     " if player.parting() else "E   Встать     ")+("F   Следующая корова     " if herd.at_stool>=0 else "")+text
         else:text=standing(text)
         if scene:text=scene.hint
-        elif herd.noon and not player.seated and text in ["","R   Сесть и рисовать"]:
+        elif herd.noon and not player.seated and not moves.busy() and text in ["","R   Сесть и рисовать"]:
             # On the grass the sketch is on offer everywhere: it does not hide what the bell is for.
             text+=("\n" if text else "")+"Полдень. Вечернюю дойку начинает колокол у помоста"
+            if noon_free() and feeding.offer():text+="     Корм для коров лежит в коровнике у сена"
         elif hands_free() and not player.seated and not text:text="Всё делают аппараты. Табурет у помоста больше не нужен"
     hints.text=text
     # The menu has the money in its title.

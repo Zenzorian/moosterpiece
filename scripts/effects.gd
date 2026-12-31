@@ -17,6 +17,9 @@ const KINDS={
     "wave":{shape=RING,amount=2,life=1.3,size=[.58,.62],speed=[0.,0.],cone=0.,fall=0.,room=.01,grow=Vector2(.5,1.),burst=.6,colors=["dceff460"]},
     "ring":{shape=RING,amount=1,life=.8,size=[.24,.27],speed=[0.,0.],cone=0.,fall=0.,room=.01,grow=Vector2(.25,1.),colors=["d5edf358"]},
     "dust":{shape=PUFF,amount=13,life=.8,size=[.10,.18],speed=[.03,.12],cone=40.,fall=-.05,hoop=.2,push=.7,grow=Vector2(.5,1.),colors=["e2cda6a0","d0b48aa0"]},
+    # Feed that falls into a tub from the pail and from a spout of the feeder.
+    "feed":{shape=DROP,amount=7,life=.36,size=[.012,.030],speed=[.1,.5],cone=28.,fall=9.8,room=.05,colors=["ffffff","d8d0b8"]},
+    "grain":{shape=DROP,amount=7,life=.58,size=[.012,.028],speed=[.05,.3],cone=9.,fall=9.8,room=.03,colors=["ffffff","d8d0b8"]},
     # Under a hoof on the trail: larger and paler than the sand it hangs over.
     "hoof":{shape=PUFF,amount=14,life=1.2,size=[.22,.38],speed=[.04,.12],cone=60.,fall=-.04,hoop=.14,push=.6,grow=Vector2(.45,1.),colors=["fbecd2d0","eedabcd0"]},
 }
