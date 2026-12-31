@@ -90,9 +90,10 @@ func update(dt):
         raw_start=target
         phase_start=phase
     else:
-        # New cows can change the denominator mid-round. Never roll the sky back.
-        if raw_start<1.:
-            target=remap(target,raw_start,1.,phase_start,1.)
+        # New cows can change the denominator mid-round. Never roll the sky back, and let the sun be at its middle for the noon.
+        var end=.5 if maxf(raw_start,phase_start)<.5 else 1.
+        if raw_start<end and target<=end:
+            target=remap(target,raw_start,end,phase_start,end)
         phase=move_toward(phase,maxf(phase,target),dt*.008)
     herd_size=n
     if phase!=last or day!=last_day:apply(phase)

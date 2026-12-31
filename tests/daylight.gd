@@ -53,14 +53,17 @@ func run():
     check(light.valley.get_shader_parameter("mist_amount")==0.,"Midday mist")
     farm.daylight(0.)
     check(light.valley.get_shader_parameter("mist_amount")>.0,"Dawn mist")
+    # The second day: the first one has no noon.
+    farm.day=2
+    light.update(.01)
     herd.trips.fill(1.)
-    light.update(60.)
+    light.update(70.)
     var earlier=light.phase
-    check(is_equal_approx(earlier,1./3.),"First lap")
+    check(is_equal_approx(earlier,.5),"The sun is at its middle after the morning milking")
     herd.grow(15)
     light.update(.1)
     check(light.phase>=earlier,"Backwards after growth")
-    herd.trips.fill(3.)
+    herd.trips.fill(2.)
     light.update(.05)
     check(light.phase-earlier<.001,"Jump after growth")
     light.update(130.)
@@ -70,7 +73,22 @@ func run():
     farm.day+=1
     light.update(.01)
     check(not is_equal_approx(light.sky.get_shader_parameter("day_turn"),turn),"The same clouds the next day")
-    check(light.phase==0. and light.last_day==2,"Return to morning")
+    check(light.phase==0. and light.last_day==3,"Return to morning")
+    # More cows in the middle of the morning: the noon is still the noon.
+    herd.trips.fill(.6)
+    light.update(60.)
+    herd.grow(20)
+    light.update(.01)
+    var noon=light.phase
+    herd.trips.fill(.9)
+    light.update(60.)
+    check(light.phase>noon and light.phase<.5,"The sun goes on after growth: %.2f, %.2f"%[noon,light.phase])
+    herd.trips.fill(1.)
+    light.update(60.)
+    check(is_equal_approx(light.phase,.5),"The sun waits at its middle after growth: %.3f"%light.phase)
+    # One milking makes the whole first day.
+    farm.day=1
+    check(is_equal_approx(herd.progress(),1.),"The first day ends after one milking")
     farm.free()
     print("Daylight checks: ","FAILED" if failed else "OK")
     quit(1 if failed else 0)

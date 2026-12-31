@@ -16,6 +16,7 @@ const Saves=preload("res://scripts/saves.gd")
 @onready var rack=pail.position
 @onready var trough=$"Details/Water trough"
 @onready var tank=$"Details/Cooling tank"
+@onready var bell=$Details/Bell
 @onready var beds=[$"Garden/West border",$"Garden/North border",$"Garden/West border south"]
 @onready var fresh=pail.get_node("Fresh water").mesh
 @onready var sun=$Sun
@@ -72,6 +73,8 @@ var meter=preload("res://scripts/meter.gd").new()
 # From the player to a flower bed. A child of the player, so it does not hit them.
 var sight=RayCast3D.new()
 var day=1
+# What the player has chosen for this noon: "" nothing yet, "sketch" or "feed". One deed a noon, herd.dawn() clears it.
+var noon_deed=""
 var daylight_cycle
 # Whether this is a saved game that goes on, and the seconds since the last writing.
 var saved=false
@@ -360,9 +363,13 @@ func soak():
     if spread[soaking]==0.:beds[soaking].get_child(1).material_override.set_shader_parameter("spot",target)
     soaking=-1
 
-# The whole herd is home for the third time.
+# The whole herd is home after the last milking.
 func night():
     add_child(preload("res://scripts/evening.gd").new())
+
+# It is noon and the player has not chosen a deed for it.
+func noon_free():
+    return herd.noon and not noon_deed
 
 func near(point,r=1.65):
     return Vector2(point.x,point.z).distance_to(Vector2(player.position.x,player.position.z))<=r
@@ -395,6 +402,7 @@ func interact(use):
         if machines.spring and contents!=Fill.MUDDY:things=[[rack,"У автомойки своя вода, ведро не нужно"]]
         if not machines.pipes:things.append([spot,"R   Взять ведро для молока",moves.take.bind(milk_pail)] if milking.pail>0 else [spot,"Ведро для молока пустое, нести нечего"])
         if hands_free():things.append([player.seat.position,"R   Убрать табурет в угол",moves.stow])
+        if herd.noon:things.append([bell.grip(),"R   Позвонить в колокол",moves.ring])
         var flat=Vector2(player.position.x,player.position.z)
         things=things.filter(func(a):return near(a[0]))
         if things.any(func(a):return a.size()>2):things=things.filter(func(a):return a.size()>2)
@@ -477,6 +485,7 @@ func _process(dt):
         elif player.seated:text=milking.hint()+"\n"+("E   Встать и отпустить корову     " if player.parting() else "E   Встать     ")+("F   Следующая корова     " if herd.at_stool>=0 else "")+text
         else:text=standing(text)
         if scene:text=scene.hint
+        elif herd.noon and not player.seated and not text:text="Полдень. Вечернюю дойку начинает колокол у помоста"
         elif hands_free() and not player.seated and not text:text="Всё делают аппараты. Табурет у помоста больше не нужен"
     hints.text=text
     # The menu has the money in its title.

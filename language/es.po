@@ -229,6 +229,14 @@ msgid "Всё делают аппараты. Табурет у помоста б
 msgstr "Las máquinas lo hacen todo. El taburete de la plataforma ya no hace falta"
 
 #: scripts/game.gd
+msgid "Позвонить в колокол"
+msgstr "Tocar la campana"
+
+#: scripts/game.gd
+msgid "Полдень. Вечернюю дойку начинает колокол у помоста"
+msgstr "Mediodía. La campana de la plataforma da comienzo al ordeño de la tarde"
+
+#: scripts/game.gd
 msgid "Деньги  %d"
 msgstr "Dinero  %d"
 
@@ -658,24 +666,20 @@ msgid "Станок 2"
 msgstr "Puesto 2"
 
 #: scripts/upgrades.gd
-msgid "Моет и доит сам, коровы идут чаще"
-msgstr "Lava y ordeña solo, las vacas vienen más seguido"
+msgid "Моет и доит сам, забирает треть коров"
+msgstr "Lava y ordeña solo, se queda con un tercio de las vacas"
 
 #: scripts/upgrades.gd
 msgid "Станок 3"
 msgstr "Puesto 3"
 
 #: scripts/upgrades.gd
-msgid "Ещё один станок, коровы идут ещё чаще"
-msgstr "Un puesto más, las vacas vienen aún más seguido"
+msgid "Забирает ещё треть коров"
+msgstr "Se queda con otro tercio de las vacas"
 
 #: scripts/upgrades.gd
 msgid "Станок 4"
 msgstr "Puesto 4"
-
-#: scripts/upgrades.gd
-msgid "Последний станок на помосте"
-msgstr "El último puesto de la plataforma"
 
 #: scripts/upgrades.gd
 msgid "Тряпка и ведро"
@@ -802,8 +806,8 @@ msgid "10 коров"
 msgstr "10 vacas"
 
 #: scripts/upgrades.gd
-msgid "За круг к табурету подходят 10 коров"
-msgstr "En cada vuelta vienen 10 vacas al taburete"
+msgid "За дойку к табурету подходят 10 коров"
+msgstr "En cada ordeño vienen 10 vacas al taburete"
 
 #: scripts/upgrades.gd
 msgid "Шаг коров ×1,5"
@@ -834,16 +838,16 @@ msgid "15 коров"
 msgstr "15 vacas"
 
 #: scripts/upgrades.gd
-msgid "В стаде 15 коров вместо 10"
-msgstr "15 vacas en el rebaño en vez de 10"
+msgid "В стаде 15 коров вместо 10, идут они чаще"
+msgstr "15 vacas en el rebaño en vez de 10, vienen más seguido"
 
 #: scripts/upgrades.gd
 msgid "20 коров"
 msgstr "20 vacas"
 
 #: scripts/upgrades.gd
-msgid "В стаде 20 коров"
-msgstr "20 vacas en el rebaño"
+msgid "В стаде 20 коров, идут они ещё чаще"
+msgstr "20 vacas en el rebaño, vienen aún más seguido"
 
 #: scripts/upgrades.gd
 msgid "Надой 5 л"

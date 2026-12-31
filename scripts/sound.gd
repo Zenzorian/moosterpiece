@@ -41,7 +41,7 @@ const CALLS={
     "Tractor":{sing=[14.,28.],ease=5.,every=[260.,560.],unit=45.,late=-8.,from="village"},
 }
 # What the player and the cows do, play() starts it where it happens. gap: seconds in which it does not come again, far: metres from
-# which nobody hears it.
+# which nobody hears it, like: whose files it has, low: how much deeper it plays them.
 const DEEDS={
     "SquirtEmpty":{files=2,unit=1.,gap=.2},
     "SquirtFull":{files=1,unit=1.,gap=.2},
@@ -59,6 +59,8 @@ const DEEDS={
     "HoofGrass":{files=5,unit=3.,far=24.},
     "HoofWood":{files=4,unit=3.,far=30.},
     "Bell":{files=4,unit=4.,far=45.,gap=1.2},
+    # The bell at the platform: those of the cows, much deeper.
+    "Call":{files=4,like="Bell",low=.5,unit=8.},
     "Dip":{files=1,unit=1.},
     "PailTake":{files=1,unit=1.5},
     "Squeeze":{files=3,unit=1.,gap=.2},
@@ -194,7 +196,7 @@ func _ready():
         else:voices[n]=several("farm/"+n.to_lower(),CALLS[n].files)
         wait[n]=randf_range(RISE,CALLS[n].every[1])
     for n in DEEDS:
-        deeds[n]=several("deeds/"+n.to_snake_case(),DEEDS[n].files)
+        deeds[n]=several("deeds/"+DEEDS[n].get("like",n).to_snake_case(),DEEDS[n].files)
         deeds[n].random_volume_offset_db=1.5
         deeds[n].random_pitch_semitones=.7
     for n in POURS:
@@ -256,7 +258,7 @@ func play(n,at,quiet=0.,pitch=1.):
     var p=source(n,k,deeds[n],at)
     # The stream itself moves the volume 1.5 dB both ways.
     p.volume_db=quiet-1.5
-    p.pitch_scale=pitch
+    p.pitch_scale=pitch*k.get("low",1.)
     p.finished.connect(p.queue_free)
     p.play()
 

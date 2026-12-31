@@ -2,11 +2,12 @@ extends SceneTree
 
 # Whole days of the herd, from the meadow over the deck and through the barn back to the meadow: first milked by hand, then with
 # more cows, a faster pace and the machines. A part of the days runs with: -- 0 2
+# At noon the bell rings at once, while cows are still on their way home, or with "late" after the whole herd has been home for a while.
 var failures=[]
 var farm
 var herd
 # The purchases of each day, and the seconds the player needs for a cow.
-const DAYS=[["By hand",{},[],30.],
+const DAYS=[["By hand",{},["late"],30.],
     ["Water, pails, 15 cows, pace 1.5",{herd15=1,step15=1},[],16.],
     ["One machine, player at the stool",{herd15=1,herd20=1,step15=1,step2=1,washer=1,brush1=1,brush2=1,spring=1,rig=1,bay2=1,pipes=1},[],7.],
     ["Three machines, nobody at the stool",{herd15=1,herd20=1,step15=1,step2=1,washer=1,brush1=1,brush2=1,spring=1,rig=1,bay2=1,bay3=1,bay4=1,pipes=1,sensor=1},["away"],0.],
@@ -39,6 +40,7 @@ func closest():
 func day(name,bought,ways,work):
     farm=load("res://farm.tscn").instantiate()
     root.add_child(farm)
+    farm.day=2
     herd=farm.herd
     var milking=farm.milking
     var machines=farm.machines
@@ -81,6 +83,7 @@ func day(name,bought,ways,work):
     var muzzle=herd.rigs[0].get_bone_global_rest(head).affine_inverse()*Vector3(1.63,1.15,0.)
     var feet=["ForeLFoot","ForeRFoot","HindLFoot","HindRFoot"].map(func(l):return herd.rigs[0].find_bone(l))
     var t=0.
+    var idle=0.
     for k in 80000:
         t=k*.05
         var release=false
@@ -109,6 +112,12 @@ func day(name,bought,ways,work):
             lap=herd.lap
             ends.append(t)
             for j in n:check(herd.trips[j]>=lap-1. or ways.has("grow"),"%s: cow %d is back before the round after the next"%[name,j])
+        if herd.noon:
+            idle+=.05
+            check(herd.lap==1 and herd.progress()<=.5,"%s: noon after the first round, the sun at %.2f"%[name,herd.progress()])
+            if not ways.has("late") or idle>300.:
+                check(not ways.has("late") or is_equal_approx(herd.progress(),.5) and herd.phase.all(func(p):return p==herd.MEADOW),"%s: nobody goes anywhere at noon, the sun at %.2f"%[name,herd.progress()])
+                herd.ring()
         if herd.held[0]<0 and player.seated and herd.phase.has(herd.IN):stood+=.05
         if k%5==0:
             herd.pose(t)
@@ -141,20 +150,23 @@ func day(name,bought,ways,work):
                 met=[c[1],c[2]]
                 print("  %.2f m at %.0f s: %s"%[c[0],t,met.map(func(j):return "cow %d %s %.1f %.1f place %d stall %d"%[j,["meadow","in","stall","out"][herd.phase[j]],herd.get_child(j).position.x,herd.get_child(j).position.z,herd.spot[j],herd.stall[j]])])
         if herd.day_over:break
-    check(herd.day_over and herd.lap==3,"%s: day over after three rounds, lap %d at %.0f s"%[name,herd.lap,t])
-    check(herd.trips.all(func(r):return r==3. or ways.has("grow") and r>0.),"%s: rounds of the cows %s"%[name,herd.trips])
+    check(herd.day_over and herd.lap==2 and idle>0. and not herd.noon,"%s: day over after two rounds, lap %d at %.0f s"%[name,herd.lap,t])
+    check(herd.trips.all(func(r):return r==2. or ways.has("grow") and r>0.),"%s: rounds of the cows %s"%[name,herd.trips])
     check(worst[0]>.6,"%s: closest %.2f m between cows %d and %d at %.1f s"%([name]+worst))
     check(fence>.2,"%s: muzzle %.2f m from the fence"%[name,fence])
     check(spill>.18,"%s: a hoof %.2f m from the middle of a feed tub"%[name,spill])
     check(eats>0. and eats<.22,"%s: a cow eats %.2f m beside her tub"%[name,eats])
     check(lowest>=-.02,"%s: hoof %.3f under the meadow"%[name,lowest])
     check(is_equal_approx(herd.progress(),1.),"%s: progress %.2f"%[name,herd.progress()])
-    if work>=30.:check(visits==n*3,"%s: %d visits at the stool"%[name,visits])
+    if work>=30.:check(visits==n*2,"%s: %d visits at the stool"%[name,visits])
     print("%s: rounds end at %s s, day %.0f s, %d at the stool, %d stalls, closest %.2f, fence %.2f, sole %.3f, tub %.2f %.2f, stool empty %.0f s"%[name,ends.map(func(e):return roundi(e)),t,visits,stalls.size(),worst[0],fence,lowest,spill,eats,stood])
     herd.dawn()
     check(not herd.day_over and herd.progress()<.01 and herd.phase.all(func(p):return p==herd.MEADOW),name+": the next morning")
-    for k in 2400:herd.advance(.05)
-    check(herd.phase.has(herd.IN),name+": the herd goes out again the next day")
+    var first=-1
+    for k in 2400:
+        herd.advance(.05)
+        if first<0:first=herd.phase.find(herd.IN)
+    check(first==0 and herd.phase.has(herd.IN),"%s: the herd goes out again the next day, cow %d is the first"%[name,first])
     farm.free()
 
 func run():

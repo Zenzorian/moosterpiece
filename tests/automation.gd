@@ -300,22 +300,22 @@ func bays():
     await farm_with(100000)
     buy("bay2")
     check(herd.halt==[true,true,false,false] and m.stands[1].mesh!=null and m.stands[2].mesh==null and m.line.mesh!=null,"One machine, on slot 2")
-    buy("bay4")
-    check(herd.halt==[true,true,true,true],"Machines on slots 2..4")
+    buy("bay3")
+    check(herd.halt==[true,true,true,false],"Machines on slots 2 and 3")
     # A farm from before the rule of the side shoots may have machines without own water.
     up.level.spring=0
     up.apply()
     # Nobody sits at the stool. The far slots fill first, a cow stays at slot 1 only as long as the others are taken.
     farm.set_level(farm.Fill.MUDDY)
     step(3000)
-    check(herd.held==[3,2,1,0],"Cows take slots 4, 3, 2, 1 in the order they come: %s"%[herd.held])
+    check(herd.held==[2,1,0,-1],"Cows take slots 3, 2, 1 in the order they come: %s"%[herd.held])
     herd.release(1)
     step(100)
-    check(herd.held==[3,-1,1,0],"She waits while the cow on slot 3 is in the way of the others: %s"%[herd.held])
-    for k in [2,3]:herd.release(k)
+    check(herd.held==[2,-1,0,-1],"She waits while the cow on slot 3 is in the way of the others: %s"%[herd.held])
+    herd.release(2)
     step(700)
-    check(herd.held==[6,5,4,3] and not herd.done[3],"The cow at the empty stool goes on to the free machine: %s"%[herd.held])
-    for k in range(1,4):check(m.state(k)==[2,"Автомойка ждёт чистую воду"],"Slot %d waits for water"%[k+1])
+    check(herd.held==[4,3,2,-1] and not herd.done[2],"The cow at the empty stool goes on to the free machine: %s"%[herd.held])
+    for k in [1,2]:check(m.state(k)==[2,"Автомойка ждёт чистую воду"],"Slot %d waits for water"%[k+1])
     farm.set_level(farm.Fill.FRESH)
     var j=herd.held[2]
     milking.pail=0.
@@ -353,10 +353,19 @@ func bays():
     milking.milk[j]=[0.,0.,0.,0.]
     t=seconds(func():return herd.held[1]<0)
     check(t<1.,"The sensor lets the cow go after %.2f s"%t)
+    # The third machine leaves nobody to the hands: the cow at the stool goes on, the next one waits before it.
+    herd.retire()
+    buy("bay4")
+    check(herd.halt==[false,true,true,true],"Machines on slots 2..4")
+    for k in [1,2]:herd.release(k)
+    for i in 1600:herd.advance(.05)
+    check(herd.held[0]<0 and herd.held.slice(1).min()>=0 and range(herd.get_child_count()).any(func(i):return herd.phase[i]==herd.IN and is_equal_approx(herd.distance[i],-herd.SPACE)),
+        "Every cow goes to a machine: %s"%[herd.held])
 
 # A player who changes the water, empties the pail and lets the cows go, then everything is bought and the stool is put away.
 func day():
     await farm_with(100000)
+    farm.day=2
     buy("bay3")
     buy("herd15")
     check(not up.automatic() and not farm.hands_free(),"The stool is still needed")
@@ -380,27 +389,28 @@ func day():
                 if k and was[k]>=0 and not m.served(was[k]):unserved+=1
                 if k and herd.held[k]>=0:visits[herd.held[k]]+=1
                 was[k]=herd.held[k]
-        # In the second round the rest is bought and the stool is put away.
-        if herd.lap==1 and not farm.retired and herd.rest<=0.:
+        # At noon the rest is bought and the stool is put away.
+        if herd.noon:
             var purse=farm.money
             farm.money=100000
             for key in up.SKILLS:if not key in ["herd20","milk8","milk12"]+up.CARE:buy(key)
             farm.money=purse
             check(up.automatic() and farm.hands_free(),"Everything works by itself")
             retire()
+            herd.ring()
             was=herd.held.duplicate()
     farm.sell()
     print("Day of %d cows %.0f s, money %d"%[n,t,farm.money])
-    check(farm.retired and herd.day_over and herd.lap==3,"Three rounds on machines, the stool is put away")
-    check(visits.all(func(v):return v==3),"Every cow served once a round: %s"%[visits])
+    check(farm.retired and herd.day_over and herd.lap==2,"Two milkings on machines, the stool is put away")
+    check(visits.all(func(v):return v==2),"Every cow served once a round: %s"%[visits])
     check(unserved==0,"No cow leaves a machine unserved: %d"%unserved)
-    check(absf(farm.money-n*3*25)<=2.+sales*.5,"All milk of the day is paid: %d of %d"%[farm.money,n*3*25])
+    check(absf(farm.money-n*2*25)<=2.+sales*.5,"All milk of the day is paid: %d of %d"%[farm.money,n*2*25])
 
 func retire():
     player.toggle_seat()
     farm.moves.finish()
     # The capsule comes back at the end of the frame.
-    player.position=Vector3(-9.3,.03,-3.9)
+    player.position=Vector3(-8.5,.03,-3.9)
     check(farm.interact(false)=="R   Убрать табурет в угол","Stool on offer once everything is automatic: "+farm.interact(false))
     farm.interact(true)
     farm.moves.finish()

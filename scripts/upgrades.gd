@@ -17,9 +17,9 @@ const SKILLS={
     rig={name="Доильный аппарат",cost=260,need=["steady"],text="Наденьте стаканы и качайте: корова пуста за 6 с"},
     pump1={name="Быстрый насос 1",cost=450,need=["rig"],text="С аппаратом корова пуста за 4,5 с"},
     pump2={name="Быстрый насос 2",cost=600,need=["pump1"],text="С аппаратом корова пуста за 3 с"},
-    bay2={name="Станок 2",cost=1200,need=["pump2","washer"],text="Моет и доит сам, коровы идут чаще"},
-    bay3={name="Станок 3",cost=2600,need=["bay2"],text="Ещё один станок, коровы идут ещё чаще"},
-    bay4={name="Станок 4",cost=4200,need=["bay3"],text="Последний станок на помосте"},
+    bay2={name="Станок 2",cost=1200,need=["pump2","washer"],text="Моет и доит сам, забирает треть коров"},
+    bay3={name="Станок 3",cost=2600,need=["bay2"],text="Забирает ещё треть коров"},
+    bay4={name="Станок 4",cost=4200,need=["bay3"],text="Забирает ещё треть коров"},
     cloth={name="Тряпка и ведро",cost=0,need=[],text="3 смачивания на корову, воды хватает на 2 коровы"},
     water4={name="Вода на 4 коровы",cost=50,need=[],text="Ведра для воды хватает на 4 коровы вместо 2"},
     water6={name="Вода на 6 коров",cost=100,need=["water4"],text="Ведра для воды хватает на 6 коров"},
@@ -35,12 +35,12 @@ const SKILLS={
     pail16={name="Ведро 16 л",cost=110,need=[],text="Ведро для молока на 16 л вместо 10"},
     pail24={name="Ведро 24 л",cost=180,need=["pail16"],text="Ведро для молока на 24 л"},
     pipes={name="Трубы",cost=1200,need=["pail24"],text="Молоко само уходит в резервуар"},
-    herd10={name="10 коров",cost=0,need=[],text="За круг к табурету подходят 10 коров"},
+    herd10={name="10 коров",cost=0,need=[],text="За дойку к табурету подходят 10 коров"},
     step15={name="Шаг коров ×1,5",cost=160,need=[],text="Коровы идут в полтора раза быстрее"},
     step2={name="Шаг коров ×2",cost=260,need=["step15"],text="Коровы идут вдвое быстрее, чем вначале"},
     sensor={name="Датчик",cost=450,need=["step2"],text="Подоенная корова уходит сама"},
-    herd15={name="15 коров",cost=600,need=[],text="В стаде 15 коров вместо 10"},
-    herd20={name="20 коров",cost=2600,need=["herd15"],text="В стаде 20 коров"},
+    herd15={name="15 коров",cost=600,need=[],text="В стаде 15 коров вместо 10, идут они чаще"},
+    herd20={name="20 коров",cost=2600,need=["herd15"],text="В стаде 20 коров, идут они ещё чаще"},
     milk5={name="Надой 5 л",cost=0,need=[],text="Корова даёт 5 л молока"},
     milk8={name="Надой 8 л",cost=240,need=[],text="Корова даёт 8 л вместо 5"},
     milk12={name="Надой 12 л",cost=850,need=["milk8"],text="Корова даёт 12 л"},
@@ -66,9 +66,9 @@ const PAIL=[10.,16.,24.]
 const PACE=[1.,1.5,2.]
 const YIELD=[5.,8.,12.]
 const HERD=[10,15,20]
-# Seconds between two cows by their pace, and how much closer they come with every machine.
+# Seconds between two cows by their pace, and how much closer a bigger herd walks, so that its round takes little longer.
 const FLOW=[28.,21.,17.5]
-const CLOSER=[1.,.77,.61,.52]
+const CLOSER=[1.,.77,.56]
 # Seconds the autowasher takes for an udder and the player for a cow with the milking machine.
 const WASH=[3.,2.,1.]
 const PUMP=[6.,4.5,3.]
@@ -179,14 +179,16 @@ func apply():
         herd.tray_moved.emit(0.)
         game.milk_pail.hide()
         game.milk_pail.get_node("Solid/Box").set_deferred("disabled",true)
-    for k in range(1,4):herd.halt[k]=k<=m.bays
+    # Three machines take all cows, none stops at the stool any more.
+    for k in 4:herd.halt[k]=k<=m.bays and (k or m.bays<3)
     m.build()
     var step=count(["step15","step2"])
     herd.pace=PACE[step]
-    herd.gap=FLOW[step]*CLOSER[m.bays]
+    var many=count(["herd15","herd20"])
+    herd.gap=FLOW[step]*CLOSER[many]
     herd.warm=has("warm")
     herd.music=has("music")
-    herd.grow(HERD[count(["herd15","herd20"])])
+    herd.grow(HERD[many])
 
 func toggle():
     menu.visible=not menu.visible

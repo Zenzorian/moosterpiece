@@ -19,6 +19,7 @@ func until(done):
 func render():
     var farm=load("res://farm.tscn").instantiate()
     root.add_child(farm)
+    farm.day=2
     for floating in ["Milking/Hands","Player/Boots"]:farm.get_node(floating).hide()
     var cam=farm.get_node("Player/Eyes")
     farm.get_node("Player").set_physics_process(false)
@@ -44,7 +45,7 @@ func render():
     until(func():return range(herd.get_child_count()).any(func(j):return herd.phase[j]==herd.OUT and absf(herd.route[j].sample_baked(herd.distance[j]).x+1.)<.2))
     farm.daylight(.85)
     await view(cam,"OrchardTrail",Vector3(-6.7,1.68,-14.22),Vector3(.7,1.42,-14.96),58)
-    until(func():return herd.rest>0.)
+    until(func():return herd.noon)
     farm.daylight(.97)
     await view(cam,"Evening",Vector3(-17.,1.87,-8.25),Vector3(-21.,.4,-10.4),62)
     quit()

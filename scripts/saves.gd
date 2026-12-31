@@ -7,9 +7,9 @@ const EVERY=60.
 # What is kept as it stands, by node. A field that an older file lacks stays as in a new game. A new per-cow array of the herd that
 # cannot start anew belongs here too.
 const KEEP={
-    ".":["money","due","day","show_hints","retired"],
+    ".":["money","due","day","show_hints","retired","noon_deed"],
     "Herd":["phase","distance","walk","attention","timer","clear","steps","amble","still","stall","spot","wander","ahead","trips","done","went",
-        "held","clock","given","last","due","lap","rest","day_over"],
+        "held","clock","given","last","due","lap","noon","day_over"],
     "Milking":["dirt","milk","soil","ways","clock","pail","cloth"],
 }
 # "" keeps nothing: the tests.
@@ -79,6 +79,8 @@ static func fill(game,d):
         herd.halt[0]=false
         game.player.seat.global_transform=preload("res://scripts/stool.gd").CORNER
         game.machines.build()
+    # A day of three rounds, saved in the pause after the first one: now this is noon.
+    if not d.Herd.has("noon"):herd.noon=herd.lap==1 and herd.laps()>1 and herd.served()
     # Saved while the night fell.
     if herd.day_over:
         game.day+=1

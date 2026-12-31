@@ -85,6 +85,13 @@
 [ext_resource type="Shader" path="res://shaders/sky.gdshader" id="67_n0q62"]
 [ext_resource type="Texture2D" path="res://art/Cumulus.png" id="68_l0a0f"]
 [ext_resource type="Script" path="res://scripts/player.gd" id="69_u2q2b"]
+[ext_resource type="Script" path="res://scripts/bell.gd" id="bell"]
+[ext_resource type="ArrayMesh" path="res://meshes/bell_post.res" id="bell_post"]
+[ext_resource type="ArrayMesh" path="res://meshes/bell_shell.res" id="bell_shell"]
+[ext_resource type="ArrayMesh" path="res://meshes/bell_rope.res" id="bell_rope"]
+
+[sub_resource type="BoxShape3D" id="bell"]
+size = Vector3(0.18, 2.2, 0.18)
 
 [sub_resource type="ShaderMaterial" id="paintfinish"]
 shader = ExtResource("canvas")
@@ -1833,6 +1840,28 @@ cast_shadow = 0
 mesh = ExtResource("56_4hw4r")
 
 [node name="Details" type="Node3D" parent="." unique_id=650568372]
+
+[node name="Bell" type="MeshInstance3D" parent="Details"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.6, 0, -4.5)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("bell_post")
+script = ExtResource("bell")
+
+[node name="Shell" type="MeshInstance3D" parent="Details/Bell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.93, 0)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("bell_shell")
+
+[node name="Rope" type="MeshInstance3D" parent="Details/Bell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.93, 0)
+material_override = ExtResource("2_j16sn")
+mesh = ExtResource("bell_rope")
+
+[node name="Solid" type="StaticBody3D" parent="Details/Bell"]
+
+[node name="Box" type="CollisionShape3D" parent="Details/Bell/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("bell")
 
 [node name="Cartwheel and coil of hemp" type="MeshInstance3D" parent="Details" unique_id=105414323]
 material_override = ExtResource("2_j16sn")

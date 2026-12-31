@@ -344,6 +344,15 @@ func rinse():
         {time=soak*.5,reach=[pail+Vector3(-.06,.44,0.),pail+Vector3.UP*.34]},
         {time=soak*.23,back=true}])
 
+# Ring the bell for the evening milking: the right hand swings the rope. The player stands before it, the post is on the left.
+func ring():
+    var bell=game.bell
+    var at=bell.grip()
+    var hold=[null,func(i):hands.fist(i,bell.grip(),Vector3.DOWN)]
+    play([{time=.6,stand=at+Vector3(-.17,0.,.4),face=bell.get_node("Shell").global_position,reach=[null,at],grip=hold},
+        {time=TAU*1.5/bell.BEAT,reach=[null,at],grip=hold,each=bell.pull,end=game.herd.ring},
+        {time=.5,back=true,free=true}])
+
 func stow():
     var at=player.seat.global_position
     play([{time=.4,stand=by(at,.5),face=at+Vector3.UP*.3,end=game.stow}])

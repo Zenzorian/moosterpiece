@@ -229,6 +229,14 @@ msgid "Всё делают аппараты. Табурет у помоста б
 msgstr "一切都由机器完成，挤奶台旁的凳子用不着了"
 
 #: scripts/game.gd
+msgid "Позвонить в колокол"
+msgstr "敲钟"
+
+#: scripts/game.gd
+msgid "Полдень. Вечернюю дойку начинает колокол у помоста"
+msgstr "正午。敲响挤奶台旁的钟，就开始傍晚挤奶"
+
+#: scripts/game.gd
 msgid "Деньги  %d"
 msgstr "金钱  %d"
 
@@ -658,24 +666,20 @@ msgid "Станок 2"
 msgstr "挤奶位 2"
 
 #: scripts/upgrades.gd
-msgid "Моет и доит сам, коровы идут чаще"
-msgstr "自动清洗和挤奶，牛来得更勤"
+msgid "Моет и доит сам, забирает треть коров"
+msgstr "自动清洗和挤奶，接走三分之一的牛"
 
 #: scripts/upgrades.gd
 msgid "Станок 3"
 msgstr "挤奶位 3"
 
 #: scripts/upgrades.gd
-msgid "Ещё один станок, коровы идут ещё чаще"
-msgstr "又一个挤奶位，牛来得更勤了"
+msgid "Забирает ещё треть коров"
+msgstr "再接走三分之一的牛"
 
 #: scripts/upgrades.gd
 msgid "Станок 4"
 msgstr "挤奶位 4"
-
-#: scripts/upgrades.gd
-msgid "Последний станок на помосте"
-msgstr "挤奶台上的最后一个位置"
 
 #: scripts/upgrades.gd
 msgid "Тряпка и ведро"
@@ -802,8 +806,8 @@ msgid "10 коров"
 msgstr "10 头牛"
 
 #: scripts/upgrades.gd
-msgid "За круг к табурету подходят 10 коров"
-msgstr "每轮有 10 头牛来到凳子旁"
+msgid "За дойку к табурету подходят 10 коров"
+msgstr "每次挤奶有 10 头牛来到凳子旁"
 
 #: scripts/upgrades.gd
 msgid "Шаг коров ×1,5"
@@ -834,16 +838,16 @@ msgid "15 коров"
 msgstr "15 头牛"
 
 #: scripts/upgrades.gd
-msgid "В стаде 15 коров вместо 10"
-msgstr "牛群有 15 头牛，而不是 10 头"
+msgid "В стаде 15 коров вместо 10, идут они чаще"
+msgstr "牛群有 15 头牛，而不是 10 头，牛来得更勤"
 
 #: scripts/upgrades.gd
 msgid "20 коров"
 msgstr "20 头牛"
 
 #: scripts/upgrades.gd
-msgid "В стаде 20 коров"
-msgstr "牛群有 20 头牛"
+msgid "В стаде 20 коров, идут они ещё чаще"
+msgstr "牛群有 20 头牛，来得更勤了"
 
 #: scripts/upgrades.gd
 msgid "Надой 5 л"

@@ -229,6 +229,14 @@ msgid "Всё делают аппараты. Табурет у помоста б
 msgstr "الآلات تقوم بكل شيء. لم يعد الكرسي بجانب المنصة لازمًا"
 
 #: scripts/game.gd
+msgid "Позвонить в колокол"
+msgstr "اقرع الجرس"
+
+#: scripts/game.gd
+msgid "Полдень. Вечернюю дойку начинает колокол у помоста"
+msgstr "الظهيرة. الجرس بجانب المنصة يبدأ حلبة المساء"
+
+#: scripts/game.gd
 msgid "Деньги  %d"
 msgstr "المال  %d"
 
@@ -658,24 +666,20 @@ msgid "Станок 2"
 msgstr "محلب 2"
 
 #: scripts/upgrades.gd
-msgid "Моет и доит сам, коровы идут чаще"
-msgstr "يغسل ويحلب وحده، وتأتي الأبقار بوتيرة أسرع"
+msgid "Моет и доит сам, забирает треть коров"
+msgstr "يغسل ويحلب وحده، ويتولى ثلث الأبقار"
 
 #: scripts/upgrades.gd
 msgid "Станок 3"
 msgstr "محلب 3"
 
 #: scripts/upgrades.gd
-msgid "Ещё один станок, коровы идут ещё чаще"
-msgstr "محلب آخر، وتأتي الأبقار أسرع من قبل"
+msgid "Забирает ещё треть коров"
+msgstr "يتولى ثلثًا آخر من الأبقار"
 
 #: scripts/upgrades.gd
 msgid "Станок 4"
 msgstr "محلب 4"
-
-#: scripts/upgrades.gd
-msgid "Последний станок на помосте"
-msgstr "آخر محلب على المنصة"
 
 #: scripts/upgrades.gd
 msgid "Тряпка и ведро"
@@ -802,8 +806,8 @@ msgid "10 коров"
 msgstr "10 بقرات"
 
 #: scripts/upgrades.gd
-msgid "За круг к табурету подходят 10 коров"
-msgstr "تأتي 10 بقرات إلى الكرسي في كل جولة"
+msgid "За дойку к табурету подходят 10 коров"
+msgstr "تأتي 10 بقرات إلى الكرسي في كل حلبة"
 
 #: scripts/upgrades.gd
 msgid "Шаг коров ×1,5"
@@ -834,16 +838,16 @@ msgid "15 коров"
 msgstr "15 بقرة"
 
 #: scripts/upgrades.gd
-msgid "В стаде 15 коров вместо 10"
-msgstr "في القطيع 15 بقرة بدلًا من 10"
+msgid "В стаде 15 коров вместо 10, идут они чаще"
+msgstr "في القطيع 15 بقرة بدلًا من 10، وتأتي بوتيرة أسرع"
 
 #: scripts/upgrades.gd
 msgid "20 коров"
 msgstr "20 بقرة"
 
 #: scripts/upgrades.gd
-msgid "В стаде 20 коров"
-msgstr "في القطيع 20 بقرة"
+msgid "В стаде 20 коров, идут они ещё чаще"
+msgstr "في القطيع 20 بقرة، وتأتي أسرع من قبل"
 
 #: scripts/upgrades.gd
 msgid "Надой 5 л"

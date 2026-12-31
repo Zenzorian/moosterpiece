@@ -1,0 +1,112 @@
+extends "res://tests/check.gd"
+# The day of two milkings: the first day has one, later ones have a noon that waits for the bell, one deed for each noon, and Rowan comes
+# first every morning. Then the machines: each takes a third of the cows from the hands, with three none is left at the stool.
+# The hands at the rope of the bell are in tests/moves.gd.
+# A part of it runs with: -- day, or -- 10 20 for the milkings of herds of 10 and 20 cows
+const SKILLS=["step15","step2","sensor","washer","brush1","brush2","spring","rig","pump1","pump2","pipes"]
+var m
+
+func stage(day,keys=[]):
+    farm=load("res://farm.tscn").instantiate()
+    root.add_child(farm)
+    farm.day=day
+    player=farm.player
+    herd=farm.herd
+    m=farm.machines
+    for n in [farm,herd,farm.milking,m,farm.moves,player,farm.sound]:
+        n.set_process(false)
+        n.set_physics_process(false)
+    herd.day_ended.disconnect(farm.night)
+    for k in keys:farm.upgrades.level[k]=1
+    farm.upgrades.apply()
+
+func drop():
+    root.remove_child(farm)
+    farm.free()
+
+# Every cow that waits is milked and let go, until done.
+func until(done):
+    for i in 40000:
+        if done.call():return true
+        herd.advance(.1)
+        for k in 4:if m.standing(herd.held[k]) and i%20==0:herd.release(k)
+    return false
+
+func hint():
+    farm._process(.01)
+    return farm.hints.text
+
+func days():
+    stage(1)
+    Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+    var noons=[0]
+    check(until(func():
+        noons[0]+=int(herd.noon or farm.noon_free())
+        return herd.day_over) and noons[0]==0 and herd.lap==1 and is_equal_approx(herd.progress(),1.),"The first day has one milking and no noon")
+    for day in [2,3]:
+        farm.day=day
+        herd.dawn()
+        var first=[-1]
+        check(until(func():
+            if first[0]<0:first[0]=herd.phase.find(herd.IN)
+            return herd.noon) and first[0]==0,"Rowan comes first on day %d: cow %d"%[day,first[0]])
+        check(farm.noon_free() and herd.lap==1,"A free noon on day %d"%day)
+        # Nothing happens however long it lasts.
+        for i in 6000:herd.advance(.1)
+        check(herd.noon and herd.phase.all(func(p):return p==herd.MEADOW) and is_equal_approx(herd.progress(),.5) and herd.held==[-1,-1,-1,-1],"The herd grazes until the bell")
+        player.global_position=Vector3(-3.,.03,3.)
+        check(not "колокол" in farm.interact(false) and (DisplayServer.get_name()=="headless" or "колокол" in hint()),"Away from the bell: "+hint())
+        farm.noon_deed="sketch" if day==2 else "feed"
+        check(herd.noon and not farm.noon_free(),"One deed a noon")
+        player.global_position=farm.bell.grip()*Vector3(1.,0.,1.)+Vector3(0.,.03,.9)
+        farm.carry(farm.pail)
+        check(farm.interact(false)!="R   Позвонить в колокол","Not with a pail in the hand")
+        farm.carry(null)
+        check(farm.interact(true)=="R   Позвонить в колокол" and farm.moves.busy() and herd.noon,"The bell: "+farm.interact(false))
+        farm.moves.finish()
+        check(not herd.noon and not farm.noon_free() and farm.interact(false)!="R   Позвонить в колокол","The bell ends the noon")
+        check(until(func():return herd.day_over) and herd.lap==2 and not herd.noon and herd.trips.all(func(r):return r==2.),"Two milkings on day %d"%day)
+    herd.dawn()
+    check(farm.noon_deed=="" and not herd.noon and herd.spot[0]==herd.spot.min(),"The new day forgets the deed, Rowan has the first place")
+    drop()
+
+# A day of so many cows with so many machines, the player sits at the stool, pumps and has the sensor: who milks how many cows of a round.
+func thirds(n,bays):
+    stage(2,SKILLS+["bay2","bay3","bay4"].slice(0,bays)+["herd15","herd20"].slice(0,n/5-2))
+    player.seated=true
+    var by=[0,0,0,0]
+    var rounds=[]
+    var was=herd.held.duplicate()
+    var cups=0.
+    var t=0.
+    while not herd.day_over and t<2000.:
+        t+=.05
+        if m.ready_for_cups():
+            cups+=.05
+            if cups>1.25:
+                m.cups[0]=[0,1,2,3]
+                m.carried=1.
+                cups=0.
+        elif m.pumping():m.pump(.05)
+        for move in [m.advance,herd.advance]:
+            move.call(.05)
+            for k in 4:
+                if was[k]>=0 and was[k]!=herd.held[k] and herd.done[was[k]]:by[k]+=1
+            was=herd.held.duplicate()
+        if rounds.size()<herd.lap:
+            rounds.append(by)
+            by=[0,0,0,0]
+        if herd.noon:herd.ring()
+    print("%d cows, %d machines, %d s: %s"%[n,bays,t,rounds])
+    check(herd.day_over and rounds.size()==2 and rounds.all(func(r):
+        return r[0]+r[1]+r[2]+r[3]==n and absf(r[0]-n*(3-bays)/3.)<=1. and range(1,bays+1).all(func(k):return absf(r[k]-n/3.)<=1.)),
+        "Every machine takes a third of %d cows: %s"%[n,rounds])
+    drop()
+
+func check_all():
+    var args=OS.get_cmdline_user_args()
+    if not args or "day" in args:days()
+    for n in [10,15,20]:
+        if not args or str(n) in args:for bays in 4:thirds(n,bays)
+    print("Noon checks. Failures: ",failures.size())
+    quit(mini(failures.size(),1))

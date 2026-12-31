@@ -12,7 +12,7 @@ const HANDLE=.18
 const SWING=.5
 # Strokes of the pump per second, and seconds a machine on slots 2..4 takes for a cow.
 const STROKES=1.4
-const AUTO=5.5
+const AUTO=22.
 # The milk intake: with the pipes it takes the place of the milk pail. Its column stands in a sleeve behind the deck, on the side of the
 # garden, IN metres are from there to the middle of the udder. RISE is the height of its arm below the deck and over it.
 const COLUMN=Vector3(-8.74,0.,-6.645)

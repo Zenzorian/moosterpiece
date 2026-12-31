@@ -1,7 +1,8 @@
 extends Node3D
-# The herd's day: three rounds. Cows graze on the meadow north of the chute, walk one by one down the chute,
-# over the milking deck into a free stall of the barn or straight through it, leave at the far end and return through the orchard.
-# A round begins a minute after the last cow of the one before has been let go, while others are still on their way home.
+# The herd's day: two rounds, the morning and the evening milking, the first day has only one. Cows graze on the meadow north of the
+# chute, walk one by one down the chute, over the milking deck into a free stall of the barn or straight through it, leave at the far
+# end and return through the orchard. Between the rounds it is noon: it begins when the last cow of the morning has been let go, while
+# others are still on their way home, and lasts until the player rings the bell.
 
 signal joined(j)
 signal returned(j)
@@ -26,9 +27,8 @@ const ENTRY=Vector3(-29.,0.,-6.2)
 const EXIT=Vector3(12.5,0.,AISLE)
 const ORCHARD=-14.86
 const EAST=15.
-const LAPS=3
-# Seconds from the last cow let go to the next round, and of eating in the stall.
-const PAUSE=60.
+const LAPS=2
+# Seconds of eating in the stall.
 const STAND=20.
 # Speed of the slow grazing walk around each cow's spot.
 const GRAZE=.09
@@ -139,7 +139,8 @@ var due=0.
 var trips=[]
 var clear=[]
 var lap=0
-var rest=0.
+# From the end of the morning milking until the bell, see ring(). Nothing calls the cows or the player.
+var noon=false
 var day_over=false
 # Set by upgrades: walking speed to the stool, warm hands, classical music in the barn.
 var pace=1.
@@ -382,6 +383,15 @@ func where(j):
     var yaw=signf(berth(j).z-AISLE)*(swing(j,s)-SKEW*smoothstep(turn(j)+PULL*PI*.5,turn(j)+REVERSE,s))
     return [sample_path(j,s),Vector3(cos(yaw),0.,-sin(yaw)),back]
 
+# The rounds of this day.
+func laps():
+    return 1 if get_parent().day==1 else LAPS
+
+# The bell ends the noon: the evening milking begins.
+func ring():
+    noon=false
+    begin()
+
 # A new round: the cows leave one by one, the westmost first.
 func begin():
     went.fill(false)
@@ -418,7 +428,20 @@ func retire():
 # Whether cow j stops at slot k. Cows cannot pass each other on the deck, so the far slots fill first:
 # she walks on while a free slot ahead is left for her after the unserved cows in front.
 func stops(j,k):
-    return halt[k] and not done[j] and held[k]<0 and room(j,k)<=0
+    return halt[k] and not done[j] and held[k]<0 and (room(j,k)<=0 or k==0 and by_hand(j))
+
+# While the player sits at the stool every machine takes a third of the cows from the hands: one of three in a row with one machine, two of
+# three with two. By the free slots alone the first machine would take half of them and the second only a sixth.
+func by_hand(j):
+    return get_parent().player.seated and rank(j)%3>=halt.count(true)-1
+
+# How many cows have set out before cow j in this round.
+func rank(j):
+    var n=0
+    while ahead[j]>=0:
+        j=ahead[j]
+        n+=1
+    return n
 
 # How many free slots ahead of slot k are left for cow j.
 func room(j,k):
@@ -553,7 +576,7 @@ func progress():
             STALL:f+=.5+.1*minf(timer[j]/STAND,1.)
             OUT:f+=.6+.4*distance[j]/route[j].get_baked_length()
         f+=trips[j]
-    return clampf(f/get_child_count()/LAPS,0.,1.)
+    return clampf(f/get_child_count()/laps(),0.,1.)
 
 # Share of a stride a hoof stands on the ground. A faster cow takes longer strides, with small steps she stands more.
 func duty(j):
@@ -585,15 +608,12 @@ func advance(dt,call_next=false):
     if at_stool>=0 and not hands and tray==0. and not get_parent().machines.cups[0] and walk[at_stool]<=.001 and room(at_stool,0)>0:
         var a=ahead[at_stool]
         if a<0 or phase[a]!=IN or distance[a]>SLOTS[1]+.01:release(0,false)
-    if rest>0.:
-        rest-=dt
-        if rest<=0.:begin()
-    elif not day_over and not grazing_only:
+    if not noon and not day_over and not grazing_only:
         call_next_cow()
-        if lap<LAPS and served():
+        if lap<laps() and served():
             lap+=1
-            if lap<LAPS:rest=PAUSE
-        if lap==LAPS and phase.all(func(p):return p==MEADOW):
+            noon=lap<laps()
+        if lap>=laps() and phase.all(func(p):return p==MEADOW):
             day_over=true
             day_ended.emit()
     for j in get_child_count():
@@ -617,6 +637,8 @@ func advance(dt,call_next=false):
                     var slot=held.find(a)
                     var lead=minf(distance[a],turn(a))
                     limit=minf(limit,lead-SPACE if slot<1 else SLOTS[slot-1])
+                # With three machines nobody stops at the stool: she waits before it until one is free.
+                if not halt[0] and not done[j] and old<=-SPACE and room(j,0)<=0:limit=minf(limit,-SPACE)
                 if old<turn(j):limit=minf(limit,old+space(j))
                 if j==petted:limit=minf(limit,old+coast)
                 if j!=departing and not held.has(j) and old<limit:
@@ -673,6 +695,8 @@ func advance(dt,call_next=false):
 func call_next_cow():
     var j=following()
     if j<0 or phase[j]!=MEADOW or j==petted:return
+    # The first cow of the evening lets those of the morning out: cows on their way in would keep them in their stalls to the end.
+    if last<0 and phase.count(IN)+phase.count(STALL)>1:return
     var way=trek(spot[j])
     if clock<due-way:return
     if last>=0 and phase[last]==IN and (distance[last]<ENTRY.x-station.x and walk[last]==0. or distance[last]<ENTRY.x-station.x-way*SPEED*pace+SPACE):return
@@ -696,11 +720,19 @@ func free_way(j):
         at=p[0]
     return true
 
-# The next morning: the herd is on the meadow and a new day begins.
+# The next morning: the herd is on the meadow and a new day begins. The first cow, Rowan, is the first to come every morning: in the
+# dark she has changed places with whoever had the first one.
 func dawn():
     day_over=false
+    noon=false
+    get_parent().noon_deed=""
     lap=0
     trips.fill(0.)
+    var j=spot.find(spot.min())
+    for a in [spot,wander]:
+        var own=a[0]
+        a[0]=a[j]
+        a[j]=own
     begin()
 
 func rotate_joint(sk,key,x,y,z):

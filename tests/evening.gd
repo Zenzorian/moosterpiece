@@ -43,7 +43,14 @@ func finish():
 func morning(kept):
     var d=kept.duplicate(true)
     d["."].day+=1
-    d.Herd.merge({day_over=false,lap=0,rest=d.Herd.rest,last=-1,due=0.},true)
+    d["."].noon_deed=""
+    d.Herd.merge({day_over=false,noon=false,lap=0,last=-1,due=0.},true)
+    # Rowan has the first place.
+    var j=d.Herd.spot.find(d.Herd.spot.min())
+    for k in ["spot","wander"]:
+        var own=d.Herd[k][0]
+        d.Herd[k][0]=d.Herd[k][j]
+        d.Herd[k][j]=own
     d.Herd.trips.fill(0.)
     d.Herd.went.fill(false)
     return d
@@ -189,6 +196,7 @@ func check_all():
     scene=farm.get_child(-1)
     scene.set_process(false)
     farm.money=1234
+    farm.noon_deed="sketch"
     farm.due=.4
     farm.milking.pail=7.5
     # The first evening finds her with the muddy water in the hand.

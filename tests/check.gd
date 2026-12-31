@@ -222,11 +222,11 @@ func check_all():
     for i in 150:herd.advance(.05,false)
     check(herd.at_stool==1,"Call next cow")
     # Stage 4 parameter: with slot 1 open and a stop on slot 2, the next cow walks past the stool and waits on slot 2,
-    # the one behind comes up to slot 1.
+    # the one behind stays before the closed slot 1.
     herd.halt=[false,true,false,false]
     herd.advance(.05,true)
     for i in 250:herd.advance(.05,false)
-    check(herd.held[1]==2 and absf(herd.distance[2]-herd.SLOTS[1])<.001 and absf(herd.distance[3])<.001 and herd.at_stool<0,"Slot 2 holds cow 2, cow 3 waits on slot 1")
+    check(herd.held[1]==2 and absf(herd.distance[2]-herd.SLOTS[1])<.001 and absf(herd.distance[3]+herd.SPACE)<.001 and herd.at_stool<0,"Slot 2 holds cow 2, cow 3 waits before slot 1")
     herd.release(1)
     for i in 100:herd.advance(.05,false)
     check(herd.held[1]<0 and herd.distance[2]>herd.SLOTS[1]+1.,"Released from slot 2, cow 2 walks on")

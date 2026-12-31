@@ -17,6 +17,14 @@ func run():
     for n in [farm.milking,hands,farm.machines,farm.herd]:n.set_process(true)
     player.set_physics_process(true)
     var fill=farm.Fill
+    # At noon the bell calls the herd. Afterwards the rope swings out by itself.
+    farm.herd.noon=true
+    await stage(Vector3(-9.4,.03,-3.6),.7)
+    check(farm.interact(false)=="R   Позвонить в колокол","The bell can be rung: "+farm.interact(false))
+    await act("Ring the bell",func():farm.interact(true),func():return not farm.herd.noon and heard.get("Call",0)==3)
+    check(farm.interact(false)=="","It is not rung twice: "+farm.interact(false))
+    await wait(600)
+    check(farm.bell.swing==0. and farm.herd.phase.has(farm.herd.IN),"The bell rests, the herd is on its way")
     await stage(Vector3(-7.6,.03,-3.9),.3)
     await act("Take the wash pail",func():farm.interact(true),func():return farm.carried==farm.pail)
     await stage(Vector3(-5.1,.03,10.3),PI)
@@ -165,7 +173,7 @@ func run():
     for kind in ["splash","wave","plop","patter","dust"]:check(shown.has(kind),"Effect shown: "+kind)
     # The sounds of the actions, see DEEDS in scripts/sound.gd.
     print("Heard: ",heard)
-    for n in ["Scoop","PailTake","PailPut","StoolSit","StoolRise","BenchSit","BenchRise","Dip","Wring","Tray","Intake","CupOn","CupOff","Pump","Puff","Creak","Snort","Pat","Hum","Coins","Slosh","Build","StoolLift","StoolPut","HoofWood","Cloth","Spill","Lamp"]:check(heard.has(n),"Heard: "+n)
+    for n in ["Scoop","PailTake","PailPut","StoolSit","StoolRise","BenchSit","BenchRise","Dip","Wring","Tray","Intake","CupOn","CupOff","Pump","Puff","Creak","Snort","Pat","Hum","Coins","Slosh","Build","StoolLift","StoolPut","HoofWood","Cloth","Spill","Lamp","Call"]:check(heard.has(n),"Heard: "+n)
     for n in ["Tank","Watering"]:check(farm.sound.said.has(n) and farm.sound.pours[n].volume_linear==0.,"Heard and over: "+n)
     for n in [farm.machines,farm.milking,farm.herd]:n.set_process(false)
     await wait(130)

@@ -56,7 +56,7 @@ func run():
     farm.day=3
     farm.set_level(farm.Fill.FRESH)
     farm.cloud(.5)
-    play(farm,300.)
+    play(farm,100.)
     # A moment with cows on every part of the way and one that waits.
     for i in 300:
         if [farm.herd.IN,farm.herd.STALL,farm.herd.OUT].all(func(p):return p in farm.herd.phase) and farm.herd.at_stool>=0:break
@@ -102,8 +102,45 @@ func run():
     next=stage()
     check(next.day==4 and not next.herd.day_over and next.herd.lap==0,"The next morning comes after a night that was cut short")
     drop(next)
-    # The hand slot is closed.
     farm.herd.day_over=false
+    # Leaving at noon comes back to noon, with the deed that was chosen.
+    drop(farm)
+    clean()
+    farm=stage()
+    farm.day=2
+    for i in 200:if not farm.herd.noon:play(farm,10.)
+    check(farm.herd.noon and farm.noon_free(),"Noon after the morning milking")
+    farm.noon_deed="sketch"
+    Saves.write(farm)
+    var noon=Saves.collect(farm)
+    next=stage()
+    check(next.herd.noon and next.noon_deed=="sketch" and not next.noon_free(),"Noon goes on")
+    play(next,300.)
+    check(next.herd.noon and next.herd.lap==1 and is_equal_approx(next.herd.progress(),.5),"The herd waits for the bell")
+    drop(next)
+    # Files from the day of three rounds: every one of them comes to a noon or to an evening. lap: the rounds made, over: the rest
+    # between two of them.
+    next=stage()
+    next.herd.day_ended.disconnect(next.night)
+    for old in [[1,1,true],[2,1,true],[2,1,false],[2,2,false],[2,3,true]]:
+        var d=noon.duplicate(true)
+        d.Herd.erase("noon")
+        d["."].erase("noon_deed")
+        d["."].day=old[0]
+        d.Herd.lap=old[1]
+        d.Herd.rest=30. if old[2] else 0.
+        d.Herd.trips.fill(float(old[1]))
+        if not old[2]:
+            d.Herd.went.fill(false)
+            d.Herd.last=-1
+        next.noon_deed=""
+        Saves.fill(next,d)
+        check(next.herd.noon==(old==[2,1,true]) and next.noon_deed=="","An old file of day %d with %d rounds: noon %s"%[old[0],old[1],next.herd.noon])
+        if next.herd.noon:next.herd.ring()
+        for i in 100:if not next.herd.day_over:play(next,20.)
+        check(next.herd.day_over,"The day of an old file ends: %s"%[old])
+    drop(next)
+    # The hand slot is closed.
     farm.money=1000000
     var left=true
     while left:

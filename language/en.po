@@ -229,6 +229,14 @@ msgid "Всё делают аппараты. Табурет у помоста б
 msgstr "The machines do everything. The stool by the platform is no longer needed"
 
 #: scripts/game.gd
+msgid "Позвонить в колокол"
+msgstr "Ring the bell"
+
+#: scripts/game.gd
+msgid "Полдень. Вечернюю дойку начинает колокол у помоста"
+msgstr "Noon. The bell by the platform begins the evening milking"
+
+#: scripts/game.gd
 msgid "Деньги  %d"
 msgstr "Money  %d"
 
@@ -658,24 +666,20 @@ msgid "Станок 2"
 msgstr "Milking bay 2"
 
 #: scripts/upgrades.gd
-msgid "Моет и доит сам, коровы идут чаще"
-msgstr "Washes and milks by itself, cows come more often"
+msgid "Моет и доит сам, забирает треть коров"
+msgstr "Washes and milks by itself, takes a third of the cows"
 
 #: scripts/upgrades.gd
 msgid "Станок 3"
 msgstr "Milking bay 3"
 
 #: scripts/upgrades.gd
-msgid "Ещё один станок, коровы идут ещё чаще"
-msgstr "One more bay, cows come even more often"
+msgid "Забирает ещё треть коров"
+msgstr "Takes another third of the cows"
 
 #: scripts/upgrades.gd
 msgid "Станок 4"
 msgstr "Milking bay 4"
-
-#: scripts/upgrades.gd
-msgid "Последний станок на помосте"
-msgstr "The last bay on the platform"
 
 #: scripts/upgrades.gd
 msgid "Тряпка и ведро"
@@ -802,8 +806,8 @@ msgid "10 коров"
 msgstr "10 cows"
 
 #: scripts/upgrades.gd
-msgid "За круг к табурету подходят 10 коров"
-msgstr "10 cows come to the stool each round"
+msgid "За дойку к табурету подходят 10 коров"
+msgstr "10 cows come to the stool at each milking"
 
 #: scripts/upgrades.gd
 msgid "Шаг коров ×1,5"
@@ -834,16 +838,16 @@ msgid "15 коров"
 msgstr "15 cows"
 
 #: scripts/upgrades.gd
-msgid "В стаде 15 коров вместо 10"
-msgstr "15 cows in the herd instead of 10"
+msgid "В стаде 15 коров вместо 10, идут они чаще"
+msgstr "15 cows in the herd instead of 10, they come more often"
 
 #: scripts/upgrades.gd
 msgid "20 коров"
 msgstr "20 cows"
 
 #: scripts/upgrades.gd
-msgid "В стаде 20 коров"
-msgstr "20 cows in the herd"
+msgid "В стаде 20 коров, идут они ещё чаще"
+msgstr "20 cows in the herd, they come even more often"
 
 #: scripts/upgrades.gd
 msgid "Надой 5 л"
