@@ -80,7 +80,7 @@ func render():
         await stage(Vector3(4.1,.03,-4.3),f.STORE+Vector3.UP*.1)
         await shot("7 Box %d"%i)
     f.tubs.fill(0.)
-    for key in ["warm","music","feeder"]:up.buy(key)
+    for key in ["warm","feeder"]:up.buy(key)
     await stage(Vector3(3.,.03,-5.75),Vector3(8.,1.75,-5.6))
     await frames(50)
     await shot("8 Feeder")

@@ -83,8 +83,8 @@ const BR=[
   ['cash',[[1085,400,4],[1136,356,3.3],[1150,298,2.9,td('cool','cool','d')],[1118,250,2.6],[1060,245,2.2,td('label','label','d')]]],
   ['herd',[[637,792,11],[706,772,9.4],[775,770,8,nd('herd10','herd','r')],[832,812,7],[896,816,6.3],[965,785,5.6,nd('herd15','herd','d',{t:15})],[1026,756,4.8],[1080,780,4.4],[1130,765,4,nd('herd20','herd','d',{t:20})],[1174,752,2.2],[1198,728,1]]],
   ['herd',[[775,770,4.4],[826,762,3.7],[880,745,3.2,td('step15','step','d')],[940,732,2.9],[1000,704,2.6,td('step2','step','r')],[1032,660,2.3],[1075,630,2,td('sensor','sensor','u')]]],
-  // A main skill that nothing grows from.
-  ['cash',[[960,500,4.8],[1030,528,4.2],[1092,522,3.8],[1160,505,3.4,nd('feeder','feeder','d')]]]];
+  // A main skill that nothing grows from, beside the music and not after it: the fork is at the cell of the first yield.
+  ['cash',[[775,640,4.6],[820,633,4],[850,624.5,3.6],[870,616.5,3.6],[910,605,3.7],[1000,583,3.6],[1090,552,3.5],[1160,505,3.4,nd('feeder','feeder','d')]]]];
 // Titles, written by the game: [x, y, width]
 const ROOM=[[400,222,110],[76,852,110],[690,240,80],[880,330,125],[1112,690,95]];
 // Every stem, leaf and flower has its place and its own seed, so the four pictures of the plant match line by line.

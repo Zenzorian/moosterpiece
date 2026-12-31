@@ -49,7 +49,7 @@ const SKILLS={
     filter={name="Фильтр",cost=550,need=["music"],text="Молоко дороже на 10 %"},
     cool={name="Охлаждение",cost=1200,need=["filter"],text="Молоко дороже на 10 %"},
     label={name="Своя этикетка",cost=2200,need=["cool"],text="Молоко дороже на 10 %"},
-    feeder={name="Кормораздатчик",cost=1000,need=["music"],text="Каждый полдень сам наполняет кадки кормом"},
+    feeder={name="Кормораздатчик",cost=1000,need=["milk12"],text="Каждый полдень сам наполняет кадки кормом"},
 }
 const TRIM=["pull","quick1","quick2","steady","rhythm1","rhythm2","pump1","pump2","water4","water6","dip2","dip1","brush1","brush2","spring","sprint","pail16","pail24","step15","step2","sensor","milk8","milk12","warm","cool","label"]
 # Each of these makes the milk dearer by BONUS.

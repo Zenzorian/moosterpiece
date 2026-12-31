@@ -237,8 +237,9 @@ func skills():
         check(litres()==step[3],"%s, fed: %s l"%[step[0],litres()])
         farm.herd.noon=true
         feeding.noon()
-    check(up.needs.feeder==["music"] and not "feeder" in up.TRIM and up.needs.values().all(func(n):return not "feeder" in n) and up.needs.filter==["music"],"The feeder comes after the music and holds up nothing")
-    check(not up.open("feeder") and up.buy("warm") and up.buy("music") and up.open("feeder") and up.open("filter"),"Open with the music")
+    check(not "feeder" in up.TRIM and up.needs.values().all(func(n):return not "feeder" in n) and up.SKILLS.music.need==["warm"] and up.needs.filter==["music"],"The feeder holds up nothing")
+    # It grows from the yield beside the music: a player who never gets the music can still buy it.
+    check(not up.open("feeder") and up.missing("feeder")=="warm" and up.buy("warm") and up.open("feeder") and ["music","filter","cool","label"].all(func(k):return not up.has(k)),"The feeder waits for the side shoots of the yield and for nothing else")
 
 func feeder():
     # Bought at noon with the pail in the hand and a part of the tubs filled.

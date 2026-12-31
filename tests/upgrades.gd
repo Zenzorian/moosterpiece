@@ -146,11 +146,14 @@ func run():
     for k in up.level:up.level[k]=0
     # A skill on a stem opens after every side shoot of the one before it, a side shoot only after its own need.
     var gates={both=["pull","quick1","quick2"],rig=["steady","rhythm1","rhythm2"],bay2=["pump1","pump2","washer","brush1","brush2","spring"],bay3=["bay2"],bay4=["bay3"],
-        basin=["water4","water6"],washer=["dip2","dip1"],pipes=["sprint","pail16","pail24"],herd15=["step15","step2","sensor"],herd20=["herd15"],music=["milk8","milk12","warm"],filter=["music"],feeder=["music"]}
+        basin=["water4","water6"],washer=["dip2","dip1"],pipes=["sprint","pail16","pail24"],herd15=["step15","step2","sensor"],herd20=["herd15"],music=["milk8","milk12","warm"],filter=["music"],feeder=["milk8","milk12","warm"]}
     check(up.SKILLS.keys().filter(func(k):return up.SKILLS[k].cost>0 and not k in up.TRIM).all(func(k):return gates.has(k)),"A gate for every skill on a stem")
     for key in gates:
         var asked=up.needs[key].filter(func(k):return up.SKILLS[k].cost>0)
         check(asked.size()==gates[key].size() and gates[key].all(asked.has),"%s needs %s"%[key,asked])
+    for k in ["milk8","milk12","warm"]:up.level[k]=1
+    check(up.open("feeder") and up.missing("feeder")=="" and not up.has("music") and not up.open("filter"),"The feeder can be bought without the music")
+    for k in up.level:up.level[k]=0
     check(up.TRIM.all(func(k):return up.needs[k]==up.SKILLS[k].need or not up.SKILLS[k].need and up.open(k)),"The rule leaves the side shoots alone")
     # Cows start on the meadow: bring the first one to the stool and let the queue fill behind her.
     player.position=Vector3(-8.2,.03,-3.9)
