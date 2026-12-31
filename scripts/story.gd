@@ -27,11 +27,17 @@ const THEN=["Теперь стоим в Гданьске, чинят винт. �
 const REPLIES={show="Сходи на выставку",cows="Сходи на конференцию"}
 # The card of each letter. The last one names no town: a lighthouse.
 const PORTS=["Rotterdam","Gdansk","Marseille","Lisboa","Lighthouse"]
-# Under the first letter.
-const MIXED="Рябина. Он всегда путал."
+# What the old painter says after a letter, by its number: the second one sends the girl to the barn.
+const AFTER={0:"Рябина. Он всегда путал.",1:"Мамин фартук так и висел в коровнике, на гвозде."}
+# The letter from the art school comes on an evening of its own after the fourth letter, a sheet folded across in a plain envelope.
+const SCHOOL="Здравствуйте. Мы посмотрели рисунки, которые вы прислали весной. Коровы у вас живые, а людей нет совсем. Этому мы научим.\nЗанятия начинаются в сентябре. Место держим за вами до конца лета. Напишите, приедете ли вы."
+const SIGNED="Художественная школа"
+const LATER={"farm":"Убрать в ящик","self":"Ответить"}
+const EIGHTH=8
 # One of these stands under "День N", each only once: the first whose time has come, see ripe().
 const VOICE={
     rowan="Рябина умерла весной, отец только ушёл в рейс. Я ему не написала. А сюда вернула.",
+    roof="Крыша протекла там же, где в прошлые дожди.",
     mug="Мамину кружку я оставила на скамье. Пусть стоит.",
     brief="Отец писал коротко. Я перечитывала долго.",
     floor="Он написал «еду». Я три раза вымыла пол.",
@@ -69,18 +75,28 @@ var opened=0
 var choices={}
 # Noons with the tubs less noons with the pencil.
 var noons=0
+# The card "Лето кончилось" was shown: the picture waits for the name.
+var over=false
 # The keys of VOICE that were shown.
 var said=[]
 
-func due():
-    return letters<DAYS.size() and game.day>=DAYS[letters] and wrote<game.day
+func school():
+    return letters>=4 and game.day>=EIGHTH and wrote<game.day and not choices.has("school")
 
-# What lies on the desk this evening, for letter.gd: the picture on the card, whether the letter is clipped to it, the text, the name
-# under it, the answers and what the old painter says afterwards. Nothing on most evenings.
+# The apron waits from the second letter on.
+func apron():
+    return letters>=2 and not choices.has("apron")
+
+func due():
+    return school() or letters<DAYS.size() and game.day>=DAYS[letters] and wrote<game.day
+
+# What lies on the desk this evening, for letter.gd: the picture on the card, whether the letter is clipped to it or comes out of it as
+# an envelope, the text, the name under it, the answers and what the old painter says afterwards. Nothing on most evenings.
 func post():
     if not due():return {}
+    if school():return {picture="res://art/PostcardEnvelope.webp",clip=false,text=tr(SCHOOL),sign_=SIGNED,replies=LATER,say=""}
     var picture="res://art/Postcard%s.webp"%PORTS[letters]
-    return {picture=picture if ResourceLoader.exists(picture) else "",clip=true,text=told(),sign_="Папа",replies=REPLIES if letters<4 else {},say=MIXED if letters==0 else ""}
+    return {picture=picture if ResourceLoader.exists(picture) else "",clip=true,text=told(),sign_="Папа",replies=REPLIES if letters<4 else {},say=AFTER.get(letters,"")}
 
 func told():
     if letters==0:return tr(FIRST)
@@ -92,6 +108,10 @@ func told():
 
 # She has read it, and answered unless it was the last. What he has found comes with the letter that tells of it.
 func read(way=""):
+    if school():
+        choices.school=String(way)
+        wrote=game.day
+        return
     if letters>0:
         if answers[-1]=="show":game.painter.paints=mini(4,game.painter.paints+1)
         else:opened=mini(4,opened+1)
@@ -119,6 +139,7 @@ func ripe(k):
         "ache":return game.upgrades.has("bay2")
         "radio":return game.upgrades.has("music")
         "ten":return game.herd.get_child_count()==10
+        "roof":return game.day+1==game.rain.DAY
         "tea":return game.noon_deed=="sketch"
     return true
 

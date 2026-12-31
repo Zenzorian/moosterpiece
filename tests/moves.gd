@@ -184,6 +184,15 @@ func run():
     m.milk[j]=[0.,0.,0.,0.]
     await act("The cups come off, a pat, then the player gets up",player.press.bind(seat),func():return farm.herd.at_stool<0 and not player.seated and farm.machines.cups[0].is_empty() and farm.machines.carried==0.,0.,.42)
     for i in 2:for key in up.SKILLS:if not key.begins_with("herd"):up.buy(key)
+    farm.story.letters=2
+    for way in ["use","next"]:
+        farm.story.choices={}
+        farm.apron.hang()
+        await stage(Vector3(4.1,.03,-4.2),1.2)
+        var press=InputEventAction.new()
+        press.action=way
+        press.pressed=true
+        await act("The apron, "+way,player.press.bind(press),func():return farm.story.choices.apron==("farm" if way=="use" else "self") and not farm.apron.visible)
     await stage(Vector3(-8.1,.03,-3.8),.2)
     await act("Take the stool to the corner",func():farm.interact(true),func():return farm.retired and farm.scene==null and player.enabled,10.,.2)
     # The effects of the actions, see scripts/effects.gd, and none stays behind.

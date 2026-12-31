@@ -60,7 +60,7 @@ func render():
     cam.fov=57
     farm.player.global_position=Vector3(-9.4,.03,-3.5)
     farm.player.rotation.y=-.6
-    farm.stow()
+    farm.stow("farm")
     var scene=farm.scene
     scene.set_process(false)
     for a in [["Stool1",.9],["Stool2",1.9],["Stool3",2.6],["Stool4",4.1],["Stool5",6.4],["Stool6",9.1]]:

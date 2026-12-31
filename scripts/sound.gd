@@ -15,6 +15,8 @@ const LOOPS={
     "Barn":{unit=12.,late=0.,at=[Vector3.ZERO]},
     # The old wireless of the skill "Классика в коровнике", at the wall. Its bus goes to Music: the slider of the music is for it too.
     "Radio":{unit=4.,late=0.,at=[Vector3(7.5,2.,-8.8)]},
+    # As hard as it rains, see rain.gd, made by Source/rain.py.
+    "Rain":{unit=12.,late=0.,at=[Vector3.ZERO],file="rain.wav"},
 }
 # Decibels the wind and the leaves lose behind the walls, and the seconds from outside to inside.
 const MUFFLE=9.
@@ -179,8 +181,9 @@ func _ready():
     music.stream.loop=true
     add_child(music)
     for n in LOOPS:
-        var stream=load("res://sound/farm/%s.ogg"%n.to_lower())
-        stream.loop=true
+        var stream=load("res://sound/farm/"+LOOPS[n].get("file",n.to_lower()+".ogg"))
+        # A wav goes round by its import.
+        if stream is AudioStreamOggVorbis:stream.loop=true
         loops[n]=[]
         for i in LOOPS[n].at.size():
             var p=source(n,LOOPS[n],stream,LOOPS[n].at[i])
@@ -332,6 +335,10 @@ func _process(dt):
     loops.Radio[0].volume_db=-MUFFLE*(1.-indoors)
     music.volume_linear=1.-indoors*float(game.herd.music)
     loops.Barn[0].position=game.player.eyes.global_position
+    var wet=game.rain.now
+    loops.Rain[0].position=game.player.eyes.global_position
+    loops.Rain[0].stream_paused=wet==0.
+    loops.Rain[0].volume_linear=wet*(1.-.6*indoors)
     # The wind is all around: it goes with the player but does not turn with the head.
     for i in 2:loops.Wind[i].position=game.player.global_position+LOOPS.Wind.at[i]
     if randf()<dt*DRIP:play("Drip",game.trough.global_position+Vector3.UP*game.moves.POOL)
@@ -347,6 +354,8 @@ func _process(dt):
         wait[n]-=dt
         if wait[n]>0.:continue
         wait[n]=randf_range(CALLS[n].every[0],CALLS[n].every[1])
+        # In the rain only the cows and the village are heard.
+        if wet>.3 and not CALLS[n].from in ["herd","village","boards"]:continue
         call_out(n,t)
 
 func call_out(n,t=0.):

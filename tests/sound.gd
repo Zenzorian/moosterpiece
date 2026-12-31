@@ -57,7 +57,7 @@ func sounds(farm):
         var bus=AudioServer.get_bus_index(n)
         check(bus>0 and AudioServer.get_bus_send(bus)==("Farm" if n!="Radio" else "Music"),"%s has its own volume"%n)
     for n in sound.loops:
-        for p in sound.loops[n]:check(p.bus==n and p.stream.loop and not p.stream.instantiate_playback()==null,"%s goes on"%n)
+        for p in sound.loops[n]:check(p.bus==n and (p.stream.loop_mode if p.stream is AudioStreamWAV else p.stream.loop) and not p.stream.instantiate_playback()==null,"%s goes on"%n)
     sound._process(0.)
     var feet=farm.player.global_position
     check(sound.loops.Wind[0].global_position.x<feet.x-5. and sound.loops.Wind[1].global_position.x>feet.x+5.,"Wind on both sides of the player")

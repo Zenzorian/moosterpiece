@@ -1,6 +1,7 @@
 extends SceneTree
-# --resolution 1440x810 --fixed-fps 60 -s res://tests/story_views.gd [-- letters|skills [language]]
-# The story as the player sees it, in previews/story: the letters on the desk with the answers, the cards of the days, the skill sheet.
+# --resolution 1440x810 --fixed-fps 60 -s res://tests/story_views.gd [-- letters|skills|school|apron|stool|rain [language]]
+# The story as the player sees it, in previews/story: the letters on the desk with the answers, the cards of the days, the skill sheet,
+# the letter from the school, both ways of the apron and of the stool, the rain.
 const Evening=preload("res://scripts/evening.gd")
 const FOLDER="res://previews/story/"
 var farm
@@ -29,6 +30,12 @@ func run():
     await frames(10)
     if not only or "letters" in only:await letters()
     if not only or "skills" in only:await skills()
+    if not only or "school" in only:await school()
+    farm.player.set_physics_process(false)
+    farm.player.enabled=true
+    if not only or "apron" in only:await apron()
+    if not only or "stool" in only:await stool()
+    if not only or "rain" in only:await rain()
     quit()
 
 # From the evening to the point where the letter does this.
@@ -36,6 +43,106 @@ func until(evening,step,t):
     while not evening.letter or evening.letter.step!=step or evening.letter.t<t:evening.advance(1./30.)
     # The hands need a moment to come along.
     await frames(20)
+
+# The evening of a day, at the desk.
+func desk(day):
+    farm.day=day
+    farm.story.wrote=0
+    await frames(2)
+    farm.herd.day_over=true
+    farm.night()
+    var evening=farm.get_child(-1)
+    evening.set_process(false)
+    while evening.step!=Evening.DESK:
+        evening.advance(.5)
+        await process_frame
+    return evening
+
+func school():
+    Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+    story.letters=4
+    story.answers=["show","cows","show","cows"]
+    story.choices={}
+    var evening=await desk(story.EIGHTH)
+    var letter=evening.letter
+    await until(evening,letter.CARD_,letter.LEAST+.1)
+    await shot("school-card")
+    letter.next()
+    await until(evening,letter.LOOSE,1.)
+    await shot("school-loose")
+    await until(evening,letter.OPENS,.5)
+    await shot("school-opens")
+    await until(evening,letter.ANSWER,.6)
+    await shot("school-answers")
+    letter.answer("self")
+    while is_instance_valid(evening) and not evening.is_queued_for_deletion():
+        evening.advance(.2)
+        await process_frame
+
+func stand(at,to):
+    farm.player.global_position=at
+    farm.player.rotation.y=atan2(at.x-to.x,at.z-to.z)
+    var d=to-farm.player.eyes.global_position
+    farm.player.eyes.rotation.x=atan2(d.y,Vector2(d.x,d.z).length())
+    farm.player.sight()
+
+func apron():
+    Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+    story.letters=2
+    farm.daylight_cycle.phase=.3
+    var nail=farm.apron.NAIL
+    for way in ["farm","self"]:
+        story.choices={}
+        farm.apron.hang()
+        stand(Vector3(4.,.03,-4.4),nail+Vector3.DOWN*.45)
+        await frames(4)
+        if way=="farm":await shot("apron-hangs")
+        farm.interact(way=="farm",way=="self")
+        var now=0
+        for n in [42,58,68,78,86]:
+            await frames(n-now)
+            now=n
+            await shot("apron-%s%d"%[way,n])
+        await frames(60)
+
+func stool():
+    Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+    farm.day=13
+    farm.daylight_cycle.phase=.6
+    var seat=farm.player.seat.global_transform
+    for way in ["farm","self"]:
+        farm.retired=false
+        farm.player.seat.global_transform=seat
+        stand(Vector3(-8.35,.03,-3.7),seat.origin)
+        story.over=true
+        await frames(4)
+        if way=="farm":await shot("stool-offer")
+        farm.stow(way)
+        var scene=farm.get_child(-1)
+        scene.set_process(false)
+        for t in [1.6,4.6,6.2,9.]:
+            while scene.t<t:scene.advance(1./30.)
+            await frames(16)
+            await shot("stool-%s%d"%[way,t*10])
+        scene.advance(1.)
+        await frames(3)
+
+func rain():
+    farm.day=farm.rain.DAY
+    farm.daylight_cycle.day=farm.day
+    farm.daylight_cycle.phase=.2
+    farm.daylight(.2)
+    farm.set_level(farm.Fill.EMPTY)
+    stand(Vector3(-10.,.03,5.),Vector3(-6.,1.4,-6.))
+    await frames(90)
+    await shot("rain-yard")
+    farm.rain.caught=.6
+    stand(Vector3(-7.4,.03,-3.9),farm.pail.global_position)
+    await frames(60)
+    await shot("rain-pail")
+    stand(Vector3(7.,.03,-5.7),Vector3(-3.,1.4,-5.6))
+    await frames(60)
+    await shot("rain-barn")
 
 func letters():
     Input.mouse_mode=Input.MOUSE_MODE_CAPTURED

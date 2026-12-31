@@ -81,10 +81,26 @@ rotterdam(){const Q=566;
   for(const[x,y,l]of[[96,690,300],[872,668,236],[400,750,330]])for(let k=0;k<26;k++){const u=x+rr(-6,l),v=y+rr(0,18);stroke([[u,v],[u+rr(20,50),v+rr(-1,1)]],R()<.7?'#2f4d57':'#7fa3a0',rr(3,6),.75)}
   gull(330,96,20);gull(388,132,14);gull(1010,170,16);return'Rotterdam'}};
 
-function card(what){seed(41);C.fillStyle='#f3ead6';C.fillRect(0,0,CW,CH);const view=rect(EDGE,EDGE,CW-2*EDGE,LOW-EDGE);C.save();trace(C,view);C.closePath();C.clip();G.save();trace(G,view);G.closePath();G.clip();const name=VIEWS[what]();
+function card(what){if(what=='envelope')return envelope();seed(41);C.fillStyle='#f3ead6';C.fillRect(0,0,CW,CH);const view=rect(EDGE,EDGE,CW-2*EDGE,LOW-EDGE);C.save();trace(C,view);C.closePath();C.clip();G.save();trace(G,view);G.closePath();G.clip();const name=VIEWS[what]();
   // The print has yellowed.
   C.globalCompositeOperation='multiply';C.fillStyle='#fff0d2';C.globalAlpha=.75;C.fillRect(0,0,CW,CH);C.restore();G.restore();C.globalAlpha=1;C.globalCompositeOperation='source-over';
   const c=document.createElement('canvas');c.width=CW;c.height=CH;const g=c.getContext('2d');for(const l of[C,G])g.drawImage(l.canvas,0,0,CW*D,CH*D,0,0,CW,CH);
   if(name){g.fillStyle='#5a4638';g.font='italic 34px Georgia, serif';g.textAlign='center';g.letterSpacing='3px';g.fillText(name,CW/2,LOW+48)}
   // Worn corners and edges.
   for(let k=0;k<900;k++){const t=Math.floor(R()*4),u=R(),d=Math.pow(R(),3)*16,x=t<2?u*CW:t==2?d:CW-d,y=t<2?(t?d:CH-d):u*CH;g.globalAlpha=rr(.05,.2);g.fillStyle=R()<.6?'#b79a6c':'#fffaf0';g.fillRect(x,y,rr(1,7),rr(1,3))}g.globalAlpha=1;return c}
+
+// The envelope of the art school, seen from the address: a stamp with its postmark, a palette in the corner and handwriting nobody has to read.
+function envelope(){seed(12);const Q=rect(0,0,CW,CH);gouache(Q,'#f1ead2',{n:260,w:26,l:220,dir:.04,a:.35,to:['#f8f2df','#e6dcbc','#ece2c6']});
+  // The flaps show through the paper.
+  for(const p of[P(0,0,520,430,CW/2,470,680,430,CW,0),P(0,CH,470,420),P(CW,CH,730,420)])stroke(p,'#cbb591',5,.35,.6);
+  const X=958,Y=64,W=170,H=206;gouache(rect(X,Y,W,H),'#fbf4e2',{n:8,w:8,l:40});for(const[a,b,n,x,y]of[[1,0,11,X,Y],[1,0,11,X,Y+H],[0,1,13,X,Y],[0,1,13,X+W,Y]])for(let i=0;i<=n;i++){C.fillStyle='#f1ead2';C.beginPath();C.arc(x+a*i*W/n,y+b*i*H/n,5.4,0,7);C.fill()}
+  gouache(rect(X+15,Y+15,W-30,H-30),'#8fb7bd',{n:20,w:10,l:60});gouache([...sample(P(X+15,Y+136,X+60,Y+112,X+110,Y+128,X+W-15,Y+104)),[X+W-15,Y+H-15],[X+15,Y+H-15]],'#6f9160',{n:14,w:9,l:50});
+  gouache(P(X+58,Y+140,X+58,Y+104,X+80,Y+86,X+102,Y+104,X+102,Y+140),'#b0503a',{n:6,w:5,l:20});stroke(P(X+52,Y+106,X+80,Y+82,X+108,Y+106),'#4a4452',5,1,.2);
+  const ink='#4d5b78';for(const r of[74,60])pen(sample(Array.from({length:25},(_,i)=>[868+Math.cos(i/24*6.283)*r,176+Math.sin(i/24*6.283)*r]),1),{l:0,w:4,a:.6,ink});for(let i=0;i<4;i++)pen(sample(Array.from({length:12},(_,k)=>[940+k*19,128+i*28+Math.sin(k*1.1)*6])),{l:0,w:4,a:.55,ink});for(let i=0;i<3;i++)stroke(P(832,160+i*18,832+rr(48,72),160+i*18),ink,5,.6,.5);
+  // The palette of the school with two brushes.
+  const z=sample(P(74,120,96,74,160,58,214,86,212,132,176,136,164,164,118,172,82,154),1);gouache(z,'#3f6b86',{n:10,w:7,l:40});for(const[x,y,c]of[[112,96,'#d9a63c'],[146,82,'#b8402f'],[180,94,'#f3e6c8'],[104,132,'#7fa08a']]){C.fillStyle=c;C.beginPath();C.arc(x,y,10,0,7);C.fill()}
+  stroke(P(150,190,238,62),'#8b5a34',6,1,.2);stroke(P(180,190,254,82),'#8b5a34',6,1,.2);for(let i=0;i<2;i++)stroke(P(74,216+i*24,250-i*50,216+i*24),'#3f6b86',7,.8,.6);
+  // The address.
+  const pen_='#2c3f63';for(let r=0;r<4;r++){let x=470+r*14;const y=440+r*92;while(x<[1010,1080,900,1040][r]){const l=rr(60,150),p=[];for(let u=0;u<l;u+=9)p.push([x+u,y+rr(-15,11)*(u%27?.7:1.5)]);line(sample(p),{l:0,w:3.4,a:.9,wob:.3,ink:pen_});x+=l+rr(22,34)}}
+  const c=document.createElement('canvas');c.width=CW;c.height=CH;const g=c.getContext('2d');for(const l of[C,G])g.drawImage(l.canvas,0,0,CW*D,CH*D,0,0,CW,CH);return c}
+

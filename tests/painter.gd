@@ -18,6 +18,7 @@ func stage():
     painter=farm.painter
     # The evenings have no letters here, tests/story.gd has them.
     farm.story.letters=5
+    farm.story.choices.school="farm"
     for n in [farm,herd,farm.milking,farm.machines,farm.moves,player]:
         n.set_process(false)
         n.set_physics_process(false)

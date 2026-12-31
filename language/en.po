@@ -1173,3 +1173,51 @@ msgstr "The cows leave by themselves. You can still give them a pat."
 #: scripts/story.gd
 msgid "Папа"
 msgstr "Papa"
+
+#: scripts/story.gd
+msgid "Здравствуйте. Мы посмотрели рисунки, которые вы прислали весной. Коровы у вас живые, а людей нет совсем. Этому мы научим.\nЗанятия начинаются в сентябре. Место держим за вами до конца лета. Напишите, приедете ли вы."
+msgstr "Good day. We have looked at the drawings you sent us in spring. Your cows are alive, but there are no people at all. That we can teach you.\nClasses begin in September. We are keeping a place for you until the end of summer. Please write whether you will come."
+
+#: scripts/story.gd
+msgid "Художественная школа"
+msgstr "The School of Art"
+
+#: scripts/story.gd
+msgid "Убрать в ящик"
+msgstr "Put it in the drawer"
+
+#: scripts/story.gd
+msgid "Ответить"
+msgstr "Write back"
+
+#: scripts/story.gd
+msgid "Мамин фартук так и висел в коровнике, на гвозде."
+msgstr "Mum's apron was still hanging in the barn, on its nail."
+
+#: scripts/story.gd
+msgid "Крыша протекла там же, где в прошлые дожди."
+msgstr "The roof leaked in the same place as in the last rains."
+
+#: scripts/game.gd
+msgid "Дождь наполнит ведро сам"
+msgstr "The rain will fill the pail by itself"
+
+#: scripts/letter.gd
+msgid "Достать письмо"
+msgstr "Take out the letter"
+
+#: scripts/game.gd
+msgid "Надеть мамин фартук"
+msgstr "Put on Mum's apron"
+
+#: scripts/game.gd
+msgid "Забрать под кисти"
+msgstr "Take it for the brushes"
+
+#: scripts/game.gd
+msgid "Отнести к мольберту"
+msgstr "Carry it to the easel"
+
+#: scripts/game.gd
+msgid "Лето кончилось. Табурет у помоста больше не нужен"
+msgstr "Summer is over. The stool by the platform is no longer needed"

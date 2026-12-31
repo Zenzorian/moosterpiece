@@ -1,11 +1,11 @@
-# Paint the postcards of the father into art/, one for each letter.
+# Paint the postcards of the father into art/, one for each letter, and the envelope of the art school.
 #   python3 render.py [rotterdam]          needs Chrome or Edge
 import base64,os,shutil,subprocess,sys,tempfile
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
 ART=HERE.parent.parent/"art"
 BROWSER=next((b for b in [shutil.which("google-chrome"),shutil.which("chromium"),"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",r"C:\Program Files\Google\Chrome\Application\chrome.exe",r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"] if b and os.path.exists(b)),None)
-CARDS=["rotterdam"]
+CARDS=["rotterdam","envelope"]
 
 def write(what):
     profile=tempfile.mkdtemp()

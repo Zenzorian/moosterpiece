@@ -97,6 +97,7 @@ func run():
     same(Saves.collect(farm).Herd,Saves.collect(next).Herd,"300 s later")
     # Saved between the last cow and the morning, on an evening without a letter.
     farm.story.letters=5
+    farm.story.choices.school="farm"
     farm.herd.day_over=true
     Saves.write(farm)
     drop(next)

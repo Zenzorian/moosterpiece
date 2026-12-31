@@ -16,6 +16,7 @@ func stage():
     herd=farm.herd
     # No letters and nothing left to say: tests/story.gd has them.
     farm.story.letters=5
+    farm.story.choices.school="farm"
     farm.story.said=farm.story.VOICE.keys()
     for n in [farm,herd,farm.milking,farm.machines,farm.moves,player]:
         n.set_process(false)

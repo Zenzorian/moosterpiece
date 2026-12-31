@@ -411,7 +411,7 @@ func retire():
     farm.moves.finish()
     # The capsule comes back at the end of the frame.
     player.position=Vector3(-8.5,.03,-3.9)
-    check(farm.interact(false)=="R   Убрать табурет в угол","Stool on offer once everything is automatic: "+farm.interact(false))
+    check(farm.interact(false)=="R   Убрать табурет в угол     F   Отнести к мольберту","Stool on offer once everything is automatic: "+farm.interact(false))
     farm.interact(true)
     farm.moves.finish()
     var scene=farm.scene
@@ -429,8 +429,8 @@ func retire():
     check(lifted>.4,"Stool lifted in the hands: %.2f m"%lifted)
     check(farm.scene==null and player.enabled,"The scene ends and gives control back")
     check(eye.distance_to(player.eyes.global_position)<.01,"The view does not jump at the end of the scene: %.3f m"%eye.distance_to(player.eyes.global_position))
-    check(stool.global_position.distance_to(Vector3(3.15,0.,-3.25))<.01 and scene.CORNER.is_equal_approx(stool.global_transform),"Stool in the barn corner")
-    check(player.global_position.distance_to(scene.STAND)<.01 and absf(player.eyes.rotation.z)<.001,"Player stands in the barn")
+    check(stool.global_position.distance_to(Vector3(3.15,0.,-3.25))<.01 and scene.corner.is_equal_approx(stool.global_transform),"Stool in the barn corner")
+    check(player.global_position.distance_to(scene.door)<.01 and absf(player.eyes.rotation.z)<.001,"Player stands in the barn")
     player.global_position=stool.global_position+Vector3(.9,.03,0.)
     player.toggle_seat()
     farm.moves.finish()

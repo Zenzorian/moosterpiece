@@ -1173,3 +1173,51 @@ msgstr "Las vacas se van solas. Aun así se les puede dar una palmada."
 #: scripts/story.gd
 msgid "Папа"
 msgstr "Papá"
+
+#: scripts/story.gd
+msgid "Здравствуйте. Мы посмотрели рисунки, которые вы прислали весной. Коровы у вас живые, а людей нет совсем. Этому мы научим.\nЗанятия начинаются в сентябре. Место держим за вами до конца лета. Напишите, приедете ли вы."
+msgstr "Buenos días. Hemos visto los dibujos que nos envió en primavera. Sus vacas están vivas, pero no hay ni una persona. Eso se lo enseñaremos.\nLas clases empiezan en septiembre. Le guardamos la plaza hasta el final del verano. Escríbanos si vendrá."
+
+#: scripts/story.gd
+msgid "Художественная школа"
+msgstr "Escuela de Arte"
+
+#: scripts/story.gd
+msgid "Убрать в ящик"
+msgstr "Guardarla en el cajón"
+
+#: scripts/story.gd
+msgid "Ответить"
+msgstr "Contestar"
+
+#: scripts/story.gd
+msgid "Мамин фартук так и висел в коровнике, на гвозде."
+msgstr "El delantal de mamá seguía colgado en el establo, en su clavo."
+
+#: scripts/story.gd
+msgid "Крыша протекла там же, где в прошлые дожди."
+msgstr "El tejado goteó en el mismo sitio que con las lluvias pasadas."
+
+#: scripts/game.gd
+msgid "Дождь наполнит ведро сам"
+msgstr "La lluvia llenará el cubo sola"
+
+#: scripts/letter.gd
+msgid "Достать письмо"
+msgstr "Sacar la carta"
+
+#: scripts/game.gd
+msgid "Надеть мамин фартук"
+msgstr "Ponerse el delantal de mamá"
+
+#: scripts/game.gd
+msgid "Забрать под кисти"
+msgstr "Llevárselo para los pinceles"
+
+#: scripts/game.gd
+msgid "Отнести к мольберту"
+msgstr "Llevarlo al caballete"
+
+#: scripts/game.gd
+msgid "Лето кончилось. Табурет у помоста больше не нужен"
+msgstr "El verano ha terminado. El taburete junto a la plataforma ya no hace falta"

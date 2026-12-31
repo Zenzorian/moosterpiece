@@ -639,8 +639,8 @@ func advance(dt,call_next=false):
                     var slot=held.find(a)
                     var lead=minf(distance[a],turn(a))
                     limit=minf(limit,lead-SPACE if slot<1 else SLOTS[slot-1])
-                # With three machines nobody stops at the stool: she waits before it until one is free.
-                if not halt[0] and not done[j] and old<=-SPACE and room(j,0)<=0:limit=minf(limit,-SPACE)
+                # With three machines nobody stops at the stool: she waits before it until one is free. Without any she walks on.
+                if not halt[0] and halt.has(true) and not done[j] and old<=-SPACE and room(j,0)<=0:limit=minf(limit,-SPACE)
                 if old<turn(j):limit=minf(limit,old+space(j))
                 if j==petted:limit=minf(limit,old+coast)
                 if j!=departing and not held.has(j) and old<limit:

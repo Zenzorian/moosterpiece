@@ -11,6 +11,11 @@ func stage():
     story=farm.story
     # What the file has, or a new summer.
     story.letters=Saves.read().Story.letters if farm.saved else 0
+    story.choices=Saves.read().Story.choices if farm.saved else {}
+
+# On the days without a letter there is nothing on the desk but the one from the school.
+func due():
+    return story.due() and not story.school()
 
 # Every way through the letters by the days alone.
 func letters():
@@ -19,7 +24,12 @@ func letters():
         var evenings=[]
         for d in range(1,16):
             farm.day=d
-            check(story.due()==(d in Story.DAYS),"Day %d of %s"%[d,ways])
+            check(due()==(d in Story.DAYS) and story.school()==(d==8),"Day %d of %s"%[d,ways])
+            if story.school():
+                var paper=story.post()
+                check(not paper.clip and ResourceLoader.exists(paper.picture) and paper.sign_==Story.SIGNED and paper.replies==Story.LATER,"The letter from the school")
+                story.read("self" if d%2 else "farm")
+                check(story.choices=={"school":"farm"} and story.letters==4 and not story.due(),"It is a choice of its own: %s"%story.choices)
             if not story.due():continue
             evenings.append(d)
             var n=story.letters
@@ -30,7 +40,7 @@ func letters():
                 var way=ways[n-1]
                 var time=ways.slice(0,n).count(way)
                 check(post.text.begins_with(Story.HANDS if way=="cows" and time==3 else Story.TOLD[way][time-1]),"Letter %d tells of the visit no. %d to %s: %s"%[n,time,way,post.text])
-            check(post.replies.size()==(2 if n<4 else 0) and (post.say!="")==(n==0),"The answers of letter %d"%n)
+            check(post.replies.size()==(2 if n<4 else 0) and (post.say!="")==(n<2),"The answers of letter %d"%n)
             check(("Мама" in post.text or "маму" in post.text)==(n==4),"Only the last letter speaks of the mother: %s"%post.text)
             story.read(ways[n] if n<4 else "")
             check(not story.due(),"One letter an evening")
@@ -70,7 +80,7 @@ func lines():
     var seen=[]
     for d in range(1,16):
         farm.day=d
-        if story.due():story.read("show" if story.letters<4 else "")
+        if story.due():story.read("self" if story.school() else "show" if story.letters<4 else "")
         farm.noon_deed="sketch" if d==6 else ""
         var line=story.line()
         if line:
@@ -78,6 +88,7 @@ func lines():
             seen.append(line)
             story.said.append(line)
         if d==1:check(line=="morning","The first card: "+line)
+        check((line=="roof")==(d==9),"The roof leaks when the rain comes: day %d, %s"%[d+1,line])
         if d==4:check("rowan" in seen,"Rowan is dead before he asks for her: %s"%[seen])
     print("Lines: ",seen)
     check(not "radio" in seen and not "ache" in seen,"No radio and no machine, no word of them")
@@ -170,13 +181,14 @@ func fits(letter):
             var told=tr(Story.TOLD[way][time])
             if n==3 and time<3:told+=" "+tr(Story.MOTHER)
             texts.append(told+"\n"+tr(Story.THEN[n]))
+        texts.append(tr(Story.SCHOOL))
         for t in texts:
             letter.text.text=t
             least[code]=mini(least.get(code,99),letter.letters(room))
         check(least[code]>=24,"%s: the letters of the father are too small, %d"%[code,least[code]])
         for b in letter.row.get_children():check(b.get_minimum_size().x<560.,"%s: \"%s\" is too wide"%[code,b.atr(b.text)])
         var font=letter.get_theme_default_font()
-        check(font.get_string_size(tr(Story.MIXED),0,-1,34).x<1300.,"%s: the remark is one line"%code)
+        check(Story.AFTER.values().all(func(s):return font.get_string_size(tr(s),0,-1,34).x<1300.),"%s: the remark is one line"%code)
         for k in Story.VOICE:check(font.get_multiline_string_size(tr(Story.VOICE[k]),0,1000.,34).y<34*3.6,"%s: \"%s\" has more than two lines"%[code,tr(Story.VOICE[k])])
         var sheet=farm.upgrades.menu
         for k in Story.MEMORY:check(sheet.small(tr(Story.MEMORY[k]),sheet.SLIP.size.y-20.,sheet.SLIP.size.x-52.,28)>=18,"%s: \"%s\" is too small"%[code,tr(Story.MEMORY[k])])
@@ -184,6 +196,7 @@ func fits(letter):
             story.letters=n
             check(sheet.waiting("music")!="" and sheet.small(tr(sheet.waiting("music")),sheet.WAIT,sheet.NOTE.size.x,23)>=17,"%s: what the skill waits for is too small"%code)
         story.letters=0
+        story.choices={}
     print("Smallest letters: ",least," on ",room)
     Settings.put("language","")
 
@@ -255,6 +268,110 @@ func both():
     check(story.noons==-1 and farm.day==4,"The noon counts")
     drop()
 
+# In real time tests/moves.gd takes it. The apron, once and only after the second letter, and only from inside the barn.
+func apron():
+    for way in ["farm","self"]:
+        stage()
+        var at=farm.apron.NAIL
+        player.global_position=Vector3(3.6,.03,-3.8)
+        story.letters=1
+        check(not farm.apron.visible==story.choices.has("apron") and farm.interact(false)=="","Before the second letter it only hangs there")
+        story.letters=2
+        player.global_position=Vector3(1.5,.03,-3.7)
+        check(not "фартук" in farm.interact(false),"Not through the wall")
+        player.global_position=Vector3(3.6,.03,-3.8)
+        check(farm.interact(false)=="R   Надеть мамин фартук     F   Забрать под кисти","The two ways: "+farm.interact(false))
+        press(way)
+        check(farm.moves.busy() and not story.choices.has("apron"),"She reaches for it")
+        farm.moves.finish()
+        farm.apron._process(0.)
+        check(story.choices=={"apron":way} and story.lean()==(1 if way=="farm" else -1) and not farm.apron.visible,"It is hers: %s"%story.choices)
+        check(farm.interact(false)=="" and at.distance_to(player.global_position)<3.,"Only once")
+        drop()
+
+# The key of a way, as the player presses it.
+func press(way):
+    var event=InputEventAction.new()
+    event.action="use" if way=="farm" else "next"
+    event.pressed=true
+    player.press(event)
+
+# The stool goes either way, for a farm of machines and at the end of the summer.
+func stool():
+    for way in ["farm","self"]:
+        clean()
+        Saves.path=FILE
+        stage()
+        player.global_position=player.seat.global_position+Vector3(0.,.03,1.)
+        check(not "табурет" in farm.interact(false),"She still needs it")
+        if way=="farm":for k in farm.upgrades.SKILLS:farm.upgrades.level[k]=1
+        else:story.over=true
+        farm.upgrades.apply()
+        check(farm.interact(false)=="R   Убрать табурет в угол     F   Отнести к мольберту","The two ways of the stool: "+farm.interact(false))
+        press(way)
+        farm.moves.finish()
+        var scene=farm.scene
+        scene.set_process(false)
+        while farm.scene:
+            scene.advance(.05)
+            check(player.eyes.global_position.y>.4 and absf(player.eyes.rotation.x)<1.5,"The look of the scene")
+        var place=scene.PLACES[way][0]
+        check(farm.retired and story.choices.stool==way and story.lean()==(2 if way=="farm" else -2) and player.seat.global_transform.is_equal_approx(place),"The stool is there: %s"%story.choices)
+        # She can walk away from it.
+        if way=="self":check(player.global_position.distance_to(place.origin)<1.2 and not player.test_move(player.global_transform,Vector3(-.3,0.,0.)),"Before the easel there is room for her")
+        again("With the stool away")
+        check(farm.retired and player.seat.global_transform.is_equal_approx(place) and story.over==(way=="self"),"It stays there")
+        # A day goes on to its end, with the machines or without.
+        herd.day_over=false
+        for i in 40000:
+            herd.advance(.1)
+            for k in 4:if farm.machines.standing(herd.held[k]) and i%40==0:herd.release(k)
+            if herd.noon:herd.ring()
+            if herd.day_over:break
+        check(herd.day_over,"The herd still comes home: %.2f"%herd.progress())
+        drop()
+    clean()
+    Saves.path=""
+
+func rain():
+    stage()
+    farm.day=9
+    farm.daylight_cycle.update(0.)
+    farm.rain.advance(.1)
+    check(farm.rain.now==0. and farm.daylight_cycle.wet==0.,"Dry before")
+    var bright=farm.sun.light_energy
+    farm.day=10
+    farm.daylight_cycle.update(0.)
+    farm.rain.advance(.1)
+    check(farm.rain.now==1. and farm.sun.light_energy<bright*.4,"It rains, the light is soft: %.2f"%farm.sun.light_energy)
+    # The empty pail fills by itself, not in the hand.
+    farm.set_level(farm.Fill.EMPTY)
+    farm.carry(farm.pail)
+    for i in 400:farm.rain.advance(.1)
+    check(farm.contents==farm.Fill.EMPTY,"Not in the hand")
+    farm.carry(null)
+    player.global_position=farm.rack+Vector3(.6,.03,.8)
+    farm.rain.advance(.1)
+    check(farm.interact(false)=="Дождь наполнит ведро сам","The hint: "+farm.interact(false))
+    var t=0.
+    while farm.contents==farm.Fill.EMPTY and t<60.:
+        farm.rain.advance(.1)
+        t+=.1
+    check(farm.contents==farm.Fill.FRESH and absf(t-farm.rain.FILL)<1.,"Full in %.1f s"%t)
+    farm.set_level(farm.Fill.MUDDY)
+    for i in 400:farm.rain.advance(.1)
+    check(farm.contents==farm.Fill.MUDDY,"Muddy water goes to the flowers")
+    # Half full when the shower ends: the pail is worth taking again.
+    farm.set_level(farm.Fill.EMPTY)
+    for i in 100:farm.rain.advance(.1)
+    farm.daylight_cycle.phase=.5
+    farm.rain.advance(.1)
+    check(farm.rain.now==0. and farm.interact(false)=="R   Взять ведро для воды","At noon it is dry: "+farm.interact(false))
+    var share=farm.rain.share
+    check(range(0,101).all(func(i):return share.call(9,i*.01)==0.) and share.call(10,.7)==1. and share.call(10,1.)==0. and share.call(10,.92)==0.,"The hours of the rain")
+    check(not farm.cat.wanted(),"The cat stays at home")
+    drop()
+
 # A summer that began before there were letters: day 9, music and a filter bought.
 func old():
     stage()
@@ -271,8 +388,8 @@ func old():
         farm.day=day
         if story.due():
             evenings.append(day)
-            story.read("cows" if story.letters<4 else "")
-    check(evenings==[9,10,11,12,13] and story.opened==4,"The letters catch up, one an evening: %s, %d"%[evenings,story.opened])
+            story.read("farm" if story.school() else "cows" if story.letters<4 else "")
+    check(evenings==[9,10,11,12,13,14] and story.opened==4,"The letters catch up, one an evening: %s, %d"%[evenings,story.opened])
     d["."].day=9
     d.Herd.day_over=true
     drop()
@@ -290,6 +407,9 @@ func check_all():
     held()
     left()
     await both()
+    apron()
+    stool()
+    rain()
     old()
     clean()
     print("Story checks. Failures: ",failures.size())

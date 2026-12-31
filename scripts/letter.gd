@@ -5,9 +5,10 @@ extends Control
 const Paper=preload("res://scripts/paper_button.gd")
 const INK=Color("2c3f63")
 const SHEET=Color("f3e9d2")
-# In metres: the card, half the sheet of A4 and how thin both are.
+# In metres: the card and the envelope, half the sheet of A4, folded along or across, and how thin all of them are.
 const CARD=Vector2(.18,.1272)
-const HALF=Vector2(.105,.297)
+const ENVELOPE=Vector2(.229,.1618)
+const SHEET_=Vector2(.21,.297)
 const THIN=.0004
 # Before the eyes the paper has its back to the lamp: so much brighter it is there.
 const BRIGHT=1.35
@@ -42,6 +43,9 @@ var player
 var hands
 # See post() in story.gd.
 var post
+# From the fold to the half that stays, and that half: along the long side for the father, across it for the school.
+var out=Vector3.RIGHT
+var half=Vector3(SHEET_.x*.5,SHEET_.y,THIN)
 var step=LIES
 var t=0.
 # 0..1: how far the card is lifted, the letter is off it, before the eyes, and open.
@@ -70,7 +74,7 @@ func _ready():
     set_anchors_and_offsets_preset(PRESET_FULL_RECT)
     mouse_filter=MOUSE_FILTER_IGNORE
     var quad=QuadMesh.new()
-    quad.size=CARD
+    quad.size=CARD if post.clip else ENVELOPE
     add_thing(card,quad,Color.WHITE)
     if post.picture:card.material_override.set_shader_parameter("picture",load(post.picture))
     if post.clip:
@@ -78,10 +82,13 @@ func _ready():
         add_thing(clip,wire(),Color("5f6b7a"))
         clip.reparent(card,false)
         clip.position=Vector3(-.055,CARD.y*.5-.006,.0008)
+    else:
+        out=Vector3.DOWN
+        half=Vector3(SHEET_.x,SHEET_.y*.5,THIN)
     for i in 2:
         var n=MeshInstance3D.new()
         var box=BoxMesh.new()
-        box.size=Vector3(HALF.x,HALF.y,THIN)
+        box.size=half
         add_thing(n,box,SHEET*(1.-.02*i))
         halves.append(n)
     text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -153,7 +160,7 @@ func card_at():
 
 # Where the letter is, folded: its long side lies along the card behind it, off that it stands upright before the eyes.
 func letter_at():
-    var behind=card_at()*Transform3D(Basis(Vector3.BACK,PI*.5),Vector3(.3*smoothstep(0.,1.,loose),0.,-.0008))
+    var behind=card_at()*Transform3D(Basis(Vector3.BACK,PI*.5 if post.clip else 0.),Vector3(.3*smoothstep(0.,1.,loose),0.,-.0008))
     var eyes=player.eyes.global_transform*Transform3D(Basis.IDENTITY,HELD)
     var desk=Transform3D(Basis(Vector3.RIGHT,Vector3.FORWARD,Vector3.UP),evening.SHEET+Vector3(0.,.004,.03))
     var goal=desk.interpolate_with(eyes,smoothstep(0.,1.,up)) if step>LOOSE else eyes
@@ -164,12 +171,13 @@ func place():
     card.material_override.set_shader_parameter("tint",tone(Color.WHITE,1.-near))
     var at=letter_at()
     var o=smoothstep(0.,1.,open)
-    # The fold is in the middle of the open sheet, folded the left half lies on the right one.
-    at=at.translated_local(Vector3(-HALF.x*.5*(1.-o),0.,0.))
+    # The fold is in the middle of the open sheet, folded the first half lies on the second one.
+    var far=out*half*.5
+    at=at.translated_local(-far*(1.-o))
     for i in 2:
         var turn=lerpf(PI-.004,FOLD,o) if i==0 else -FOLD*o
         halves[i].material_override.set_shader_parameter("tint",tone(SHEET))
-        halves[i].global_transform=at*Transform3D(Basis(Vector3.UP,turn),Vector3.ZERO)*Transform3D(Basis.IDENTITY,Vector3(HALF.x*(i-.5),0.,0.))
+        halves[i].global_transform=at*Transform3D(Basis(out.cross(Vector3.FORWARD),turn),Vector3.ZERO)*Transform3D(Basis.IDENTITY,far*(i*2.-1.))
 
 func tone(colour,share=1.):
     return Vector3(colour.r,colour.g,colour.b)*lerpf(1.,BRIGHT,up*share)
@@ -183,7 +191,7 @@ func take(what):
 func both(hand):
     if hand==0:
         var b=card.global_basis
-        hands.palm(0,card.to_global(Vector3(-.105,-.03,-.018)),-b.z,b.x+b.y*.6)
+        hands.palm(0,card.to_global(Vector3(-.105 if post.clip else -.128,-.03,-.018)),-b.z,b.x+b.y*.6)
     else:sheet(1)
 
 # The lower corners of the letter.
@@ -198,8 +206,8 @@ func sheet(hand):
 # Where the paper has room for the text in the window, above the line with the name.
 func room():
     var at=letter_at()
-    var a=player.eyes.unproject_position(at*Vector3(-HALF.x,HALF.y*.5,0.))
-    var z=player.eyes.unproject_position(at*Vector3(HALF.x,-HALF.y*.5,0.))
+    var a=player.eyes.unproject_position(at*Vector3(-SHEET_.x*.5,SHEET_.y*.5,0.))
+    var z=player.eyes.unproject_position(at*Vector3(SHEET_.x*.5,-SHEET_.y*.5,0.))
     return Rect2(a+(z-a)*MARGIN,(z-a)*(Vector2.ONE-MARGIN*2.)-Vector2(0.,LINE if sign_.visible else 0.))
 
 func fit():
@@ -301,4 +309,4 @@ func advance(dt):
     # The menu on Esc takes the mouse away again.
     if step==ANSWER and not get_tree().paused:Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
     mouse_filter=MOUSE_FILTER_STOP if step==ANSWER else MOUSE_FILTER_IGNORE
-    hint="R   "+("Отсоединить письмо" if step==CARD_ else "Отложить письмо") if t>=LEAST and step in [CARD_,READ] else ""
+    hint="R   "+("Отложить письмо" if step==READ else "Отсоединить письмо" if post.clip else "Достать письмо") if t>=LEAST and step in [CARD_,READ] else ""
