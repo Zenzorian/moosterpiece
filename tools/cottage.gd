@@ -279,6 +279,42 @@ func mend():
         out.append_array(p.list)
     return maxi(err,store(out,"barn_fittings"))
 
+# Once, the same in the barn: the shades of the three lamps had a wide hole round the cable, the bulbs of the lamps outside hung under
+# their stems, the rail over the west gate had nothing to hold it and the foot of the little tower showed under the ridge.
+func mend_barn():
+    var list=parts(corners(load("res://meshes/barn_·_timberwork.res")))
+    var narrow=func(p,r):
+        var c=p.box.get_center()
+        for k in p.list:if k[0].y>p.box.end.y-.02:
+            var a=Vector2(k[0].x-c.x,k[0].z-c.z).normalized()*r
+            k[0]=Vector3(c.x+a.x,k[0].y,c.z+a.y)
+    var collars=list.filter(func(p):return absf(p.box.size.x-.19)<.002 and absf(p.box.size.y-.035)<.002 and p.box.position.y>2.9)
+    if collars.is_empty():return OK
+    var out=[]
+    for p in list:
+        var c=p.box.get_center()
+        if p in collars:for k in p.list:k[0]=Vector3(c.x+(k[0].x-c.x)*.4,k[0].y,c.z+(k[0].z-c.z)*.4)
+        if absf(p.box.size.x-.562)<.004 and absf(p.box.size.y-.172)<.004:narrow.call(p,.03)
+        if p.list.size()==432 and absf(p.box.size.x-.208)<.003:for k in p.list:k[0].y+=.02
+        out.append_array(p.list)
+        # A board under the white foot of the little tower, which came through the ridge.
+        if absf(p.box.position.y-6.727)<.003 and absf(p.box.size.x-1.47)<.003:
+            for k in p.list:out.append([Vector3(-.72,5.985,-.39)+(k[0]-p.box.position)/p.box.size*Vector3(1.44,.25,.78)]+k.slice(1))
+    var err=store(out,"barn_·_timberwork")
+    out=[]
+    for p in parts(corners(load("res://meshes/barn_·_joinery.res"))):
+        out.append_array(p.list)
+        if absf(p.box.position.y-3.45)>.003 or absf(p.box.size.z-4.64)>.01:continue
+        for z in [-2.1,-.75,.75,2.1]:
+            var to=AABB(Vector3(-5.2,3.462,z-.03),Vector3(.15,.056,.06))
+            for k in p.list:out.append([to.position+(k[0]-p.box.position)/p.box.size*to.size]+k.slice(1))
+    err=maxi(err,store(out,"barn_·_joinery"))
+    out=[]
+    for p in parts(corners(load("res://meshes/barn_fittings.res"))):
+        if p.list.size()==588 and absf(p.box.size.y-.222)<.003:for k in p.list:k[0].y+=.04
+        out.append_array(p.list)
+    return maxi(err,store(out,"barn_fittings"))
+
 # ---- The rooms.
 
 # A partition from a to b with a door between two distances from a, both on the ground plan.
@@ -883,7 +919,7 @@ func globe(at):
     oval(at,Vector3.ONE*.055,LIGHT,8,5,0.,5.)
 
 func _initialize():
-    var status=maxi(cut(),mend())
+    var status=maxi(maxi(cut(),mend()),mend_barn())
     var args=OS.get_cmdline_user_args()
     for what in ROOMS:
         if args and not args.has(what):continue
