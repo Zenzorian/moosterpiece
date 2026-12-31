@@ -5,11 +5,12 @@ extends Control
 const Paper=preload("res://scripts/paper_button.gd")
 const INK=Color("2c3f63")
 const SHEET=Color("f3e9d2")
-# In metres: the card and the envelope, half the sheet of A4, folded along or across, and how thin all of them are.
+# In metres: the card and the envelope, the open sheet of A4, half of it, and how thin all of them are.
 const CARD=Vector2(.18,.1272)
 const ENVELOPE=Vector2(.229,.1618)
 const SHEET_=Vector2(.21,.297)
 const THIN=.0004
+const HALF=Vector3(SHEET_.x,SHEET_.y*.5,THIN)
 # Before the eyes the paper has its back to the lamp: so much brighter it is there.
 const BRIGHT=1.35
 # Where the card and the open sheet are held, seen from the eyes, and how far the view closes in on them.
@@ -43,9 +44,6 @@ var player
 var hands
 # See post() in story.gd.
 var post
-# From the fold to the half that stays, and that half: along the long side for the father, across it for the school.
-var out=Vector3.RIGHT
-var half=Vector3(SHEET_.x*.5,SHEET_.y,THIN)
 var step=LIES
 var t=0.
 # 0..1: how far the card is lifted, the letter is off it, before the eyes, and open.
@@ -82,13 +80,10 @@ func _ready():
         add_thing(clip,wire(),Color("5f6b7a"))
         clip.reparent(card,false)
         clip.position=Vector3(-.055,CARD.y*.5-.006,.0008)
-    else:
-        out=Vector3.DOWN
-        half=Vector3(SHEET_.x,SHEET_.y*.5,THIN)
     for i in 2:
         var n=MeshInstance3D.new()
         var box=BoxMesh.new()
-        box.size=half
+        box.size=HALF
         add_thing(n,box,SHEET*(1.-.02*i))
         halves.append(n)
     text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -158,9 +153,11 @@ func card_at():
     var eyes=player.eyes.global_transform*Transform3D(Basis.IDENTITY,SEEN)
     return desk.interpolate_with(eyes,smoothstep(0.,1.,up)).interpolate_with(aside,smoothstep(0.,1.,near))
 
-# Where the letter is, folded: its long side lies along the card behind it, off that it stands upright before the eyes.
+# Where the letter is: folded across it lies behind the card and looks out on all sides, off that it is held before the eyes.
 func letter_at():
-    var behind=card_at()*Transform3D(Basis(Vector3.BACK,PI*.5 if post.clip else 0.),Vector3(.3*smoothstep(0.,1.,loose),0.,-.0008))
+    var off=smoothstep(0.,1.,loose)
+    # Under the clip it sits a little askew, or its edge would look like a frame of the card. In the envelope nobody sees it.
+    var behind=card_at()*Transform3D(Basis(Vector3.BACK,-.055*(1.-off)*float(post.clip)),Vector3(.3*off+.003,-.006*float(post.clip),-.0008))
     var eyes=player.eyes.global_transform*Transform3D(Basis.IDENTITY,HELD)
     var desk=Transform3D(Basis(Vector3.RIGHT,Vector3.FORWARD,Vector3.UP),evening.SHEET+Vector3(0.,.004,.03))
     var goal=desk.interpolate_with(eyes,smoothstep(0.,1.,up)) if step>LOOSE else eyes
@@ -171,13 +168,14 @@ func place():
     card.material_override.set_shader_parameter("tint",tone(Color.WHITE,1.-near))
     var at=letter_at()
     var o=smoothstep(0.,1.,open)
-    # The fold is in the middle of the open sheet, folded the first half lies on the second one.
-    var far=out*half*.5
+    # The fold is across the middle of the open sheet, folded the upper half lies on the lower one.
+    var far=Vector3.DOWN*HALF*.5
     at=at.translated_local(-far*(1.-o))
     for i in 2:
         var turn=lerpf(PI-.004,FOLD,o) if i==0 else -FOLD*o
-        halves[i].material_override.set_shader_parameter("tint",tone(SHEET))
-        halves[i].global_transform=at*Transform3D(Basis(out.cross(Vector3.FORWARD),turn),Vector3.ZERO)*Transform3D(Basis.IDENTITY,far*(i*2.-1.))
+        # In the shade of the card.
+        halves[i].material_override.set_shader_parameter("tint",tone(SHEET)*lerpf(.86,1.,loose))
+        halves[i].global_transform=at*Transform3D(Basis(Vector3.RIGHT,turn),Vector3.ZERO)*Transform3D(Basis.IDENTITY,far*(i*2.-1.))
 
 func tone(colour,share=1.):
     return Vector3(colour.r,colour.g,colour.b)*lerpf(1.,BRIGHT,up*share)
@@ -187,11 +185,11 @@ func take(what):
     game.moves.grip=[what,what]
     for i in 2:game.moves.turn[i]+=1
 
-# From behind, only the thumbs look out: the left hand has the card, the right one the end of the letter that sticks out.
+# From behind, only the thumbs look out: the left hand has the card, the right one the lower edge of the letter.
 func both(hand):
     if hand==0:
         var b=card.global_basis
-        hands.palm(0,card.to_global(Vector3(-.105 if post.clip else -.128,-.03,-.018)),-b.z,b.x+b.y*.6)
+        hands.palm(0,card.to_global(Vector3(-.118 if post.clip else -.128,-.03,-.018)),-b.z,b.x+b.y*.6)
     else:sheet(1)
 
 # The lower corners of the letter.
@@ -199,7 +197,6 @@ func sheet(hand):
     var at=letter_at()
     var side=hand*2.-1.
     var x=lerpf(lerpf(-.045,.01,near),.092,smoothstep(0.,1.,open))
-    # Behind the card the letter lies on its side, but the hand comes from below there too.
     var along=(at.basis.x+at.basis.y*1.2).lerp(at.basis.y-at.basis.x*side*lerpf(.1,.7,open),near)
     hands.palm(hand,at*Vector3(side*x,-.105,-.018),-at.basis.z,along)
 

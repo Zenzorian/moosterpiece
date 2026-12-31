@@ -29,7 +29,7 @@ const REPLIES={show="Сходи на выставку",cows="Сходи на к�
 const PORTS=["Rotterdam","Gdansk","Marseille","Lisboa","Lighthouse"]
 # What the old painter says after a letter, by its number: the second one sends the girl to the barn.
 const AFTER={0:"Рябина. Он всегда путал.",1:"Мамин фартук так и висел в коровнике, на гвозде."}
-# The letter from the art school comes on an evening of its own after the fourth letter, a sheet folded across in a plain envelope.
+# The letter from the art school comes on an evening of its own after the fourth letter, a sheet in a plain envelope.
 const SCHOOL="Здравствуйте. Мы посмотрели рисунки, которые вы прислали весной. Коровы у вас живые, а людей нет совсем. Этому мы научим.\nЗанятия начинаются в сентябре. Место держим за вами до конца лета. Напишите, приедете ли вы."
 const SIGNED="Художественная школа"
 const LATER={"farm":"Убрать в ящик","self":"Ответить"}

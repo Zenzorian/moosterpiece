@@ -1,5 +1,5 @@
 extends SceneTree
-# --resolution 1440x810 --fixed-fps 60 -s res://tests/story_views.gd [-- letters|skills|school|apron|stool|rain [language]]
+# --resolution 1440x810 --fixed-fps 60 -s res://tests/story_views.gd [-- letters [one]|skills|school|apron|stool|rain [language]]
 # The story as the player sees it, in previews/story: the letters on the desk with the answers, the cards of the days, the skill sheet,
 # the letter from the school, both ways of the apron and of the stool, the rain.
 const Evening=preload("res://scripts/evening.gd")
@@ -146,7 +146,7 @@ func rain():
 
 func letters():
     Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
-    for n in 5:
+    for n in 1 if "one" in OS.get_cmdline_user_args() else 5:
         farm.day=story.DAYS[n]
         await frames(2)
         farm.herd.day_over=true
