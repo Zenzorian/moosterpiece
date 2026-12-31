@@ -3,7 +3,6 @@ extends Node3D
 # the bench, a rainbow in the morning, his whistle here and there. Nobody ever sees him. The last picture of the girl is here too: it is
 # taken from the farm in the dark of that evening and stands on the easel until she signs it, see finale.gd.
 const Picture=preload("res://scripts/picture.gd")
-const Rooms=preload("res://scripts/rooms.gd")
 const Saves=preload("res://scripts/saves.gd")
 const Voice=preload("res://scripts/voice.gd")
 const CHEST=Transform3D(Basis(Vector3.UP,1.9),Vector3(-16.3,.02,-3.7))
@@ -42,12 +41,13 @@ var busy=false
 var signing=false
 
 func _ready():
-    var make=Rooms.new()
-    add_child(make)
-    make.chest(chest)
-    make.cap(cap)
-    make.mug(mug,"5f83a8")
-    make.free()
+    var things=load("res://meshes/end_things.glb").instantiate()
+    for k in [["Chest",chest],["Cap",cap],["Mug",mug]]:
+        var n=things.get_node(k[0])
+        n.owner=null
+        n.reparent(k[1],false)
+        n.material_override=preload("res://shaders/brush.tres")
+    things.free()
     for n in [chest,cap,mug,bow,canvas]:add_child(n)
     chest.transform=CHEST
     cap.global_transform=game.get_node("Details/Hand pump and stone basin").global_transform*Transform3D(Basis(Vector3(.2,.4,.12).normalized(),.35),CAP)

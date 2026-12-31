@@ -210,7 +210,7 @@ GODOT=/Applications/Godot.app/Contents/MacOS/Godot
 "$GODOT" --headless -s res://tools/bell.gd      # колокол у помоста: столб, купол, верёвка, потом pack.gd
 "$GODOT" --headless -s res://tools/relief.gd
 python3 Source/upgrade_sheet/render.py           # лист навыков и пустые вёдра индикаторов, нужны Pillow и Chrome или Edge, потом --import
-python3 Source/postcards/render.py               # открытки отца и конверт школы, нужен Chrome или Edge, потом --import
+python3 Source/postcards/render.py               # открытки отца, конверт школы и наклейки на молоко, нужен Chrome или Edge, потом --import
 python3 Source/whistle.py                        # свист отца, sound/farm/whistle_1..4.wav, потом --import
 python3 Source/rain.py                           # шум дождя, sound/farm/rain.wav, потом --import
 "$GODOT" -s res://tools/alpine.gd
@@ -223,6 +223,7 @@ python3 Source/rain.py                           # шум дождя, sound/farm
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P Source/cats.py
 CAT=ginger /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P Source/cats.py  # кошка
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P Source/milk_truck.py  # молоковоз, потом --import
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P Source/rooms.py  # ужин, вещи отца и комнаты концовок, потом --import; одно из них: -- supper, things, office, kitchen, bench, attic или hall
 sh Source/cat_sculpt/build.sh <папка cat_refs> Source/CatGingerHigh.blend  # подробная модель кошки по снимкам, снимки не в git
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P Source/cat_moves.py  # только движения кота, с CAT=ginger — кошки
 "$GODOT" --headless --import

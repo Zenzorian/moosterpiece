@@ -7,6 +7,7 @@ const Saves=preload("res://scripts/saves.gd")
 const Father=preload("res://scripts/father.gd")
 const Voice=preload("res://scripts/voice.gd")
 const Picture=preload("res://scripts/picture.gd")
+const Rooms=preload("res://scripts/rooms.gd")
 const DIM=1.4
 # Seconds, from and to: the hand comes, writes and leaves, the yard turns flat, the view goes back into the room.
 const COME=4.
@@ -21,9 +22,6 @@ const THICK=.0042
 const STEPS=160
 # While it is written it stands in the air so far before the eyes, as large as the frame of the picture is there.
 const GLASS=.55
-# The bench of the third ending stands in the farm itself, at this hour.
-const BENCH=2
-const LATE=.86
 
 @onready var game=get_parent()
 @onready var player=game.player
@@ -39,7 +37,7 @@ var ink=MeshInstance3D.new()
 var pane=Vector2(1.5,1.)*2.*GLASS*tan(deg_to_rad(Picture.FOV*.5))
 var words=Voice.new().low()
 var view=SubViewport.new()
-var room=preload("res://scripts/rooms.gd").new()
+var room=Rooms.new()
 var eyes=Camera3D.new()
 var rest
 # Seconds at which each line begins, and the end.
@@ -79,7 +77,7 @@ func _exit_tree():
     game.moves.grip=[null,null]
     game.painter.hold("")
     old(0.)
-    if end==BENCH:room.queue_free()
+    if Rooms.PLACES.has(end):room.queue_free()
 
 # The hand of the girl or that of the old painter.
 func old(share):
@@ -112,11 +110,11 @@ func stage():
     old(1.)
     var works=[]
     for i in game.painter.gallery.hung:works.append(game.painter.gallery.hung[i].get_child(0).material_override.get_shader_parameter("picture"))
-    view.msaa_3d=get_viewport().msaa_3d
+    for k in ["msaa_3d","screen_space_aa","use_debanding","scaling_3d_scale"]:view.set(k,get_viewport().get(k))
     view.render_target_update_mode=SubViewport.UPDATE_DISABLED
     # Before the room: its lamps are turned by their place in the tree.
     add_child(view)
-    if end==BENCH:
+    if Rooms.PLACES.has(end):
         view.world_3d=game.get_world_3d()
         game.add_child(room)
     else:
@@ -128,12 +126,18 @@ func stage():
     signed.material_override=paint()
     signed.position.z=.0015
     room.canvas.add_child(signed)
-    # The bench is in the yard that is seen until then: it waits, and while the one picture passes into the other only the second one has it.
+    # Three of the rooms are in the yard that is seen until then: they wait, and while the one picture passes into the other only the second
+    # one has the canvas, and nothing else.
     room.hide()
+    room.model.hide()
     player.eyes.cull_mask&=~Picture.LAYER
-    for n in room.find_children("*","VisualInstance3D",true,false):n.layers=Picture.LAYER
+    for n in room.find_children("*","GeometryInstance3D",true,false):n.layers=Picture.LAYER
     view.add_child(eyes)
-    eyes.cull_mask=player.eyes.cull_mask&~game.painter.OWN|Picture.LAYER
+    eyes.cull_mask=Picture.LAYER
+    # The finish of the painted farm, see Canvas in farm.tscn.
+    var grain=CanvasLayer.new()
+    view.add_child(grain)
+    grain.add_child(game.get_node("Canvas/Paper grain").duplicate())
     eyes.near=player.eyes.near
     eyes.far=player.eyes.far
     eyes.fov=rest.fov
@@ -150,7 +154,7 @@ func pull(share):
     var size=room.canvas.mesh.size
     var far=tan(deg_to_rad(rest.fov*.5))
     var near=room.canvas.global_transform*Transform3D(Basis.IDENTITY,Vector3(0.,0.,minf(size.x*.5/far/aspect(),size.y*.5/far)))
-    var there=Transform3D(Basis.looking_at(rest.look-rest.eye),rest.eye)
+    var there=room.global_transform*Transform3D(Basis.looking_at(rest.look-rest.eye),rest.eye)
     eyes.global_transform=Transform3D(near.basis.orthonormalized().slerp(there.basis,share),near.origin.lerp(there.origin,share))
 
 # The name nobody can read, 0..1 along it: a large loop, a few waves that get lower, a stroke back under them.
@@ -222,18 +226,18 @@ func advance(dt):
     view.render_target_update_mode=SubViewport.UPDATE_ALWAYS
     screen.modulate.a=smoothstep(FLAT[0],FLAT[1],t)
     if t>=FLAT[1] and not flat:
-        # The farm is not seen any more, only the bench stands in it.
+        # The farm is not seen any more, only from a window or from the bench.
         flat=true
         get_viewport().disable_3d=true
-        if end==BENCH:
-            game.herd.home()
-            game.daylight_cycle.phase=LATE
-            game.daylight(LATE)
-            game.herd.set_process(true)
+        room.model.show()
+        eyes.cull_mask=player.eyes.cull_mask&~game.painter.OWN|Picture.LAYER
+        room.arrange(game)
+    if flat:room.advance(dt)
     var share=smoothstep(BACK[0],BACK[1],t)
     pull(share)
     room.canvas.material_override.set_shader_parameter("lit",share)
-    if end!=BENCH:AudioServer.set_bus_volume_db(bus,loud-60.*smoothstep(FLAT[0],BACK[1],t))
+    # In the city there is no farm to hear, behind the windows of the office and of the kitchen it is quieter.
+    AudioServer.set_bus_volume_db(bus,loud-[12.,12.,0.,60.,60.][end]*smoothstep(FLAT[0],BACK[1],t))
     for i in lines.size():
         var from=lines[i]
         var to=lines[i+1] if i+1<lines.size() else last

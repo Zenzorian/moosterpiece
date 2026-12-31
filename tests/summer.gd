@@ -3,6 +3,7 @@ extends "res://tests/story.gd"
 # borders of the five endings, the signature, and five whole summers from the first letter to the last line. How it looks is shown by
 # tests/story_views.gd.
 const Finale=preload("res://scripts/finale.gd")
+const Voice=preload("res://scripts/voice.gd")
 
 # Every letter read and the school answered.
 func ready_for(day):
@@ -232,6 +233,48 @@ func summers():
         print("Summer %d: home on day %d, lean %d, ending %d"%[way,story.home,story.lean(),story.ending()])
         drop()
 
+# What lives in the five rooms while she speaks: the girl leads the cow along the barn, the last visitors leave the hall.
+func rooms():
+    var Rooms=Finale.Rooms
+    for n in 5:
+        stage()
+        for i in 5:farm.painter.gallery.show_work(i,Image.create(12,8,false,Image.FORMAT_RGB8))
+        var room=Rooms.new()
+        farm.add_child(room)
+        room.build(n,ImageTexture.new(),[])
+        check(room.canvas.mesh.size.is_equal_approx(Vector2(1.,2./3.)*Rooms.CANVAS[n][1]) and room.parts.has("PainterHead"),"Room %d has the picture and her"%n)
+        check(room.parts.values().all(func(m):return m.material_override!=null),"Everything in room %d has its paint"%n)
+        room.arrange(farm)
+        herd.set_process(false)
+        for k in Rooms.PLACES.get(n,{gone=[]}).gone:check(not farm.get_node(k).visible,"%s makes room"%k)
+        if n<2:
+            # Nothing of the farm hangs in the air inside. What is larger than the room is the ground or a building.
+            var inside=AABB(Vector3(-3.3,.1,-1.4),Vector3(6.6,2.7,6.3))
+            var left=[]
+            for m in farm.find_children("*","GeometryInstance3D",true,false):
+                var box=m.global_transform*m.get_aabb()
+                if m.is_visible_in_tree() and not room.is_ancestor_of(m) and box.size.length()<5. and inside.has_point(room.global_transform.affine_inverse()*box.get_center()):left.append(farm.get_path_to(m))
+            check(left.is_empty(),"The farm is in the way in room %d: %s"%[n,left])
+        var seen=[]
+        var apart=0.
+        for i in 400:
+            if n<3:
+                herd.advance(.1)
+                herd.pose(herd.clock)
+            room.advance(.1)
+            if n!=1:continue
+            var kid=room.parts.Kid.global_position
+            var she=herd.where(room.cow)[0]
+            apart=maxf(apart,absf(Vector2(kid.x-she.x,kid.z-she.z).length()-Rooms.LEAD))
+            if kid.x<7.5 and kid.x>.5 and she.x>0.:seen.append(Finale.FLAT[1]+i*.1)
+        if n==1:
+            # When she speaks of the girl, the third line, see finale.gd.
+            var from=Finale.BACK[1]+Finale.AFTER
+            for i in 2:from+=Voice.long(Story.ENDS[1][i])+1.3
+            check(seen and seen[0]<from and seen[-1]>from+Voice.long(Story.ENDS[1][2]) and apart<.4,"The girl and the cow pass the window from %s to %s, the words come at %.1f, %.2f"%[seen.front(),seen.back(),from,apart])
+        if n==4:check(range(3).all(func(i):return room.parts["Guest%d"%i].position.x>6. and room.parts["Guest%d"%i].position.z< -3.3),"The visitors are gone")
+        drop()
+
 func check_all():
     FILE="user://test_summer.save"
     root.size=Vector2i(1440,810)
@@ -239,6 +282,7 @@ func check_all():
     borders()
     day()
     supper()
+    rooms()
     summers()
     await after()
     clean()

@@ -297,6 +297,11 @@ func finale():
                 scene.advance(1./30.)
                 await process_frame
             if n==0 or t[1] in ["back","room","end"] or which.size()==1:await shot("finale%d-%s"%[n,t[1]])
+        # What the room has taken away, in the game the farm loads again.
+        for k in scene.Rooms.PLACES.get(n,{gone=[]}).gone:farm.get_node(k).show()
+        farm.father.show()
+        farm.herd.grazing_only=false
+        farm.herd.pace=1.
         scene.queue_free()
         await frames(2)
         farm.set_process(true)
