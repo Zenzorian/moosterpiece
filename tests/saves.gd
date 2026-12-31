@@ -57,8 +57,15 @@ func run():
     play(farm,300.)
     # A moment with cows on every part of the way and one that waits.
     for i in 300:
-        if [farm.herd.IN,farm.herd.STALL,farm.herd.OUT].all(func(p):return p in farm.herd.phase) and farm.herd.at_stool>=0 and farm.herd.tray>0.:break
+        if [farm.herd.IN,farm.herd.STALL,farm.herd.OUT].all(func(p):return p in farm.herd.phase) and farm.herd.at_stool>=0:break
         play(farm,1.)
+    # The player sits there and milks, the pail is under the cow.
+    var milked=farm.herd.at_stool
+    farm.player.seated=true
+    farm.milking.dirt[milked]=0.
+    for i in 100:if farm.herd.tray<1.:farm.herd.advance(.05)
+    farm.herd.pose(farm.herd.clock)
+    check(milked>=0 and farm.herd.at_stool==milked and farm.milk_pail.position.is_equal_approx(farm.UNDER),"Saved in the middle of the milking")
     var j=farm.herd.held.find_custom(func(c):return c>=0)
     farm.milking.pail=7.5
     farm.milking.milk[2]=[0.,.3,1.,2.]
@@ -77,7 +84,9 @@ func run():
     check(next.herd.get_child_count()==15 and next.milking.capacity==16. and next.milking.both and next.herd.pace==1.5,"The skills work again")
     check(next.pail.get_node("Fresh water").visible and is_equal_approx(next.murk,.5),"The water in the pail")
     check(next.carried==null and not next.player.seated,"Empty hands")
-    check(next.milk_pail.position.is_equal_approx(farm.milk_pail.position),"The milk pail stands where it stood")
+    check(next.herd.at_stool==milked and next.milking.pail==7.5 and next.milk_pail.position.is_equal_approx(farm.PARKED),"The cow waits, the milk pail stands beside the stool")
+    farm.player.seated=false
+    farm.herd.tray=0.
     check(absf(next.daylight_cycle.phase-next.herd.progress())<.001,"The sun is in its place")
     for c in 15:
         check(next.herd.get_child(c).position.distance_to(farm.herd.get_child(c).position)<.05,"Cow %d stands elsewhere"%c)

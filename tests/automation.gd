@@ -82,7 +82,7 @@ func stool():
     step(100)
     # Washing: takes water from the wash pail.
     buy("washer")
-    check(m.wash and m.stands[0].mesh!=null and m.stands[1].mesh==null and not m.tub.visible,"The autowasher stands at the stool, the basin is gone")
+    check(m.wash and m.stands[0].mesh!=null and m.stands[1].mesh==null,"The autowasher stands at the stool")
     milking.dirt[0]=1.
     farm.set_level(farm.Fill.MUDDY)
     m.advance(2.)

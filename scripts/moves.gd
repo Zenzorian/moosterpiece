@@ -173,7 +173,7 @@ func follow(dt):
 
 # The pose of a sitting or standing player, for sitting() to come from or to go to.
 func pose():
-    return [player.global_position,player.rotation.y,player.eyes.rotation.x,player.base,player.lean]
+    return [player.global_position,player.rotation.y,player.eyes.rotation.x,player.base,player.lean,player.stoop]
 
 func sit(was,gentle=false):
     var now={time=maxf(RISE if gentle else 1.,absf(angle_difference(was[1],player.rotation.y))/SPIN+.4),sit=[was,pose()]}
@@ -203,7 +203,9 @@ func sitting(u):
     player.eyes.rotation.x=lerpf(a[2],b[2],sink)
     player.base=a[3].lerp(b[3],sink)
     player.lean=lerpf(a[4],b[4],sink)
-    player.stoop=bow
+    # What is left of a bend after the hands goes on the way.
+    player.stoop=lerpf(a[5],0.,sink)+bow
+    wish=Vector2.ZERO
     player.sight()
 
 # A place to stand before a point, on the side the player comes from.
@@ -212,9 +214,8 @@ func by(point,d):
     off.y=0.
     return point+(off.normalized() if off.length()>.05 else player.global_basis.z)*d
 
-# A pail on the deck is as far as its edge lets the player come.
 func beside(at):
-    return by(at,.42 if at.y<.3 else .84)
+    return by(at,.42)
 
 func take(pail):
     var at=game.rest(pail)
@@ -315,11 +316,23 @@ func pat(k,done,up=false):
     var herd=game.herd
     if k==0 and game.machines.cups[0]:beats=cups(true)+beats
     if k==0 and herd.tray>0.:
-        herd.clearing=true
-        if not game.machines.pipes:beats.push_front({time=herd.HUSH+.92,follow=true,end=func():
-            herd.tray=0.
-            herd.tray_moved.emit(0.)})
+        if game.machines.pipes:herd.clearing=true
+        else:beats.push_front(away())
     play(beats)
+
+# The beat in which the hands take the milk pail out from under the cow. then is what comes after it.
+func away(then=null):
+    var herd=game.herd
+    herd.clearing=true
+    return {time=herd.HUSH+.92,follow=true,end=func():
+        herd.tray=0.
+        herd.tray_moved.emit(0.)
+        if then:then.call()}
+
+# Get up from a cow that stays: first the milk pail goes back to its place.
+func rise():
+    # A beat cannot begin another action before it is over.
+    play([away(func():player.toggle_seat.call_deferred())])
 
 # On the stool: bend to the wash pail while the cloth is rinsed and wrung out over it, see wash() in hands.gd. The player only half
 # turns to it.

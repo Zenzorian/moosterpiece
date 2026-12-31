@@ -64,6 +64,15 @@ func run():
     var j=farm.herd.at_stool
     m.dirt[j]=0.
     await act("The milk pail goes under the next udder",func():pass,func():return farm.herd.tray==1.,2.2,.3)
+    # E beside a cow that still has milk: the hands put the pail down, then the player gets up. Sitting down brings it back.
+    m.pail=m.capacity
+    await act("Put the pail down and get up",func():
+        var e=InputEventAction.new()
+        e.action="seat"
+        e.pressed=true
+        player.press(e),func():return not player.seated and farm.herd.at_stool==j and m.pail==m.capacity and farm.milk_pail.position.is_equal_approx(farm.PARKED),2.,.3)
+    await act("Sit down, the pail comes back",player.toggle_seat,func():return player.seated and farm.herd.tray==1. and farm.milk_pail.position.is_equal_approx(farm.UNDER),3.,.3)
+    m.pail=5.
     m.milk[j]=[0.,0.,0.,0.]
     check(j>=0 and not player.parting(),"With room in the pail the cow stays")
     m.pail=m.capacity

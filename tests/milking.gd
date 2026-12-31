@@ -23,6 +23,16 @@ func sweep(milking,j,pixels=20.):
     while milking.cloth>0. and milking.dirt[j]>0. and way<20000.:
         milking.work(Vector2(pixels if int(way/480.)%2 else -pixels,(2. if int(way/2400.)%2 else -2.)*pixels/20.))
         way+=pixels
+# The key E.
+func rise(farm):
+    var e=InputEventAction.new()
+    e.action="seat"
+    e.pressed=true
+    farm.player.press(e)
+    farm.moves.finish()
+    # The player gets up at the end of the frame.
+    await process_frame
+    farm.moves.finish()
 func run():
     var farm=load("res://farm.tscn").instantiate()
     root.add_child(farm)
@@ -157,6 +167,19 @@ func run():
     milking.advance(milking.OPEN)
     press(milking,.75,milking.PULL)
     check(milking.active==0 and is_equal_approx(milking.milk[0][0],.75) and milking.milk[0][1]==1.25,"The next press takes the same teat again")
+    # Getting up in the middle puts the pail down, the cow waits with the rest of her milk, and the pail comes back to a player who sits.
+    var given=milking.pail
+    for litres in [given,milking.capacity]:
+        milking.pail=litres
+        await rise(farm)
+        check(not player.seated and herd.tray==0. and farm.milk_pail.position.is_equal_approx(farm.PARKED),"The pail goes down when the player gets up")
+        for i in 1200:herd.advance(.05,false)
+        check(herd.at_stool==0 and not herd.clearing and herd.tray==0. and is_equal_approx(milking.left(0),4.5) and milking.pail==litres,"The cow stays with her milk, and the pail with its own: %.2f, %.2f"%[milking.left(0),milking.pail])
+        player.toggle_seat()
+        farm.moves.finish()
+        for i in 40:herd.advance(.05,false)
+        check(herd.tray==1. and farm.milk_pail.position.is_equal_approx(farm.UNDER) and milking.pail==litres,"It is back under the washed udder")
+    milking.pail=given
     var presses=2
     for k in 200:
         if milking.left(0)==0.:break
@@ -175,8 +198,7 @@ func run():
         milking.advance(1./60.)
         milking.show_state(1./60.)
     check(absf(milking.sway[2])<.01 and milking.slosh.length()<.05 and milking.head==[0.,0.,0.,0.],"The bag settles, the streams end")
-    player.toggle_seat()
-    farm.moves.finish()
+    await rise(farm)
     player.position=Vector3(-9.4,.03,-5.)
     check(farm.interact(false)=="R   Взять ведро для молока","Milk pail is nearer than the wash pail")
     farm.interact(true)
@@ -190,7 +212,7 @@ func run():
     player.position=Vector3(-9.4,.03,-5.)
     farm.interact(true)
     farm.moves.finish()
-    check(farm.carried==null and farm.milk_pail.position==farm.spot,"Pail back under the cow")
+    check(farm.carried==null and farm.milk_pail.position==farm.PARKED,"Pail back beside the stool")
     milking.pail=milking.capacity
     check(milking.squeeze(1,0)==0.,"Full pail stops milking")
     milking.pail=0.

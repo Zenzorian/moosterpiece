@@ -90,6 +90,7 @@ func toggle_seat():
     if not seated and not can_sit():return
     if not seated:standing=global_position
     seated=not seated
+    herd.clearing=false
     $Capsule.set_deferred("disabled",seated)
     velocity=Vector3.ZERO
     global_position=seat.global_position if seated else standing
@@ -182,6 +183,7 @@ func _unhandled_input(event):
 func press(event):
     if event.is_action_pressed("seat"):
         if parting():send(true)
+        elif seated and herd.tray>0. and not get_parent().machines.pipes:get_parent().moves.rise()
         elif not get_parent().petting.begin():toggle_seat()
     elif event.is_action_pressed("next"):send()
     elif event.is_action_pressed("use"):get_parent().interact(true)

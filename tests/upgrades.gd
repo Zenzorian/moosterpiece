@@ -154,7 +154,7 @@ func run():
     check(dips(farm)==6,"Water for two cows, three dips each")
     var base=rubbed(milking)
     farm.money=1000
-    # The basin rinses the cloth by itself, but it needs water. The dips grow from it.
+    # The hand rinses the cloth by itself, but it needs water. The dips grow from that.
     check(not up.buy("dip2") and up.missing("dip2")=="basin" and up.missing("dip1")=="dip2","Two dips grow from the basin, one dip from two")
     check(up.buy("basin") and farm.money==960 and up.level.basin==1,"Buy the basin")
     milking.refresh(0)
@@ -163,7 +163,7 @@ func run():
     farm.set_level(farm.Fill.EMPTY)
     milking.rag=false
     milking.advance(.05)
-    check(farm.machines.tub.visible and milking.cloth==0. and not milking.rag and not farm.moves.busy(),"No water, no wet cloth")
+    check(farm.machines.basin and milking.cloth==0. and not milking.rag and not farm.moves.busy(),"No water, no wet cloth")
     check(rinses(farm)==3,"The hand rinses the cloth by itself, three times a cow")
     buy(up,"dip2")
     check(base>1. and absf(rubbed(milking)/base-1.5)<.01,"Two dips rub 1.5 times faster")

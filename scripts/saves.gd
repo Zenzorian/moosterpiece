@@ -1,7 +1,7 @@
 extends RefCounted
 # The saved game: one file, written every minute, in the morning, on Esc and when the window closes, and read when the farm loads.
 # The player comes back on the bench with empty hands and the pails in their places. What starts again by itself within seconds is
-# not kept: the brushes, the cups, the damp soil of the beds.
+# not kept: the brushes, the cups, the way of the milk pail, the damp soil of the beds.
 const VERSION=1
 const EVERY=60.
 # What is kept as it stands, by node. A field that an older file lacks stays as in a new game. A new per-cow array of the herd that
@@ -9,7 +9,7 @@ const EVERY=60.
 const KEEP={
     ".":["money","due","day","show_hints","retired"],
     "Herd":["phase","distance","walk","attention","timer","clear","steps","amble","still","stall","spot","wander","ahead","trips","done","went",
-        "held","clock","given","last","due","lap","rest","day_over","tray","departing"],
+        "held","clock","given","last","due","lap","rest","day_over"],
     "Milking":["dirt","milk","soil","ways","clock","pail","cloth"],
 }
 # "" keeps nothing: the tests.
@@ -72,7 +72,6 @@ static func fill(game,d):
     herd.still=still.map(func(_t):return 9.)
     herd.pose(herd.clock)
     herd.still=still
-    herd.tray_moved.emit(smoothstep(0.,1.,herd.tray))
     game.milking.stale.fill(true)
     game.set_level(d.contents)
     if d.murk>0.:game.cloud(d.murk)

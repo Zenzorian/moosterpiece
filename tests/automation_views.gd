@@ -1,6 +1,6 @@
 extends "res://tests/views.gd"
 
-# The machines as they are bought: the basin, the milking machine at the stool, the stations, the tank, and the stool carried to the barn corner.
+# The machines as they are bought: the milking machine at the stool, the stations, the tank, and the stool carried to the barn corner.
 var farm
 var herd
 var m
@@ -37,11 +37,9 @@ func render():
     farm.money=1000000
     await process_frame
     farm.daylight(.5)
-    buy(["basin","dip2","dip1"])
     while herd.at_stool<0:step(1)
     step(25)
-    await shot(cam,"Basin",Vector3(-6.6,1.5,-3.4),Vector3(-8.1,.3,-5.2),50)
-    buy(["washer","pull","both","steady","rig"])
+    buy(["basin","dip2","dip1","washer","pull","both","steady","rig"])
     await shot(cam,"MilkingMachine",Vector3(-7.4,1.5,-4.1),Vector3(-8.7,.8,-5.6),50)
     buy(["pump1","pump2","bay2","bay3","bay4"])
     step(1150)
