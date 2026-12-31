@@ -26,7 +26,7 @@ const SHUT=[12.7,14.9]
 const SLIDE=1.218
 # The chair at the desk, the sheet between the hands on it, and where the morning begins, places of tools/cottage.gd.
 const CHAIR=Vector3(7.6,.13,8.42)
-const SHEET=Vector3(7.62,.8735,7.99)
+const SHEET=Vector3(7.62,.8695,7.99)
 const PORCH=Vector3(.3,.35,9.65)
 
 @onready var game=get_parent()
