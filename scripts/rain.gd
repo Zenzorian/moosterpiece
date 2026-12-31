@@ -3,7 +3,7 @@ extends Node3D
 # clear. daylight.gd asks share() for the light of the hour, the pail at the platform fills by itself, and the roof of the barn leaks.
 const DAY=10
 # Hours of the day, see daylight.gd: the end of the first shower, the second one from its first to its last drop.
-const HOURS=[.36,.45,.54,.62,.80,.89]
+const HOURS=[.28,.38,.54,.62,.80,.89]
 # Seconds until the empty pail is full.
 const FILL=24.
 # The drops: how far around the player, how high over the eyes and how fast they fall.

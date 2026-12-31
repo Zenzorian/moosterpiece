@@ -229,7 +229,10 @@ func small(text,lines=LINES,room=NOTE.size.x,z=roundi(TEXT)):
 # A skill that comes with a letter: what it waits for, or that it will not come any more.
 func waiting(key):
     if tree.price(key)<0 or not tree.waits(key):return ""
-    return "Расскажет отец, если сходит на конференцию" if tree.game.story.letters<5 else "На конференцию отец больше не попадёт"
+    # What he has told, what he will tell of the last answer and the answers that are still to come.
+    var story=tree.game.story
+    var most=story.opened+int(story.answers.back()=="cows")+4-story.answers.size()
+    return "Расскажет отец, если сходит на конференцию" if story.letters<5 and tree.CARE.find(key)<=most else "На конференцию отец больше не попадёт"
 
 # What the chosen skill gives, its price and what is left after it.
 func note():

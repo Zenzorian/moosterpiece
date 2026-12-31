@@ -142,7 +142,7 @@ func fly_past(loud):
     # The west door lets the eyes in the barn see no further than 13 degrees to the side.
     var from=path[ride.size()]
     check(ride[-1].x<-60. and from.x>3. and atan2(ride[-1].z-from.z,from.x-ride[-1].x)>.28,"It goes away unseen, from %s"%from)
-    check(scene.truck.is_queued_for_deletion(),"No truck in the morning")
+    check(scene.truck==null,"No truck in the morning")
     print("Evening %.1f s, flight %d points"%[seconds,path.size()])
     check(seconds<36.,"Not too long")
     print("Heads %.2f m, doors %.2f m"%[heads,gap])

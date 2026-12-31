@@ -127,6 +127,11 @@ func evening():
     var open=painter.sketch.open
     again("After the sketch")
     check(painter.sketch.name==name and painter.sketch.open==open and farm.noon_deed=="sketch" and not painter.works and not painter.picture,"The sketch waits for the evening")
+    # The sheet that is warmed after a load is blank: it must not take the place of hers.
+    painter.open_sheet()
+    painter.settle()
+    painter.close_sheet()
+    check(painter.sketch.open==open,"The pencil lines outlive a load")
     herd.day_over=true
     farm.night()
     var scene=farm.get_child(-1)

@@ -111,12 +111,12 @@ func warm():
     await picture.finished()
     if not sketch and not game.scene:close_sheet()
 
-# At noon, wherever she can sit in the yard: not on boards, not in the way of the cows through the barn and not beside the bench.
+# At noon, wherever she can sit in the yard: not on boards, not in the way of the cows through the barn and home, not beside the bench.
 # Returns the hint, with use she sits down.
 func offer(use):
     var at=player.global_position
     if not game.noon_free() or player.outside(at)>0. or player.can_rest() or game.sound.ground(at)=="Wood":return ""
-    if game.sound.within(at) and absf(at.z-game.herd.AISLE)<1.3:return ""
+    if game.sound.within(at) and absf(at.z-game.herd.AISLE)<1.3 or at.x>11. and at.z<-4.5:return ""
     if use:
         game.scene=preload("res://scripts/sketch.gd").new()
         game.add_child(game.scene)
@@ -159,7 +159,8 @@ func start():
 
 # The thread is done with the sketch.
 func settle():
-    if picture and sketch:sketch.open=picture.open.duplicate()
+    # Only from her own sheet: after a load the one of warm() lies there, and it is blank.
+    if picture and sketch and shown==sketch.name:sketch.open=picture.open.duplicate()
     if task<0:return
     WorkerThreadPool.wait_for_task_completion(task)
     task=-1
@@ -196,7 +197,8 @@ func read(name):
 
 # The save is read: hang up what there is. A file that is gone or broken leaves its place on the wall empty.
 func hang_all():
-    for i in works.size():
+    # Only as many as there is room for: the older ones are not on the wall any more.
+    for i in range(maxi(0,works.size()-gallery.PLACES),works.size()):
         if works[i].has("open"):continue
         var bytes=read(works[i].name+".webp")
         var img=Image.new()

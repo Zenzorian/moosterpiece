@@ -38,8 +38,10 @@ static func sum(bytes):
 static func swap(to,fill):
     var file=FileAccess.open(to+".new",FileAccess.WRITE)
     var kept=file!=null and fill.call(file)
+    # What is written waits in memory: a full disk shows only in the size of the closed file.
+    var size=file.get_position() if file else 0
     if file:file.close()
-    return kept and DirAccess.rename_absolute(to+".new",to)==OK
+    return kept and FileAccess.get_size(to+".new")==size and DirAccess.rename_absolute(to+".new",to)==OK
 
 # Returns whether the game is safe on the disk, the pictures of painter.gd too.
 static func write(game):
@@ -90,7 +92,7 @@ static func fill(game,d):
     game.set_level(d.contents)
     if d.murk>0.:game.cloud(d.murk)
     if game.retired:
-        herd.halt[0]=false
+        herd.retire()
         game.player.seat.global_transform=preload("res://scripts/stool.gd").PLACES[game.story.choices.get("stool","farm")][0]
         game.machines.build()
     # A day of three rounds, saved in the pause after the first one: now this is noon.

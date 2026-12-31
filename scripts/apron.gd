@@ -83,4 +83,4 @@ func carry(from,way,u):
     global_transform=from.interpolate_with(off,smoothstep(0.,.25,u)).interpolate_with(goal,smoothstep(.2,1.,u))
 
 func _process(_dt):
-    visible=game.moves.busy() or not game.story.choices.has("apron")
+    visible=not game.story.choices.has("apron")

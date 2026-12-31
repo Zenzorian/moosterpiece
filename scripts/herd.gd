@@ -736,6 +736,7 @@ func free_way(j):
 
 # In the dark: whoever is still in the barn or on the way back is on the meadow at once.
 func home():
+    held.fill(-1)
     for j in get_child_count():
         if phase[j]==MEADOW:continue
         if phase[j]!=OUT:leave(j)

@@ -42,8 +42,6 @@ func _ready():
     game.retired=true
     game.story.choices.stool=way
     game.herd.retire()
-    game.milk_pail.hide()
-    game.milk_pail.get_node("Solid/Box").disabled=true
     game.machines.build()
     from=seat.global_transform
     look=Vector2(player.rotation.y,eyes.rotation.x)

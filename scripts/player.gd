@@ -186,7 +186,8 @@ func press(event):
         elif seated and herd.tray>0. and not get_parent().machines.pipes:get_parent().moves.rise()
         elif not get_parent().petting.begin():toggle_seat()
     elif event.is_action_pressed("next"):
-        if seated or get_parent().milking.slot()>0:send()
+        # A choice on the notes comes before the cow at a machine near by.
+        if seated or get_parent().milking.slot()>0 and not "F   " in get_parent().interact(false):send()
         else:get_parent().interact(false,true)
     elif event.is_action_pressed("use"):get_parent().interact(true)
     elif event.is_action_pressed("hints"):get_parent().show_hints=not get_parent().show_hints

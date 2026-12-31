@@ -273,7 +273,10 @@ func both():
     taken(scene)
     until(scene,scene.letter.ANSWER)
     scene.letter.answer("cows")
-    while scene.letter:scene.advance(.05)
+    # Frames go by, as in the game: what the first sitting down freed is gone by the second.
+    while scene.letter:
+        scene.advance(.05)
+        await process_frame
     check(scene.step==Evening.DESK and scene.t<.1 and painter.at_desk and painter.paints==1,"Then she paints, with the new blue")
     for i in 60:scene.advance(.05)
     check(scene.hint=="R   Дальше" and scene.shade.color.a==0.,"The painting may be cut short")
@@ -336,6 +339,10 @@ func stool():
         if way=="self":check(player.global_position.distance_to(place.origin)<1.2 and not player.test_move(player.global_transform,Vector3(-.3,0.,0.)),"Before the easel there is room for her")
         again("With the stool away")
         check(farm.retired and player.seat.global_transform.is_equal_approx(place) and story.over==(way=="self"),"It stays there")
+        check(farm.milk_pail.visible!=farm.machines.pipes,"The pail for the milk stays as long as it is needed")
+        # Whatever she buys now, no cow waits at the stool that is gone.
+        farm.upgrades.apply()
+        check(not herd.halt[0],"No cow stops where the stool was")
         # A day goes on to its end, with the machines or without.
         herd.day_over=false
         for i in 40000:

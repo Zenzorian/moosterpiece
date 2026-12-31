@@ -35,8 +35,6 @@ var canvas=Node3D.new()
 var words=Voice.new().low()
 var t=0.
 var said=0.
-# While the last picture is being taken it has to stay dark.
-var busy=false
 # See saves.gd.
 var signing=false
 
@@ -128,6 +126,7 @@ func pose():
     for j in COWS:
         if j>=herd.get_child_count():continue
         herd.phase[j]=herd.IN
+        herd.spot[j]=-1
         herd.distance[j]=COWS[j]
         herd.walk[j]=0.
     game.daylight_cycle.phase=HOUR
@@ -164,7 +163,6 @@ static func view():
     return Transform3D(Basis.looking_at(VIEW[1]-VIEW[0]),VIEW[0])
 
 func paint():
-    busy=true
     var hour=game.daylight_cycle.phase
     for n in [game,game.herd]:n.set_process(false)
     pose()
@@ -187,7 +185,6 @@ func paint():
         game.story.last=img.save_webp_to_buffer(true,.9)
     for n in [eyes,p]:n.queue_free()
     show_picture()
-    busy=false
 
 # The picture for the easel and for the rooms of the finale, an empty sheet without a window.
 func texture():

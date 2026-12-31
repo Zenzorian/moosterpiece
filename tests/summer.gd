@@ -123,6 +123,9 @@ func supper():
     check(scene.card.text=="Лето кончилось" and scene.words.text==Story.VOICE.name,"The card: %s, %s"%[scene.card.text,scene.words.text])
     while not scene.is_queued_for_deletion():scene.advance(.05)
     check(farm.day==13 and story.over and story.home==12 and is_equal_approx(player.eyes.fov,wide) and farm.moves.grip==[null,null] and player.enabled and farm.milking.hands.visible and player.boots.visible,"The summer is over: day %d, %s, home %d, fov %.2f of %.2f, %s, %s"%[farm.day,story.over,story.home,player.eyes.fov,wide,farm.moves.grip,player.enabled])
+    var spots={}
+    for g in herd.spot:spots[g]=true
+    check(spots.size()==herd.spot.size() and not -1 in herd.spot and herd.held==[-1,-1,-1,-1],"Every cow has her own place after the last picture: %s %s"%[herd.spot,herd.held])
     # The picture waits as long as she likes, also over days and in the file.
     again("With the name missing")
     check(story.over and story.home==12,"That is kept")

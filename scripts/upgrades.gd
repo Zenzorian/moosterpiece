@@ -185,8 +185,8 @@ func apply():
         herd.tray_moved.emit(0.)
         game.milk_pail.hide()
         game.milk_pail.get_node("Solid/Box").set_deferred("disabled",true)
-    # Three machines take all cows, none stops at the stool any more.
-    for k in 4:herd.halt[k]=k<=m.bays and (k or m.bays<3)
+    # Three machines take all cows, none stops at the stool any more, nor when it is put away.
+    for k in 4:herd.halt[k]=k<=m.bays and (k or m.bays<3 and not game.retired)
     m.build()
     var step=count(["step15","step2"])
     herd.pace=PACE[step]

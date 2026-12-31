@@ -207,7 +207,9 @@ func sit():
         until=LASTS[DESK]+1.6
         return
     game.herd.asleep=false
-    truck.queue_free()
+    # After a letter she sits down a second time, to paint.
+    if truck:truck.queue_free()
+    truck=null
     doors(0.)
     player.global_position=CHAIR
     player.rotation.y=0.
