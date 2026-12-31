@@ -738,6 +738,7 @@ func dawn():
     home()
     day_over=false
     noon=false
+    get_parent().story.tally(get_parent().noon_deed)
     get_parent().noon_deed=""
     lap=0
     trips.fill(0.)

@@ -95,7 +95,8 @@ func run():
         for k in 4:check(next.herd.hooves[c][k].at.distance_to(next.herd.get_child(c).position)<1.6,"A hoof of cow %d stayed behind"%c)
     for f in [farm,next]:play(f,300.)
     same(Saves.collect(farm).Herd,Saves.collect(next).Herd,"300 s later")
-    # Saved between the last cow and the morning.
+    # Saved between the last cow and the morning, on an evening without a letter.
+    farm.story.letters=5
     farm.herd.day_over=true
     Saves.write(farm)
     drop(next)
@@ -142,6 +143,7 @@ func run():
     drop(next)
     # The hand slot is closed.
     farm.money=1000000
+    farm.story.opened=4
     var left=true
     while left:
         left=false

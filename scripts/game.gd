@@ -59,6 +59,7 @@ var petting
 var cat
 var machines
 var painter
+var story
 var effects
 var sound
 var upgrades
@@ -155,6 +156,9 @@ func _ready():
     machines=preload("res://scripts/machines.gd").new()
     machines.name="Machines"
     add_child(machines)
+    story=preload("res://scripts/story.gd").new()
+    story.name="Story"
+    add_child(story)
     upgrades=preload("res://scripts/upgrades.gd").new()
     upgrades.name="Upgrades"
     add_child(upgrades)

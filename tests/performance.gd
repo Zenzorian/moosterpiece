@@ -45,6 +45,7 @@ func run():
         return
     if "machines" in OS.get_cmdline_user_args():
         scene.money=100000
+        scene.story.opened=4
         for i in 3:for key in scene.upgrades.SKILLS:scene.upgrades.buy(key)
     print("Cows ",scene.herd.get_child_count())
     var player=scene.player

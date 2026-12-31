@@ -1,8 +1,9 @@
 extends CanvasLayer
 # The end of a day: the game goes on for a moment, it gets dark, the view comes down on the farm from above, flies backwards through the
 # lit barn, where the cows rest in the stalls, and on to the window of the house. The girl sits at the desk by the lamp, then comes the
-# card of the next day and the morning on the porch. SCENARIO.md, "Вечер".
-# Whoever leaves the game before the morning finds it when the game loads, see fill() in saves.gd.
+# card of the next day and the morning on the porch. SCENARIO.md, "Вечер". If there is a letter, letter.gd comes before the painting.
+# Whoever leaves the game before the morning finds it when the game loads, or this evening once more if the letter is not answered yet,
+# see fill() in saves.gd.
 
 const Saves=preload("res://scripts/saves.gd")
 # Seconds of darkening and of getting light again, and how long each of the steps lasts.
@@ -33,6 +34,10 @@ const PORCH=Vector3(.3,.35,9.65)
 @onready var hands=game.milking.hands
 var shade=ColorRect.new()
 var card=Label.new()
+# What the old painter says under it, a key of VOICE in story.gd.
+var words=preload("res://scripts/voice.gd").new()
+var said=""
+var letter
 var step=WAIT
 # Seconds of this step and when it ends.
 var t=0.
@@ -71,7 +76,11 @@ func _ready():
     card.add_theme_color_override("font_color",Color("fff0c8"))
     card.modulate.a=0.
     add_child(card)
-    for n in [shade,card]:n.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    add_child(words)
+    for n in [shade,card,words]:n.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    words.offset_left=220.
+    words.offset_right=-220.
+    words.offset_top=170.
     game.sound.cue("Evening")
 
 # Leaving for the opening menu cuts the evening short.
@@ -88,7 +97,10 @@ func advance(dt):
         if step==MORNING:
             queue_free()
             return
-        step+=1
+        # After the letter she sits down once more if she has something to paint.
+        if not (step==DESK and letter and game.painter.sketch):step+=1
+        if letter:letter.queue_free()
+        letter=null
         t=0.
         until=LASTS[step]
         [dusk,fly,sit,show_card,dawn][step-1].call()
@@ -97,12 +109,16 @@ func advance(dt):
     if step in [FLIGHT,DESK,MORNING]:dark=maxf(dark,1.-smoothstep(0.,DIM,t))
     shade.color.a=dark
     card.modulate.a=smoothstep(0.,.5,t) if step==CARD else dark if step==MORNING else 0.
-    hint="R   Дальше" if away and dark==0. else ""
+    words.modulate.a=card.modulate.a*float(step==CARD)*smoothstep(.4,1.2,t)
+    hint=letter.hint if letter else "R   Дальше" if away and dark==0. else ""
     if step==FLIGHT:
         var at=t/LASTS[FLIGHT]*(WAY.size()-1)
         watch(at)
         doors(smoothstep(SHUT[0],SHUT[1],at))
         truck.drive(t)
+    elif step==DESK and letter:
+        letter.advance(dt)
+        if letter.done:until=minf(until,t+DIM)
     elif step==DESK:
         # Out of the window first, then down to the sheet.
         var busy=game.painter.at_desk
@@ -177,8 +193,13 @@ func sit():
     player.lean=.12
     hands.show()
     game.moves.grip=[lay,lay]
+    if game.story.post():
+        # As long as she likes.
+        until=1e9
+        letter=preload("res://scripts/letter.gd").new()
+        add_child(letter)
     # With a sketch she stays to paint it.
-    if game.painter.sit(SHEET):
+    elif game.painter.sit(SHEET):
         until=game.painter.EVENING
         game.moves.grip[1]=func(hand):hands.pen(hand,game.painter.dab(t),Vector3.UP)
     for i in 2:game.moves.turn[i]+=1
@@ -191,6 +212,10 @@ func lay(hand):
 func show_card():
     away=false
     # In the dark the painting is finished and goes to the wall.
+    said=game.story.line()
+    if said:
+        words.text=game.story.VOICE[said]
+        until+=words.long(words.text)
     game.painter.finish()
 
 func dawn():
@@ -206,6 +231,7 @@ func dawn():
     bodiless(false)
     player.enabled=true
     game.scene=null
+    if said:game.story.said.append(said)
     game.day+=1
     game.herd.dawn()
     game.sound.cue("Morning")
@@ -219,4 +245,6 @@ func _process(dt):
     advance(dt)
 
 func _unhandled_input(event):
-    if event.is_action_pressed("use"):skip()
+    if event.is_action_pressed("use"):
+        if letter:letter.next()
+        else:skip()

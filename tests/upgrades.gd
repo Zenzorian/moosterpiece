@@ -132,6 +132,11 @@ func run():
     first.sort()
     var pail=up.PAIL[0]*farm.price()
     check(first[0]<=pail and first[0]+first[1]>pail,"One skill for the first pail: %d coins, the cheapest are %d and %d"%[pail,first[0],first[1]])
+    # What waits for a letter: four kinds of care, and nothing else is behind them.
+    var shut=up.SKILLS.keys().filter(up.waits).map(func(k):return String(k))
+    check(shut==["music","filter","cool","label"],"The letters hold back %s"%[shut])
+    check(up.SKILLS.keys().all(func(k):return up.waits(k) or not up.needs[k].any(up.waits)),"No other skill needs one of them")
+    farm.story.opened=4
     # Everything can be bought one after the other as soon as it is open.
     var left=up.SKILLS.keys().filter(func(k):return not up.has(k))
     while left:

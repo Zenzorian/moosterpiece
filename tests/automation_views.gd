@@ -47,6 +47,7 @@ func render():
     buy(["pump1","pump2","bay2","bay3","bay4"])
     step(1150)
     await shot(cam,"MachineBays",Vector3(-1.2,1.9,-2.4),Vector3(-4.6,.9,-5.9),65)
+    farm.story.opened=4
     buy(farm.upgrades.SKILLS)
     step(40)
     await shot(cam,"Pipes",Vector3(-9.9,1.9,-2.6),Vector3(-8.6,.4,-5.6),60)

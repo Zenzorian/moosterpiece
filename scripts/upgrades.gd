@@ -108,7 +108,11 @@ func price(key):
     return -1 if has(key) else SKILLS[key].cost
 
 func open(key):
-    return needs[key].all(has)
+    return needs[key].all(has) and not waits(key)
+
+# All kinds of care but the first wait until the father has told of them, see read() in story.gd. None of them is on the way to another skill.
+func waits(key):
+    return CARE.find(key)>game.story.opened
 
 # The cheapest open skill on the way to this one, or "" when nothing is missing.
 func missing(key):
@@ -116,7 +120,7 @@ func missing(key):
     for k in needs[key]:
         if has(k):continue
         var next=k if open(k) else missing(k)
-        if not best or price(next)<price(best):best=next
+        if next and (not best or price(next)<price(best)):best=next
     return best
 
 func can_buy(key):
