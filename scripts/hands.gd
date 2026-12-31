@@ -24,6 +24,11 @@ const ROUND=[34.,88.,10.,42.,21.,-22.]
 const TIGHT=[66.,75.,50.,28.,18.,8.]
 const FLAT=[4.,6.,5.,6.,0.,0.]
 const CURVED=[14.,20.,14.,14.,4.,2.]
+# A pencil between the thumb and the index finger, the others folded under it: by finger. In the right hand its tip is at LEAD, the rest
+# of it goes along REED, over the root of the index finger.
+const PINCH=[52.,60.,20.,60.,66.,24.,66.,74.,30.,70.,76.,30.,20.,20.,40.]
+const LEAD=Vector3(-.026,-.094,-.091)
+const REED=Vector3(-.09,.9,.42)
 # How much more a finger bends at the knuckle than the index: the longer it is, the more it has to.
 const LONGER=[0.,11.,1.,-21.,0.]
 # The cloth reads the shape of the udder at GRID x GRID points.
@@ -181,6 +186,21 @@ func palm(hand,point,out,along,claw=0.):
     for i in 5:for k in 3:
         var n=k+(3 if i==4 else 0)
         bend(hand,i,k,lerpf(FLAT[n],CURVED[n],.7)+(claw if i<4 else 0.))
+
+# Hold a pencil or a brush with its tip on a sheet, up is the way out of it. The arm comes from the elbow.
+func pen(hand,tip,up):
+    var side=hand*2.-1.
+    var back=(player.shoulder(hand)+player.global_basis*Vector3(side*.22,-.28,.12)-tip).slide(up).normalized()
+    var y=up.rotated(back,-side*.45)
+    var pose=Basis(y.cross(back)*side,y,back)
+    model(hand).global_transform=Transform3D(pose,tip-pose*LEAD)
+    for i in 5:for k in 3:bend(hand,i,k,PINCH[i*3+k])
+
+# Where a thing with its tip at the origin and the rest along +Y sits in the model of the right hand.
+func tool():
+    var y=REED.normalized()
+    var z=Vector3.RIGHT.cross(y).normalized()
+    return Transform3D(Basis(y.cross(z),y,z),LEAD)
 
 # On the stool the milk pail is moved by both hands.
 func tray():

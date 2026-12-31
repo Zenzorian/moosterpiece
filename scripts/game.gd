@@ -56,6 +56,7 @@ var milking
 var moves
 var petting
 var machines
+var painter
 var effects
 var sound
 var upgrades
@@ -72,6 +73,8 @@ var meter=preload("res://scripts/meter.gd").new()
 # From the player to a flower bed. A child of the player, so it does not hit them.
 var sight=RayCast3D.new()
 var day=1
+# What the player has chosen for this noon: "" nothing yet, "sketch" or "feed". One deed a noon, herd.dawn() clears it.
+var noon_deed=""
 var daylight_cycle
 # Whether this is a saved game that goes on, and the seconds since the last writing.
 var saved=false
@@ -151,6 +154,9 @@ func _ready():
     moves.name="Moves"
     add_child(moves)
     petting=preload("res://scripts/petting.gd").new(self)
+    painter=preload("res://scripts/painter.gd").new()
+    painter.name="Painter"
+    add_child(painter)
     sound=preload("res://scripts/sound.gd").new()
     sound.name="Sound"
     add_child(sound)
@@ -364,6 +370,10 @@ func soak():
 func night():
     add_child(preload("res://scripts/evening.gd").new())
 
+# It is noon and the player has not chosen a deed for it. Until the day has a noon of its own, the pause between two rounds is one.
+func noon_free():
+    return herd.rest>0. and noon_deed==""
+
 func near(point,r=1.65):
     return Vector2(point.x,point.z).distance_to(Vector2(player.position.x,player.position.z))<=r
 
@@ -399,7 +409,7 @@ func interact(use):
         things=things.filter(func(a):return near(a[0]))
         if things.any(func(a):return a.size()>2):things=things.filter(func(a):return a.size()>2)
         things.sort_custom(func(a,b):return flat.distance_to(Vector2(a[0].x,a[0].z))<flat.distance_to(Vector2(b[0].x,b[0].z)))
-        if things.is_empty():return ""
+        if things.is_empty():return painter.offer(use)
         if use and things[0].size()>2:things[0][2].call()
         return things[0][1]
     if carried==milk_pail:

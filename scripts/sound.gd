@@ -92,6 +92,8 @@ const DEEDS={
     # The palm on the hair, once for each way of it, and the cow who likes it.
     "Stroke":{files=7,unit=1.},
     "Fond":{files=3,unit=2.},
+    # The pencil on the sheet, the same files as for a slider. file: their name if it is not that of the deed.
+    "Draw":{files=2,unit=1.,gap=.24,file="pencil"},
 }
 # How often a second one of the grazing cows takes a bite, most of them too far away to be heard, and a drop falls into the trough.
 const GRAZE=.8
@@ -194,7 +196,7 @@ func _ready():
         else:voices[n]=several("farm/"+n.to_lower(),CALLS[n].files)
         wait[n]=randf_range(RISE,CALLS[n].every[1])
     for n in DEEDS:
-        deeds[n]=several("deeds/"+n.to_snake_case(),DEEDS[n].files)
+        deeds[n]=several("deeds/"+DEEDS[n].get("file",n.to_snake_case()),DEEDS[n].files)
         deeds[n].random_volume_offset_db=1.5
         deeds[n].random_pitch_semitones=.7
     for n in POURS:

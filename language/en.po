@@ -905,3 +905,19 @@ msgstr "Our own label"
 msgctxt "decimal sign"
 msgid ","
 msgstr "."
+
+#: scripts/painter.gd
+msgid "Сесть и рисовать"
+msgstr "Sit down and draw"
+
+#: scripts/sketch.gd
+msgid "Рисовать то, что вижу"
+msgstr "Draw what I see"
+
+#: scripts/sketch.gd
+msgid "Вести карандаш"
+msgstr "Move the pencil"
+
+#: scripts/sketch.gd
+msgid "Закончить набросок"
+msgstr "Finish the sketch"

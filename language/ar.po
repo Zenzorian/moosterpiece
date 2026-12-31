@@ -905,3 +905,19 @@ msgstr "ملصق خاص"
 msgctxt "decimal sign"
 msgid ","
 msgstr "."
+
+#: scripts/painter.gd
+msgid "Сесть и рисовать"
+msgstr "اجلس وارسم"
+
+#: scripts/sketch.gd
+msgid "Рисовать то, что вижу"
+msgstr "ارسم ما أراه"
+
+#: scripts/sketch.gd
+msgid "Вести карандаш"
+msgstr "حرّك القلم"
+
+#: scripts/sketch.gd
+msgid "Закончить набросок"
+msgstr "أنهِ الرسم"

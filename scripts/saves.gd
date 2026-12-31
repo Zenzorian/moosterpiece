@@ -7,10 +7,11 @@ const EVERY=60.
 # What is kept as it stands, by node. A field that an older file lacks stays as in a new game. A new per-cow array of the herd that
 # cannot start anew belongs here too.
 const KEEP={
-    ".":["money","due","day","show_hints","retired"],
+    ".":["money","due","day","show_hints","retired","noon_deed"],
     "Herd":["phase","distance","walk","attention","timer","clear","steps","amble","still","stall","spot","wander","ahead","trips","done","went",
         "held","clock","given","last","due","lap","rest","day_over"],
     "Milking":["dirt","milk","soil","ways","clock","pail","cloth"],
+    "Painter":["paints","works","sketch"],
 }
 # "" keeps nothing: the tests.
 static var path=""
@@ -31,18 +32,24 @@ static func collect(game):
 static func sum(bytes):
     return Marshalls.raw_to_base64(bytes).md5_text()
 
-# Returns whether the game is safe on the disk. The old file stays until the new one is complete.
+# Writes a file by a function, the old one stays until the new one is complete. Returns whether it is.
+static func swap(to,fill):
+    var file=FileAccess.open(to+".new",FileAccess.WRITE)
+    var kept=file!=null and fill.call(file)
+    if file:file.close()
+    return kept and DirAccess.rename_absolute(to+".new",to)==OK
+
+# Returns whether the game is safe on the disk, the pictures of painter.gd too.
 static func write(game):
     # Nothing is played yet under the opening menu.
     if not path or game.herd.grazing_only:return true
+    var pictures=game.painter.keep()
     var raw=var_to_bytes(collect(game))
     var small=raw.compress(FileAccess.COMPRESSION_ZSTD)
-    var file=FileAccess.open(path+".new",FileAccess.WRITE)
-    var kept=file!=null and file.store_var([VERSION,sum(small),raw.size(),small])
-    if file:file.close()
-    kept=kept and DirAccess.rename_absolute(path+".new",path)==OK
-    if not kept:push_warning("The game is not saved: "+path)
-    return kept
+    var kept=swap(path,func(file):return file.store_var([VERSION,sum(small),raw.size(),small]))
+    if kept:game.painter.sweep()
+    if not kept or not pictures:push_warning("The game is not saved: "+path)
+    return kept and pictures
 
 # The last complete file, or null. On Windows a crash between two steps of the renaming leaves only the new one.
 static func read():
@@ -62,7 +69,7 @@ static func fill(game,d):
     for k in d.skills:if k in game.upgrades.level:game.upgrades.level[k]=1
     game.upgrades.apply()
     for n in KEEP:
-        for k in KEEP[n]:if d[n].has(k):game.get_node(n).set(k,d[n][k])
+        for k in KEEP[n]:if d.get(n,{}).has(k):game.get_node(n).set(k,d[n][k])
     for j in d.routes.size():
         if d.routes[j].is_empty():continue
         herd.route[j]=herd.way([])
@@ -83,6 +90,8 @@ static func fill(game,d):
     if herd.day_over:
         game.day+=1
         herd.dawn()
+        game.painter.turn_in()
+    game.painter.hang_all()
     # The sun goes straight to its place.
     game.daylight_cycle.day=0
     game.daylight_cycle.update(0.)

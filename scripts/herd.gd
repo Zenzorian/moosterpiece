@@ -699,6 +699,7 @@ func free_way(j):
 # The next morning: the herd is on the meadow and a new day begins.
 func dawn():
     day_over=false
+    get_parent().noon_deed=""
     lap=0
     trips.fill(0.)
     begin()

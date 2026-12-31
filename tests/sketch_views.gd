@@ -22,6 +22,8 @@ func save(picture,label):
     picture.sheet.get_texture().get_image().save_png(FOLDER+label+".png")
 
 func run():
+    # A window behind others does not draw, and whoever waits for its frame would wait for good.
+    process_frame.connect(func():if not DisplayServer.window_can_draw():RenderingServer.force_draw(false))
     DirAccess.make_dir_recursive_absolute(FOLDER)
     if "house" in OS.get_cmdline_user_args():
         await house(await noon())
@@ -71,6 +73,7 @@ func run():
         picture.pencil.material.set_shader_parameter("opened",null)
         await save(picture,label+"-sketch")
         picture.brush.show()
+        picture.brush.material.set_shader_parameter("opened",null)
         for s in STAGES:
             picture.hand(s[0],s[1])
             await save(picture,label+"-paint-%d-%d"%[s[0]*100,s[1]])
