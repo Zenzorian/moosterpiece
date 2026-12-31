@@ -999,8 +999,8 @@ msgid "Закончить набросок"
 msgstr "रेखाचित्र पूरा करें"
 
 #: scripts/letter.gd
-msgid "Отсоединить письмо"
-msgstr "चिट्ठी अलग करें"
+msgid "Отсоединить конверт"
+msgstr "लिफ़ाफ़ा अलग करें"
 
 #: scripts/letter.gd
 msgid "Отложить письмо"
@@ -1203,8 +1203,8 @@ msgid "Дождь наполнит ведро сам"
 msgstr "बारिश बाल्टी खुद भर देगी"
 
 #: scripts/letter.gd
-msgid "Достать письмо"
-msgstr "चिट्ठी निकालें"
+msgid "Открыть конверт"
+msgstr "लिफ़ाफ़ा खोलें"
 
 #: scripts/game.gd
 msgid "Надеть мамин фартук"

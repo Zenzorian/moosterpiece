@@ -40,9 +40,11 @@ func run():
 
 # From the evening to the point where the letter does this.
 func until(evening,step,t):
-    while not evening.letter or evening.letter.step!=step or evening.letter.t<t:evening.advance(1./30.)
-    # The hands need a moment to come along.
-    await frames(20)
+    while not evening.letter or evening.letter.step!=step or evening.letter.t<t:
+        evening.advance(1./60.)
+        # The hands follow by themselves.
+        if evening.letter and evening.letter.step==evening.letter.OPENS:await process_frame
+    if step!=evening.letter.OPENS:await frames(20)
 
 # The evening of a day, at the desk.
 func desk(day):
@@ -68,10 +70,9 @@ func school():
     await until(evening,letter.CARD_,letter.LEAST+.1)
     await shot("school-card")
     letter.next()
-    await until(evening,letter.LOOSE,1.)
-    await shot("school-loose")
-    await until(evening,letter.OPENS,.5)
-    await shot("school-opens")
+    for t in [.4,.7,1.1,1.4,1.7,2.1,2.5,4.7]:
+        await until(evening,letter.OPENS,t)
+        await shot("school-opens%d"%(t*10))
     await until(evening,letter.ANSWER,.6)
     await shot("school-answers")
     letter.answer("self")
@@ -166,10 +167,7 @@ func letters():
         await shot("letter%d-card"%(n+1))
         letter.next()
         if n==0:
-            for t in [.5,1.,1.4]:
-                await until(evening,letter.LOOSE,t)
-                await shot("letter1-loose%d"%(t*10))
-            for t in [.3,.6]:
+            for t in [.4,.9,1.4,1.8,2.2,2.5,2.9,3.2,3.6,4.,4.6,5.2,5.6,6.1,6.6,6.9,7.2,7.4]:
                 await until(evening,letter.OPENS,t)
                 await shot("letter1-opens%d"%(t*10))
         await until(evening,letter.READ,1.)

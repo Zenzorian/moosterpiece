@@ -999,8 +999,8 @@ msgid "Закончить набросок"
 msgstr "Закінчити начерк"
 
 #: scripts/letter.gd
-msgid "Отсоединить письмо"
-msgstr "Від'єднати лист"
+msgid "Отсоединить конверт"
+msgstr "Від'єднати конверт"
 
 #: scripts/letter.gd
 msgid "Отложить письмо"
@@ -1203,8 +1203,8 @@ msgid "Дождь наполнит ведро сам"
 msgstr "Дощ наповнить відро сам"
 
 #: scripts/letter.gd
-msgid "Достать письмо"
-msgstr "Дістати листа"
+msgid "Открыть конверт"
+msgstr "Відкрити конверт"
 
 #: scripts/game.gd
 msgid "Надеть мамин фартук"
