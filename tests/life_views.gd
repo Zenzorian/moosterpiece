@@ -1,6 +1,6 @@
 extends SceneTree
 # --resolution 1440x810 --fixed-fps 60 -s res://tests/life_views.gd -- names
-# The slates of the barn, or with -- cat the grey cat as the player on the stool sees him, in previews/life.
+# The slates of the barn, with -- cat the grey cat as the player on the stool sees him, with -- beds the flowers, in previews/life.
 var farm
 var cam
 func _initialize():
@@ -103,6 +103,19 @@ func cat():
         cat.take("walk",0.)
         for i in 10:cat.advance(1./60.)
         await shot(k[1],Vector3(-7.2,1.1,-8.2),cat.global_position+Vector3.UP*.15,45)
+
+# The beds on the first day, half way and in full bloom.
+func beds():
+    for k in 3:
+        farm.bloom=[k*.5,k*.5,k*.5]
+        farm.blown=farm.bloom.duplicate()
+        farm._process(0.)
+        farm.daylight(.45)
+        farm.gauges.map(func(g):g.hide())
+        farm.hints.get_parent().hide()
+        await shot("bed_north_%d"%k,Vector3(4.2,1.55,3.6),Vector3(7.,.35,6.3),57)
+        await shot("bed_west_%d"%k,Vector3(-.5,1.45,7.1),Vector3(1.2,.3,8.1),57)
+        await shot("bed_close_%d"%k,Vector3(5.6,1.3,4.7),Vector3(6.2,.5,6.1),45)
 
 func run():
     DirAccess.make_dir_recursive_absolute("res://previews/life")
