@@ -94,6 +94,23 @@ func run():
     await stage(player.bench.to_global(Vector3(0.,.03,.94)),player.bench.global_rotation.y)
     await act("Sit down on the bench",player.toggle_seat,func():return player.resting)
     await act("Get up from the bench",player.toggle_seat,func():return not player.resting)
+    # At noon she sits down on the grass with a sheet and draws, scripts/sketch.gd. The arms reach every corner of it.
+    farm.day=2
+    farm.herd.noon=true
+    await stage(Vector3(-9.6,.03,3.6),-1.)
+    await act("Sit down to draw",func():farm.interact(true),func():return farm.scene and player.resting and player.eyes.global_position.y<1.)
+    var sketch=farm.scene
+    await act("Take the view",sketch.take,func():return sketch.ready_to_draw(),1.2)
+    var worst=0.
+    for to in [Vector2(0.,0.),Vector2(1.,0.),Vector2(1.,1.),Vector2(0.,1.)]:
+        sketch.move((to-sketch.at)*sketch.ACROSS*Vector2(1.,.667),true)
+        await wait(3)
+        worst=maxf(worst,figure.pose(player,hands,player.bow).slice(0,2).max())
+        await frame("Draw",0)
+    print("Over the sheet the wrists miss %.3f"%worst)
+    check(worst<SPARE,"The arms reach the corners of the sheet: %.3f"%worst)
+    await act("Get up from the sketch",sketch.leave,func():return farm.scene==null and not player.resting and player.enabled and farm.noon_deed=="sketch")
+    farm.herd.noon=false
     # Three metres behind the fence the player stops and turns to the middle of the yard, on every side, also with a pail.
     for side in [Vector3(-19.5,.03,-6.2),Vector3(-19.5,.03,5.),Vector3(-5.,.03,14.5),Vector3(19.5,.03,2.),Vector3(-5.,.03,-11.)]:
         var middle=player.YARD.get_center()
@@ -173,7 +190,7 @@ func run():
     for kind in ["splash","wave","plop","patter","dust"]:check(shown.has(kind),"Effect shown: "+kind)
     # The sounds of the actions, see DEEDS in scripts/sound.gd.
     print("Heard: ",heard)
-    for n in ["Scoop","PailTake","PailPut","StoolSit","StoolRise","BenchSit","BenchRise","Dip","Wring","Tray","Intake","CupOn","CupOff","Pump","Puff","Creak","Snort","Pat","Hum","Coins","Slosh","Build","StoolLift","StoolPut","HoofWood","Cloth","Spill","Lamp","Call"]:check(heard.has(n),"Heard: "+n)
+    for n in ["Draw","Scoop","PailTake","PailPut","StoolSit","StoolRise","BenchSit","BenchRise","Dip","Wring","Tray","Intake","CupOn","CupOff","Pump","Puff","Creak","Snort","Pat","Hum","Coins","Slosh","Build","StoolLift","StoolPut","HoofWood","Cloth","Spill","Lamp","Call"]:check(heard.has(n),"Heard: "+n)
     for n in ["Tank","Watering"]:check(farm.sound.said.has(n) and farm.sound.pours[n].volume_linear==0.,"Heard and over: "+n)
     for n in [farm.machines,farm.milking,farm.herd]:n.set_process(false)
     await wait(130)
@@ -219,7 +236,7 @@ func act(label,begin,done,seconds=0.,spare=SPARE):
                 far[k]=miss[k]
                 when[k]=i/60.
         # The stool scene leaps to the barn in the dark.
-        if not (farm.scene and farm.scene.shade.color.a>.99):
+        if not (farm.scene and farm.scene.get("shade") and farm.scene.shade.color.a>.99):
             jump=maxf(jump,eye.distance_to(player.eyes.global_position))
             spin=maxf(spin,look.angle_to(player.eyes.global_basis.get_rotation_quaternion()))
         eye=player.eyes.global_position

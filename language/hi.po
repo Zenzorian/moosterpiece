@@ -909,3 +909,19 @@ msgstr "अपना लेबल"
 msgctxt "decimal sign"
 msgid ","
 msgstr "."
+
+#: scripts/painter.gd
+msgid "Сесть и рисовать"
+msgstr "बैठकर चित्र बनाएँ"
+
+#: scripts/sketch.gd
+msgid "Рисовать то, что вижу"
+msgstr "जो दिखे उसे बनाएँ"
+
+#: scripts/sketch.gd
+msgid "Вести карандаш"
+msgstr "पेंसिल चलाएँ"
+
+#: scripts/sketch.gd
+msgid "Закончить набросок"
+msgstr "रेखाचित्र पूरा करें"

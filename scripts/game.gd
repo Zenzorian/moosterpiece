@@ -57,6 +57,7 @@ var milking
 var moves
 var petting
 var machines
+var painter
 var effects
 var sound
 var upgrades
@@ -154,6 +155,9 @@ func _ready():
     moves.name="Moves"
     add_child(moves)
     petting=preload("res://scripts/petting.gd").new(self)
+    painter=preload("res://scripts/painter.gd").new()
+    painter.name="Painter"
+    add_child(painter)
     sound=preload("res://scripts/sound.gd").new()
     sound.name="Sound"
     add_child(sound)
@@ -407,7 +411,7 @@ func interact(use):
         things=things.filter(func(a):return near(a[0]))
         if things.any(func(a):return a.size()>2):things=things.filter(func(a):return a.size()>2)
         things.sort_custom(func(a,b):return flat.distance_to(Vector2(a[0].x,a[0].z))<flat.distance_to(Vector2(b[0].x,b[0].z)))
-        if things.is_empty():return ""
+        if things.is_empty():return painter.offer(use)
         if use and things[0].size()>2:things[0][2].call()
         return things[0][1]
     if carried==milk_pail:
@@ -485,7 +489,9 @@ func _process(dt):
         elif player.seated:text=milking.hint()+"\n"+("E   Встать и отпустить корову     " if player.parting() else "E   Встать     ")+("F   Следующая корова     " if herd.at_stool>=0 else "")+text
         else:text=standing(text)
         if scene:text=scene.hint
-        elif herd.noon and not player.seated and not text:text="Полдень. Вечернюю дойку начинает колокол у помоста"
+        elif herd.noon and not player.seated and text in ["","R   Сесть и рисовать"]:
+            # On the grass the sketch is on offer everywhere: it does not hide what the bell is for.
+            text+=("\n" if text else "")+"Полдень. Вечернюю дойку начинает колокол у помоста"
         elif hands_free() and not player.seated and not text:text="Всё делают аппараты. Табурет у помоста больше не нужен"
     hints.text=text
     # The menu has the money in its title.

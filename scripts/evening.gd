@@ -105,7 +105,14 @@ func advance(dt):
         truck.drive(t)
     elif step==DESK:
         # Out of the window first, then down to the sheet.
-        player.eyes.rotation.x=lerpf(-.16,-.45,smoothstep(1.,3.2,t))
+        var busy=game.painter.at_desk
+        player.eyes.rotation.x=lerpf(-.16,-.82 if busy else -.45,smoothstep(1.,3.2,t))
+        if busy:
+            # She bends over it, or the far side of the sheet is out of reach, and sits up again to look at the whole.
+            var bent=smoothstep(1.4,3.,t)-smoothstep(game.painter.BUSY[1],game.painter.BUSY[1]+1.2,t)
+            player.lean=.12+.14*bent
+            player.eyes.rotation.x-=.17*bent
+            game.painter.paint(t)
         player.breath=.3*sin(t*1.7)
         player.sight()
     walls=move_toward(walls,float(step==DESK),dt/DIM)
@@ -128,6 +135,8 @@ func fly():
         game.moves.finish()
     if game.carried:game.carry(null)
     away=true
+    # While she flies the sketch of the noon comes from its file.
+    game.painter.lay(game.painter.sketch)
     truck=preload("res://scripts/truck.gd").new()
     truck.way=curve(truck.ROAD)
     game.add_child(truck)
@@ -168,15 +177,21 @@ func sit():
     player.lean=.12
     hands.show()
     game.moves.grip=[lay,lay]
+    # With a sketch she stays to paint it.
+    if game.painter.sit(SHEET):
+        until=game.painter.EVENING
+        game.moves.grip[1]=func(hand):hands.pen(hand,game.painter.dab(t),Vector3.UP)
     for i in 2:game.moves.turn[i]+=1
 
 # A hand on the desk beside the sheet.
 func lay(hand):
     var side=hand*2.-1.
-    hands.palm(hand,SHEET+Vector3.RIGHT*.2*side,Vector3.UP,Vector3(-.35*side,0.,-1.))
+    hands.palm(hand,SHEET+Vector3.RIGHT*(.24 if game.painter.at_desk else .2)*side,Vector3.UP,Vector3(-.35*side,0.,-1.))
 
 func show_card():
     away=false
+    # In the dark the painting is finished and goes to the wall.
+    game.painter.finish()
 
 func dawn():
     game.moves.grip=[null,null]

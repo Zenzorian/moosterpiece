@@ -94,6 +94,8 @@ const DEEDS={
     # The palm on the hair, once for each way of it, and the cow who likes it.
     "Stroke":{files=7,unit=1.},
     "Fond":{files=3,unit=2.},
+    # The pencil on the sheet, the same files as for a slider. file: their name if it is not that of the deed.
+    "Draw":{files=2,unit=1.,gap=.24,like="pencil"},
 }
 # How often a second one of the grazing cows takes a bite, most of them too far away to be heard, and a drop falls into the trough.
 const GRAZE=.8

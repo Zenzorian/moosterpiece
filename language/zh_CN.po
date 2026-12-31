@@ -909,3 +909,19 @@ msgstr "自家标签"
 msgctxt "decimal sign"
 msgid ","
 msgstr "."
+
+#: scripts/painter.gd
+msgid "Сесть и рисовать"
+msgstr "坐下来画画"
+
+#: scripts/sketch.gd
+msgid "Рисовать то, что вижу"
+msgstr "画下眼前的景色"
+
+#: scripts/sketch.gd
+msgid "Вести карандаш"
+msgstr "移动铅笔"
+
+#: scripts/sketch.gd
+msgid "Закончить набросок"
+msgstr "完成速写"

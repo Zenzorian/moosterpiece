@@ -909,3 +909,19 @@ msgstr "Etiqueta propia"
 msgctxt "decimal sign"
 msgid ","
 msgstr ","
+
+#: scripts/painter.gd
+msgid "Сесть и рисовать"
+msgstr "Sentarse a dibujar"
+
+#: scripts/sketch.gd
+msgid "Рисовать то, что вижу"
+msgstr "Dibujar lo que veo"
+
+#: scripts/sketch.gd
+msgid "Вести карандаш"
+msgstr "Mover el lápiz"
+
+#: scripts/sketch.gd
+msgid "Закончить набросок"
+msgstr "Terminar el boceto"
