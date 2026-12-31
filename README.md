@@ -191,7 +191,7 @@ GODOT=/Applications/Godot.app/Contents/MacOS/Godot
 "$GODOT" --headless -s res://tools/cottage.gd   # дом внутри: стены, двери, мебель; одно из них: -- rooms, girl, kitchen или bath
 "$GODOT" --headless -s res://tools/barn.gd      # ячейки коровника: перегородки, солома, кадки
 "$GODOT" --headless -s res://tools/relief.gd
-python3 Source/upgrade_sheet/render.py           # лист навыков, нужны Pillow и Chrome или Edge, потом --import
+python3 Source/upgrade_sheet/render.py           # лист навыков и пустые вёдра индикаторов, нужны Pillow и Chrome или Edge, потом --import
 "$GODOT" -s res://tools/alpine.gd
 "$GODOT" -s res://tools/groves.gd              # сразу после alpine.gd: подробные кроны у деревьев ближе 20 м от ограды
 "$GODOT" -s res://tools/far_view.gd            # картинка дальнего плана для низкого качества, потом --import

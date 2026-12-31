@@ -389,10 +389,6 @@ msgstr "Milk: press, then release"
 msgid "Молоко уходит в резервуар"
 msgstr "The milk flows to the tank"
 
-#: scripts/milking.gd
-msgid "Ведро %s / %d л"
-msgstr "Pail %s / %d l"
-
 #: scripts/options.gd
 msgid "Меньше разрешение и ниже качество — быстрее игра"
 msgstr "A lower resolution and quality make the game faster"

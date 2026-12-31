@@ -130,6 +130,19 @@ func hints():
     var b=farm.hints.get_child(0)
     check(not russian(said.call()[0]) and b.drawing.position.x>b.size.x*.5 and b.get_theme_stylebox("normal").content_margin_right>b.get_theme_stylebox("normal").content_margin_left,"The key stands before an Arabic hint, at the right: %s"%b.drawing.position)
 
+# Between the two pails of scripts/gauge.gd every hint has room for itself.
+func rows():
+    var probe=preload("res://scripts/paper_button.gd").new()
+    farm.hints.get_parent().add_child(probe)
+    probe.key="ЛКМ"
+    for code in Settings.LANGUAGES:
+        Settings.put("language",code)
+        for p in phrases:
+            if not phrases[p] in ["game.gd","milking.gd","machines.gd","petting.gd"]:continue
+            probe.text=p
+            check(probe.get_minimum_size().x<=farm.hints.size.x,"%s: \"%s\" is wider than the row of the hints: %d"%[code,probe.atr(p),probe.get_minimum_size().x])
+    probe.free()
+
 # The counter of frames and the money keep to their own corners, whichever language the game began with.
 func corners():
     Settings.values.meter=true
@@ -178,6 +191,7 @@ func run():
     Settings.put("language","")
     await sheets(farm.get_node("Opening/Menu"))
     await hints()
+    rows()
     await corners()
     file()
     print("Language checks. Failures: ",failures.size())

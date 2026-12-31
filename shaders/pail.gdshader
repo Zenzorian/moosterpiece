@@ -1,0 +1,45 @@
+shader_type canvas_item;
+// What is in a pail of scripts/gauge.gd: it lies over the painted empty one, between the cut walls. The measures and the units are
+// those of Source/upgrade_sheet/pails.js.
+uniform bool milk=false;
+// How full it is and how dirty the water is, 0..1.
+uniform float level=0.;
+uniform float dirt=0.;
+const float FLOOR=.085;
+// Five short waves: where they begin and how long they are. They belong to the pail, the level opens them.
+const vec3 WAVES[5]={vec3(-22.,-6.,18.),vec3(4.,2.,20.),vec3(-18.,11.,16.),vec3(2.,19.,17.),vec3(-14.,27.,20.)};
+const vec3 CLEAN=vec3(.31,.69,.91);
+const vec3 CLOUDY=vec3(.561,.627,.541);
+const vec3 MUD=vec3(.49,.314,.2);
+
+// Half the width between the walls.
+float inner(float y){return 22.+10.5*(38.-y)/64.;}
+
+varying float opacity;
+void vertex(){opacity=COLOR.a;}
+
+void fragment(){
+    vec2 p=(UV*vec2(145.,182.)-vec2(72.5,115.))/1.55;
+    vec4 c=texture(TEXTURE,UV);
+    vec3 ink=milk?vec3(.984,.949,.863):dirt<.5?mix(CLEAN,CLOUDY,dirt*2.):mix(CLOUDY,MUD,dirt*2.-1.);
+    vec3 light=mix(ink,vec3(1.),milk?.8:.55);
+    vec3 dark=milk?mix(ink,vec3(.788,.647,.4),.4):mix(ink,vec3(.114,.184,.227),.3);
+    float t=mix(FLOOR+.03,.88,level),top=38.-64.*t;
+    // The surface is an ellipse as wide as the pail there.
+    vec2 r=vec2(inner(top),3.5+3.*t),q=(p-vec2(0.,top))/r;
+    float k=max(length(q),.001),d=(k-1.)*k/length(q/r);
+    float soft=fwidth(p.y);
+    vec3 body=mix(mix(ink,vec3(1.),.12),mix(ink,dark,.6),clamp((p.y+18.)/50.,0.,1.));
+    if(p.y>top+r.y*.4)for(int i=0;i<5;i++){
+        vec3 w=WAVES[i];
+        float u=(p.x-w.x)/w.z,away=abs(p.y-w.y-1.1*sin(u*6.+float(i)));
+        float thick=.8*smoothstep(0.,.35,u)*smoothstep(1.,.65,u);
+        body=mix(body,i%2==1?dark:light,.75*smoothstep(thick+soft*.5,thick-soft*.5,away)*step(0.,u)*step(u,1.));
+    }
+    vec3 fluid=mix(light,body,smoothstep(-soft,soft,d));
+    fluid=mix(fluid,mix(dark,vec3(.227,.165,.133),.25),.9*smoothstep(.65+soft*.5,.65-soft*.5,abs(d)));
+    // Under the edge of the surface, over the floor and between the walls.
+    float room=max(smoothstep(soft,-soft,d),step(top,p.y));
+    room*=smoothstep(-soft,soft,inner(p.y)-1.-abs(p.x))*smoothstep(-soft,soft,38.-64.*FLOOR-1.-p.y)*smoothstep(0.,.03,level);
+    COLOR=vec4(mix(c.rgb,fluid,room),max(c.a,room)*opacity);
+}

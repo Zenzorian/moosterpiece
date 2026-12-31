@@ -389,10 +389,6 @@ msgstr "Ordeñar: pulsar y soltar"
 msgid "Молоко уходит в резервуар"
 msgstr "La leche va al tanque"
 
-#: scripts/milking.gd
-msgid "Ведро %s / %d л"
-msgstr "Cubo %s / %d l"
-
 #: scripts/options.gd
 msgid "Меньше разрешение и ниже качество — быстрее игра"
 msgstr "Con menos resolución y calidad, el juego va más rápido"

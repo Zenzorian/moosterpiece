@@ -96,6 +96,8 @@ var spread=[0.,0.,0.]
 var full=0.
 var pool=MeshInstance3D.new()
 var hints=preload("res://scripts/notes.gd").new()
+const Gauge=preload("res://scripts/gauge.gd")
+var gauges=[Gauge.new(self,true),Gauge.new(self,false)]
 
 func _ready():
     # A test has a script of its own in place of the tree and plays with the first keys. On the way back to the opening menu the farm
@@ -108,10 +110,13 @@ func _ready():
     herd.day_ended.connect(night)
     var ui=CanvasLayer.new()
     add_child(ui)
-    for sheets in [hints,purse]:ui.add_child(sheets)
+    for sheets in [hints,purse]+gauges:ui.add_child(sheets)
     hints.alignment=FlowContainer.ALIGNMENT_CENTER
     hints.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE,Control.PRESET_MODE_MINSIZE,28)
     hints.grow_vertical=Control.GROW_DIRECTION_BEGIN
+    # The pails have the corners at both sides.
+    hints.offset_left=Gauge.EDGE+Gauge.SIZE.x+12.
+    hints.offset_right=-hints.offset_left
     purse.alignment=FlowContainer.ALIGNMENT_END
     purse.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE,Control.PRESET_MODE_MINSIZE,28)
     pail.scale=WASH_SCALE
@@ -477,6 +482,7 @@ func _process(dt):
     # The menu has the money in its title.
     purse.visible=not upgrades.menu.visible and not (scene and scene.away)
     purse.text=tr("Деньги  %d")%money+("\nTab   Прокачка" if show_hints else "")+("" if pause.kept else "\n"+tr(pause.LOST))
+    for gauge in gauges:gauge.follow(dt)
     var fill=milking.pail/milking.capacity
     var surface=milk_pail.get_node("Fresh water")
     lift=move_toward(lift,1. if milking.rag else 0.,dt/.35)
