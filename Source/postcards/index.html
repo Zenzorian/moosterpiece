@@ -1,3 +1,3 @@
 <!doctype html><meta charset=utf-8><!-- The postcards of the father. Open in a browser with #rotterdam; render.py writes the pictures for the game. -->
-<style>body{margin:0;background:#543}canvas{display:block;width:1200px}</style><body><script src=../upgrade_sheet/engine.js></script><script src=cards.js></script>
-<script>onload=()=>{const c=card(location.hash.slice(1)||'rotterdam');if(location.search=='?data')document.body.textContent=c.toDataURL('image/webp',.9);else document.body.append(c)};onhashchange=()=>location.reload()</script>
+<style>body{margin:0;background:#543}canvas{display:block;width:1200px}</style><body><script src=../upgrade_sheet/engine.js></script><script src=cards.js></script><script src=labels.js></script>
+<script>onload=()=>{const w=location.hash.slice(1)||'rotterdam',c=w=='labels'?labels():card(w);if(location.search=='?data')document.body.textContent=c.toDataURL('image/webp',.9);else document.body.append(c)};onhashchange=()=>location.reload()</script>
