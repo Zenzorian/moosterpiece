@@ -355,6 +355,10 @@ msgstr "Money  %d"
 msgid "Автомойка моет вымя"
 msgstr "The autowasher is washing the udder"
 
+#: scripts/milking.gd
+msgid "У станка ждёт корова · подойдите к ней"
+msgstr "A cow is waiting at a milking bay · go to her"
+
 #: scripts/machines.gd
 msgid "Автомойка ждёт чистую воду"
 msgstr "The autowasher needs clean water"

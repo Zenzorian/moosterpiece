@@ -355,6 +355,10 @@ msgstr "Dinero  %d"
 msgid "Автомойка моет вымя"
 msgstr "El lavador automático lava la ubre"
 
+#: scripts/milking.gd
+msgid "У станка ждёт корова · подойдите к ней"
+msgstr "Una vaca espera en un puesto · acércate a ella"
+
 #: scripts/machines.gd
 msgid "Автомойка ждёт чистую воду"
 msgstr "El lavador automático necesita agua limpia"

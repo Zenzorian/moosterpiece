@@ -328,6 +328,10 @@ func bays():
     check(absf(t-.4-m.AUTO)<.15,"A machine milks a cow in %.2f s"%t)
     seconds(func():return m.claw[2]==0.)
     check(m.state(2)==[2,"Корова подоена     F   Отпустить"] and herd.held[2]==j,"Without the sensor the cow waits for F")
+    var kept=herd.held[0]
+    herd.held[0]=-1
+    check(milking.hint()=="У станка ждёт корова · подойдите к ней","At the empty stool one learns why nobody comes: "+milking.hint())
+    herd.held[0]=kept
     player.position=Vector3(-3.4,.03,-4.5)
     herd.pose(0.)
     player.send()

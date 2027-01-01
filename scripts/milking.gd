@@ -511,7 +511,8 @@ func full():
 
 func hint():
     var j=cow()
-    if j<0:return ""
+    # A cow that waits for the player at a machine holds up all behind her.
+    if j<0:return "У станка ждёт корова · подойдите к ней" if range(1,4).any(func(k):return game.machines.state(k)[0]==2) else ""
     if dirt[j]>0:
         if game.machines.wash:return game.machines.state(0)[1]
         if cloth>0:return "ЛКМ   Мыть вымя: держать и водить мышью"

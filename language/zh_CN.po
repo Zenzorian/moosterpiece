@@ -355,6 +355,10 @@ msgstr "金钱  %d"
 msgid "Автомойка моет вымя"
 msgstr "自动清洗机正在清洗乳房"
 
+#: scripts/milking.gd
+msgid "У станка ждёт корова · подойдите к ней"
+msgstr "挤奶位上有奶牛在等 · 去看看它"
+
 #: scripts/machines.gd
 msgid "Автомойка ждёт чистую воду"
 msgstr "自动清洗机需要清水"
