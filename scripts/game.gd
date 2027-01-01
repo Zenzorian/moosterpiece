@@ -543,7 +543,8 @@ func _process(dt):
             # On the grass the sketch is on offer everywhere: it does not hide what the bell is for.
             text+=("\n" if text else "")+"Полдень. Вечернюю дойку начинает колокол у помоста"
             if noon_free() and feeding.offer():text+="     Корм для коров лежит в коровнике у сена"
-        elif hands_free() and not player.seated and not text:text="Всё делают аппараты. Табурет у помоста больше не нужен" if upgrades.automatic() else "Лето кончилось. Табурет у помоста больше не нужен"
+        elif story.over and not player.seated and not text:text="Лето кончилось. Картина в доме ждёт подписи"
+        elif hands_free() and not player.seated and not text:text="Всё делают аппараты. Табурет у помоста больше не нужен"
     # A letter and the sheet on her knees wait for their keys: they are named even when the hints are off.
     elif not show_hints and scene and (scene.get("letter") or scene.get("drawing")!=null):text=scene.hint
     hints.text=text

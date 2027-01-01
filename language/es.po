@@ -1270,8 +1270,8 @@ msgid "Отнести к мольберту"
 msgstr "Llevarlo al caballete"
 
 #: scripts/game.gd
-msgid "Лето кончилось. Табурет у помоста больше не нужен"
-msgstr "El verano ha terminado. El taburete junto a la plataforma ya no hace falta"
+msgid "Лето кончилось. Картина в доме ждёт подписи"
+msgstr "El verano ha terminado. El cuadro de la casa espera tu firma"
 
 #: scripts/story.gd
 msgid "В то утро я проснулась не первой."
