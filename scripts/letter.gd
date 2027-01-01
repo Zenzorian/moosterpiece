@@ -1,6 +1,6 @@
 extends Control
 # The post of the evening: a postcard lies on the desk with an envelope clipped behind it, from the school there is only an envelope. Both
-# hands lift it. R plays one long movement: the envelope comes out from behind the card, a finger goes under the flap and throws it back, two
+# hands lift it. E plays one long movement: the envelope comes out from behind the card, a finger goes under the flap and throws it back, two
 # fingers push the letter up, the hand takes it by its edge and draws it out, and opens it. Then the text stands on the paper in
 # letters as sharp as those of the menu. Nothing gets past it but R, and the answers under it if it asks.
 # Where the paper is and what the hands do are functions of the time alone: the paper has its place, and a hand holds a place on the paper.
@@ -87,7 +87,7 @@ const OPEN=[6.25,7.25]
 const STILL=7.55
 # How far the envelope is tilted to the hand that draws the letter out.
 const ROLL=-.3
-# So long nobody can go on: whoever still presses R from the flight has not looked at it.
+# So long nobody can go on: whoever still presses E from the flight has not looked at it.
 const LEAST=1.6
 const EASE=.5
 # The text on the sheet, shares of its size, and the letters, as large as they fit.
@@ -106,10 +106,10 @@ var hands
 var post
 var step=LIES
 var t=0.
-# The place of the resting eyes. Seconds after R when both letters go the same way.
+# The place of the resting eyes. Seconds after E when both letters go the same way.
 var view=Transform3D.IDENTITY
 var handed=0.
-# 0..1: how far the card is lifted and the movements after R have come.
+# 0..1: how far the card is lifted and the movements after E have come.
 var up=0.
 var tipped=0.
 var slip=0.
@@ -571,7 +571,7 @@ func letters(place_):
         size_-=1
     return size_
 
-# R: the envelope off the card and open, or the read letter back on the desk.
+# E: the envelope off the card and open, or the read letter back on the desk.
 func next():
     if t<LEAST or not step in [CARD_,READ]:return
     game.sound.cue("SheetClose")
@@ -680,4 +680,4 @@ func advance(dt):
     # The menu on Esc takes the mouse away again.
     if step==ANSWER and not get_tree().paused:Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
     mouse_filter=MOUSE_FILTER_STOP if step==ANSWER else MOUSE_FILTER_IGNORE
-    hint="R   "+("Отложить письмо" if step==READ else "Отсоединить конверт" if post.clip else "Открыть конверт") if t>=LEAST and step in [CARD_,READ] else ""
+    hint="E   "+("Отложить письмо" if step==READ else "Отсоединить конверт" if post.clip else "Открыть конверт") if t>=LEAST and step in [CARD_,READ] else ""

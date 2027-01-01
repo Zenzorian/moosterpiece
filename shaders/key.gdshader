@@ -4,7 +4,7 @@ shader_type canvas_item;
 // and there is an arrow.
 uniform vec2 size=vec2(28.);
 // 0 a key, a mouse with 1 the left, 2 the right, 3 the middle button shaded, 4 and 5 those at its side, above that none. -1 is an
-// arrow down, -2 a bar.
+// arrow down, -2 a bar, -3 a ring round a key that breathes in the beat of scripts/guide.gd.
 uniform int mouse=0;
 // How far the key or the button is down, how much of the arrow is drawn and of the bar shaded.
 uniform float press=0.;
@@ -57,6 +57,10 @@ void fragment(){
             over(c,PAPER,cover(edge));
         }
         over(c,RED,max(hatch(p,2.6),.78)*.85*cover(body));
+    }else if(mouse==-3){
+        float r=size.x<size.y?size.x*.5-1.2:11.;
+        body=max(box(p,vec2(1.2),size-1.2,r,0.),-box(p,vec2(5.4),size-5.4,r-4.2,30.));
+        over(c,RED,max(hatch(p,2.6),.78)*cover(body)*(.89+.11*sin(TIME*4.833)));
     }else if(mouse==-2){
         // Each long side wanders by itself.
         body=length(max(abs(p-size*.5)-vec2((size.x-size.y)*.5,0.),0.))-size.y*.5+1.2+(n(p.x*.3+step(size.y*.5,p.y)*60.)-.5)*.5;
@@ -84,6 +88,6 @@ void fragment(){
         over(c,RED,.6*press*cover(top));
         over(c,PENCIL,stroke(top,1.3,p)*.8);
     }
-    over(c,PENCIL,stroke(body,1.8,p)*.95);
+    if(mouse!=-3)over(c,PENCIL,stroke(body,1.8,p)*.95);
     COLOR=vec4(c.rgb,c.a*COLOR.a);
 }

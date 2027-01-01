@@ -9,6 +9,10 @@ func wanted(label):
     var names=Array(OS.get_cmdline_user_args()).filter(func(a):return a!="film")
     return names.is_empty() or label in names
 
+func sheets():
+    farm.hints.due=farm.guide.wants()
+    farm.hints.text=farm.sitting(farm.interact(false)) if farm.player.seated else farm.guide.says(farm.standing(farm.interact(false)))
+
 func look(label,item,at,to,hour):
     if not wanted(label):return
     var player=farm.player
@@ -25,7 +29,7 @@ func look(label,item,at,to,hour):
         milking.show_state(1./60.)
         milking.hands._process(1./60.)
     # The game shows its hints only while it has the mouse, which stays with whoever works at this computer.
-    farm.hints.text=farm.interact(false)
+    sheets()
     await save("guide/"+label)
     if label=="Near" and "film" in OS.get_cmdline_user_args():
         for i in 16:
@@ -33,7 +37,7 @@ func look(label,item,at,to,hour):
             await RenderingServer.frame_post_draw
             root.get_texture().get_image().get_region(Rect2i(400,150,640,500)).save_png(FOLDER+"film%02d.png"%i)
             farm._process(farm.guide.BEAT/16.)
-            farm.hints.text=farm.interact(false)
+            sheets()
     if item:farm.carry(null)
 
 func render():
@@ -85,7 +89,7 @@ func render():
             farm._process(1./60.)
             milking.show_state(1./60.)
             milking.hands._process(1./60.)
-        farm.hints.text=milking.hint()+"     "+farm.interact(false)
+        sheets()
         await save("guide/"+shot[0])
     print("Guide views saved")
     quit()

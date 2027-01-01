@@ -418,7 +418,7 @@ func retire():
     farm.moves.finish()
     # The capsule comes back at the end of the frame.
     player.position=Vector3(-8.5,.03,-3.9)
-    check(farm.interact(false)=="R   Убрать табурет в угол     F   Отнести к мольберту","Stool on offer once everything is automatic: "+farm.interact(false))
+    check(farm.interact(false)=="E   Убрать табурет в угол     F   Отнести к мольберту","Stool on offer once everything is automatic: "+farm.interact(false))
     farm.interact(true)
     farm.moves.finish()
     var scene=farm.scene

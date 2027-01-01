@@ -115,12 +115,12 @@ func warm():
 # Returns the hint, with use she sits down.
 func offer(use):
     var at=player.global_position
-    if not game.noon_free() or player.outside(at)>0. or player.can_rest() or game.sound.ground(at)=="Wood":return ""
+    if not game.noon_free() or player.outside(at)>0. or player.resting or player.can_rest() or game.sound.ground(at)=="Wood":return ""
     if game.sound.within(at) and absf(at.z-game.herd.AISLE)<1.3 or at.x>11. and at.z<-4.5:return ""
     if use:
         game.scene=preload("res://scripts/sketch.gd").new()
         game.add_child(game.scene)
-    return "R   Сесть и рисовать"
+    return "E   Сесть и рисовать"
 
 func open_sheet():
     close_sheet()

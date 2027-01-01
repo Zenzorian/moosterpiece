@@ -105,7 +105,7 @@ func supper():
     while scene.step!=Evening.FLIGHT:scene.advance(.05)
     check(scene.supper!=null and scene.truck==null,"A supper, no flight")
     for i in 60:scene.advance(.05)
-    check(scene.hint=="R   Дальше","It may be cut short")
+    check(scene.hint=="E   Дальше","It may be cut short")
     again("Under the apple tree")
     check(farm.day==12 and story.home==12 and not story.over and not herd.day_over,"Still his day: %d"%farm.day)
     var wide=player.eyes.fov
@@ -130,8 +130,8 @@ func supper():
     again("With the name missing")
     check(story.over and story.home==12,"That is kept")
     player.global_position=farm.father.STAND
-    check(farm.interact(false)=="R   Подписать картину","The hint: "+farm.interact(false))
-    press("farm")
+    check(farm.interact(false)=="E   Подписать картину","The hint: "+farm.interact(false))
+    press("farm","seat")
     scene=farm.scene
     check(scene!=null and scene.get_script()==Finale and not player.enabled,"She signs")
     scene.set_process(false)
@@ -229,7 +229,7 @@ func summers():
         if way<2:story.choices.apron="farm"
         if way>2:story.choices.apron="self"
         player.global_position=farm.father.STAND
-        press("farm")
+        press("farm","seat")
         check(farm.scene.end==way,"Summer %d leads to the ending %d, lean %d"%[way,farm.scene.end,story.lean()])
         farm.scene.set_process(false)
         play(farm.scene)

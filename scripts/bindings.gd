@@ -8,9 +8,9 @@ const ACTIONS={
     back={name="Назад",keys=[KEY_S,KEY_DOWN]},
     right={name="Вправо",keys=[KEY_D,KEY_RIGHT]},
     run={name="Бежать",keys=[KEY_SHIFT]},
-    seat={name="Сесть, погладить",keys=[KEY_E]},
+    seat={name="Действие",keys=[KEY_E]},
     next={name="Следующая корова",keys=[KEY_F]},
-    use={name="Действие",keys=[KEY_R]},
+    use={name="Ведро и тряпка",keys=[KEY_R]},
     milk={name="Доить и мыть",keys=[-MOUSE_BUTTON_LEFT]},
     skills={name="Прокачка",keys=[KEY_TAB]},
     hints={name="Подсказки",keys=[KEY_H]}}

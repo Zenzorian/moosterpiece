@@ -464,16 +464,18 @@ func interact(use,other=false):
         if rain.caught>0. and rain.now>.2:things=[[rack,"Дождь наполнит ведро сам"]]
         if machines.spring and contents!=Fill.MUDDY and not thirsty:things=[[rack,"У автомойки своя вода, ведро не нужно"]]
         if not machines.pipes:things.append([spot,"R   Взять ведро для молока",moves.take.bind(milk_pail)] if milking.pail>0 else [spot,"Ведро для молока пустое, нести нечего"])
-        if hands_free():things.append([player.seat.position,"R   Убрать табурет в угол     F   Отнести к мольберту",moves.stow.bind("farm"),moves.stow.bind("self")])
-        if story.apron() and sound.within(player.global_position):things.append([apron.NAIL,"R   Надеть мамин фартук     F   Забрать под кисти",apron.take.bind("farm"),apron.take.bind("self")])
-        if father.offer():things.append([father.STAND,"R   Подписать картину",father.sign_])
+        # After the summer she may still sit down and milk by hand, and for that she needs the key E.
+        if hands_free():things.append([player.seat.position,("E   " if upgrades.automatic() else "R   ")+"Убрать табурет в угол     F   Отнести к мольберту",moves.stow.bind("farm"),moves.stow.bind("self")])
+        if story.apron() and sound.within(player.global_position):things.append([apron.NAIL,"E   Надеть мамин фартук     F   Забрать под кисти",apron.take.bind("farm"),apron.take.bind("self")])
+        if father.offer():things.append([father.STAND,"E   Подписать картину",father.sign_])
         things.append_array(feeding.offer())
         things=things.filter(func(a):return near(a[0]))
         if things.any(func(a):return a.size()>2):things=things.filter(func(a):return a.size()>2)
         # It can be rung at any time and must not hide why a pail stays where it is.
-        if near(bell.grip()):things.append([bell.grip(),"R   Позвонить в колокол",moves.ring])
+        if near(bell.grip()):things.append([bell.grip(),"E   Позвонить в колокол",moves.ring])
         things.sort_custom(func(a,b):return aside(a[0])<aside(b[0]))
-        if things.is_empty():return painter.offer(use)
+        if things and things[0][1].begins_with("E   ") and rival()<aside(things[0][0]):things.pop_front()
+        if things.is_empty():return painter.offer(use) if rival()==INF else ""
         if use and things[0].size()>2:things[0][2].call()
         if other and things[0].size()>3:things[0][3].call()
         return things[0][1]
@@ -523,10 +525,20 @@ func interact(use,other=false):
         return "R   Поставить ведро"
     return ["Пустое ведро · к корыту с водой","Чистая вода · к клумбе" if machines.spring else "Чистая вода · к табурету","Грязная вода · к клумбе"][contents]
 
-# The hints of a standing player: the key E pets a cow or sits down.
+# What needs no pail is on the key E, and so are the cow to pet and the stool: how near the nearer one of these is, see aside(). She
+# does what she looks at, and draws where there is nothing else to do.
+func rival():
+    var pet=petting.find()
+    return minf(pet.score if pet else INF,aside(player.seat.global_position) if player.can_sit() else INF)
+
+func sitting(text):
+    return milking.hint()+"\n"+("E   Встать и отпустить корову     " if player.parting() else "E   Встать     ")+("F   Следующая корова     " if herd.at_stool>=0 else "")+text
+
+# The hints of a standing player: the key E pets a cow or sits down, if it is not for something else here.
 func standing(text):
-    var pet=petting.hint()
-    if player.can_sit():return (pet if pet else "E   Сесть")+"     "+text
+    var own=text.begins_with("E   ")
+    var pet="" if own else petting.hint()
+    if player.can_sit() and not own:return (pet if pet else "E   Сесть")+"     "+text
     if milking.slot()>0 and herd.held[milking.slot()]>=0:text=machines.state(milking.slot())[1]+"\n"+text
     return pet+"     "+text if pet else text
 
@@ -552,10 +564,10 @@ func _process(dt):
     if show_hints and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
         if player.resting:text="E   Встать"
         elif player.can_rest():text="E   Присесть под яблоней"
-        elif player.seated:text=milking.hint()+"\n"+("E   Встать и отпустить корову     " if player.parting() else "E   Встать     ")+("F   Следующая корова     " if herd.at_stool>=0 else "")+text
-        else:text=standing(text)
+        elif player.seated:text=sitting(text)
+        else:text=guide.says(standing(text))
         if scene:text=scene.hint
-        elif herd.noon and not player.seated and not moves.busy() and text in ["","R   Сесть и рисовать"]:
+        elif herd.noon and not player.seated and not moves.busy() and text in ["","E   Сесть и рисовать"]:
             # On the grass the sketch is on offer everywhere: it does not hide what the bell is for.
             text+=("\n" if text else "")+("Полдень. Вечернюю дойку начинает колокол у помоста" if spent()<.5 else "День клонится к вечеру. Вечернюю дойку начинает колокол у помоста")
             if noon_free() and feeding.offer():text+="     Корм для коров лежит в коровнике у сена"
@@ -563,6 +575,7 @@ func _process(dt):
         elif hands_free() and not player.seated and not text:text="Всё делают аппараты. Табурет у помоста больше не нужен"
     # A letter and the sheet on her knees wait for their keys: they are named even when the hints are off.
     elif not show_hints and scene and (scene.get("letter") or scene.get("drawing")!=null):text=scene.hint
+    hints.due=guide.wants()
     hints.text=text
     # The menu has the money in its title.
     purse.visible=not upgrades.menu.visible and not (scene and scene.away)

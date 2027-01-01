@@ -509,6 +509,9 @@ func squeeze(j,q,amount=SQUIRT):
 func full():
     return "Ведро полное · отнесите к резервуару" if game.carried!=game.milk_pail else "Поставьте ведро для молока на место"
 
+# What keeps the cloth dry, by what is in the pail for it.
+const WATER=["Ведро пустое · зачерпните воду в корыте","Тряпка сухая","Вода грязная · вылейте на клумбу и наберите чистую"]
+
 # What the hand with the mouse has to do at the stool now: "wash" is to rub, "pull" to press and pull down, "press" to press and let go,
 # "hold" to keep the button down, "" nothing. scripts/lesson.gd shows it.
 func gesture():
@@ -526,7 +529,7 @@ func hint():
     if dirt[j]>0:
         if game.machines.wash:return game.machines.state(0)[1]
         if cloth>0:return "ЛКМ   Мыть вымя"
-        return ["Ведро пустое · зачерпните воду в корыте","Тряпка сухая","Вода грязная · вылейте на клумбу и наберите чистую"][game.contents]
+        return WATER[game.contents]
     if left(j)<.001:return "Корова подоена"
     if game.machines.rig and game.machines.cups[0].is_empty():return "Аппарат ждёт стаканы"
     if not ready_pail():return full()

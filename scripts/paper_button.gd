@@ -15,7 +15,17 @@ var key="":
             drawing=preload("res://scripts/key.gd").new()
             add_child(drawing,false,Node.INTERNAL_MODE_FRONT)
         drawing.visible=key!=""
-        if key:drawing.draw_key(key)
+        if key:
+            drawing.draw_key(key)
+            drawing.due=due
+        pad()
+        queue_redraw()
+# The key gets a red ring and room for it on both sides. Set it after the key.
+var due=false:
+    set(value):
+        if value==due:return
+        due=value
+        if drawing:drawing.due=due
         pad()
         queue_redraw()
 
@@ -45,7 +55,7 @@ func _init():
 # The place for the key, on the right for a language that is read from there.
 func pad():
     var tall=get_theme_font("font").get_height(get_theme_font_size("font_size"))+20.
-    var lead=(tall-drawing.size.y)*.5+drawing.size.x+GAP if key else 26.
+    var lead=(tall-drawing.size.y)*.5+drawing.size.x+GAP+(2.*drawing.ROUND if due else 0.) if key else 26.
     for k in ["normal","hover","pressed","hover_pressed","disabled"]:
         var box=get_theme_stylebox(k)
         box.content_margin_left=26. if is_layout_rtl() else lead
@@ -59,5 +69,6 @@ func _draw():
     paper.material.set_shader_parameter("mode",get_draw_mode())
     paper.material.set_shader_parameter("size",size)
     if not key:return
-    var edge=(size.y-drawing.size.y)*.5
-    drawing.position=Vector2(size.x-edge-drawing.size.x if is_layout_rtl() else edge,edge)
+    var high=(size.y-drawing.size.y)*.5
+    var edge=high+(drawing.ROUND if due else 0.)
+    drawing.position=Vector2(size.x-edge-drawing.size.x if is_layout_rtl() else edge,high)

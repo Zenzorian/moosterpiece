@@ -183,7 +183,7 @@ func deed():
     check(farm.carried==null,"A pail nobody needs stays where it is")
     # And back to the bell.
     await way([aisle,Vector3(3.,0.,-5.5),Vector3(1.8,0.,-5.2),Vector3(1.6,0.,-4.)])
-    await go(Vector3(-9.6,0.,-3.9),func():return hint()=="R   Позвонить в колокол")
+    await go(Vector3(-9.6,0.,-3.9),func():return hint()=="E   Позвонить в колокол")
     var seconds=(Engine.get_process_frames()-start)/60.
     print("The whole deed: %.1f s, %.1f s of it with the pail. At work no cow is nearer than %.2f m"%[seconds,(put-taken)/60.,near_cow])
     check(near_cow>.2,"No cow stands in the player: %.2f m"%near_cow)

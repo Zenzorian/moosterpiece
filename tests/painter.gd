@@ -76,7 +76,7 @@ func offers():
     check(farm.interact(false)=="" and not farm.noon_free(),"No sketch while the cows are milked")
     farm.day=maxi(farm.day,2)
     herd.noon=true
-    check(farm.interact(false)=="R   Сесть и рисовать","On the grass at noon")
+    check(farm.interact(false)=="E   Сесть и рисовать","On the grass at noon")
     for at in [[Vector3(-6.,.6,-5.9),"the platform"],[Vector3(9.,.2,9.),"the house"],[Vector3(5.,.03,-5.75),"the way of the cows"],[Vector3(-25.,.03,4.),"the pasture"],[player.bench.to_global(Vector3(0.,.03,.9)),"the bench"]]:
         await put(at[0])
         check(not "рисовать" in farm.interact(false),"Not on "+at[1])

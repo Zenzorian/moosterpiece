@@ -20,9 +20,9 @@ func run():
     # At noon the bell calls the herd. Afterwards the rope swings out by itself.
     farm.herd.noon=true
     await stage(Vector3(-9.4,.03,-3.6),.7)
-    check(farm.interact(false)=="R   Позвонить в колокол","The bell can be rung: "+farm.interact(false))
+    check(farm.interact(false)=="E   Позвонить в колокол","The bell can be rung: "+farm.interact(false))
     await act("Ring the bell",func():farm.interact(true),func():return not farm.herd.noon and heard.get("Call",0)==3)
-    check(farm.interact(false)=="R   Позвонить в колокол","It can be rung again: "+farm.interact(false))
+    check(farm.interact(false)=="E   Позвонить в колокол","It can be rung again: "+farm.interact(false))
     await wait(600)
     check(farm.bell.swing==0. and farm.herd.phase.has(farm.herd.IN),"The bell rests, the herd is on its way")
     await stage(Vector3(-7.6,.03,-3.9),.3)
@@ -185,14 +185,14 @@ func run():
     await act("The cups come off, a pat, then the player gets up",player.press.bind(seat),func():return farm.herd.at_stool<0 and not player.seated and farm.machines.cups[0].is_empty() and farm.machines.carried==0.,0.,.42)
     for i in 2:for key in up.SKILLS:if not key.begins_with("herd"):up.buy(key)
     farm.story.letters=2
-    for way in ["use","next"]:
+    for way in ["seat","next"]:
         farm.story.choices={}
         farm.apron.hang()
         await stage(Vector3(4.1,.03,-4.2),1.2)
         var press=InputEventAction.new()
         press.action=way
         press.pressed=true
-        await act("The apron, "+way,player.press.bind(press),func():return farm.story.choices.apron==("farm" if way=="use" else "self") and not farm.apron.visible)
+        await act("The apron, "+way,player.press.bind(press),func():return farm.story.choices.apron==("farm" if way=="seat" else "self") and not farm.apron.visible)
     await stage(Vector3(-8.1,.03,-3.8),.2)
     await act("Take the stool to the corner",func():farm.interact(true),func():return farm.retired and farm.scene==null and player.enabled,10.,.2)
     # The effects of the actions, see scripts/effects.gd, and none stays behind.

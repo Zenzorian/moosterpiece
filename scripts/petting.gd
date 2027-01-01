@@ -101,7 +101,7 @@ func find():
         reach(at,stand(at,cow.global_basis*way.from,key))
         if player.short>SHORT+SIDES[key].get("comes",0.):continue
         least=score
-        best={j=j,key=key,way=way}
+        best={j=j,key=key,way=way,score=score}
     return best
 
 # Where the player stands to reach a point of the skin, with the way out of her there.

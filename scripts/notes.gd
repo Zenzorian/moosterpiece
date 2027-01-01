@@ -5,6 +5,11 @@ extends HFlowContainer
 const Bindings=preload("res://scripts/bindings.gd")
 const STEP=24.
 var stamp=0
+# The key of the sheet that begins with this gets a red ring. Set it before the text.
+var due="":
+    set(value):
+        if value!=due:stamp=-1
+        due=value
 var text="":
     set(value):
         if value==text and stamp==Bindings.stamp:return
@@ -26,6 +31,7 @@ var text="":
             var keyed=bits.size()>1 and bits[0] in Bindings.MARKS
             sheet.key=Bindings.key(Bindings.MARKS[bits[0]]) if keyed else ""
             sheet.text=bits[1] if keyed else parts[i].strip_edges()
+            sheet.due=due!="" and parts[i].strip_edges().begins_with(due)
             sheet.custom_minimum_size.x=0.
             if keyed:continue
             # Widths go in steps, so a running counter does not shake its neighbours.

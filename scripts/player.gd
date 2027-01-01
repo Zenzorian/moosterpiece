@@ -64,9 +64,9 @@ func can_rest():
     var local=bench.to_local(global_position)
     return absf(local.x)<1.04 and local.z>.22 and local.z<1.33 and not get_parent().carried
 
-# Not with a pail in the hand, neither here nor on the bench.
+# Not with a pail in the hand, neither here nor on the bench, and not where the machines do everything.
 func can_sit():
-    return not get_parent().retired and not get_parent().carried and global_position.distance_to(seat.global_position)<=1.6
+    return not get_parent().retired and not get_parent().upgrades.automatic() and not get_parent().carried and global_position.distance_to(seat.global_position)<=1.6
 
 func toggle_seat():
     var was=get_parent().moves.pose()
@@ -184,12 +184,13 @@ func press(event):
     if event.is_action_pressed("seat"):
         if parting():send(true)
         elif seated and herd.tray>0. and not get_parent().machines.pipes:get_parent().moves.rise()
+        elif get_parent().interact(false).begins_with("E   "):get_parent().interact(true)
         elif not get_parent().petting.begin():toggle_seat()
     elif event.is_action_pressed("next"):
         # A choice on the notes comes before the cow at a machine near by.
         if seated or get_parent().milking.slot()>0 and not "F   " in get_parent().interact(false):send()
         else:get_parent().interact(false,true)
-    elif event.is_action_pressed("use"):get_parent().interact(true)
+    elif event.is_action_pressed("use") and not get_parent().interact(false).begins_with("E   "):get_parent().interact(true)
     elif event.is_action_pressed("hints"):get_parent().show_hints=not get_parent().show_hints
 
 # The cow is milked, however full the pail is: nothing is left to do with her, so getting up lets her go.

@@ -156,9 +156,9 @@ func held():
     letter.next()
     check(letter.step==letter.CARD_ and scene.hint=="","Not taken off in the first moment")
     for i in 2000:scene.advance(.05)
-    check(letter.step==letter.CARD_ and scene.hint=="R   Отсоединить конверт" and letter.envelope.global_position.distance_to(letter.card.global_position)<.02 and letter.halves[0].global_position.distance_to(letter.envelope.global_position)<.02,"The card waits as long as she looks")
-    key(KEY_R)
-    check(letter.step==letter.OPENS,"R takes the envelope off")
+    check(letter.step==letter.CARD_ and scene.hint=="E   Отсоединить конверт" and letter.envelope.global_position.distance_to(letter.card.global_position)<.02 and letter.halves[0].global_position.distance_to(letter.envelope.global_position)<.02,"The card waits as long as she looks")
+    key(KEY_E)
+    check(letter.step==letter.OPENS,"E takes the envelope off")
     until(scene,letter.READ)
     check(letter.open==1. and [letter.card,letter.envelope].all(func(n):return n.global_position.distance_to(Evening.SHEET)<.4) and letter.halves[1].global_position.distance_to(player.eyes.global_position)<.5,"The open sheet is before the eyes, the card and the envelope on the desk")
     check(letter.halves[0].global_basis.z.angle_to(letter.halves[1].global_basis.z)<.15,"Both halves face her")
@@ -280,7 +280,7 @@ func both():
         await process_frame
     check(scene.step==Evening.DESK and scene.t<.1 and painter.at_desk and painter.paints==1,"Then she paints, with the new blue")
     for i in 60:scene.advance(.05)
-    check(scene.hint=="R   Дальше" and scene.shade.color.a==0.,"The painting may be cut short")
+    check(scene.hint=="E   Дальше" and scene.shade.color.a==0.,"The painting may be cut short")
     while scene.step!=Evening.CARD:scene.advance(.05)
     check(painter.works.size()==1 and painter.works[0].paints==1,"The picture has the colour of this letter")
     while not scene.is_queued_for_deletion():scene.advance(.05)
@@ -299,8 +299,8 @@ func apron():
         player.global_position=Vector3(1.5,.03,-3.7)
         check(not "фартук" in farm.interact(false),"Not through the wall")
         player.global_position=Vector3(3.6,.03,-3.8)
-        check(farm.interact(false)=="R   Надеть мамин фартук     F   Забрать под кисти","The two ways: "+farm.interact(false))
-        press(way)
+        check(farm.interact(false)=="E   Надеть мамин фартук     F   Забрать под кисти","The two ways: "+farm.interact(false))
+        press(way,"seat")
         check(farm.moves.busy() and not story.choices.has("apron"),"She reaches for it")
         farm.moves.finish()
         farm.apron._process(0.)
@@ -309,9 +309,9 @@ func apron():
         drop()
 
 # The key of a way, as the player presses it.
-func press(way):
+func press(way,first="use"):
     var event=InputEventAction.new()
-    event.action="use" if way=="farm" else "next"
+    event.action=first if way=="farm" else "next"
     event.pressed=true
     player.press(event)
 
@@ -327,8 +327,9 @@ func stool():
         if way=="farm":for k in farm.upgrades.SKILLS:farm.upgrades.level[k]=1
         else:story.over=true
         farm.upgrades.apply()
-        check(farm.interact(false)=="R   Убрать табурет в угол     F   Отнести к мольберту","The two ways of the stool: "+farm.interact(false))
-        press(way)
+        check(farm.interact(false)==("E" if way=="farm" else "R")+"   Убрать табурет в угол     F   Отнести к мольберту","The two ways of the stool: "+farm.interact(false))
+        check(player.can_sit()==(way=="self"),"She may sit down where there are no machines")
+        press(way,"seat")
         farm.upgrades.toggle()
         farm.moves.finish()
         check(not farm.upgrades.menu.visible,"The sheet does not cover the scene")

@@ -113,7 +113,7 @@ func advance(dt):
     shade.color.a=dark
     card.modulate.a=smoothstep(0.,.5,t) if step==CARD else dark if step==MORNING else 0.
     words.modulate.a=card.modulate.a*float(step==CARD)*smoothstep(.4,1.2,t)
-    hint=letter.hint if letter else "R   Дальше" if away and dark==0. else ""
+    hint=letter.hint if letter else "E   Дальше" if away and dark==0. else ""
     if supper:supper.advance(dt)
     elif step==FLIGHT:
         var at=t/LASTS[FLIGHT]*(WAY.size()-1)
@@ -267,6 +267,6 @@ func _process(dt):
     advance(dt)
 
 func _unhandled_input(event):
-    if event.is_action_pressed("use"):
+    if event.is_action_pressed("seat"):
         if letter:letter.next()
         else:skip()

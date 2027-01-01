@@ -25,8 +25,8 @@ msgid "Бежать"
 msgstr "奔跑"
 
 #: scripts/bindings.gd
-msgid "Сесть, погладить"
-msgstr "坐下、抚摸"
+msgid "Ведро и тряпка"
+msgstr "水桶和抹布"
 
 #: scripts/bindings.gd
 msgid "Следующая корова"
@@ -1367,3 +1367,7 @@ msgstr "后来我一辈子凭记忆画它。牛棚没有这么红。"
 #: scripts/story.gd
 msgid "А какой, уже никто не скажет. Теперь он такой."
 msgstr "到底什么样，没人说得清了。现在它就是这样。"
+
+#: scripts/guide.gd
+msgid "Всё готово · к табурету"
+msgstr "准备好了 · 去凳子那里"

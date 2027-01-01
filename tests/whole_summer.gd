@@ -160,17 +160,17 @@ func act():
         return
     if f.story.apron() and way!="lazy":
         go(f.apron.NAIL+Vector3(0.,0.,.7) if f.sound.within(f.apron.NAIL+Vector3(0.,0.,.7)) else f.apron.NAIL-Vector3(0.,0.,.7),f.apron.NAIL)
-        ask("фартук","use" if self_=="farm" else "next")
+        ask("фартук","seat" if self_=="farm" else "next")
         print("  day %d: the apron: %s"%[f.day,self_])
         return
     if f.father.offer() and f.story.over:
         if f.hands_free() and not f.retired:
             go(p.seat.global_position+Vector3(0.,0.,1.),p.seat.global_position)
-            ask("мольберту" if self_=="self" else "Убрать табурет","use" if self_=="farm" else "next")
+            ask("мольберту" if self_=="self" else "Убрать табурет",("seat" if f.upgrades.automatic() else "use") if self_=="farm" else "next")
             return
         go(f.father.STAND)
         print("  day %d: she signs, lean %d, ending %d"%[f.day,f.story.lean(),f.story.ending()])
-        ask("Подписать")
+        ask("Подписать","seat")
         ended=true
         return
     if h.noon:
@@ -180,18 +180,18 @@ func act():
                 if f.noon_free():
                     strokes=0
                     go(Vector3(2.,.03,2.),Vector3(0.,0.,-6.))
-                    ask("Сесть и рисовать")
+                    ask("Сесть и рисовать","seat")
                     return
             else:
                 feed();return
         if randi()%2==0 and loads<f.day:await reload("noon");return
         var g=f.bell.grip()
         go(g+Vector3(0.,0.,.9),g)
-        ask("Позвонить в колокол")
+        ask("Позвонить в колокол","seat")
         return
     if f.hands_free() and not f.retired and f.story.over:
         go(p.seat.global_position+Vector3(0.,0.,1.),p.seat.global_position)
-        ask("Убрать табурет");return
+        ask("Убрать табурет","seat" if f.upgrades.automatic() else "use");return
     if h.day_over:return
     if m.pail>=m.capacity-.01 or m.pail>0. and f.hands_free():
         go(f.spot+Vector3(.1,0.,.9),f.spot)

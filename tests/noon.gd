@@ -64,9 +64,9 @@ func days():
         check("клонится" in hint() or DisplayServer.get_name()=="headless","The hint names the hour: "+hint())
         player.global_position=farm.bell.grip()*Vector3(1.,0.,1.)+Vector3(0.,.03,.9)
         farm.carry(farm.pail)
-        check(farm.interact(false)!="R   Позвонить в колокол","Not with a pail in the hand")
+        check(farm.interact(false)!="E   Позвонить в колокол","Not with a pail in the hand")
         farm.carry(null)
-        check(farm.interact(true)=="R   Позвонить в колокол" and farm.moves.busy() and herd.noon,"The bell: "+farm.interact(false))
+        check(farm.interact(true)=="E   Позвонить в колокол" and farm.moves.busy() and herd.noon,"The bell: "+farm.interact(false))
         farm.moves.finish()
         check(not herd.noon and not farm.noon_free(),"The bell ends the noon")
         # The evening comes when the last cow is in the barn, with a pail in the hand it waits until they are all home.
@@ -97,7 +97,7 @@ func calls():
         var first=herd.last
         if rung:
             player.global_position=farm.bell.grip()*Vector3(1.,0.,1.)+Vector3(0.,.03,.9)
-            check(farm.interact(true)=="R   Позвонить в колокол","The bell in the morning: "+farm.interact(false))
+            check(farm.interact(true)=="E   Позвонить в колокол","The bell in the morning: "+farm.interact(false))
             farm.moves.finish()
             check(herd.lap==0 and not herd.noon and herd.went.count(true)==1,"It does not begin another milking")
         var t=herd.clock
@@ -120,7 +120,7 @@ func calls():
         player.rotation.y=deg_to_rad(a)
         # Where the pail stands she cannot.
         if farm.spot.distance_to(player.global_position)<.45:continue
-        if farm.interact(false)!="R   Позвонить в колокол":missed.append([r,a])
+        if farm.interact(false)!="E   Позвонить в колокол":missed.append([r,a])
     check(missed.is_empty(),"She looks at the bell, and the hint is another one: %s"%[missed])
     player.global_position=farm.spot+Vector3(0.,.03,.9)
     player.rotation.y=0.

@@ -1,8 +1,9 @@
 extends SceneTree
-# The arrows over the next thing, scripts/guide.gd: a player who knows nothing and only goes where the arrow points gets through three
-# rounds of water and milk. After them no arrow comes until a new game, nor after loading, nor at noon, in the evening, while she is busy or without hints.
+# The arrows over the next thing, scripts/guide.gd: a player who knows nothing and only goes where the arrow points and presses the key
+# that is ringed in red gets through three rounds of water and milk. After them no arrow comes until a new game, nor after loading, nor at noon, in the evening, while she is busy or without hints.
 const Saves=preload("res://scripts/saves.gd")
 const DT=1./30.
+const KEYS={"":"","E":"seat","R":"use","F":"next"}
 const FILE="user://guide_test.save"
 var farm
 var herd
@@ -50,6 +51,16 @@ func under():
     check(off.call(near[0])<.01 and guide.goal().y>things[near[0]].y,"The arrow hangs over the middle of %s"%near[0])
     return String(near[0])
 
+# The sheets of the hints as the game shows them, and the key of the one that is ringed.
+func ringed():
+    var text=farm.sitting(farm.interact(false)) if farm.player.seated else guide.says(farm.standing(farm.interact(false)))
+    farm.hints.show()
+    farm.hints.due=guide.wants()
+    farm.hints.text=text
+    var on=farm.hints.get_children().filter(func(s):return s.visible and s.drawing and s.drawing.visible and s.drawing.due)
+    check(on.size()<=1 and on.all(func(s):return s.drawing.ring.visible and s.drawing.ring.size==s.drawing.size+Vector2.ONE*14.),"One ring at most, round its key: «%s», %s"%[text,on.map(func(s):return s.text)])
+    return on[0].key if on else ""
+
 func press(action):
     var e=InputEventAction.new()
     e.action=action
@@ -72,9 +83,9 @@ func step():
             var sheet=guide.place
             check(guide.visible and sheet.visible and absf(guide.position.x+guide.pivot_offset.x-sheet.position.x-sheet.size.x*.5)<1. and
                 guide.position.y+guide.size.y<sheet.position.y,"The arrow stands over the drawn %s"%what)
-            if "Смочить" in farm.interact(false):press("use")
-            else:press("seat")
+            press(KEYS[ringed()])
         elif j>=0 and farm.machines.standing(j) and milking.soak==0.:
+            if milking.dirt[j]>0. or milking.left(j)>.001 and herd.tray==1.:check(ringed()=="ЛКМ","Washing and milking are for the mouse: "+ringed())
             if milking.dirt[j]>0.:
                 milking.dirt[j]=0.
                 milking.cloth=0.
@@ -83,7 +94,7 @@ func step():
                 if herd.tray==1.:
                     milking.pail=minf(milking.capacity,milking.pail+milking.left(j))
                     milking.milk[j]=[0.,0.,0.,0.]
-            else:press("next")
+            else:press(KEYS[ringed()])
         return
     if not what:return
     var to=guide.goal()
@@ -93,6 +104,7 @@ func step():
     player.rotation.y=atan2(side.x,side.z)
     await physics_frame
     var text=farm.interact(false)
+    check(ringed()==("E" if what=="stool" else "R"),"%s: its key is ringed: «%s»"%[what,ringed()])
     if what=="stool":
         check(player.can_sit(),"She can sit down where the arrow points")
         press("seat")

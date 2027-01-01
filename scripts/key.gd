@@ -12,6 +12,19 @@ var press=0.:
         material.set_shader_parameter("press",press)
         if mouse==0:letters.position.y=2.6*press*size.y/TALL
 var mouse=0
+# A ring of red pencil round it, so many pixels outside: the next step needs this key. Set it after the key is drawn.
+const ROUND=7.
+var ring
+var due=false:
+    set(value):
+        due=value
+        if due:
+            if not ring:
+                ring=get_script().new()
+                add_child(ring)
+            ring.draw_shape(-3,size+Vector2.ONE*2.*ROUND,1.)
+            ring.position=-Vector2.ONE*ROUND
+        if ring:ring.visible=due
 
 func _init():
     # shortcut: the letters come from the fonts of the system, ship a font file if some machine has none of these.
@@ -40,7 +53,7 @@ func draw_key(key,zoom=1.):
     letters.position.y=11.*zoom if mouse else 0.
     letters.size=Vector2(size.x,size.y-(11. if mouse else 4.)*zoom)
 
-# Any shape of the shader: -1 is an arrow down, -2 a bar.
+# Any shape of the shader: -1 is an arrow down, -2 a bar, -3 a ring.
 func draw_shape(kind,measure,zoom):
     mouse=kind
     size=measure*zoom

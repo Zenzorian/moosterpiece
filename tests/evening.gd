@@ -1,6 +1,6 @@
 extends "res://tests/check.gd"
 # The evening of evening.gd: a real day ends in it, it takes only the day from the farm, wherever it finds the player; the eyes stay away
-# from walls and roofs and jump only in the dark; Esc, R and leaving the game in the middle of it do no harm.
+# from walls and roofs and jump only in the dark; Esc, E and leaving the game in the middle of it do no harm.
 const Evening=preload("res://scripts/evening.gd")
 const Saves=preload("res://scripts/saves.gd")
 const FILE="user://test_evening.save"
@@ -266,17 +266,17 @@ func check_all():
     farm.scene=null
     scene.advance(.05)
     check(scene.step==Evening.DUSK,"Then it comes")
-    # Esc stops it and the sound of the farm, R leads to the next darkness, never past a step.
+    # Esc stops it and the sound of the farm, E leads to the next darkness, never past a step.
     run_to(Evening.FLIGHT)
     scene.set_process(true)
     farm.show_hints=true
-    key(KEY_R)
+    key(KEY_E)
     check(scene.until==Evening.LASTS[Evening.FLIGHT],"In the dark there is nothing to skip")
     while scene.hint=="":await process_frame
     key(KEY_ESCAPE)
     check(paused and farm.pause.shade.visible,"Esc opens the menu")
     var t=scene.t
-    key(KEY_R)
+    key(KEY_E)
     for i in 10:await process_frame
     check(scene.t==t and scene.until==Evening.LASTS[Evening.FLIGHT],"The evening stands still under the menu")
     key(KEY_ESCAPE)
@@ -284,15 +284,15 @@ func check_all():
     await process_frame
     farm._process(.01)
     check(not farm.purse.visible,"The money stays hidden after the menu")
-    key(KEY_R)
-    check(scene.until<scene.t+Evening.DIM+.05,"R ends the flight")
+    key(KEY_E)
+    check(scene.until<scene.t+Evening.DIM+.05,"E ends the flight")
     while scene.step==Evening.FLIGHT:await process_frame
     check(scene.step==Evening.DESK and scene.t<.1,"The desk comes after it")
     while scene.hint=="":await process_frame
-    key(KEY_R)
+    key(KEY_E)
     while scene.step==Evening.DESK:await process_frame
     var day=farm.day
-    key(KEY_R)
+    key(KEY_E)
     check(scene.step==Evening.CARD and scene.until==Evening.LASTS[Evening.CARD],"The card stays")
     while is_instance_valid(scene):await process_frame
     check(farm.day==day+1 and not herd.day_over,"One day, not two")
