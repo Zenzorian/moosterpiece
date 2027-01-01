@@ -4,7 +4,7 @@ shader_type canvas_item;
 // and there is an arrow.
 uniform vec2 size=vec2(28.);
 // 0 a key, a mouse with 1 the left, 2 the right, 3 the middle button shaded, 4 and 5 those at its side, above that none. -1 is an
-// arrow down, -2 a bar, -3 a ring round a key that breathes in the beat of scripts/guide.gd.
+// arrow down, -2 a bar, -3 a ring round a key.
 uniform int mouse=0;
 // How far the key or the button is down, how much of the arrow is drawn and of the bar shaded.
 uniform float press=0.;
@@ -60,7 +60,7 @@ void fragment(){
     }else if(mouse==-3){
         float r=size.x<size.y?size.x*.5-1.2:11.;
         body=max(box(p,vec2(1.2),size-1.2,r,0.),-box(p,vec2(5.4),size-5.4,r-4.2,30.));
-        over(c,RED,max(hatch(p,2.6),.78)*cover(body)*(.89+.11*sin(TIME*4.833)));
+        over(c,RED,max(hatch(p,2.6),.78)*cover(body));
     }else if(mouse==-2){
         // Each long side wanders by itself.
         body=length(max(abs(p-size*.5)-vec2((size.x-size.y)*.5,0.),0.))-size.y*.5+1.2+(n(p.x*.3+step(size.y*.5,p.y)*60.)-.5)*.5;
@@ -73,7 +73,7 @@ void fragment(){
         if(big)wheel=length(vec2(UV.x*size.x-mid.x,max(abs(UV.y*size.y-7.2)-1.9,0.)))-1.5;
         float button=mouse==3?wheel:max(max(body+1.4,p.y-mid.y),mouse==2?mid.x-p.x:p.x-mid.x);
         if(big&&mouse>3)button=max(max(body+.6,p.x-4.5),abs(p.y-size.y*.56)-4.5);
-        float ink=max(hatch(p,2.6),mouse==3?.7:.35);
+        float ink=max(hatch(p,2.6),mix(mouse==3?.7:.35,1.2,press));
         if(big)ink=max(hatch(p,2.6)*.3,press*(.8+.2*hatch(p,2.6)))*(mouse==3?1.:1.-cover(wheel));
         if(mouse<4||big&&mouse<6)over(c,RED,ink*.85*cover(button));
         float line=min(abs(p.y-mid.y-(n(p.x*.2)-.5)*.8),p.y<mid.y?abs(p.x-mid.x-(n(p.y*.2+9.)-.5)*.8):1e3);

@@ -14,7 +14,11 @@ var press=0.:
 var mouse=0
 # A ring of red pencil round it, so many pixels outside: the next step needs this key. Set it after the key is drawn.
 const ROUND=7.
+# Seconds from one press of such a key to the next. It goes down and up by itself, and let go the ring swells by so much of its size.
+const TAP=1.3
+const SWELL=.1
 var ring
+var clock=0.
 var due=false:
     set(value):
         due=value
@@ -24,7 +28,19 @@ var due=false:
                 add_child(ring)
             ring.draw_shape(-3,size+Vector2.ONE*2.*ROUND,1.)
             ring.position=-Vector2.ONE*ROUND
+            ring.pivot_offset=ring.size*.5
+        elif ring:
+            press=0.
+            clock=0.
         if ring:ring.visible=due
+
+func _process(dt):
+    if not due:return
+    clock=fmod(clock+dt,TAP)
+    var t=clock/TAP
+    var up=smoothstep(.3,.45,t)
+    press=smoothstep(0.,.13,t)-up
+    ring.scale=Vector2.ONE*(1.+SWELL*(up-smoothstep(.45,1.,t)-.5*press))
 
 func _init():
     # shortcut: the letters come from the fonts of the system, ship a font file if some machine has none of these.

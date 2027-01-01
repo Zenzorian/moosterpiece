@@ -59,7 +59,15 @@ func ringed():
     farm.hints.text=text
     var on=farm.hints.get_children().filter(func(s):return s.visible and s.drawing and s.drawing.visible and s.drawing.due)
     check(on.size()<=1 and on.all(func(s):return s.drawing.ring.visible and s.drawing.ring.size==s.drawing.size+Vector2.ONE*14.),"One ring at most, round its key: «%s», %s"%[text,on.map(func(s):return s.text)])
-    return on[0].key if on else ""
+    if not on:return ""
+    # The key is pressed and let go by itself, and so is the one that takes its place.
+    var key=on[0].drawing
+    var far=[0.,1.,9.,0.]
+    for i in 30:
+        key._process(key.TAP/30.)
+        far=[maxf(far[0],key.press),minf(far[1],key.press),minf(far[2],key.ring.scale.x),maxf(far[3],key.ring.scale.x)]
+    check(far[0]>.95 and far[1]<.01 and far[2]<.97 and far[3]>1.07,"The key goes down and up, the ring swells: %s"%[far])
+    return on[0].key
 
 func press(action):
     var e=InputEventAction.new()
