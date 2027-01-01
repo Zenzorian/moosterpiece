@@ -13,7 +13,7 @@ func render():
     farm.herd.pose(0.)
     farm.machines.show_state(0.)
     farm.milking._process(0.)
-    farm.hints.text="ЛКМ   Доить: зажать и тянуть мышь вниз, потом отпустить     Ведро 4.5 / 10 л\nE   Встать     F   Следующая корова     R   Смочить тряпку"
+    farm.hints.text="ЛКМ   Доить     Молоко уходит в резервуар\nE   Встать     F   Следующая корова     R   Смочить тряпку"
     farm.purse.text="Деньги  1300\nTab   Прокачка"
     await view(cam,"UiHint",Vector3(-8.73,1.6,-2.),Vector3(-8.83,.9,-5.88),57)
     farm.hints.text=""
@@ -65,7 +65,7 @@ func render():
     c.hide()
     farm.pause.toggle()
     Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
-    farm.hints.text="ЛКМ   Доить: зажать и тянуть мышь вниз, потом отпустить     Ведро 4.5 / 10 л\nE   Встать     F   Следующая корова     R   Смочить тряпку"
+    farm.hints.text="ЛКМ   Доить     Молоко уходит в резервуар\nE   Встать     F   Следующая корова     R   Смочить тряпку"
     farm.purse.text="Деньги  1300\nTab   Прокачка"
     farm.purse.show()
     await view(cam,"UiHintChanged",Vector3(-8.73,1.6,-2.),Vector3(-8.83,.9,-5.88),57)

@@ -7,7 +7,7 @@ const EVERY=60.
 # What is kept as it stands, by node. A field that an older file lacks stays as in a new game. A new per-cow array of the herd that
 # cannot start anew belongs here too.
 const KEEP={
-    ".":["money","due","day","show_hints","retired","noon_deed","bloom"],
+    ".":["money","due","day","show_hints","retired","noon_deed","bloom","learned"],
     "Herd":["phase","distance","walk","attention","timer","clear","steps","amble","still","stall","spot","wander","ahead","trips","done","went",
         "held","clock","given","last","due","lap","noon","day_over"],
     "Milking":["dirt","milk","soil","ways","clock","pail","cloth"],

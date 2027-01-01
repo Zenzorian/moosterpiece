@@ -476,8 +476,8 @@ msgid "Поставьте ведро для молока на место"
 msgstr "把奶桶放回原处"
 
 #: scripts/milking.gd
-msgid "Мыть вымя: держать и водить мышью"
-msgstr "清洗乳房：按住并移动鼠标"
+msgid "Мыть вымя"
+msgstr "清洗乳房"
 
 #: scripts/milking.gd
 msgid "Ведро пустое · зачерпните воду в корыте"
@@ -496,20 +496,8 @@ msgid "Аппарат ждёт стаканы"
 msgstr "挤奶机等着套上奶杯"
 
 #: scripts/milking.gd
-msgid "Качать: держать"
-msgstr "抽吸：按住"
-
-#: scripts/milking.gd
-msgid "Доить: держать"
-msgstr "挤奶：按住"
-
-#: scripts/milking.gd
-msgid "Доить: зажать и тянуть мышь вниз, потом отпустить"
-msgstr "挤奶：按住并向下拉鼠标，然后松开"
-
-#: scripts/milking.gd
-msgid "Доить: зажать, потом отпустить"
-msgstr "挤奶：按下，然后松开"
+msgid "Доить"
+msgstr "挤奶"
 
 #: scripts/milking.gd
 msgid "Молоко уходит в резервуар"

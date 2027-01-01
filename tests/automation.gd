@@ -126,7 +126,7 @@ func stool():
     check(milking.pail==0. and farm.interact(false)=="R   Надеть стаканы","Without the cups no milk: "+farm.interact(false))
     farm.interact(true)
     farm.moves.finish()
-    check(m.cups[0].size()==4 and m.carried==1. and farm.interact(false)=="" and "Качать" in milking.hint(),"All four cups in one go: "+milking.hint())
+    check(m.cups[0].size()==4 and m.carried==1. and farm.interact(false)=="" and milking.hint()=="ЛКМ   Доить","All four cups in one go: "+milking.hint())
     m.show_state(0.)
     for q in 4:check(m.cup_meshes[0][q].position.distance_to(milking.tip(0,q))<.01,"Cup %d is on its teat"%q)
     for level in 3:

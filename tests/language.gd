@@ -134,13 +134,13 @@ func sheets(menu):
 # The hints follow the language although nothing else has changed.
 func hints():
     Settings.put("language","en")
-    farm.hints.text="ЛКМ   Доить: держать     R   Полить цветы     "+tr("Осталось %s л")%farm.tenth(4.5)
+    farm.hints.text="ЛКМ   Доить     R   Полить цветы     "+tr("Осталось %s л")%farm.tenth(4.5)
     var said=func():return farm.hints.get_children().slice(0,3).map(func(b):return b.atr(b.text))
-    check(said.call()==["Milk: hold","Water the flowers","4.5\u00a0l left"] and farm.hints.get_child(0).key=="ЛКМ","English hints: %s"%[said.call()])
+    check(said.call()==["Milk","Water the flowers","4.5\u00a0l left"] and farm.hints.get_child(0).key=="ЛКМ","English hints: %s"%[said.call()])
     var drawing=farm.hints.get_child(0).drawing
     check(drawing.material.get_shader_parameter("mouse")==1,"The mouse is drawn in every language")
     Settings.put("language","ar")
-    farm.hints.text="ЛКМ   Доить: держать"
+    farm.hints.text="ЛКМ   Доить"
     for wait in 2:await process_frame
     var b=farm.hints.get_child(0)
     check(not russian(said.call()[0]) and b.drawing.position.x>b.size.x*.5 and b.get_theme_stylebox("normal").content_margin_right>b.get_theme_stylebox("normal").content_margin_left,"The key stands before an Arabic hint, at the right: %s"%b.drawing.position)

@@ -34,7 +34,7 @@ func run():
     for code in ["zh_CN","hi","ar"]:
         Settings.put("language",code)
         farm._process(0.)
-        farm.hints.text="ЛКМ   Доить: держать     E   Встать     "+tr("Осталось %s л")%farm.tenth(4.5)
+        farm.hints.text="ЛКМ   Доить     E   Встать     "+tr("Осталось %s л")%farm.tenth(4.5)
         await save(code+"_hints")
         # The hints and the money lie over the sheet otherwise.
         farm.hints.get_parent().hide()

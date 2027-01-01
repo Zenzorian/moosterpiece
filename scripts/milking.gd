@@ -509,20 +509,29 @@ func squeeze(j,q,amount=SQUIRT):
 func full():
     return "Ведро полное · отнесите к резервуару" if game.carried!=game.milk_pail else "Поставьте ведро для молока на место"
 
+# What the hand with the mouse has to do at the stool now: "wash" is to rub, "pull" to press and pull down, "press" to press and let go,
+# "hold" to keep the button down, "" nothing. scripts/lesson.gd shows it.
+func gesture():
+    var j=herd.at_stool
+    var m=game.machines
+    if not game.player.seated or not m.standing(j):return ""
+    if dirt[j]>0:return "wash" if cloth>0. and soak==0. and not m.wash else ""
+    if left(j)<.001 or not ready_pail() or (m.cups[0].is_empty() if m.rig else herd.tray<1.):return ""
+    return "hold" if m.rig or steady else "pull" if pulled else "press"
+
 func hint():
     var j=cow()
     # A cow that waits for the player at a machine holds up all behind her.
     if j<0:return "У станка ждёт корова · подойдите к ней" if range(1,4).any(func(k):return game.machines.state(k)[0]==2) else ""
     if dirt[j]>0:
         if game.machines.wash:return game.machines.state(0)[1]
-        if cloth>0:return "ЛКМ   Мыть вымя: держать и водить мышью"
+        if cloth>0:return "ЛКМ   Мыть вымя"
         return ["Ведро пустое · зачерпните воду в корыте","Тряпка сухая","Вода грязная · вылейте на клумбу и наберите чистую"][game.contents]
     if left(j)<.001:return "Корова подоена"
     if game.machines.rig and game.machines.cups[0].is_empty():return "Аппарат ждёт стаканы"
     if not ready_pail():return full()
-    var how="ЛКМ   Качать: держать" if game.machines.rig else "ЛКМ   Доить: держать" if steady else "ЛКМ   Доить: зажать и тянуть мышь вниз, потом отпустить" if pulled else "ЛКМ   Доить: зажать, потом отпустить"
-    # How full the pail is stands on it, see gauge.gd.
-    return how+("     Молоко уходит в резервуар" if game.machines.pipes else "")
+    # How to do it shows scripts/lesson.gd, how full the pail is stands on it, see gauge.gd.
+    return "ЛКМ   Доить"+("     Молоко уходит в резервуар" if game.machines.pipes else "")
 
 func _process(dt):
     down=game.player.seated and not game.moves.busy() and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and Input.is_action_pressed("milk") or treat
