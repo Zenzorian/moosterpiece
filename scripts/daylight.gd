@@ -82,7 +82,7 @@ func quality(poor):
     apply(maxf(last,0.))
 
 func update(dt):
-    var target=farm.herd.progress()
+    var target=farm.herd.hour()
     var n=farm.herd.get_child_count()
     if day!=farm.day:
         day=farm.day
@@ -94,6 +94,7 @@ func update(dt):
         phase_start=phase
     else:
         # New cows can change the denominator mid-round. Never roll the sky back, and let the sun be at its middle for the noon.
+        # What the deed of the noon takes comes on top of that.
         var end=.5 if maxf(raw_start,phase_start)<.5 else 1.
         if raw_start<end and target<=end:
             target=remap(target,raw_start,end,phase_start,end)

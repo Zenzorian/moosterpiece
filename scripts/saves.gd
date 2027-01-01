@@ -96,7 +96,7 @@ static func fill(game,d):
         game.player.seat.global_transform=preload("res://scripts/stool.gd").PLACES[game.story.choices.get("stool","farm")][0]
         game.machines.build()
     # A day of three rounds, saved in the pause after the first one: now this is noon.
-    if not d.Herd.has("noon"):herd.noon=herd.lap==1 and herd.laps()>1 and herd.served()
+    if not d.Herd.has("noon"):herd.noon=herd.lap==1 and herd.served()
     # From a summer without letters: the kinds of care that are bought need no letter any more.
     if not d.has("Story"):
         game.story.opened=game.upgrades.count(game.upgrades.CARE.slice(1))

@@ -312,6 +312,9 @@ msgstr "Tocar la campana"
 msgid "Полдень. Вечернюю дойку начинает колокол у помоста"
 msgstr "Mediodía. La campana de la plataforma da comienzo al ordeño de la tarde"
 
+msgid "День клонится к вечеру. Вечернюю дойку начинает колокол у помоста"
+msgstr "El día avanza. La campana de la plataforma da comienzo al ordeño de la tarde"
+
 #: scripts/feeding.gd
 msgid "Взять ведро для корма"
 msgstr "Tomar el cubo de pienso"

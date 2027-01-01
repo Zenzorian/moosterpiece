@@ -196,6 +196,7 @@ func check_all():
     for i in 30000:
         herd.advance(.1)
         for k in 4:if farm.machines.standing(herd.held[k]) and herd.tray in [0.,1.] and i%20==0:herd.release(k)
+        if herd.noon:herd.ring()
         if herd.day_over:break
     check(herd.day_over and farm.get_child_count()==before+1 and farm.get_child(-1).get_script()==Evening,"The last cow brings the evening")
     scene=farm.get_child(-1)

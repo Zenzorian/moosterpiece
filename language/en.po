@@ -312,6 +312,9 @@ msgstr "Ring the bell"
 msgid "Полдень. Вечернюю дойку начинает колокол у помоста"
 msgstr "Noon. The bell by the platform begins the evening milking"
 
+msgid "День клонится к вечеру. Вечернюю дойку начинает колокол у помоста"
+msgstr "The day is drawing on. The bell by the platform begins the evening milking"
+
 #: scripts/feeding.gd
 msgid "Взять ведро для корма"
 msgstr "Take the feed pail"

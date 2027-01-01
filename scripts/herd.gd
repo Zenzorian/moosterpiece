@@ -1,5 +1,5 @@
 extends Node3D
-# The herd's day: two rounds, the morning and the evening milking, the first day has only one. Cows graze on the meadow north of the
+# The herd's day: two rounds, the morning and the evening milking. Cows graze on the meadow north of the
 # chute, walk one by one down the chute, over the milking deck into a free stall of the barn or straight through it, leave at the far
 # end and return through the orchard. Between the rounds it is noon: it begins when the last cow of the morning has been let go, while
 # others are still on their way home, and lasts until the player rings the bell. The evening comes when the last cow is in the barn.
@@ -30,6 +30,8 @@ const EXIT=Vector3(12.5,0.,AISLE)
 const ORCHARD=-14.86
 const EAST=15.
 const LAPS=2
+# How much of the day the deed of the noon takes. Before .8 the light looks like the noon, after that the rain of rain.gd is over.
+const AFTERNOON=.3
 # Seconds of eating in the stall.
 const STAND=20.
 # Speed of the slow grazing walk around each cow's spot.
@@ -218,7 +220,7 @@ func join(j):
     route.append(null)
     done.append(false)
     # Bought after the last milking she waits for the morning.
-    went.append(lap>=laps())
+    went.append(lap>=LAPS)
     rigs.append(get_child(j).get_node("Rig"))
     fit(rigs[j])
     rigs[j].get_node("Hide").material_override.set_shader_parameter("plain",j in PLAIN)
@@ -390,9 +392,6 @@ func where(j):
     return [sample_path(j,s),Vector3(cos(yaw),0.,-sin(yaw)),back]
 
 # The rounds of this day.
-func laps():
-    return 1 if get_parent().day==1 else LAPS
-
 # The bell ends the noon: the evening milking begins. At any other time it calls the next cow, who then does not wait for her turn
 # but sets out as soon as the way is free, see call_next_cow().
 func ring():
@@ -591,8 +590,13 @@ func progress():
             IN:f=.5*clampf(inverse_lerp(ENTRY.x-station.x-8.,turn(j)+REVERSE,distance[j]),0.,1.)
             STALL:f=.5+.1*minf(timer[j]/STAND,1.)
             OUT:f=.6+.4*distance[j]/route[j].get_baked_length()
-        sum+=trips[j]+(f if trips[j]<laps()-1 else minf(1.,f*2.))
-    return clampf(sum/get_child_count()/laps(),0.,1.)
+        sum+=trips[j]+(f if trips[j]<LAPS-1 else minf(1.,f*2.))
+    return clampf(sum/get_child_count()/LAPS,0.,1.)
+
+# The hour for the sun, 0..1: every cow carries the day on, and so does the deed of the noon. The evening milking has what is left of it.
+func hour():
+    var p=progress()
+    return p+AFTERNOON*get_parent().spent()*minf(1.,2.-2.*p)
 
 # Share of a stride a hoof stands on the ground. A faster cow takes longer strides, with small steps she stands more.
 func duty(j):
@@ -627,12 +631,12 @@ func advance(dt,call_next=false):
         if a<0 or phase[a]!=IN or distance[a]>SLOTS[1]+.01:release(0,false)
     if not noon and not day_over and not grazing_only:
         call_next_cow()
-        if lap<laps() and served():
+        if lap<LAPS and served():
             lap+=1
-            noon=lap<laps()
+            noon=lap<LAPS
             if noon:noon_began.emit()
         # The last cow is in the barn. Whoever still carries a pail has time until the whole herd is home.
-        if lap>=laps() and not phase.has(IN) and (not get_parent().carried or phase.all(func(p):return p==MEADOW)):
+        if lap>=LAPS and not phase.has(IN) and (not get_parent().carried or phase.all(func(p):return p==MEADOW)):
             day_over=true
             day_ended.emit()
     for j in get_child_count():

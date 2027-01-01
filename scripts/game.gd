@@ -411,6 +411,10 @@ func noon_free():
 func near(point,r=1.65):
     return Vector2(point.x,point.z).distance_to(Vector2(player.position.x,player.position.z))<=r
 
+# How much of the afternoon the deed of this noon has taken, 0..1. While she draws the light stays as it was when she took the view.
+func spent():
+    return {"feed":feeding.share(),"sketch":float(not scene)}.get(noon_deed,0.)
+
 # How far a place is from the player, more if she looks elsewhere: what she looks at goes before what is a little nearer.
 func aside(point):
     var off=(point-player.global_position)*Vector3(1.,0.,1.)
@@ -546,7 +550,7 @@ func _process(dt):
         if scene:text=scene.hint
         elif herd.noon and not player.seated and not moves.busy() and text in ["","R   Сесть и рисовать"]:
             # On the grass the sketch is on offer everywhere: it does not hide what the bell is for.
-            text+=("\n" if text else "")+"Полдень. Вечернюю дойку начинает колокол у помоста"
+            text+=("\n" if text else "")+("Полдень. Вечернюю дойку начинает колокол у помоста" if spent()<.5 else "День клонится к вечеру. Вечернюю дойку начинает колокол у помоста")
             if noon_free() and feeding.offer():text+="     Корм для коров лежит в коровнике у сена"
         elif story.over and not player.seated and not text:text="Лето кончилось. Картина в доме ждёт подписи"
         elif hands_free() and not player.seated and not text:text="Всё делают аппараты. Табурет у помоста больше не нужен"

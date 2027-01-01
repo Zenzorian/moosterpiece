@@ -137,7 +137,7 @@ func run():
             d.Herd.last=-1
         next.noon_deed=""
         Saves.fill(next,d)
-        check(next.herd.noon==(old==[2,1,true]) and next.noon_deed=="","An old file of day %d with %d rounds: noon %s"%[old[0],old[1],next.herd.noon])
+        check(next.herd.noon==(old[1]==1 and old[2]) and next.noon_deed=="","An old file of day %d with %d rounds: noon %s"%[old[0],old[1],next.herd.noon])
         if next.herd.noon:next.herd.ring()
         for i in 100:if not next.herd.day_over:play(next,20.)
         check(next.herd.day_over,"The day of an old file ends: %s"%[old])

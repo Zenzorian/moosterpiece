@@ -1,5 +1,5 @@
 extends "res://tests/check.gd"
-# The day of two milkings: the first day has one, later ones have a noon that waits for the bell, one deed for each noon, and Rowan comes
+# The day of two milkings with a noon between them that waits for the bell, one deed for each noon that takes the afternoon, and Rowan comes
 # first every morning. Then the machines: each takes a third of the cows from the hands, with three none is left at the stool.
 # The hands at the rope of the bell are in tests/moves.gd.
 # A part of it runs with: -- day, or -- 10 20 for the milkings of herds of 10 and 20 cows
@@ -39,13 +39,9 @@ func hint():
 func days():
     stage(1)
     Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
-    var noons=[0]
-    check(until(func():
-        noons[0]+=int(herd.noon or farm.noon_free())
-        return herd.day_over) and noons[0]==0 and herd.lap==1 and is_equal_approx(herd.progress(),1.),"The first day has one milking and no noon")
-    for day in [2,3]:
+    for day in [1,2,3]:
         farm.day=day
-        herd.dawn()
+        if day>1:herd.dawn()
         var first=[-1]
         check(until(func():
             if first[0]<0:first[0]=herd.phase.find(herd.IN)
@@ -58,6 +54,14 @@ func days():
         check(not "колокол" in farm.interact(false) and (DisplayServer.get_name()=="headless" or "колокол" in hint()),"Away from the bell: "+hint())
         farm.noon_deed="sketch" if day==2 else "feed"
         check(herd.noon and not farm.noon_free(),"One deed a noon")
+        # The sketch takes the afternoon at once, the feeding with every tub. Nobody who does nothing loses it.
+        if day!=2:
+            check(is_equal_approx(herd.hour(),.5),"The feeding has not begun: %.2f"%herd.hour())
+            for s in 3:farm.feeding.tubs[s]=1.
+            check(is_equal_approx(herd.hour(),.5+herd.AFTERNOON/3.),"A third of the tubs: %.2f"%herd.hour())
+            farm.feeding.tubs.fill(1.)
+        check(is_equal_approx(herd.hour(),.5+herd.AFTERNOON) and is_equal_approx(herd.progress(),.5),"After the deed it is late in the afternoon: %.2f"%herd.hour())
+        check("клонится" in hint() or DisplayServer.get_name()=="headless","The hint names the hour: "+hint())
         player.global_position=farm.bell.grip()*Vector3(1.,0.,1.)+Vector3(0.,.03,.9)
         farm.carry(farm.pail)
         check(farm.interact(false)!="R   Позвонить в колокол","Not with a pail in the hand")
@@ -67,7 +71,12 @@ func days():
         check(not herd.noon and not farm.noon_free(),"The bell ends the noon")
         # The evening comes when the last cow is in the barn, with a pail in the hand it waits until they are all home.
         if day==3:farm.carry(farm.pail)
-        check(until(func():return herd.day_over) and herd.lap==2 and not herd.noon and not herd.phase.has(herd.IN) and is_equal_approx(herd.progress(),1.),"Two milkings on day %d"%day)
+        var hours=[herd.hour()]
+        check(until(func():
+            hours.append(herd.hour())
+            return herd.day_over) and herd.lap==2 and not herd.noon and not herd.phase.has(herd.IN) and is_equal_approx(herd.hour(),1.),"Two milkings on day %d"%day)
+        # It falls back a little when a cow learns which stall is hers, the sun does not follow that.
+        check(range(1,hours.size()).all(func(i):return hours[i]>=hours[i-1]-.01 and hours[i]<hours[i-1]+.02),"The evening goes on from there without a leap on day %d"%day)
         check(herd.phase.all(func(p):return p==herd.MEADOW)==(day==3),"The end of day %d: %s"%[day,herd.phase])
         if farm.carried:farm.carry(null)
     # Cows bought on such an evening wait for the morning.
@@ -81,28 +90,27 @@ func days():
 
 # Outside the noon the bell calls the next cow before her turn. It is there for whoever looks at it, also when the milk pail is nearer.
 func calls():
-    for day in [1,2]:
-        var left=[]
-        for rung in [false,true]:
-            stage(day)
-            until(func():return herd.last>=0 and herd.distance[herd.last]>-20.)
-            var first=herd.last
-            if rung:
-                player.global_position=farm.bell.grip()*Vector3(1.,0.,1.)+Vector3(0.,.03,.9)
-                check(farm.interact(true)=="R   Позвонить в колокол","The bell in the morning of day %d: %s"%[day,farm.interact(false)])
-                farm.moves.finish()
-                check(herd.lap==0 and not herd.noon and herd.went.count(true)==1,"It does not begin another milking")
-            var t=herd.clock
-            until(func():return herd.last!=first)
-            left.append(herd.clock-t)
-            if not rung:drop()
-        check(left[1]<1. and left[0]>left[1]+5.,"Day %d: the next cow comes %.1f s after the bell, %.1f s without it"%[day,left[1],left[0]])
-        # Once the last cow is on her way there is nobody to call, and the day ends as ever.
-        check(until(func():
-            if herd.noon or herd.day_over:return true
-            herd.ring()
-            return false) and herd.noon==(day==2) and herd.lap==1 and herd.went.count(true)==10,"A milking with the bell all the time: lap %d, %s"%[herd.lap,herd.went])
-        drop()
+    var left=[]
+    for rung in [false,true]:
+        stage(1)
+        until(func():return herd.last>=0 and herd.distance[herd.last]>-20.)
+        var first=herd.last
+        if rung:
+            player.global_position=farm.bell.grip()*Vector3(1.,0.,1.)+Vector3(0.,.03,.9)
+            check(farm.interact(true)=="R   Позвонить в колокол","The bell in the morning: "+farm.interact(false))
+            farm.moves.finish()
+            check(herd.lap==0 and not herd.noon and herd.went.count(true)==1,"It does not begin another milking")
+        var t=herd.clock
+        until(func():return herd.last!=first)
+        left.append(herd.clock-t)
+        if not rung:drop()
+    check(left[1]<1. and left[0]>left[1]+5.,"The next cow comes %.1f s after the bell, %.1f s without it"%[left[1],left[0]])
+    # Once the last cow is on her way there is nobody to call, and the noon comes as ever.
+    check(until(func():
+        if herd.noon:return true
+        herd.ring()
+        return false) and herd.noon and herd.lap==1 and herd.went.count(true)==10,"A milking with the bell all the time: lap %d, %s"%[herd.lap,herd.went])
+    drop()
     stage(2)
     farm.milking.pail=5.
     var g=farm.bell.grip()

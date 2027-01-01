@@ -86,9 +86,18 @@ func run():
     herd.trips.fill(1.)
     light.update(60.)
     check(is_equal_approx(light.phase,.5),"The sun waits at its middle after growth: %.3f"%light.phase)
-    # One milking makes the whole first day.
-    farm.day=1
-    check(is_equal_approx(herd.progress(),1.),"The first day ends after one milking")
+    # The deed of the noon takes the afternoon, the evening milking goes on from there.
+    farm.noon_deed="sketch"
+    light.update(.05)
+    check(light.phase<.501,"The sun glides, it does not leap: %.3f"%light.phase)
+    light.update(60.)
+    check(is_equal_approx(light.phase,.8),"Late in the afternoon after the deed: %.3f"%light.phase)
+    herd.trips.fill(1.5)
+    light.update(60.)
+    check(is_equal_approx(light.phase,.9),"Half of the evening milking: %.3f"%light.phase)
+    herd.trips.fill(2.)
+    light.update(60.)
+    check(is_equal_approx(light.phase,1.),"The end of the day after a deed: %.3f"%light.phase)
     farm.free()
     print("Daylight checks: ","FAILED" if failed else "OK")
     quit(1 if failed else 0)
