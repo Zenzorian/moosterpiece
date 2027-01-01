@@ -527,6 +527,12 @@ msgstr "Display mode"
 msgid "Разрешение"
 msgstr "Resolution"
 
+msgid "Процент рендера"
+msgstr "Render percentage"
+
+msgid "Адаптивный рендер"
+msgstr "Adaptive rendering"
+
 #: scripts/options.gd
 msgid "Качество графики"
 msgstr "Graphics quality"

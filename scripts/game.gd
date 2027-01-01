@@ -206,6 +206,7 @@ func _ready():
     corner.layer=100
     add_child(corner)
     corner.add_child(meter)
+    add_child(preload("res://scripts/render_scale.gd").new())
     # The shader makes a stream and four strands of the squares, in the world.
     var sheet=QuadMesh.new()
     sheet.subdivide_width=9

@@ -27,15 +27,15 @@ func _ready():
     box.grow_horizontal=GROW_DIRECTION_BOTH
     box.grow_vertical=GROW_DIRECTION_BOTH
     box.item_rect_changed.connect(func():
-        page.position=box.position-Vector2(56.,36.)
-        page.size=box.size+Vector2(112.,72.))
+        page.position=box.position-Vector2(56.,28.)
+        page.size=box.size+Vector2(112.,56.))
     var head=line(box)
-    head.custom_minimum_size.y=84.
+    head.custom_minimum_size.y=72.
     label(head,"Настройки",56).size_flags_horizontal=SIZE_EXPAND_FILL
     button(head,"Вернуть исходные",func():show_values(Settings.restore()))
     var close=button(head,"Закрыть",hide)
     close.key="Esc"
-    for row in [["sound","Общая громкость"],["music","Музыка"],["mode","Режим экрана"],["size","Разрешение"],["quality","Качество графики"],["sync","Вертикальная синхронизация"],["fps","Предел FPS"],["meter","Счётчик FPS"],["language","Язык"]]:
+    for row in [["sound","Общая громкость"],["music","Музыка"],["mode","Режим экрана"],["size","Разрешение"],["scale","Процент рендера"],["adaptive","Адаптивный рендер"],["quality","Качество графики"],["sync","Вертикальная синхронизация"],["fps","Предел FPS"],["meter","Счётчик FPS"],["language","Язык"]]:
         if texts:box.add_child(Rule.new(texts.size()*31.))
         var place=line(box)
         label(place,row[1],30).size_flags_horizontal=SIZE_EXPAND_FILL
@@ -43,7 +43,7 @@ func _ready():
         else:arrow(place,row[0],-1)
         var text=label(place,"",30)
         text.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-        text.custom_minimum_size=Vector2(90. if row[0] in sliders else 250.,54.)
+        text.custom_minimum_size=Vector2(90. if row[0] in sliders else 250.,46.)
         text.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
         texts[row[0]]=text
         if row[0] in arrows:arrow(place,row[0],1)
@@ -82,6 +82,10 @@ func button(parent,caption,action):
 func arrow(parent,row,way):
     var b=button(parent,"<" if way<0 else ">",step.bind(row,way))
     b.custom_minimum_size.x=64.
+    # Eleven rows have to fit the screen.
+    for k in ["normal","hover","pressed","hover_pressed","disabled"]:
+        b.get_theme_stylebox(k).content_margin_top-=4.
+        b.get_theme_stylebox(k).content_margin_bottom-=4.
     # From right to left the two change places and the sign turns round.
     b.text_direction=TEXT_DIRECTION_INHERITED
     if not row in arrows:arrows[row]=[]
@@ -117,7 +121,12 @@ func show_values(kept=true):
             var list=Settings.choices(k)
             arrows[row][0].disabled=at(k,list)<=0
             arrows[row][1].disabled=at(k,list)==list.size()-1
+    # The game chooses it itself.
+    if Settings.values.adaptive:for a in arrows.scale:a.disabled=true
     note.text=(CALM if Settings.values.sync else TORN) if kept else "Файл не записан, настройки действуют до конца игры"
+
+func _process(_dt):
+    if visible:texts.scale.text=Settings.says("scale")
 
 func _input(event):
     if visible and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_ESCAPE:

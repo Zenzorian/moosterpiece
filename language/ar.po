@@ -527,6 +527,12 @@ msgstr "وضع الشاشة"
 msgid "Разрешение"
 msgstr "الدقة"
 
+msgid "Процент рендера"
+msgstr "نسبة العرض"
+
+msgid "Адаптивный рендер"
+msgstr "العرض التكيفي"
+
 #: scripts/options.gd
 msgid "Качество графики"
 msgstr "جودة الرسوم"

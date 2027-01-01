@@ -96,6 +96,16 @@ func run():
     for i in 3:await process_frame
     check(farm.meter.is_visible_in_tree() and farm.meter.text=="FPS  %d"%Engine.get_frames_per_second() and o.texts.meter.text=="Включён","The counter works while the game stands: %s"%farm.meter.text)
     check(o.page.get_global_rect().size.y<=root.get_visible_rect().size.y,"The sheet fits the screen: %s"%o.page.get_global_rect())
+    # The percent the farm is drawn at: the game chooses it until the player does.
+    check(o.texts.adaptive.text=="Включён" and o.texts.scale.text=="100%" and o.arrows.scale.all(func(b):return b.disabled),"The game chooses the percent: %s"%o.texts.scale.text)
+    Settings.auto=77
+    for i in 2:await process_frame
+    check(o.texts.scale.text=="77%","And the sheet follows it: %s"%o.texts.scale.text)
+    o.step("adaptive",-1)
+    check(o.texts.adaptive.text=="Выключен" and o.texts.scale.text=="100%" and not o.arrows.scale[0].disabled and o.arrows.scale[1].disabled,"Now the player does")
+    o.step("scale",-1)
+    check(is_equal_approx(root.scaling_3d_scale,.87) and o.texts.scale.text=="87%","One step down: %s"%o.texts.scale.text)
+    o.step("scale",1)
     # The low quality takes the pass of the air and the far land away and gives them back.
     var air=farm.player.eyes.get_node("Valley air")
     var far=farm.get_node("Alpine meadow").get_children().filter(func(n):return n.name.begins_with("Far "))
@@ -135,7 +145,7 @@ func run():
         early.load(FILE)
         check(early.get_value("display","window/size/mode.template")==Settings.MODES[i],"The next start of a build opens in mode %d at once"%i)
     var bad=ConfigFile.new()
-    for pair in [["sound",7.],["music","loud"],["mode",9],["window",-3],["full",1],["quality",3],["sync",true],["fps",-60],["meter",1]]:bad.set_value("settings",pair[0],pair[1])
+    for pair in [["sound",7.],["music","loud"],["mode",9],["window",-3],["full",1],["quality",3],["scale",70],["adaptive",1],["sync",true],["fps",-60],["meter",1]]:bad.set_value("settings",pair[0],pair[1])
     bad.save(FILE)
     Settings.begin(FILE)
     check(Settings.values==Settings.FIRST,"A spoiled file changes nothing: %s"%Settings.values)
