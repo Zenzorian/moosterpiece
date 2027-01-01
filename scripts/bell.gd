@@ -1,6 +1,6 @@
 extends MeshInstance3D
-# The bell beside the west ramp that begins the evening milking, see ring() in moves.gd. The hand swings the rope with the clapper, let go
-# it swings out by itself. The models come from tools/bell.gd.
+# The bell beside the west ramp that calls the cows and begins the evening milking, see ring() in moves.gd and herd.gd. The hand
+# swings the rope with the clapper, let go it swings out by itself. The models come from tools/bell.gd.
 
 # Metres from the arm to the grip of the rope, how far it swings, how far until the clapper meets the shell, and how much of it the shell does.
 const ROPE=.70

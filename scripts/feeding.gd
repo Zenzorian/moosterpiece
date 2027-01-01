@@ -138,7 +138,7 @@ func ahead():
     for s in 9:
         if tubs[s]==1.:continue
         var off=(tub(s)-game.player.global_position)*Vector3(1.,0.,1.)
-        var score=off.length()+.7*(-game.player.global_basis.z).angle_to(off)
+        var score=game.aside(tub(s))
         if off.length()>1.5 or score>least:continue
         least=score
         best=s

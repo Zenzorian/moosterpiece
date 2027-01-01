@@ -344,7 +344,7 @@ func rinse():
         {time=soak*.5,reach=[pail+Vector3(-.06,.44,0.),pail+Vector3.UP*.34]},
         {time=soak*.23,back=true}])
 
-# Ring the bell for the evening milking: the right hand swings the rope. The player stands before it, the post is on the left.
+# Ring the bell for the cows: the right hand swings the rope. The player stands before it, the post is on the left.
 func ring():
     var bell=game.bell
     var at=bell.grip()

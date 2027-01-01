@@ -22,7 +22,7 @@ func run():
     await stage(Vector3(-9.4,.03,-3.6),.7)
     check(farm.interact(false)=="R   Позвонить в колокол","The bell can be rung: "+farm.interact(false))
     await act("Ring the bell",func():farm.interact(true),func():return not farm.herd.noon and heard.get("Call",0)==3)
-    check(farm.interact(false)=="","It is not rung twice: "+farm.interact(false))
+    check(farm.interact(false)=="R   Позвонить в колокол","It can be rung again: "+farm.interact(false))
     await wait(600)
     check(farm.bell.swing==0. and farm.herd.phase.has(farm.herd.IN),"The bell rests, the herd is on its way")
     await stage(Vector3(-7.6,.03,-3.9),.3)

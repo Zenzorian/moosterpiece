@@ -64,7 +64,7 @@ func days():
         farm.carry(null)
         check(farm.interact(true)=="R   Позвонить в колокол" and farm.moves.busy() and herd.noon,"The bell: "+farm.interact(false))
         farm.moves.finish()
-        check(not herd.noon and not farm.noon_free() and farm.interact(false)!="R   Позвонить в колокол","The bell ends the noon")
+        check(not herd.noon and not farm.noon_free(),"The bell ends the noon")
         # The evening comes when the last cow is in the barn, with a pail in the hand it waits until they are all home.
         if day==3:farm.carry(farm.pail)
         check(until(func():return herd.day_over) and herd.lap==2 and not herd.noon and not herd.phase.has(herd.IN) and is_equal_approx(herd.progress(),1.),"Two milkings on day %d"%day)
@@ -77,6 +77,46 @@ func days():
     herd.dawn()
     check(herd.went.count(true)==0,"In the morning they are milked with the others")
     check(farm.noon_deed=="" and not herd.noon and herd.spot[0]==herd.spot.min(),"The new day forgets the deed, Rowan has the first place")
+    drop()
+
+# Outside the noon the bell calls the next cow before her turn. It is there for whoever looks at it, also when the milk pail is nearer.
+func calls():
+    for day in [1,2]:
+        var left=[]
+        for rung in [false,true]:
+            stage(day)
+            until(func():return herd.last>=0 and herd.distance[herd.last]>-20.)
+            var first=herd.last
+            if rung:
+                player.global_position=farm.bell.grip()*Vector3(1.,0.,1.)+Vector3(0.,.03,.9)
+                check(farm.interact(true)=="R   Позвонить в колокол","The bell in the morning of day %d: %s"%[day,farm.interact(false)])
+                farm.moves.finish()
+                check(herd.lap==0 and not herd.noon and herd.went.count(true)==1,"It does not begin another milking")
+            var t=herd.clock
+            until(func():return herd.last!=first)
+            left.append(herd.clock-t)
+            if not rung:drop()
+        check(left[1]<1. and left[0]>left[1]+5.,"Day %d: the next cow comes %.1f s after the bell, %.1f s without it"%[day,left[1],left[0]])
+        # Once the last cow is on her way there is nobody to call, and the day ends as ever.
+        check(until(func():
+            if herd.noon or herd.day_over:return true
+            herd.ring()
+            return false) and herd.noon==(day==2) and herd.lap==1 and herd.went.count(true)==10,"A milking with the bell all the time: lap %d, %s"%[herd.lap,herd.went])
+        drop()
+    stage(2)
+    farm.milking.pail=5.
+    var g=farm.bell.grip()
+    var missed=[]
+    for r in [.6,1.,1.5]:for a in range(0,360,15):
+        player.global_position=Vector3(g.x,.03,g.z)+Vector3(sin(deg_to_rad(a)),0.,cos(deg_to_rad(a)))*r
+        player.rotation.y=deg_to_rad(a)
+        # Where the pail stands she cannot.
+        if farm.spot.distance_to(player.global_position)<.45:continue
+        if farm.interact(false)!="R   Позвонить в колокол":missed.append([r,a])
+    check(missed.is_empty(),"She looks at the bell, and the hint is another one: %s"%[missed])
+    player.global_position=farm.spot+Vector3(0.,.03,.9)
+    player.rotation.y=0.
+    check(farm.interact(false)=="R   Взять ведро для молока","She looks at the milk pail: "+farm.interact(false))
     drop()
 
 # A day of so many cows with so many machines, the player sits at the stool, pumps and has the sensor: who milks how many cows of a round.
@@ -114,7 +154,9 @@ func thirds(n,bays):
 
 func check_all():
     var args=OS.get_cmdline_user_args()
-    if not args or "day" in args:days()
+    if not args or "day" in args:
+        days()
+        calls()
     for n in [10,15,20]:
         if not args or str(n) in args:for bays in 4:thirds(n,bays)
     print("Noon checks. Failures: ",failures.size())

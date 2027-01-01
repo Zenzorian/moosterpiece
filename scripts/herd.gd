@@ -393,8 +393,12 @@ func where(j):
 func laps():
     return 1 if get_parent().day==1 else LAPS
 
-# The bell ends the noon: the evening milking begins.
+# The bell ends the noon: the evening milking begins. At any other time it calls the next cow, who then does not wait for her turn
+# but sets out as soon as the way is free, see call_next_cow().
 func ring():
+    if not noon:
+        due=minf(due,clock)
+        return
     noon=false
     noon_ended.emit()
     begin()

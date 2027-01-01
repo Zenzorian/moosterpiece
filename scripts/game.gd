@@ -411,6 +411,11 @@ func noon_free():
 func near(point,r=1.65):
     return Vector2(point.x,point.z).distance_to(Vector2(player.position.x,player.position.z))<=r
 
+# How far a place is from the player, more if she looks elsewhere: what she looks at goes before what is a little nearer.
+func aside(point):
+    var off=(point-player.global_position)*Vector3(1.,0.,1.)
+    return off.length()+(-player.global_basis.z).angle_to(off)
+
 # The machines work without hands, or the summer is over: nothing is left to do at the stool.
 func hands_free():
     return (upgrades.automatic() or story.over) and not retired
@@ -440,7 +445,7 @@ func interact(use,other=false):
             return "R   Брызнуть коту"
         return ""
     if not carried:
-        # The nearest thing in reach: [point, hint, action, the other action if it is a choice]. A pail that is not worth a walk stays where it is and has no action.
+        # The thing in reach she looks at: [point, hint, action, the other action if it is a choice]. A pail that is not worth a walk stays where it is and has no action.
         var things=[[rack,"R   Взять ведро с грязной водой" if contents==Fill.MUDDY else "R   Взять ведро для воды",moves.take.bind(pail)]]
         # With own water the washers muddy no more of it: until the beds are in full bloom she fetches clean water for them.
         var thirsty=machines.spring and bloom.min()<1.
@@ -452,11 +457,11 @@ func interact(use,other=false):
         if story.apron() and sound.within(player.global_position):things.append([apron.NAIL,"R   Надеть мамин фартук     F   Забрать под кисти",apron.take.bind("farm"),apron.take.bind("self")])
         if father.offer():things.append([father.STAND,"R   Подписать картину",father.sign_])
         things.append_array(feeding.offer())
-        if herd.noon:things.append([bell.grip(),"R   Позвонить в колокол",moves.ring])
-        var flat=Vector2(player.position.x,player.position.z)
         things=things.filter(func(a):return near(a[0]))
         if things.any(func(a):return a.size()>2):things=things.filter(func(a):return a.size()>2)
-        things.sort_custom(func(a,b):return flat.distance_to(Vector2(a[0].x,a[0].z))<flat.distance_to(Vector2(b[0].x,b[0].z)))
+        # It can be rung at any time and must not hide why a pail stays where it is.
+        if near(bell.grip()):things.append([bell.grip(),"R   Позвонить в колокол",moves.ring])
+        things.sort_custom(func(a,b):return aside(a[0])<aside(b[0]))
         if things.is_empty():return painter.offer(use)
         if use and things[0].size()>2:things[0][2].call()
         if other and things[0].size()>3:things[0][3].call()
