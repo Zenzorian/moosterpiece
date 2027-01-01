@@ -259,6 +259,8 @@ func note():
         var z=fitted(s,23.,NOTE.size.x)
         write(s,low+Vector2(0.,-35.)+side.call(s,z),z,RED)
     if n<0:return
+    # Away from the red line above, the button leaves room for it.
+    low.y+=5.
     var room=NOTE.size.x-price(n,low,40.)-14.
     if not need and not wait:
         var left=money-n
