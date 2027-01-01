@@ -171,7 +171,7 @@ func letters():
         await shot("letter%d-card"%(n+1))
         letter.next()
         if n==0:
-            for t in [.4,.9,1.4,1.8,2.2,2.5,2.9,3.2,3.6,4.,4.6,5.2,5.6,6.1,6.6,6.9,7.2,7.4]:
+            for t in range(1,20).map(func(k):return k*.5):
                 await until(evening,letter.OPENS,t)
                 await shot("letter1-opens%d"%(t*10))
         await until(evening,letter.READ,1.)
