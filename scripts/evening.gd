@@ -228,7 +228,7 @@ func sit():
 # A hand on the desk beside the sheet.
 func lay(hand):
     var side=hand*2.-1.
-    hands.palm(hand,SHEET+Vector3.RIGHT*(.24 if game.painter.at_desk else .2)*side,Vector3.UP,Vector3(-.35*side,0.,-1.))
+    hands.palm(hand,SHEET+Vector3.UP*.012+Vector3.RIGHT*(.24 if game.painter.at_desk else .2)*side,Vector3.UP,Vector3(-.35*side,0.,-1.))
 
 func show_card():
     away=false
