@@ -15,6 +15,22 @@ func run():
     var light=farm.daylight_cycle
     var herd=farm.herd
     var sun=farm.sun
+    # A distant cow keeps her previous skeleton on alternating frames, but her hoof still settles.
+    var cow_id=Engine.get_process_frames()%2
+    var rig=herd.rigs[cow_id]
+    var ear=rig.find_bone("EarL")
+    var before=rig.get_bone_pose_rotation(ear)
+    var hoof=herd.hooves[cow_id][0]
+    hoof.start=1.
+    herd.pose(1.,true)
+    check(rig.get_bone_pose_rotation(ear).is_equal_approx(before) and hoof.start==0.,"Grazing pose is held while hooves still advance")
+    var start=farm.player.global_position
+    farm.player.global_position=herd.get_child(cow_id).global_position+Vector3.RIGHT*3.
+    herd.pose(1.,true)
+    check(not rig.get_bone_pose_rotation(ear).is_equal_approx(before),"A nearby cow always has a fresh pose")
+    farm.player.global_position=start
+    herd.pose(0.)
+    check(rig.get_bone_pose_rotation(ear).is_equal_approx(before),"An explicit pose immediately resets a distant cow")
     var prev=sun.basis.z
     for i in 1001:
         var t=i*.001

@@ -263,5 +263,19 @@ func run():
     check(flow.min()>5. and flow.max()-flow.min()<=.25,"Milk in 10 s at 20, 60 and 300 frames a second: %s"%[flow])
     for n in ["Squeeze","LastDrops","SquirtFull"]:check(heard.has(n),"Heard: "+n)
     for n in ["Wipe","WipeDry"]:check(farm.sound.said.has(n),"Heard: "+n)
+    # Only the current cow should move with a pull. New cows duplicate an existing material.
+    var slot=milking.slot()
+    herd.held[slot]=0
+    milking.sway[0]=.4
+    milking.show_state(0.)
+    var first=herd.get_child(0).get_node("Rig/Hide").material_override
+    check(is_equal_approx(first.get_shader_parameter("pull").x,.4),"The current cow receives the pull")
+    herd.grow(15)
+    herd.held[slot]=-1
+    milking.milk[0][0]=milking.quota*.25
+    milking.show_state(0.)
+    check(first.get_shader_parameter("pull")==Vector4.ZERO and first.get_shader_parameter("milk").x==.25,"The previous cow releases and her milk still updates")
+    var bought=herd.get_child(14).get_node("Rig/Hide").material_override
+    check(bought.get_shader_parameter("pull")==Vector4.ZERO and bought.get_shader_parameter("milk")==Vector4.ONE,"A new cow starts full without inheriting a pull")
     print("Milking checks. Failures: ",failures.size())
     quit(0 if failures.is_empty() else 1)

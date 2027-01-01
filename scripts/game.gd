@@ -109,6 +109,8 @@ const OPEN=.1
 const MODEST=.3
 var bloom=[0.,0.,0.]
 var blown=[0.,0.,0.]
+var painted_beds=[Vector2.INF,Vector2.INF,Vector2.INF]
+var purse_state=Vector3i(-1,-1,-1)
 var full=0.
 var pool=MeshInstance3D.new()
 var hints=preload("res://scripts/notes.gd").new()
@@ -555,11 +557,15 @@ func _process(dt):
     for i in beds.size():
         wet[i]=maxf(0.,wet[i]-dt)
         spread[i]=move_toward(spread[i],12. if wet[i]>0. else 0.,dt*(.5 if wet[i]>0. else 2.))
-        var damp=beds[i].get_child(1)
-        damp.visible=spread[i]>0.
-        damp.material_override.set_shader_parameter("wide",.08+spread[i])
         blown[i]=move_toward(blown[i],bloom[i],dt*.015)
-        beds[i].set_instance_shader_parameter("bloom",lerpf(MODEST,1.,blown[i]))
+        var paint=Vector2(spread[i],blown[i])
+        if painted_beds[i].x!=paint.x:
+            var damp=beds[i].get_child(1)
+            damp.visible=spread[i]>0.
+            damp.material_override.set_shader_parameter("wide",.08+spread[i])
+        if painted_beds[i].y!=paint.y:
+            beds[i].set_instance_shader_parameter("bloom",lerpf(MODEST,1.,blown[i]))
+        painted_beds[i]=paint
     var text=interact(false) if show_hints and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED else ""
     if show_hints and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
         if player.resting:text="E   Встать"
@@ -579,7 +585,10 @@ func _process(dt):
     hints.text=text
     # The menu has the money in its title.
     purse.visible=not upgrades.menu.visible and not (scene and scene.away)
-    purse.text=tr("Деньги  %d")%money+("\nTab   Прокачка" if show_hints else "")+("" if pause.kept else "\n"+tr(pause.LOST))
+    var balance=Vector3i(money,int(show_hints),int(pause.kept))
+    if balance!=purse_state or purse.stamp!=purse.Bindings.stamp:
+        purse_state=balance
+        purse.text=tr("Деньги  %d")%money+("\nTab   Прокачка" if show_hints else "")+("" if pause.kept else "\n"+tr(pause.LOST))
     for gauge in gauges:gauge.follow(dt)
     lesson.follow(dt)
     guide.follow(dt)

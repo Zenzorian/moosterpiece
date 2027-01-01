@@ -57,6 +57,9 @@ var heaps=[]
 # Loaded and not preloaded: tools/feeding.gd takes the places from here and makes them.
 var shapes=FEEDS.map(func(f):return load("res://meshes/%s.res"%f.heap))
 var stock=[]
+var shown_kind=-1
+var shown_scoops=-1
+var shown_tubs=[-1.,-1.,-1.,-1.,-1.,-1.,-1.,-1.,-1.]
 
 func _ready():
     # The third pail is red.
@@ -229,13 +232,19 @@ func advance(dt):
     fall(tub(s)+Vector3.UP*SPOUT,dt,"grain")
 
 func show_state():
-    var now=shapes[kind]
-    for h in heaps+stock+[load_]:if h.mesh!=now:h.mesh=now
+    if kind!=shown_kind:
+        shown_kind=kind
+        for h in heaps+stock+[load_]:h.mesh=shapes[kind]
     var rest=left()
     for s in 9:
-        heaps[s].visible=tubs[s]*rest>.02
+        var amount=tubs[s]*rest
+        if shown_tubs[s]==amount:continue
+        shown_tubs[s]=amount
+        heaps[s].visible=amount>.02
         # It comes up out of the oats and goes down into them.
-        heaps[s].position.y=OATS-.07*(1.-tubs[s]*rest)
+        heaps[s].position.y=OATS-.07*(1.-amount)
+    if shown_scoops==scoops:return
+    shown_scoops=scoops
     load_.visible=scoops>0
     # The heap in the pail is as wide as the pail there.
     var high=LEVEL[scoops]
