@@ -28,6 +28,10 @@ var push=0.
 # The boots after the last two ticks of the physics. Between them they are shown on the way, like the body in player.gd.
 var was=[Transform3D.IDENTITY,Transform3D.IDENTITY]
 var now=[Transform3D.IDENTITY,Transform3D.IDENTITY]
+# While standing still recheck both supports every six ticks, or immediately on a turn or step.
+var support_pose=Transform3D.IDENTITY
+var support_state=Vector2i.ZERO
+var reuse=0
 
 func _ready():
     # The player stands on them.
@@ -42,6 +46,14 @@ func _process(_dt):
     if is_physics_processing():for i in 2:get_child(i).global_transform=was[i].interpolate_with(now[i],Engine.get_physics_interpolation_fraction())
 
 func _physics_process(dt):
+    var state=Vector2i(int(player.seated),int(player.resting))
+    var still=player.velocity.is_zero_approx() and cycle<0. and flown[0]==1. and flown[1]==1.
+    if still and reuse>0 and player.global_transform==support_pose and state==support_state and was==now:
+        reuse-=1
+        return
+    support_pose=player.global_transform
+    support_state=state
+    reuse=5 if still else 0
     for i in 2:get_child(i).global_transform=now[i]
     was=now
     tread(dt)

@@ -64,6 +64,10 @@ var turned=[[],[]]
 # The bends the model is made with, and the hinges.
 var natural=[]
 var hinge=[]
+# The two hands use the same skeleton and bind pose.
+var joints=PackedInt32Array()
+var axes=PackedVector3Array()
+var rest_turns:Array[Quaternion]=[]
 # How far the thumb is turned against the fingers, 0..1: only for a sheet.
 var opposed=[0.,0.]
 # The idle hands follow the look with a delay.
@@ -96,8 +100,12 @@ func _ready():
     for i in 5:
         var before=Vector3.FORWARD
         for k in 3:
-            var rest=rigs[0].get_bone_global_rest(rigs[0].find_bone(NAMES[i]+str(k+1))).basis
+            var joint=rigs[0].find_bone(NAMES[i]+str(k+1))
+            var rest=rigs[0].get_bone_global_rest(joint).basis
             if k==0:hinge.append(rest.y.cross(Vector3.UP).normalized())
+            joints.append(joint)
+            axes.append((rest.inverse()*hinge[i]).normalized())
+            rest_turns.append(rigs[0].get_bone_rest(joint).basis.get_rotation_quaternion())
             natural.append(rad_to_deg(rest.y.signed_angle_to(before-hinge[i]*before.dot(hinge[i]),hinge[i])))
             before=rest.y
     cloth.mesh=PlaneMesh.new()
@@ -117,6 +125,7 @@ func model(hand):
 func _process(dt):
     var moves=game.moves
     var eyes=player.eyes.global_transform
+    var to_eyes=eyes.affine_inverse()
     var j=milking.cow()
     var busy=player.seated and not game.machines.rig and j>=0 and milking.slot()==0 and milking.dirt[j]==0. and milking.left(j)>.001 and milking.herd.walk[j]<=.001
     # The free hand washes when the other one holds the pail.
@@ -165,7 +174,7 @@ func _process(dt):
         if reached[hand]<1.:
             model(hand).global_transform=(eyes*left[hand]).interpolate_with(model(hand).global_transform,smoothstep(0.,1.,reached[hand]))
             if now!=Job.MILK and last[hand]!=Job.MILK:tether(hand,1.-smoothstep(.8,1.,reached[hand]))
-        seen[hand]=eyes.affine_inverse()*model(hand).global_transform
+        seen[hand]=to_eyes*model(hand).global_transform
 
 # An idle hand: open, the palm turned in. It swings against the boot of its side. The look turns it round the shoulders, so it
 # is always as far from them as an arm with a bent elbow reaches.
@@ -176,7 +185,9 @@ func drift(hand):
     var pose=Transform3D(Basis.from_euler(TURN+Vector3(-.5*swing,0.,.04*sin(time*1.1+hand))),at)
     model(hand).global_transform=Transform3D(Basis(gaze),player.to_global(player.chest()))*mirrored(side,pose)
     # The fingers are never quite still.
-    for i in 5:for k in 3:bend(hand,i,k,natural[i*3+k]+2.5*sin(time*.9+i*.7+hand*2.))
+    for i in 5:
+        var curl=2.5*sin(time*.9+i*.7+hand*2.)
+        for k in 3:bend(hand,i,k,natural[i*3+k]+curl)
 
 # Close the fist round a pole on a thing. at and pose are those of the right hand.
 func grab(hand,thing,at,pose):
@@ -435,11 +446,9 @@ func place(hand,j):
 
 # Bend joint k of finger i to an angle in degrees.
 func bend(hand,i,k,angle):
-    angle=lerpf(open[hand][i*3+k],angle,smoothstep(0.,1.,reached[hand]))
-    turned[hand][i*3+k]=angle
-    var rig=rigs[hand]
-    var b=rig.find_bone(NAMES[i]+str(k+1))
-    var axis=(rig.get_bone_global_rest(b).basis.inverse()*hinge[i]).normalized()
-    var turn=Quaternion(axis,deg_to_rad(natural[i*3+k]-angle))
+    var index=i*3+k
+    angle=lerpf(open[hand][index],angle,smoothstep(0.,1.,reached[hand]))
+    turned[hand][index]=angle
+    var turn=Quaternion(axes[index],deg_to_rad(natural[index]-angle))
     if i==4 and opposed[hand]>0.:turn*=Quaternion(Vector3.UP,-deg_to_rad(OPPOSE[k])*opposed[hand])
-    rig.set_bone_pose_rotation(b,rig.get_bone_rest(b).basis.get_rotation_quaternion()*turn)
+    rigs[hand].set_bone_pose_rotation(joints[index],rest_turns[index]*turn)

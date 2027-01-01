@@ -112,18 +112,25 @@ func run():
     var spare=farm.get_node("Valley/Wind in the grass").get_children().filter(func(n):return n.name.begins_with("Spare "))
     var sky=farm.daylight_cycle.sky
     var sky_glows=func():return farm.get_node("Summer").environment.glow_enabled
-    var same=func(on):return air.visible==on and far.all(func(n):return n.visible==on) and spare.all(func(n):return n.visible==on) and (sky.get_shader_parameter("far_on")==true)!=on and sky_glows.call()==on and (root.screen_space_aa!=Viewport.SCREEN_SPACE_AA_DISABLED)==on and (farm.sun.directional_shadow_mode==DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS)==on
+    var same=func(on):return air.visible==on and far.all(func(n):return n.visible==on) and spare.all(func(n):return n.visible==on) and (sky.get_shader_parameter("far_on")==true)!=on and sky_glows.call()==on and root.screen_space_aa==(Viewport.SCREEN_SPACE_AA_SMAA if on else Viewport.SCREEN_SPACE_AA_FXAA) and (farm.sun.directional_shadow_mode==DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS)==on
+    var grain=farm.get_node("Canvas/Paper grain")
+    var fibre=farm.grade.get_shader_parameter("paper")
+    var view_lod=root.mesh_lod_threshold
+    var distance=farm.sun.directional_shadow_max_distance
     check(far.size()==25 and spare.size()==28 and same.call(true) and o.texts.quality.text=="Высокое","The high quality is the first: %d"%far.size())
-    # The medium one: the shadows and the lawn of the low one, the air, the far land and the glow of the high one.
+    # The medium one keeps the paper, glow and atmospheric perspective.
     o.step("quality",-1)
     check(Settings.values.quality==2 and o.texts.quality.text=="Среднее" and not o.arrows.quality[0].disabled and not o.arrows.quality[1].disabled,"The medium quality is between the two")
-    check(air.visible and far.all(func(n):return n.visible) and not sky.get_shader_parameter("far_on") and sky_glows.call() and spare.all(func(n):return not n.visible),"It keeps the air and the far land, with a thin lawn")
+    check(not air.visible and far.all(func(n):return n.visible) and not sky.get_shader_parameter("far_on") and sky_glows.call() and spare.all(func(n):return not n.visible),"It keeps the far land and glow with a thin lawn and material fog")
     check(farm.sun.directional_shadow_mode==DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS and farm.sun.light_angular_distance==0. and root.screen_space_aa==Viewport.SCREEN_SPACE_AA_DISABLED,"Its shadows are simple, and there is no SMAA")
+    check(farm.sun.shadow_enabled and farm.sun.directional_shadow_max_distance<distance and root.mesh_lod_threshold>view_lod,"Medium simplifies distant meshes and keeps nearby shadows")
+    check(grain.visible and root.use_taa and farm.grade.shader==preload("res://shaders/canvas_medium.gdshader") and fibre!=null and farm.grade.get_shader_parameter("paper")==fibre,"Medium keeps temporal smoothing and uses lighter paper")
     Settings.path=FILE
     Settings.begin(FILE)
     check(Settings.values.quality==2,"The file keeps it")
     o.step("quality",-1)
     check(o.arrows.quality[0].disabled and same.call(false) and sky.get_shader_parameter("far_view")!=null and o.texts.quality.text=="Низкое","The low one has a picture of the far land")
+    check(not farm.sun.shadow_enabled and not grain.visible and not root.use_taa,"Low skips sun shadows, paper and TAA")
     for pair in [[0.,0.],[.06,.5],[.5,3.],[1.,6.]]:
         farm.daylight(pair[0])
         check(is_equal_approx(sky.get_shader_parameter("far_hour"),pair[1]),"Its state of the day at %.2f: %s"%[pair[0],sky.get_shader_parameter("far_hour")])
@@ -156,6 +163,8 @@ func run():
     check(Settings.values==Settings.FIRST and Engine.max_fps==120 and loudness("Master")==1.,"The first settings are back and kept")
     farm.quality()
     check(same.call(true),"And the high quality with them")
+    check(farm.sun.shadow_enabled and farm.sun.directional_shadow_max_distance==distance and root.mesh_lod_threshold==view_lod,"The full range of shadows and original detail return")
+    check(root.use_taa and grain.visible and farm.grade.shader==preload("res://shaders/canvas.gdshader") and farm.grade.get_shader_parameter("paper")==fibre,"Full air, paper and TAA return")
     Settings.path="user://no such folder/settings.cfg"
     o.step("fps",1)
     check("не записан" in o.note.text and Engine.max_fps==144,"The sheet says when the file is not written")

@@ -84,6 +84,11 @@ var skins=[]
 var trails=[]
 var film=[]
 var stale=[]
+# One material per cow. A newly purchased cow may inherit the previous cow's pose.
+var hides:Array[ShaderMaterial]=[]
+var shown_milk:Array[Vector4]=[]
+var shown_clear:Array[Vector2]=[]
+var last_cow=-1
 # Points of the skin seen from the stool: the place, the cell of the map, how readily mud sticks there, and whether the player sees it from viewpoint.
 var points=PackedVector3Array()
 var spots=PackedInt32Array()
@@ -167,9 +172,12 @@ func join(j):
     ways.append(PackedVector2Array())
     for a in [[soil,2],[ways,1]]:a[0][j].resize(MAP.x*MAP.y*a[1])
     stale.append(true)
+    hides.append(herd.get_child(j).get_node("Rig/Hide").material_override)
+    shown_milk.append(Vector4.INF)
+    shown_clear.append(Vector2.INF)
     for a in [[skins,"grime"],[trails,"strokes"]]:
         a[0].append(ImageTexture.create_from_image(Image.create_empty(MAP.x,MAP.y,false,Image.FORMAT_RGF)))
-        herd.get_child(j).get_node("Rig/Hide").material_override.set_shader_parameter(a[1],a[0][j])
+        hides[j].set_shader_parameter(a[1],a[0][j])
     refresh(j)
 
 func bead(mesh):
@@ -563,28 +571,39 @@ func show_state(dt):
     slosh=(slosh+tide*step).limit_length(.35)
     shuts=Vector4.ZERO
     var heights=Vector4.ZERO
-    if cow()>=0:for hand in 2:
+    var current=cow()
+    if current>=0:for hand in 2:
         shuts[at[hand]]=closed(hand)
-        heights[at[hand]]=fist(cow(),at[hand],hand).y
+        heights[at[hand]]=fist(current,at[hand],hand).y
     for j in herd.get_child_count():
-        var mat=herd.get_child(j).get_node("Rig/Hide").material_override
+        var mat=hides[j]
         var m=milk[j]
         # The last streaks fade when the udder is done.
-        film[j]=maxf(dirt[j],film[j]-dt*2.5)
-        mat.set_shader_parameter("dirt",film[j])
+        var dirt_now=maxf(dirt[j],film[j]-dt*2.5)
+        if stale[j] or dirt_now!=film[j]:
+            film[j]=dirt_now
+            mat.set_shader_parameter("dirt",film[j])
         mat.set_shader_parameter("now",clock)
+        if j==current or j==last_cow or stale[j]:
+            mat.set_shader_parameter("pull",Vector4(sway[0],sway[1],sway[2],sway[3]) if j==current else Vector4.ZERO)
+            mat.set_shader_parameter("clasp",shuts if j==current else Vector4.ZERO)
+            mat.set_shader_parameter("fist",heights if j==current else Vector4.ZERO)
+            mat.set_shader_parameter("slosh",slosh if j==current else Vector2.ZERO)
         if stale[j]:
             stale[j]=false
             skins[j].update(Image.create_from_data(MAP.x,MAP.y,false,Image.FORMAT_RGF,soil[j].to_byte_array()))
             trails[j].update(Image.create_from_data(MAP.x,MAP.y,false,Image.FORMAT_RGF,ways[j].to_byte_array()))
-        mat.set_shader_parameter("milk",Vector4(m[0],m[1],m[2],m[3])/quota)
+        var amount=Vector4(m[0],m[1],m[2],m[3])/quota
+        if shown_milk[j]!=amount:
+            shown_milk[j]=amount
+            mat.set_shader_parameter("milk",amount)
         # The wall clears on the near pair first, on the far one when the near is empty.
         turn[j]=move_toward(turn[j],0. if m[0]+m[1]>.001 else 1.,dt/.9)
-        mat.set_shader_parameter("clear",Vector2(1.-turn[j],turn[j])*herd.attention[j])
-        mat.set_shader_parameter("pull",Vector4(sway[0],sway[1],sway[2],sway[3]) if j==cow() else Vector4.ZERO)
-        mat.set_shader_parameter("clasp",shuts if j==cow() else Vector4.ZERO)
-        mat.set_shader_parameter("fist",heights)
-        mat.set_shader_parameter("slosh",slosh if j==cow() else Vector2.ZERO)
+        var opening=Vector2(1.-turn[j],turn[j])*herd.attention[j]
+        if shown_clear[j]!=opening:
+            shown_clear[j]=opening
+            mat.set_shader_parameter("clear",opening)
+    last_cow=current
     pour(dt)
 
 # Streams from the teats, splashes where they land, and ripples and froth on the milk.

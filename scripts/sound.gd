@@ -162,6 +162,7 @@ var pours={}
 var cues={}
 # How far the player is inside the barn, 0..1, and when the milk pail or the intake was last on its way.
 var indoors=0.
+var last_mix=Vector2.INF
 var slid=0.
 # How much the player is out of breath, 0..1.
 var winded=0.
@@ -330,8 +331,13 @@ func _process(dt):
     winded=move_toward(winded,float(fast),dt/WIND[int(not fast)])
     if winded>TIRED:run("Jog" if fast else "Pant",game.player.eyes.global_position+Vector3.DOWN*.3)
     var t=game.herd.progress()
-    for n in loops:
-        for p in loops[n]:p.volume_db=LOOPS[n].late*t-MUFFLE*indoors
+    # Barn, radio and rain have their own levels below.
+    var mix=Vector2(t,indoors)
+    if mix!=last_mix:
+        last_mix=mix
+        for n in ["Wind","Leaves"]:
+            var db=LOOPS[n].late*t-MUFFLE*indoors
+            for p in loops[n]:p.volume_db=db
     indoors=move_toward(indoors,float(within(game.player.eyes.global_position)),dt/DOOR)
     loops.Barn[0].volume_linear=indoors
     # The walls keep the wireless in, and beside it the other music is silent.

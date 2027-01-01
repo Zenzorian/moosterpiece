@@ -7,12 +7,12 @@ float passing_cloud(vec2 p,float seconds){
     float bend=clamp(dot(p,vec2(.024,.039)),-1.,1.);
     return 1.-farm_cloud*smoothstep(.36,.94,sin(front+.42*bend*bend));
 }
-// The haze and the mist of valley.gdshader for the low quality, which has no pass over the whole frame: every shader that is seen
+// The haze and the mist of valley.gdshader for medium and low, which have no pass over the whole frame: every shader that is seen
 // far away gives this to FOG, on the high quality nothing: a FOG left unwritten is black. Change the two together.
 global uniform sampler2D farm_currents : filter_linear_mipmap, repeat_enable;
 // The colour of the air, w its haze.
 global uniform vec4 farm_air;
-// x the mist over the pastures, y 1 on the low quality, .5 on the medium one: a thin lawn, but the air is a pass.
+// x the mist over the pastures, y 1 for material fog and the thin lawn, 0 for the full-screen air pass.
 global uniform vec2 farm_mist;
 vec4 valley_air(vec3 p,float d,float seconds){
     if(farm_mist.y<.75)return vec4(0.);
