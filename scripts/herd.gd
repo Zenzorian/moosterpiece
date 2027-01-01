@@ -103,6 +103,11 @@ var attention=[]
 var hark=false
 var listen=0.
 var rigs=[]
+const FAR_POSE=12.
+# Metres round the middle of a cow that hold all of her.
+const COW=2.5
+const CALM_HEAD={turn=0.,roll=0.,neck=0.,head=0.,tail=0.}
+var leg_bones=PackedInt32Array()
 # The stall of a cow, -1 for none, UNSURE until she comes to the barn. Her place on the meadow, or -1 while she is away from it.
 const UNSURE=-2
 var stall=[]
@@ -168,6 +173,10 @@ class Limb:
     var sole:Vector3
     var upper:Vector2
     var lower:Vector2
+    var upper_len:float
+    var lower_len:float
+    var upper_angle:float
+    var lower_angle:float
     var bend:float
     var swing:float
     var fold:float
@@ -184,6 +193,10 @@ class Limb:
         fetlock=at[2]
         upper=Vector2(at[1].x-top.x,at[1].y-top.y)
         lower=Vector2(fetlock.x-at[1].x,fetlock.y-at[1].y)
+        upper_len=upper.length()
+        lower_len=lower.length()
+        upper_angle=upper.angle()
+        lower_angle=lower.angle()
 
 enum {REST,STANCE,SWING}
 class Hoof:
@@ -202,6 +215,7 @@ func _ready():
     terrain=$"../Valley/Pastures and bridle paths".mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
     for j in get_child_count():join(j)
     for i in rigs[0].get_bone_count():bone[rigs[0].get_bone_name(i)]=i
+    for key in ["ForeL","ForeR","HindL","HindR"]:leg_bones.append(bone[key])
     limbs=[Limb.new(rigs[0],"ForeL",Vector3(.56,1.3,0.),Vector3(.598,.003,0.),1.,.5,.9,-.04),
         Limb.new(rigs[0],"HindL",Vector3(-.72,1.16,0.),Vector3(-.672,.003,0.),-1.,.5,1.3,.04)]
     begin()
@@ -302,7 +316,7 @@ func fit(rig):
     rig.reset_bone_poses()
     hide.skin=rig.create_skin_from_rest_transforms()
 
-func ground(p):
+func ground(p:Vector3) -> float:
     var y=Soil.height(terrain,p.x,p.z)
     if absf(p.z-LANE)<.7 and absf(p.x-deck.x)<5.+RAMP:
         y=maxf(y,height(p.x))
@@ -771,7 +785,7 @@ func dawn():
         a[j]=own
     begin()
 
-func rotate_joint(sk,key,x,y,z):
+func rotate_joint(sk:Skeleton3D,key:String,x:float,y:float,z:float):
     sk.set_bone_pose_rotation(bone[key],Quaternion.from_euler(Vector3(-x,-y,z)*PI/180.))
 
 func flick(u):
@@ -780,18 +794,29 @@ func flick(u):
 func swish(u):
     return sin(3.37*u)*(7+17*pow(maxf(0.,cos(1.37*u)),4))
 
-func animate(j,t,beat,back,pitch,low):
-    var s=rigs[j]
+func animate(j,t,beat,back,pitch,low,draw_pose):
+    var s:Skeleton3D=rigs[j]
+    var body:Node3D=get_child(j)
     var w=walk[j]*amble[j]
     # Under the music the whole herd sways its heads to one beat.
     var sway=9.*sin(1.7*t) if music else 0.
     t+=j*3.54
     # A petted cow raises her head from the grass, half closes her eyes, lets her ears hang and turns to the hand or stretches to it.
     var joy=smoothstep(0.,1.,fond[j])
-    var a=answer[j] if joy>0. else {turn=0.,roll=0.,neck=0.,head=0.,tail=0.}
+    var a=answer[j] if joy>0. else CALM_HEAD
     # In the stall she eats from the tub, on that side of her where the exit is.
     var dip=smoothstep(0.,1.,feed[j])*(1.-joy)
     low=low*(1.-joy)+FEED.x*dip
+    # Foot contacts also drive the sound and dust. Advance them even between two poses.
+    if not lies(j):
+        var fidget=0. if warm else attention[j]
+        var inverse=body.transform.affine_inverse() if draw_pose else Transform3D.IDENTITY
+        var graze=low if phase[j]==MEADOW and not housed(j) else 0.
+        for k in 4:
+            var shift=fidget*pow(maxf(0.,sin(.8*t)*(5-2*k)),8) if k>1 and fidget>0. else 0.
+            var sole=tread(j,k,body,back,graze,shift)
+            if draw_pose:limb(s,k,inverse*sole,hooves[j][k],body.rotation.y,pitch)
+    if not draw_pose:return
     var eats=back*(1.-joy)
     var breath=sin(2.3*t)
     s.set_bone_pose_scale(1,Vector3(1,1+.011*breath,1+.023*breath))
@@ -813,18 +838,10 @@ func animate(j,t,beat,back,pitch,low):
     var bounce=3.*w*cos(2*(beat-2.4))
     rotate_joint(s,"EarL",4*sin(t)+flick(t)*(1.-joy)+bounce-16.*joy,3*sin(t*.76),0)
     rotate_joint(s,"EarR",-3*cos(t)+flick(t-1.32)*(1.-joy)-bounce+16.*joy,4*sin(t),0)
-    var body=get_child(j)
     var on_deck=1.-smoothstep(5.9,7.3,absf(body.position.x-deck.x))
     var freedom=(1.-maxf(on_deck*.55,back*.69))*(1.-.7*joy)
     rotate_joint(s,"Tail",swish(t)*freedom+3.*w*sin(beat)+a.tail*joy,0,lerpf(-3.-2.*cos(t),3.,back))
     rotate_joint(s,"Switch",swish(t-.25)*1.4*freedom+4.*w*sin(beat-.9),0,4*sin(t*3.37))
-    # Cold hands: the cow at the stool shifts from one hind leg to the other.
-    var fidget=0. if warm else attention[j]
-    var inverse=body.transform.affine_inverse()
-    for k in 4 if not lies(j) else 0:
-        var shift=fidget*pow(maxf(0.,sin(.8*t)*(5-2*k)),8) if k>1 else 0.
-        var sole=inverse*tread(j,k,body,back,low if phase[j]==MEADOW and not housed(j) else 0.,shift)
-        limb(s,k,sole,hooves[j][k],body.rotation.y,pitch)
     if lies(j):repose(j,s,t,breath,blink)
 
 # What a lying cow does otherwise than a standing one: the folded legs, the heavy neck, slow deep breaths, the tail on the straw.
@@ -854,7 +871,7 @@ func repose(j,s,t,breath,blink):
     for eye in ["EyeL","EyeR"]:s.set_bone_pose_scale(bone[eye],Vector3(1.,.07+(rest.eyes-.07)*smoothstep(0.,.3,blink),1.))
 
 # Height of the ground under a hoof, and its slope along the heading.
-func footing(p,heading):
+func footing(p:Vector3,heading:Vector3) -> Vector2:
     var toe=ground(p+heading*.078)
     var heel=ground(p-heading*.078)
     return Vector2(maxf(ground(p),(toe+heel)*.5)+.001,atan2(toe-heel,.156))
@@ -864,9 +881,9 @@ func apart(a,b):
 
 # The hoof stands on its print while it carries the cow and swings over to the next one. When she stops, the hooves
 # square up one after another. Returns the place of the sole in the world, h.roll is the lean over the toe.
-func tread(j,k,body,back,low,shift):
-    var h=hooves[j][k]
-    var l=limbs[k/2]
+func tread(j:int,k:int,body:Node3D,back:float,low:float,shift:float) -> Vector3:
+    var h:Hoof=hooves[j][k]
+    var l:Limb=limbs[k/2]
     var yaw=body.rotation.y
     var heading=Vector3(cos(yaw),0.,-sin(yaw))
     var home=l.sole+Vector3(low*GRAZING[k],0.,.229 if k%2 else -.229)
@@ -937,8 +954,8 @@ func tread(j,k,body,back,low,shift):
     return h.at
 
 # Two-bone reach from the elbow or stifle to the fetlock above the sole.
-func limb(s,k,sole,h,yaw,pitch):
-    var l=limbs[k/2]
+func limb(s:Skeleton3D,k:int,sole:Vector3,h:Hoof,yaw:float,pitch:float):
+    var l:Limb=limbs[k/2]
     var side=.229 if k%2 else -.229
     var turned=Quaternion(Vector3.UP,clampf(angle_difference(yaw,h.yaw),-.35,.35))
     var hoof=turned*Quaternion(Vector3.BACK,h.grade-pitch-h.roll)
@@ -947,8 +964,8 @@ func limb(s,k,sole,h,yaw,pitch):
     var off=fetlock-l.fetlock-Vector3(0.,0.,side)
     var top=l.hub+(l.top-l.hub).rotated(Vector3.BACK,l.swing*off.x+l.fold*maxf(0.,off.y))+Vector3(0.,0.,side+.35*off.z)
     var v=fetlock-top
-    var a=l.upper.length()
-    var b=l.lower.length()
+    var a=l.upper_len
+    var b=l.lower_len
     var r=v.length()
     # The shoulder blade and the hip give way before a leg would have to stretch.
     if r>(a+b)*.9985:
@@ -958,15 +975,36 @@ func limb(s,k,sole,h,yaw,pitch):
     var lean=Quaternion(Vector3.RIGHT,atan2(-v.z,-v.y))
     var to=Vector2(v.x,-Vector2(v.y,v.z).length())
     var upper=to.angle()+l.bend*acos(clampf((a*a+r*r-b*b)/(2.*a*r),-1.,1.))
-    var lower=(to-Vector2.from_angle(upper)*a).angle()-l.lower.angle()
-    upper-=l.upper.angle()
-    var i=bone[["ForeL","ForeR","HindL","HindR"][k]]
+    var lower=(to-Vector2.from_angle(upper)*a).angle()-l.lower_angle
+    upper-=l.upper_angle
+    var i=leg_bones[k]
     s.set_bone_pose_position(i,top-Vector3(0.,1.03,0.))
     s.set_bone_pose_rotation(i,lean*Quaternion(Vector3.BACK,upper))
     s.set_bone_pose_rotation(i+1,Quaternion(Vector3.BACK,lower-upper))
     s.set_bone_pose_rotation(i+2,(lean*Quaternion(Vector3.BACK,lower)).inverse()*hoof)
 
-func pose(time):
+# Is neither the cow in the view nor her shadow? The shadow ends at tip, seen from the middle of the cow.
+func unseen(at:Vector3,tip:Vector3,planes:Array[Plane]) -> bool:
+    for q in planes:
+        if q.distance_to(at)>COW and q.distance_to(at+tip)>COW:return true
+    return false
+
+# Explicit poses (loading, scene transitions) are always complete. In a live frame of so many seconds the cows
+# nobody sees move their bones every fourth time. At normal frame rates alternate distant grazing skeletons by
+# cow number, keeping at least 24 poses/s.
+func pose(time,frame=0.):
+    var camera=get_viewport().get_camera_3d() if frame>0. else null
+    var eye=camera.global_position if camera else Vector3.ZERO
+    var count=Engine.get_process_frames()
+    var parity=count%2
+    # The last scene looks at the herd with a camera of its own, see rooms.gd.
+    var planes:Array[Plane]=[]
+    var tip=Vector3.ZERO
+    if camera and not grazing_only:
+        planes=camera.get_frustum()
+        var ray:Vector3=-get_parent().sun.global_basis.z
+        # From her back to the ground. Shadows longer than 50 m are beyond the shadow map.
+        tip=ray*2./maxf(-ray.y,.04)
     for j in get_child_count():
         var w=where(j)
         var p=w[0]
@@ -994,8 +1032,11 @@ func pose(time):
             var bend=angle_difference(course[j].x,body.rotation.y)/made
             veer[j]=lerpf(veer[j],clampf(bend,-1.6,1.6) if absf(made)<.3 else 0.,1.-exp(-absf(made)*24.))
             course[j]=Vector2(body.rotation.y,steps[j])
-        animate(j,time,beat,back,pitch,1.-smoothstep(0.,1.,listen) if phase[j]==MEADOW and not housed(j) else 0.)
+        var grazing_now=phase[j]==MEADOW and not housed(j)
+        var skip=frame<=1./48. and camera and j%2==parity and grazing_now and fond[j]<=0. and hooves[j][0].mode!=-1 and body.global_position.distance_squared_to(eye)>FAR_POSE*FAR_POSE
+        if not skip and (j+count)%4 and fond[j]<=0. and hooves[j][0].mode!=-1:skip=unseen(body.global_position+Vector3.UP,tip,planes)
+        animate(j,time,beat,back,pitch,1.-smoothstep(0.,1.,listen) if grazing_now else 0.,not skip)
 
 func _process(dt):
     advance(dt,false)
-    pose(clock)
+    pose(clock,dt)
