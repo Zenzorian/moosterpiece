@@ -9,25 +9,22 @@ def scene(f):
     SETS[f.__name__]=f
     return f
 WOOD,DARK,PALE,LINEN,STEEL='8a5a34','5c3d28','b98a58','f3ead2','9aa7ad'
-WHITE,SKIN='d8d4cc','d9a68a'
+WHITE='d8d4cc'
 
-# The old painter on whatever she sits on, her back to us. The right hand holds a brush.
-def painter(p,yaw,seat,look,bow=.12,hand_at=(.19,.33,-.4),tip=(.12,.47,-.66),left=(-.12,.175,-.3),name='Painter',seated_on=True):
+# The old painter on whatever she sits on, her back to us. tip is where the brush ends, over the seat.
+def painter(who,p,yaw,seat,tip=None,specs=None,strings=None):
     with at(p,yaw):
-        part(name,moved((0,seat,0)))
-        j=seated(seat,bow)
-        j['ha'][1]=P3(hand_at[0],seat+hand_at[1],hand_at[2])
-        j['el'][1]=P3(.265,seat+.25,-.13)
-        j['ha'][0]=P3(left[0],seat+left[1],left[2])
-        j['el'][0]=P3(-.255,seat+.25,-.07)
-        look={'hair':WHITE,'skin':SKIN,'style':'bun',**look}
-        (skirt if look.get('skirt') else trousers)(j,look,**({'low':look['skirt']} if look.get('skirt') else {}))
-        coat(j,look)
-        arm(j,0,look,grip=.35,palm=(0,-1,0))
-        if tip:arm(j,1,look,name+'Arm',name,grip=.75,way=(-.45,.25,-.8),palm=(-.6,-.3,.2),held=lambda c,d:brush(V(c)+V((-.02,.02,-.055)),d,(tip[0],seat+tip[1],tip[2])))
-        else:arm(j,1,look,grip=.35,palm=(0,-1,0))
-        head(j,look,name+'Head',name)
-    return j
+        m,j=human(who,dict(Body=('Painter',None,moved((0,seat,0))),Head=('PainterHead','Painter','neck_01'),Arm1=('PainterArm','Painter','upperarm_r')))
+        part('PainterHead')
+        knot(m,j,WHITE)
+        if specs:glasses(m,j,specs)
+        if tip:
+            part('PainterArm')
+            brush(held_at(j),(tip[0],seat+tip[1],tip[2]))
+        if strings:
+            # Those of an apron.
+            part('Painter')
+            apron_strings(who,j,strings)
 
 def stool(p,h,c=WOOD,yaw=0.):
     with at(p,yaw):
@@ -124,39 +121,13 @@ def supper():
     lathe((.1,1.9,.05),[(0,0,'ffdf9a'),(.004,.022,'ffdf9a'),(.028,.036,'ffdf9a'),(.055,.03,'ffdf9a'),(.075,.015,'ffdf9a')],12,kind=GLOW,caps=(False,True))
     part('Things')
     # She leans back and laughs, one hand on the table.
-    look=dict(coat='c9704a',legs='4a5a78',hair='6a3a22',style='plait',short=True,shoes='5a3a26',tail=[(0,.09,.115),(0,.02,.15),(.0,-.08,.16),(.0,-.19,.165),(0,-.28,.17)],turn=(16,0,0))
     chair((0,0,1.2),0)
-    with at((0,0,1.17)):
-        j=seated(.46,-.16)
-        trousers(j,look)
-        part('Girl',moved((0,.52,0)))
-        j['ha'][1]=P3(.13,.79,-.46);j['el'][1]=P3(.24,.72,-.16)
-        j['ha'][0]=P3(-.05,.98,-.09);j['el'][0]=P3(-.24,.76,-.1)
-        coat(j,look,hem=.05)
-        arm(j,1,look,grip=.2,way=(-.2,-.1,-1),palm=(0,-1,0))
-        arm(j,0,look,grip=.25,way=(.75,.5,.1),palm=(.1,-.2,1))
-        head(j,look,'GirlHead','Girl')
+    with at((0,0,1.17)):human('Girl',dict(Legs=('Things',None,(0,0,0)),Body=('Girl',None,moved((0,.52,0))),Head=('GirlHead','Girl','neck_01')))
     # He is half up from his chair and shows with both arms how big it was.
     part('Things')
-    look=dict(coat='3f5a78',legs='5a4a3c',hair='b9b4aa',beard='c9c4ba',style='short',knit=.0022,shoes='33281f',stout=1.13,collar='33496a',paws=1.12,big=1.2,turn=(6,0,0))
     chair((0,0,-1.3),pi)
-    with at((0,0,-1.17),pi):
-        j=seated(.5,.10,wide=.175,knee=.36,apart=.13)
-        trousers(j,look)
-        part('Man',moved((0,.56,0)))
-        coat(j,look,hem=.07)
-        for i,s in ((0,-1),(1,1)):
-            j['el'][i]=P3(s*.36,.93,-.2);j['ha'][i]=P3(s*.33,1.2,-.36)
-            arm(j,i,look,'ManArm%d'%i,'Man',grip=.12,way=(s*.1,.95,-.3),palm=(-s,0,-.25),fore=True)
-        head(j,look,'ManHead','Man')
-
-@scene
-def people():
-    looks=[dict(coat='6f7f8f',legs='4a4f63',collar='c9a15a'),dict(coat='b5644a',legs='5f6f86',skirt=.2,apron='f0e6d0',knit=.002),dict(coat='8a6a9a',legs='6a5a4a',skirt=.2,shawl='d8c8a8',check='8a6a9a'),dict(coat='5f7f86',legs='4a4f63',pin='d9a63c',spots=[(.05,.2,.03,'d9a63c'),(-.08,.1,.035,'b8402f')])]
-    for i,l in enumerate(looks):
-        part('Room')
-        stool((i*1.1-1.65,0,0),.5)
-        painter((i*1.1-1.65,0,0),.25,.5,l,name='P%d'%i)
+    with at((0,0,-1.17),pi):human('Man',dict(Legs=('Things',None,(0,0,0)),Body=('Man',None,moved((0,.56,0))),Head=('ManHead','Man','neck_01'),
+        **{'Arm%d'%i:('ManArm%d'%i,'Man','upperarm_'+x) for i,x in enumerate('lr')},**{'Fore%d'%i:('ManArm%dFore'%i,'ManArm%d'%i,'lowerarm_'+x) for i,x in enumerate('lr')}))
 
 # What the father brings: the chest, his cap and the mug, and the mug of the girl. Each stands at the origin.
 @scene
@@ -217,7 +188,7 @@ def tubes_of_paint(p,yaw,n=6,wide=.42,lid=True):
 # Between two milkings, on the bench of the yard: the places are those of the yard.
 @scene
 def bench():
-    painter((-4.72,0,2.3),pi/2+.35,.42,dict(coat='8a6a9a',legs='6a5a4a',skirt=.17,shawl='d8c8a8'),bow=.1,hand_at=(.17,.36,-.3),tip=(.1,.5,-.52),left=(-.2,.24,-.36))
+    painter('Bench',(-4.72,0,2.3),pi/2+.35,.42,(.1,.5,-.52))
     part('Things')
     canvas((-5.3,1.,2.72),.84,(-20,62,0))
     # Two mugs and the paints on the chest, the chest itself is that of the father.
@@ -455,7 +426,7 @@ def office():
     lathe((-.2,2.3,.6),[(0,.2,'4f7a6a'),(.01,.2,'4f7a6a'),(.09,.1,'4f7a6a'),(.16,.04,'4f7a6a'),(.18,0,'4f7a6a')],20,caps=(False,False))
     lathe((-.2,2.3,.6),[(.002,.19,'f3ead2'),(.085,.094,'f3ead2'),(.15,.03,'f3ead2')],20,caps=(False,True))
     stool((.62,0,.55),.62,'8a5a34')
-    painter((.62,0,.55),.25,.62,dict(coat='6f8296',legs='4a5068',collar='c9a15a',shoes='4a6a4c',glasses='c9a15a'),bow=.12,tip=(-.02,.56,-.82))
+    painter('Office',(.62,0,.55),.25,.62,(-.02,.56,-.82),'c9a15a')
     # The yard, its zero is 4.4 metres under the floor.
     def yard():
         g=-4.4
@@ -580,7 +551,7 @@ def kitchen():
         c=['c9604a','f0e2c0','5f83a8','e0b45c'][i%4]
         web(lambda u,v,a=a,b=b,c=c:((.35+sin(u*tau)*1.15*(a+(b-a)*v),.012-.004*(v>.9)*(b>.99),1.15+cos(u*tau)*.8*(a+(b-a)*v)),tone(c,1+.08*sin(u*150))),40,1,flip=True)
     stool((.1,0,.75),.55,'9a6636')
-    painter((.1,0,.75),.25,.55,dict(coat='bf6248',legs='5a6a84',skirt=.2,apron='f4ecd8',knit=.0018,shoes='5a3a2c'),bow=.13,tip=(-.12,.42,-.86))
+    painter('Kitchen',(.1,0,.75),.25,.55,(-.12,.42,-.86),strings='f4ecd8')
     # The girl who leads the cow, she has the halter in her hand.
     walker('Kid',(0,0,0),0,dict(coat='e08a3c',legs='4f688c',hair='8a4a22',style='pony',short=True,shoes='5a4a34',collar='f4ecd8'),k=.97)
     for k,p in PARTS.items():p.out=p.out or k.startswith('Kid')
@@ -680,7 +651,7 @@ def attic():
     drape((.95,.02,1.25),(.34,0,.05),(-.04,.3,.24),(18,18),lambda u,v:mix('e8dcc4',['3f6fa0','c9402f','d9a63c'][int(u*5+v*7)%3],.8 if grain(V((u*7,v*7,3.)))>.25 else .06),[],frames=45,stiff=.6)
     lathe((2.55,0,1.75),[(0,.105,'8fa2aa'),(.24,.14,'a9bac0'),(.245,.147,'a9bac0'),(.25,.14,'a9bac0'),(.24,.133,'6f838c'),(.12,.12,'4a6070'),(.121,0,'5f7a8c')],20,kind=METAL,caps=(True,False))
     stool((.52,0,1.12),.5,'8a5a34')
-    painter((.52,0,1.12),.22,.5,dict(coat='4f7f8a',legs='4a4f5f',shoes='6a4a34',knit=.0018,scarf='d9a63c'),bow=.14,tip=(-.16,.6,-.86))
+    painter('Attic',(.52,0,1.12),.22,.5,(-.16,.6,-.86))
     # The roofs of the city in the rain.
     part('City')
     r=np.random.default_rng(12)
@@ -753,13 +724,13 @@ def hall():
         for z in (1.72,2.08):box((x,.215,z),(.07,.43,.07),'4a3a34',kind=Y)
         box((x,.4,1.9),(.06,.05,.42),'4a3a34',kind=Z)
     drape((-.78,.62,1.62),(.52,0,.1),(0,.02,.62),(28,30),lambda u,v:tone('b8893f',1.) if .1<v<.9 else '6a4a34',[((0,.455,1.9),(2.2,.055,.53))],frames=60,stiff=1.2)
-    painter((.35,0,1.9),0.,.48,dict(coat='7d3646',skirt=.16,shoes='3a2c30',collar='f0e6d0',shawl='4a4a6a'),bow=.05,tip=None,left=(-.05,.18,-.3),hand_at=(.05,.19,-.31))
+    painter('Hall',(.35,0,1.9),0.,.48)
     for i,(p,yaw,look,k,hem) in enumerate([((3.9,0,-1.7),-.4,dict(coat='465672',legs='3a3f4c',hair='3a2c28',style='short',shoes='2f2a2c',collar='c9402f'),1.05,.42),
         ((3.3,0,-1.35),-.4,dict(coat='a8583c',legs='4a4452',hair='6a3a24',style='bun',shoes='4a3430',shawl='d9b46c'),.97,.36),((4.75,0,-2.5),0.,dict(coat='5f6a4c',legs='4a4038',hair='8a8a8c',style='short',shoes='3a302c'),1.02,.2)]):walker('Guest%d'%i,p,yaw,look,k,hem)
     return dict(sky=(1.3,1.45,1.9),lamps=[('spot',(0,4.6,.7),'ffe6c0',70.,(0,1.95,-2.9),30),('spot',(-3.4,4.6,.7),'ffe6c0',40.,(-3.4,1.9,-2.9),24),('point',(5.6,2.9,-4.8),'ffdcb0',2.2)],spp=256,bounce=1.5)
 
 if __name__=='__main__':
-    for name in sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [k for k in SETS if k!='people']:
+    for name in sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else SETS:
         begin()
         done=SETS[name]() or {}
         obs=[build(p) for p in PARTS.values()]

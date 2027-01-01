@@ -230,6 +230,7 @@ python3 Source/rain.py                           # шум дождя, sound/farm
 CAT=ginger /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P Source/cats.py  # кошка
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P Source/milk_truck.py  # молоковоз, потом --import
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P Source/rooms.py  # ужин, вещи отца и комнаты концовок, потом --import; одно из них: -- supper, things, office, kitchen, bench, attic или hall
+BLENDER_USER_RESOURCES=<своя папка> /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P Source/humans.py -- <папка с архивами MakeHuman>  # отец, дочь и художница концовок, Source/Humans.npz, около минуты, потом rooms.py; одна фигура: в конце Man, Girl, Office, Kitchen, Bench, Attic или Hall
 sh Source/cat_sculpt/build.sh <папка cat_refs> Source/CatGingerHigh.blend  # подробная модель кошки по снимкам, снимки не в git
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P Source/cat_moves.py  # только движения кота, с CAT=ginger — кошки
 "$GODOT" --headless --import
@@ -237,5 +238,14 @@ sh Source/cat_sculpt/build.sh <папка cat_refs> Source/CatGingerHigh.blend  
 "$GODOT" -s res://tools/pack.gd
 "$GODOT" --headless -s res://tools/blooms.gd  # после borders.gd, когда tidy.gd и pack.gd уже прошли
 ```
+
+Фигуры отца и дочери сделаны в MakeHuman (makehumancommunity.org). `Source/humans.py` нужны два архива, в репозитории их нет:
+
+| Файл | Что это | Лицензия | SHA-256 |
+| --- | --- | --- | --- |
+| `add-on-mpfb-v2.0.18.zip` | MPFB, дополнение для Blender, которое строит людей | GPL-3.0-or-later, это инструмент, в игру он не входит | `c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad` |
+| `makehuman_system_assets_cc0.zip` | одежда, обувь и волосы | CC0 | `b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107` |
+
+Сами тела людей идут вместе с MPFB и тоже под CC0, как и всё, что из них собрано: их можно брать в платную закрытую игру, указывать авторов не обязательно (static.makehumancommunity.org/about/license.html). В игру попадает только то, что из них вышло: `Source/Humans.npz` и `meshes/end_*.glb`. Дополнение ставится в папку из `BLENDER_USER_RESOURCES`, настройки вашего Blender не меняются. Проверено на Blender 5.3.1. Чтобы пересобрать комнаты с готовыми фигурами, архивы не нужны.
 
 Сделаны ручной цикл дойки, дерево навыков с листом «Мастерство», стадо до 20 коров, день из двух доек с полднем, кормление и эскизы в полдень, аппарат и станки, уборка ручного слота, ролик конца дня, письма отца, концовки и сохранения. Столкновения с коровами и часть звуков (список в `SOUNDS.md`) ещё не реализованы. План в `PLAN.md`, ход работы в `PROGRESS.md`.
