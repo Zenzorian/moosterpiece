@@ -473,8 +473,8 @@ msgid "Поставьте ведро для молока на место"
 msgstr "Vuelve a poner el cubo de leche en su sitio"
 
 #: scripts/milking.gd
-msgid "Мыть вымя: держать и водить мышью"
-msgstr "Lavar la ubre: mantener y mover el ratón"
+msgid "Мыть вымя"
+msgstr "Lavar la ubre"
 
 #: scripts/milking.gd
 msgid "Ведро пустое · зачерпните воду в корыте"
@@ -493,20 +493,8 @@ msgid "Аппарат ждёт стаканы"
 msgstr "La máquina espera las pezoneras"
 
 #: scripts/milking.gd
-msgid "Качать: держать"
-msgstr "Bombear: mantener"
-
-#: scripts/milking.gd
-msgid "Доить: держать"
-msgstr "Ordeñar: mantener"
-
-#: scripts/milking.gd
-msgid "Доить: зажать и тянуть мышь вниз, потом отпустить"
-msgstr "Ordeñar: mantener y tirar del ratón hacia abajo, luego soltar"
-
-#: scripts/milking.gd
-msgid "Доить: зажать, потом отпустить"
-msgstr "Ordeñar: pulsar y soltar"
+msgid "Доить"
+msgstr "Ordeñar"
 
 #: scripts/milking.gd
 msgid "Молоко уходит в резервуар"
