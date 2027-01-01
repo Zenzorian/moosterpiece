@@ -81,6 +81,31 @@ func measure():
         out.append("%s %6.2f (frame %6.2f)"%[v,middle(gpu),middle(whole)])
     return "   ".join(out)
 
+# Milliseconds of the processor with the game running: what the scripts of the farm take, the herd alone, and preparing the drawing.
+# Where the frame is hardly longer than the graphics card works, the processor does not hold it back.
+func processor():
+    var out=[]
+    for v in VIEWS:
+        farm.player.eyes.global_position=VIEWS[v][0]
+        farm.player.eyes.look_at(VIEWS[v][1])
+        for j in 12:await process_frame
+        var took={"frame":[],"card":[],"scripts":[],"herd":[],"drawing":[]}
+        var last=Time.get_ticks_usec()
+        for j in FRAMES*3:
+            await process_frame
+            var t=Time.get_ticks_usec()
+            took.frame.append((t-last)/1e3)
+            last=t
+            took.card.append(RenderingServer.viewport_get_measured_render_time_gpu(id))
+            took.drawing.append(RenderingServer.viewport_get_measured_render_time_cpu(id)+RenderingServer.get_frame_setup_time_cpu())
+            t=Time.get_ticks_usec()
+            farm.herd._process(1./60.)
+            took.herd.append((Time.get_ticks_usec()-t)/1e3)
+            for n in [farm,farm.milking,farm.machines]:if n.has_method("_process"):n._process(1./60.)
+            took.scripts.append((Time.get_ticks_usec()-t)/1e3)
+        out.append(v+" "+", ".join(took.keys().map(func(k):return "%s %.2f"%[k,middle(took[k])])))
+    return "   ".join(out)
+
 func run():
     log=FileAccess.open("user://laptop.txt",FileAccess.READ_WRITE if FileAccess.file_exists("user://laptop.txt") else FileAccess.WRITE)
     log.seek_end()
@@ -126,6 +151,15 @@ func run():
         usual()
         kinds[k].call()
         say("%-24s %s"%[k,await measure()])
+    usual()
+    farm.herd.grow(20)
+    for j in 700:
+        farm.herd.advance(.05,true)
+        if j%10==0:farm.herd.pose(farm.herd.clock)
+    say("20 cows, the processor")
+    for part in [1.,.33]:
+        root.scaling_3d_scale=part
+        say("%-24s %s"%["low, %d%%"%roundi(part*100.),await processor()])
     log.close()
     OS.shell_open(ProjectSettings.globalize_path("user://"))
     quit()
