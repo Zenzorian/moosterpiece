@@ -117,6 +117,9 @@ var gauges=[Gauge.new(self,true),Gauge.new(self,false)]
 # How much of each lesson of lesson.gd the player has done, 0..1, by the names of milking.gesture().
 var learned={}
 var lesson=preload("res://scripts/lesson.gd").new(self)
+# The pails of water fetched and the pails of milk poured out so far, for scripts/guide.gd.
+var rounds=[0,0]
+var guide=preload("res://scripts/guide.gd").new(self)
 
 func _ready():
     # A test has a script of its own in place of the tree and plays with the first keys. On the way back to the opening menu the farm
@@ -129,7 +132,7 @@ func _ready():
     herd.day_ended.connect(night)
     var ui=CanvasLayer.new()
     add_child(ui)
-    for sheets in [hints,purse,lesson]+gauges:ui.add_child(sheets)
+    for sheets in [guide,hints,purse,lesson]+gauges:ui.add_child(sheets)
     hints.alignment=FlowContainer.ALIGNMENT_CENTER
     hints.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE,Control.PRESET_MODE_MINSIZE,28)
     hints.grow_vertical=Control.GROW_DIRECTION_BEGIN
@@ -376,6 +379,7 @@ func earn(litres):
 func sell():
     money+=roundi(milking.pail*price())
     milking.pail=0.
+    rounds[1]+=1
     sound.play("Coins",machines.HOPPER)
 
 # Let it run from one point to another or stop it, called every frame. splash are the kinds of effects.gd where it lands.
@@ -565,6 +569,7 @@ func _process(dt):
     purse.text=tr("Деньги  %d")%money+("\nTab   Прокачка" if show_hints else "")+("" if pause.kept else "\n"+tr(pause.LOST))
     for gauge in gauges:gauge.follow(dt)
     lesson.follow(dt)
+    guide.follow(dt)
     var fill=milking.pail/milking.capacity
     var surface=milk_pail.get_node("Fresh water")
     lift=move_toward(lift,1. if milking.rag else 0.,dt/.35)

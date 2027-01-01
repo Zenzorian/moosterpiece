@@ -250,6 +250,7 @@ func scoop():
             game.sound.play("Scoop",at+Vector3.UP*POOL)},
         {time=.32,reach=[null,at+Vector3.UP*.6],grip=[under,null],to={"dock":at+ahead*.02+Vector3.UP*.43,"tip":1.5},end=func():
             game.set_level(game.Fill.FRESH)
+            game.rounds[0]+=1
             for kind in ["splash","wave"]:game.effects.burst(kind,at+Vector3.UP*POOL)
             game.effects.burst("drip",game.carried.global_position,Vector3.DOWN,Color.WHITE,game.carried)},
         {time=.42,reach=[null,at+Vector3.UP*.62],to={"dock":at+ahead*.05+Vector3.UP*.46,"tip":.1}},

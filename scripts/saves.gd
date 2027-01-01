@@ -7,7 +7,7 @@ const EVERY=60.
 # What is kept as it stands, by node. A field that an older file lacks stays as in a new game. A new per-cow array of the herd that
 # cannot start anew belongs here too.
 const KEEP={
-    ".":["money","due","day","show_hints","retired","noon_deed","bloom","learned"],
+    ".":["money","due","day","show_hints","retired","noon_deed","bloom","learned","rounds"],
     "Herd":["phase","distance","walk","attention","timer","clear","steps","amble","still","stall","spot","wander","ahead","trips","done","went",
         "held","clock","given","last","due","lap","noon","day_over"],
     "Milking":["dirt","milk","soil","ways","clock","pail","cloth"],
@@ -95,6 +95,8 @@ static func fill(game,d):
         herd.retire()
         game.player.seat.global_transform=preload("res://scripts/stool.gd").PLACES[game.story.choices.get("stool","farm")][0]
         game.machines.build()
+    # Whoever has played a day without the arrows knows the way.
+    if not d["."].has("rounds") and game.day>1:game.rounds.fill(game.guide.ROUNDS)
     # A day of three rounds, saved in the pause after the first one: now this is noon.
     if not d.Herd.has("noon"):herd.noon=herd.lap==1 and herd.served()
     # From a summer without letters: the kinds of care that are bought need no letter any more.
