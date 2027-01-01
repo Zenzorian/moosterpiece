@@ -173,7 +173,8 @@ func carrying(use):
         if busy(s):return "Здесь корова · отойдите и пропустите её"
         if use:strew(s)
         return "R   Насыпать корм в кадку"
-    if scoops<HEAPS and by_hand() and not full() and game.near(STORE+Vector3.FORWARD*.55,.8):
+    # Whoever comes back with an empty pail has come for more, not to put it down.
+    if scoops<HEAPS and by_hand() and not full() and (game.near(STORE+Vector3.FORWARD*.55,.8) or scoops==0 and game.near(PLACE)):
         if use:scoop()
         return "R   Набрать корм"
     if game.near(PLACE):

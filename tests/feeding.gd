@@ -78,6 +78,9 @@ func actions():
     check(hint()=="R   Набрать корм","The pail can be filled up: "+hint())
     await stage(Vector3(3.6,.03,-4.8),PI*1.2)
     check(hint()=="R   Поставить ведро","The place of the pail: "+hint())
+    feeding.scoops=0
+    check(hint()=="R   Набрать корм","An empty pail comes back for more: "+hint())
+    feeding.scoops=1
     await act("Put the feed pail down",func():farm.interact(true),func():return farm.carried==null and feeding.pail.global_position.is_equal_approx(feeding.PLACE))
     for n in ["feed"]:check(farm.effects.paints.has(n),"Effect shown: "+n)
 
