@@ -145,7 +145,7 @@ func stool():
     full(0)
     milking.pail=milking.capacity-1.
     for i in 60:milking.hold(.05)
-    check(is_equal_approx(milking.pail,milking.capacity) and is_equal_approx(milking.left(0),8.) and "полное" in milking.hint(),"The pump stops at a full pail: %.2f"%milking.left(0))
+    check(is_equal_approx(milking.pail,milking.capacity) and is_equal_approx(milking.left(0),milking.quota*4.-1.) and "полное" in milking.hint(),"The pump stops at a full pail: %.2f"%milking.left(0))
     # The player pats her: the cups come off first.
     full(0)
     milking.milk[0]=[0.,0.,0.,0.]
@@ -194,7 +194,7 @@ func intake():
     check(farm.milk_pail.get_node("Solid/Box").disabled,"Nobody runs into the pail that is gone")
     milking.work(Vector2(0.,milking.PULL))
     milking.hold(1.)
-    check(milking.left(j)==5.,"No milk before the intake is there")
+    check(milking.left(j)==milking.quota*4.,"No milk before the intake is there")
     check(not milking.hands.tray() and milking.hands.wanted()==[null,null],"The hands leave the intake alone")
     var planks=farm.get_node("Platform/Larch planks")
     var wood=planks.mesh.generate_triangle_mesh()
@@ -235,7 +235,7 @@ func intake():
                 if end.y<.021:off=maxf(off,Vector2(end.x,end.z).length())
     milking.down=false
     milking.release()
-    var given=5.-milking.left(j)
+    var given=milking.quota*4.-milking.left(j)
     check(given>.7 and milking.pail==0. and absf(farm.money+farm.due-purse-given*5.)<.01,"Every stroke is paid at once: %.2f l, %.2f"%[given,farm.money+farm.due-purse])
     check(wet>.2 and off>0. and off<.07,"The streams fall into the funnel: %.2f, %.3f"%[wet,off])
     # Up and down again beside a cow that still has milk.
@@ -277,7 +277,7 @@ func intake():
     for i in 130:
         milking.hold(.05)
         m.advance(.05)
-    check(milking.left(herd.at_stool)==0. and absf(farm.money+farm.due-due-purse-25.)<.01,"The pump sends the milk into the pipe")
+    check(milking.left(herd.at_stool)==0. and absf(farm.money+farm.due-due-purse-20.)<.01,"The pump sends the milk into the pipe")
 
 # The pipes are bought while the player does something with the milk pail: nothing is lost and nothing is paid twice.
 func sold():
@@ -411,7 +411,7 @@ func day():
     check(farm.retired and herd.day_over and herd.lap==2,"Two milkings on machines, the stool is put away")
     check(visits.all(func(v):return v==2),"Every cow served once a round: %s"%[visits])
     check(unserved==0,"No cow leaves a machine unserved: %d"%unserved)
-    check(absf(farm.money-n*2*25)<=2.+sales*.5,"All milk of the day is paid: %d of %d"%[farm.money,n*2*25])
+    check(absf(farm.money-n*2*20)<=2.+sales*.5,"All milk of the day is paid: %d of %d"%[farm.money,n*2*20])
 
 func retire():
     player.toggle_seat()

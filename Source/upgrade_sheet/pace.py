@@ -1,5 +1,5 @@
 # A playthrough of the upgrade tree: when each purchase is made, how long the player waits for it and how the income grows.
-#   python3 pace.py          the tree and the day of 31.12.2026: every side shoot has to be bought, two milkings a day with a noon between them,
+#   python3 pace.py          the tree and the day of 01.01.2027: every side shoot has to be bought, two milkings a day with a noon between them,
 #                            in which the player feeds the herd always, never or every other day
 # G was measured in the game (scripts/herd.gd run headless, tests/moves.gd, tests/noon.gd), P is a guess about the player.
 # A milking comes out within 14 % of the real herd, the machines a little too fast.
@@ -19,18 +19,18 @@ RINSE,TRAY,PAT=3.32,1.4,2.88                 # G
 AUTO=22.;OWN=1.75                            # G a machine that milks, washer with its own water, seconds a cow
 PLAYER=dict(fast=dict(act=.25,pull=.35,click=.12,wipe=5.),mean=dict(act=.5,pull=.55,click=.2,wipe=8.),slow=dict(act=1.,pull=.8,click=.35,wipe=13.))  # P
 # key, branch, name, price, needs
-T=[("q1","Дойка","Быстрая рука I",40,[]),("q2","Дойка","Быстрая рука II",110,["q1"]),("np","Дойка","Тянуть не нужно",80,[]),("two","Дойка","Две руки",120,["np"]),
+T=[("q1","Дойка","Быстрая рука I",40,[]),("q2","Дойка","Быстрая рука II",110,["q1"]),("np","Дойка","Тянуть не нужно",60,[]),("two","Дойка","Две руки",120,["np"]),
 ("r1","Дойка","Ритм I",150,["two"]),("r2","Дойка","Ритм II",200,["r1"]),("hold","Дойка","Достаточно держать",150,["two"]),
 ("a1","Дойка","Аппарат 1",260,["hold"]),("a2","Дойка","Аппарат 2",450,["a1"]),("a3","Дойка","Аппарат 3",600,["a2"]),
-("k1","Дойка","Станок, слот 2",1200,["a3","w1"]),("k2","Дойка","Станок, слот 3",2600,["k1"]),("k3","Дойка","Станок, слот 4",4200,["k2"]),
+("k1","Дойка","Станок, слот 2",1200,["a3","w1"]),("k2","Дойка","Станок, слот 3",2600,["k1"]),("k3","Дойка","Станок, слот 4",3600,["k2"]),
 ("cl","Мытьё","Тряпка моется сама",60,[]),("d2","Мытьё","2 смачивания",80,["cl"]),("d1","Мытьё","1 смачивание",130,["d2"]),
 ("w1","Мытьё","Автомойка 1",200,["d1"]),("w2","Мытьё","Автомойка 2",400,["w1"]),("w3","Мытьё","Автомойка 3",600,["w2"]),("own","Мытьё","Своя вода",900,["w3"]),
-("b1","Мытьё","Ведро для воды, 4",50,[]),("b2","Мытьё","Ведро для воды, 6",100,["b1"]),
-("run","Сбор","Спринт",50,[]),("p1","Сбор","Ведро 16 л",110,[]),("p2","Сбор","Ведро 24 л",180,["p1"]),("pipe","Сбор","Трубы",1200,["p2"]),
-("n1","Стадо","15 коров",600,[]),("n2","Стадо","20 коров",2600,["n1"]),("s1","Стадо","Шаг ×1,5",160,[]),("s2","Стадо","Шаг ×2",260,["s1"]),("sen","Стадо","Датчик",450,["s2"]),
+("b1","Мытьё","Ведро для воды, 4",40,[]),("b2","Мытьё","Ведро для воды, 6",100,["b1"]),
+("run","Сбор","Спринт",40,[]),("p1","Сбор","Ведро 24 л",110,[]),("p2","Сбор","Ведро 48 л",180,["p1"]),("pipe","Сбор","Трубы",1200,["p2"]),
+("n1","Стадо","15 коров",600,[]),("n2","Стадо","20 коров",2200,["n1"]),("s1","Стадо","Шаг ×1,5",160,[]),("s2","Стадо","Шаг ×2",260,["s1"]),("sen","Стадо","Датчик",450,["s2"]),
 ("y1","Молоко","Клевер",240,[]),("y2","Молоко","Яблоки с отрубями",850,["y1"]),("c1","Молоко","Тёплые руки",210,[]),("c2","Молоко","Классика",320,["c1"]),
 ("c3","Молоко","Фильтр",550,["c2"]),("c4","Молоко","Охлаждение",1200,["c3"]),("c5","Молоко","Своя этикетка",2200,["c4"]),
-("fd","Молоко","Кормораздатчик",1000,["y2"])]
+("fd","Молоко","Кормораздатчик",600,["y2"])]
 NAME={x[0]:x[2] for x in T};BRANCH={x[0]:x[1] for x in T};NEED={x[0]:x[4] for x in T};PRICE={x[0]:x[3] for x in T}
 # The side shoots, TRIM of scripts/upgrades.gd. A skill on a stem needs all of them from the skill before it, as in the game since 31.12.2026.
 TRIM="q1 q2 np hold r1 r2 a2 a3 b1 b2 d2 d1 w2 w3 own run p1 p2 s1 s2 sen y1 y2 c1 c4 c5".split()
@@ -42,10 +42,10 @@ class Farm:
     def __init__(s,player="mean",feed="always"):s.o=set();s.p=PLAYER[player];s.water=0;s.pail=0.;s.feed=feed;s.fed=False
     def n(s):return 20 if "n2" in s.o else 15 if "n1" in s.o else 10
     def noon(s,day):s.fed="fd" in s.o or s.feed=="always" or s.feed=="half" and day%2==0
-    def litres(s):return ((6.5,9,12) if s.fed else (5,7,9))[2 if "y2" in s.o else 1 if "y1" in s.o else 0]
+    def litres(s):return ((6,8,12) if s.fed else (4,6,8))[2 if "y2" in s.o else 1 if "y1" in s.o else 0]
     def coin(s):return 5.*(1+.1*sum(c in s.o for c in("c1","c2","c3","c4","c5")))
     def pace(s):return 2 if "s2" in s.o else 1.5 if "s1" in s.o else 1
-    def cap(s):return 24. if "p2" in s.o else 16. if "p1" in s.o else 10.
+    def cap(s):return 48. if "p2" in s.o else 24. if "p1" in s.o else 12.
     def cows(s):return 6 if "b2" in s.o else 4 if "b1" in s.o else 2
     def k(s):return sum(c in s.o for c in("k1","k2","k3"))
     def trip(s,way):return way[0]/(RUN if "run" in s.o else WALK)+way[1]+way[2]*s.p["act"]
@@ -105,8 +105,7 @@ def play(f,day,buy,limit=60*60*15,first=1):
     def sell(at):
         c=f.pail*f.coin();f.pail=0.;f.sold+=c;buy(at,c)
     while t<limit:
-        if n>1:                              # The first day has only one milking and no noon.
-            t=milking(f,t,sell)+NOON;f.noon(n)
+        t=milking(f,t,sell)+NOON;f.noon(n)
         t=milking(f,t,sell)+BARN[f.pace()]+EVENING;n+=1
         if day(t):break
     return t

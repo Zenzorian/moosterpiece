@@ -114,8 +114,8 @@ var pulled=true
 var both=false
 var steady=false
 var brisk=1.
-var capacity=10.
-var quota=1.25
+var capacity=12.
+var quota=1.
 # Per teat: seconds the stream keeps running, and the distance its end and its tip have fallen.
 var jet=[0.,0.,0.,0.]
 var tail=[0.,0.,0.,0.]

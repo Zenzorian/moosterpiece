@@ -7,7 +7,7 @@ extends Node
 # Source/upgrade_sheet/pace.py has the same prices.
 const SKILLS={
     hand={name="Одна рука",cost=0,need=[],text="Зажмите кнопку и тяните мышь вниз"},
-    pull={name="Тянуть не нужно",cost=80,need=[],text="Нажмите и отпустите: рука сама идёт вниз"},
+    pull={name="Тянуть не нужно",cost=60,need=[],text="Нажмите и отпустите: рука сама идёт вниз"},
     quick1={name="Быстрая рука 1",cost=40,need=[],text="Рука движется быстрее"},
     quick2={name="Быстрая рука 2",cost=110,need=["quick1"],text="Рука движется ещё быстрее"},
     both={name="Две руки",cost=120,need=["pull"],text="Одно нажатие ведёт левую руку, потом правую"},
@@ -19,9 +19,9 @@ const SKILLS={
     pump2={name="Быстрый насос 2",cost=600,need=["pump1"],text="С аппаратом корова пуста за 3 с"},
     bay2={name="Станок 2",cost=1200,need=["pump2","washer"],text="Моет и доит сам, забирает треть коров"},
     bay3={name="Станок 3",cost=2600,need=["bay2"],text="Забирает ещё треть коров"},
-    bay4={name="Станок 4",cost=4200,need=["bay3"],text="Забирает ещё треть коров"},
+    bay4={name="Станок 4",cost=3600,need=["bay3"],text="Забирает ещё треть коров"},
     cloth={name="Тряпка и ведро",cost=0,need=[],text="3 смачивания на корову, воды хватает на 2 коровы"},
-    water4={name="Вода на 4 коровы",cost=50,need=[],text="Ведра для воды хватает на 4 коровы вместо 2"},
+    water4={name="Вода на 4 коровы",cost=40,need=[],text="Ведра для воды хватает на 4 коровы вместо 2"},
     water6={name="Вода на 6 коров",cost=100,need=["water4"],text="Ведра для воды хватает на 6 коров"},
     basin={name="Тряпка моется сама",cost=60,need=[],text="Сухую тряпку рука полощет сама, R больше не нужна"},
     dip2={name="2 смачивания",cost=80,need=["basin"],text="Тряпку смачивают 2 раза на корову, трёт она быстрее"},
@@ -30,26 +30,26 @@ const SKILLS={
     brush1={name="Быстрая щётка 1",cost=400,need=["washer"],text="Автомойка моет за 2 с"},
     brush2={name="Быстрая щётка 2",cost=600,need=["brush1"],text="Автомойка моет за 1 с"},
     spring={name="Своя вода",cost=900,need=["brush2"],text="Автомойке больше не нужно ведро"},
-    pail={name="Ведро 10 л",cost=0,need=[],text="Молоко носят ведром в резервуар"},
-    sprint={name="Спринт",cost=50,need=[],text="Бежать, удерживая {run}"},
-    pail16={name="Ведро 16 л",cost=110,need=[],text="Ведро для молока на 16 л вместо 10"},
-    pail24={name="Ведро 24 л",cost=180,need=["pail16"],text="Ведро для молока на 24 л"},
+    pail={name="Ведро 12 л",cost=0,need=[],text="Молоко носят ведром в резервуар"},
+    sprint={name="Спринт",cost=40,need=[],text="Бежать, удерживая {run}"},
+    pail16={name="Ведро 24 л",cost=110,need=[],text="Ведро для молока на 24 л вместо 12"},
+    pail24={name="Ведро 48 л",cost=180,need=["pail16"],text="Ведро для молока на 48 л"},
     pipes={name="Трубы",cost=1200,need=["pail24"],text="Молоко само уходит в резервуар"},
     herd10={name="10 коров",cost=0,need=[],text="За дойку к табурету подходят 10 коров"},
     step15={name="Шаг коров ×1,5",cost=160,need=[],text="Коровы идут в полтора раза быстрее"},
     step2={name="Шаг коров ×2",cost=260,need=["step15"],text="Коровы идут вдвое быстрее, чем вначале"},
     sensor={name="Датчик",cost=450,need=["step2"],text="Подоенная корова уходит сама"},
     herd15={name="15 коров",cost=600,need=[],text="В стаде 15 коров вместо 10, идут они чаще"},
-    herd20={name="20 коров",cost=2600,need=["herd15"],text="В стаде 20 коров, идут они ещё чаще"},
-    milk5={name="Надой 5 л",cost=0,need=[],text="Корова даёт 5 л молока, а после корма в полдень 6,5 л"},
-    milk8={name="Клевер",cost=240,need=[],text="Корова даёт 7 л вместо 5, а после корма в полдень 9 л"},
-    milk12={name="Яблоки с отрубями",cost=850,need=["milk8"],text="Корова даёт 9 л, а после корма в полдень 12 л"},
+    herd20={name="20 коров",cost=2200,need=["herd15"],text="В стаде 20 коров, идут они ещё чаще"},
+    milk5={name="Надой 4 л",cost=0,need=[],text="Корова даёт 4 л молока, а после корма в полдень 6 л"},
+    milk8={name="Клевер",cost=240,need=[],text="Корова даёт 6 л вместо 4, а после корма в полдень 8 л"},
+    milk12={name="Яблоки с отрубями",cost=850,need=["milk8"],text="Корова даёт 8 л, а после корма в полдень 12 л"},
     warm={name="Тёплые руки",cost=210,need=[],text="Молоко дороже на 10 %, корова не переминается"},
     music={name="Классика в коровнике",cost=320,need=["warm"],text="Молоко дороже на 10 %, коровы качают головой"},
     filter={name="Фильтр",cost=550,need=["music"],text="Молоко дороже на 10 %"},
     cool={name="Охлаждение",cost=1200,need=["filter"],text="Молоко дороже на 10 %"},
     label={name="Своя этикетка",cost=2200,need=["cool"],text="Молоко дороже на 10 %"},
-    feeder={name="Кормораздатчик",cost=1000,need=["milk12"],text="Каждый полдень сам наполняет кадки кормом"},
+    feeder={name="Кормораздатчик",cost=600,need=["milk12"],text="Каждый полдень сам наполняет кадки кормом"},
 }
 const TRIM=["pull","quick1","quick2","steady","rhythm1","rhythm2","pump1","pump2","water4","water6","dip2","dip1","brush1","brush2","spring","sprint","pail16","pail24","step15","step2","sensor","milk8","milk12","warm","cool","label"]
 # Each of these makes the milk dearer by BONUS.
@@ -63,7 +63,9 @@ const RUB=[1.,1.5,2.]
 const DIPS=[3,2,1]
 # Cows per pail of water, washed by hand or by the autowasher.
 const WATER=[2,4,6]
-const PAIL=[10.,16.,24.]
+# Litres. With the yields of feeding.gd a pail holds whole cows, fed or not: only a fed cow of the clover does not fit the first one, nor
+# one of the apples that is not fed. So change them together. The keys pail16 to milk12 have the numbers of older saves.
+const PAIL=[12.,24.,48.]
 const PACE=[1.,1.5,2.]
 const HERD=[10,15,20]
 # Seconds between two cows by their pace, and how much closer a bigger herd walks, so that its round takes little longer.

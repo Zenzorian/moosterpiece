@@ -868,8 +868,8 @@ msgid "Автомойке больше не нужно ведро"
 msgstr "The autowasher no longer needs a pail"
 
 #: scripts/upgrades.gd
-msgid "Ведро 10 л"
-msgstr "10 l pail"
+msgid "Ведро 12 л"
+msgstr "12 l pail"
 
 #: scripts/upgrades.gd
 msgid "Молоко носят ведром в резервуар"
@@ -884,20 +884,20 @@ msgid "Бежать, удерживая {run}"
 msgstr "Hold {run} to run"
 
 #: scripts/upgrades.gd
-msgid "Ведро 16 л"
-msgstr "16 l pail"
-
-#: scripts/upgrades.gd
-msgid "Ведро для молока на 16 л вместо 10"
-msgstr "The milk pail holds 16 l instead of 10"
-
-#: scripts/upgrades.gd
 msgid "Ведро 24 л"
 msgstr "24 l pail"
 
 #: scripts/upgrades.gd
-msgid "Ведро для молока на 24 л"
-msgstr "The milk pail holds 24 l"
+msgid "Ведро для молока на 24 л вместо 12"
+msgstr "The milk pail holds 24 l instead of 12"
+
+#: scripts/upgrades.gd
+msgid "Ведро 48 л"
+msgstr "48 l pail"
+
+#: scripts/upgrades.gd
+msgid "Ведро для молока на 48 л"
+msgstr "The milk pail holds 48 l"
 
 #: scripts/upgrades.gd
 msgid "Трубы"
@@ -956,28 +956,28 @@ msgid "В стаде 20 коров, идут они ещё чаще"
 msgstr "20 cows in the herd, they come even more often"
 
 #: scripts/upgrades.gd
-msgid "Надой 5 л"
-msgstr "Yield 5 l"
+msgid "Надой 4 л"
+msgstr "Yield 4 l"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 5 л молока, а после корма в полдень 6,5 л"
-msgstr "A cow gives 5 l of milk, 6.5 l once fed at noon"
+msgid "Корова даёт 4 л молока, а после корма в полдень 6 л"
+msgstr "A cow gives 4 l of milk, 6 l once fed at noon"
 
 #: scripts/upgrades.gd
 msgid "Клевер"
 msgstr "Clover"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 7 л вместо 5, а после корма в полдень 9 л"
-msgstr "A cow gives 7 l instead of 5, 9 l once fed at noon"
+msgid "Корова даёт 6 л вместо 4, а после корма в полдень 8 л"
+msgstr "A cow gives 6 l instead of 4, 8 l once fed at noon"
 
 #: scripts/upgrades.gd
 msgid "Яблоки с отрубями"
 msgstr "Apples and bran"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 9 л, а после корма в полдень 12 л"
-msgstr "A cow gives 9 l, 12 l once fed at noon"
+msgid "Корова даёт 8 л, а после корма в полдень 12 л"
+msgstr "A cow gives 8 l, 12 l once fed at noon"
 
 #: scripts/upgrades.gd
 msgid "Тёплые руки"

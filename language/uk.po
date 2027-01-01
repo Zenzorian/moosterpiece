@@ -868,8 +868,8 @@ msgid "Автомойке больше не нужно ведро"
 msgstr "Автомийці більше не потрібне відро"
 
 #: scripts/upgrades.gd
-msgid "Ведро 10 л"
-msgstr "Відро 10 л"
+msgid "Ведро 12 л"
+msgstr "Відро 12 л"
 
 #: scripts/upgrades.gd
 msgid "Молоко носят ведром в резервуар"
@@ -884,20 +884,20 @@ msgid "Бежать, удерживая {run}"
 msgstr "Бігти, утримуючи {run}"
 
 #: scripts/upgrades.gd
-msgid "Ведро 16 л"
-msgstr "Відро 16 л"
-
-#: scripts/upgrades.gd
-msgid "Ведро для молока на 16 л вместо 10"
-msgstr "Відро для молока на 16 л замість 10"
-
-#: scripts/upgrades.gd
 msgid "Ведро 24 л"
 msgstr "Відро 24 л"
 
 #: scripts/upgrades.gd
-msgid "Ведро для молока на 24 л"
-msgstr "Відро для молока на 24 л"
+msgid "Ведро для молока на 24 л вместо 12"
+msgstr "Відро для молока на 24 л замість 12"
+
+#: scripts/upgrades.gd
+msgid "Ведро 48 л"
+msgstr "Відро 48 л"
+
+#: scripts/upgrades.gd
+msgid "Ведро для молока на 48 л"
+msgstr "Відро для молока на 48 л"
 
 #: scripts/upgrades.gd
 msgid "Трубы"
@@ -956,28 +956,28 @@ msgid "В стаде 20 коров, идут они ещё чаще"
 msgstr "У стаді 20 корів, йдуть вони ще частіше"
 
 #: scripts/upgrades.gd
-msgid "Надой 5 л"
-msgstr "Надій 5 л"
+msgid "Надой 4 л"
+msgstr "Надій 4 л"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 5 л молока, а после корма в полдень 6,5 л"
-msgstr "Корова дає 5 л молока, а після корму опівдні 6,5 л"
+msgid "Корова даёт 4 л молока, а после корма в полдень 6 л"
+msgstr "Корова дає 4 л молока, а після корму опівдні 6 л"
 
 #: scripts/upgrades.gd
 msgid "Клевер"
 msgstr "Конюшина"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 7 л вместо 5, а после корма в полдень 9 л"
-msgstr "Корова дає 7 л замість 5, а після корму опівдні 9 л"
+msgid "Корова даёт 6 л вместо 4, а после корма в полдень 8 л"
+msgstr "Корова дає 6 л замість 4, а після корму опівдні 8 л"
 
 #: scripts/upgrades.gd
 msgid "Яблоки с отрубями"
 msgstr "Яблука з висівками"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 9 л, а после корма в полдень 12 л"
-msgstr "Корова дає 9 л, а після корму опівдні 12 л"
+msgid "Корова даёт 8 л, а после корма в полдень 12 л"
+msgstr "Корова дає 8 л, а після корму опівдні 12 л"
 
 #: scripts/upgrades.gd
 msgid "Тёплые руки"

@@ -68,7 +68,7 @@ func render():
     farm.cloud(2./milking.dips)
     milking.dirt[0]=0.
     milking.cloth=0.
-    milking.milk[0]=[.25,1.,1.25,1.25]
+    milking.milk[0]=[.25,.75,1.,1.]
     milking.pail=4.5
     await seated("Milking",.7)
     root.size=Vector2i(1440,617)

@@ -868,8 +868,8 @@ msgid "Автомойке больше не нужно ведро"
 msgstr "El lavador ya no necesita el cubo"
 
 #: scripts/upgrades.gd
-msgid "Ведро 10 л"
-msgstr "Cubo de 10 l"
+msgid "Ведро 12 л"
+msgstr "Cubo de 12 l"
 
 #: scripts/upgrades.gd
 msgid "Молоко носят ведром в резервуар"
@@ -884,20 +884,20 @@ msgid "Бежать, удерживая {run}"
 msgstr "Mantén {run} para correr"
 
 #: scripts/upgrades.gd
-msgid "Ведро 16 л"
-msgstr "Cubo de 16 l"
-
-#: scripts/upgrades.gd
-msgid "Ведро для молока на 16 л вместо 10"
-msgstr "El cubo de leche es de 16 l en vez de 10"
-
-#: scripts/upgrades.gd
 msgid "Ведро 24 л"
 msgstr "Cubo de 24 l"
 
 #: scripts/upgrades.gd
-msgid "Ведро для молока на 24 л"
-msgstr "El cubo de leche es de 24 l"
+msgid "Ведро для молока на 24 л вместо 12"
+msgstr "El cubo de leche es de 24 l en vez de 12"
+
+#: scripts/upgrades.gd
+msgid "Ведро 48 л"
+msgstr "Cubo de 48 l"
+
+#: scripts/upgrades.gd
+msgid "Ведро для молока на 48 л"
+msgstr "El cubo de leche es de 48 l"
 
 #: scripts/upgrades.gd
 msgid "Трубы"
@@ -956,28 +956,28 @@ msgid "В стаде 20 коров, идут они ещё чаще"
 msgstr "20 vacas en el rebaño, vienen aún más seguido"
 
 #: scripts/upgrades.gd
-msgid "Надой 5 л"
-msgstr "Producción 5 l"
+msgid "Надой 4 л"
+msgstr "Producción 4 l"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 5 л молока, а после корма в полдень 6,5 л"
-msgstr "Una vaca da 5 l de leche; con pienso a mediodía, 6,5 l"
+msgid "Корова даёт 4 л молока, а после корма в полдень 6 л"
+msgstr "Una vaca da 4 l de leche; con pienso a mediodía, 6 l"
 
 #: scripts/upgrades.gd
 msgid "Клевер"
 msgstr "Trébol"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 7 л вместо 5, а после корма в полдень 9 л"
-msgstr "Una vaca da 7 l en vez de 5; con pienso a mediodía, 9 l"
+msgid "Корова даёт 6 л вместо 4, а после корма в полдень 8 л"
+msgstr "Una vaca da 6 l en vez de 4; con pienso a mediodía, 8 l"
 
 #: scripts/upgrades.gd
 msgid "Яблоки с отрубями"
 msgstr "Manzanas con salvado"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 9 л, а после корма в полдень 12 л"
-msgstr "Una vaca da 9 l; con pienso a mediodía, 12 l"
+msgid "Корова даёт 8 л, а после корма в полдень 12 л"
+msgstr "Una vaca da 8 l; con pienso a mediodía, 12 l"
 
 #: scripts/upgrades.gd
 msgid "Тёплые руки"

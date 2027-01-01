@@ -868,8 +868,8 @@ msgid "Автомойке больше не нужно ведро"
 msgstr "自动清洗机不再需要水桶"
 
 #: scripts/upgrades.gd
-msgid "Ведро 10 л"
-msgstr "10 升桶"
+msgid "Ведро 12 л"
+msgstr "12 升桶"
 
 #: scripts/upgrades.gd
 msgid "Молоко носят ведром в резервуар"
@@ -884,20 +884,20 @@ msgid "Бежать, удерживая {run}"
 msgstr "按住 {run} 奔跑"
 
 #: scripts/upgrades.gd
-msgid "Ведро 16 л"
-msgstr "16 升桶"
-
-#: scripts/upgrades.gd
-msgid "Ведро для молока на 16 л вместо 10"
-msgstr "奶桶能装 16 升，而不是 10 升"
-
-#: scripts/upgrades.gd
 msgid "Ведро 24 л"
 msgstr "24 升桶"
 
 #: scripts/upgrades.gd
-msgid "Ведро для молока на 24 л"
-msgstr "奶桶能装 24 升"
+msgid "Ведро для молока на 24 л вместо 12"
+msgstr "奶桶能装 24 升，而不是 12 升"
+
+#: scripts/upgrades.gd
+msgid "Ведро 48 л"
+msgstr "48 升桶"
+
+#: scripts/upgrades.gd
+msgid "Ведро для молока на 48 л"
+msgstr "奶桶能装 48 升"
 
 #: scripts/upgrades.gd
 msgid "Трубы"
@@ -956,28 +956,28 @@ msgid "В стаде 20 коров, идут они ещё чаще"
 msgstr "牛群有 20 头牛，来得更勤了"
 
 #: scripts/upgrades.gd
-msgid "Надой 5 л"
-msgstr "产奶 5 升"
+msgid "Надой 4 л"
+msgstr "产奶 4 升"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 5 л молока, а после корма в полдень 6,5 л"
-msgstr "一头牛产 5 升奶，正午喂过后产 6.5 升"
+msgid "Корова даёт 4 л молока, а после корма в полдень 6 л"
+msgstr "一头牛产 4 升奶，正午喂过后产 6 升"
 
 #: scripts/upgrades.gd
 msgid "Клевер"
 msgstr "三叶草"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 7 л вместо 5, а после корма в полдень 9 л"
-msgstr "一头牛产 7 升，而不是 5 升，正午喂过后产 9 升"
+msgid "Корова даёт 6 л вместо 4, а после корма в полдень 8 л"
+msgstr "一头牛产 6 升，而不是 4 升，正午喂过后产 8 升"
 
 #: scripts/upgrades.gd
 msgid "Яблоки с отрубями"
 msgstr "苹果拌麸皮"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 9 л, а после корма в полдень 12 л"
-msgstr "一头牛产 9 升，正午喂过后产 12 升"
+msgid "Корова даёт 8 л, а после корма в полдень 12 л"
+msgstr "一头牛产 8 升，正午喂过后产 12 升"
 
 #: scripts/upgrades.gd
 msgid "Тёплые руки"

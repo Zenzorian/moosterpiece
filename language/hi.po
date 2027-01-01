@@ -868,8 +868,8 @@ msgid "Автомойке больше не нужно ведро"
 msgstr "ऑटो वॉशर को अब बाल्टी नहीं चाहिए"
 
 #: scripts/upgrades.gd
-msgid "Ведро 10 л"
-msgstr "10 ली की बाल्टी"
+msgid "Ведро 12 л"
+msgstr "12 ली की बाल्टी"
 
 #: scripts/upgrades.gd
 msgid "Молоко носят ведром в резервуар"
@@ -884,20 +884,20 @@ msgid "Бежать, удерживая {run}"
 msgstr "दौड़ने के लिए {run} दबाए रखें"
 
 #: scripts/upgrades.gd
-msgid "Ведро 16 л"
-msgstr "16 ली की बाल्टी"
-
-#: scripts/upgrades.gd
-msgid "Ведро для молока на 16 л вместо 10"
-msgstr "दूध की बाल्टी 10 की जगह 16 ली की"
-
-#: scripts/upgrades.gd
 msgid "Ведро 24 л"
 msgstr "24 ली की बाल्टी"
 
 #: scripts/upgrades.gd
-msgid "Ведро для молока на 24 л"
-msgstr "दूध की बाल्टी 24 ली की"
+msgid "Ведро для молока на 24 л вместо 12"
+msgstr "दूध की बाल्टी 12 की जगह 24 ली की"
+
+#: scripts/upgrades.gd
+msgid "Ведро 48 л"
+msgstr "48 ली की बाल्टी"
+
+#: scripts/upgrades.gd
+msgid "Ведро для молока на 48 л"
+msgstr "दूध की बाल्टी 48 ली की"
 
 #: scripts/upgrades.gd
 msgid "Трубы"
@@ -956,28 +956,28 @@ msgid "В стаде 20 коров, идут они ещё чаще"
 msgstr "झुंड में 20 गायें, वे और भी जल्दी आती हैं"
 
 #: scripts/upgrades.gd
-msgid "Надой 5 л"
-msgstr "5 ली दूध"
+msgid "Надой 4 л"
+msgstr "4 ली दूध"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 5 л молока, а после корма в полдень 6,5 л"
-msgstr "गाय 5 ली दूध देती है, दोपहर के चारे के बाद 6.5 ली"
+msgid "Корова даёт 4 л молока, а после корма в полдень 6 л"
+msgstr "गाय 4 ली दूध देती है, दोपहर के चारे के बाद 6 ली"
 
 #: scripts/upgrades.gd
 msgid "Клевер"
 msgstr "तिपतिया चारा"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 7 л вместо 5, а после корма в полдень 9 л"
-msgstr "गाय 5 की जगह 7 ली देती है, दोपहर के चारे के बाद 9 ली"
+msgid "Корова даёт 6 л вместо 4, а после корма в полдень 8 л"
+msgstr "गाय 4 की जगह 6 ली देती है, दोपहर के चारे के बाद 8 ली"
 
 #: scripts/upgrades.gd
 msgid "Яблоки с отрубями"
 msgstr "सेब और चोकर"
 
 #: scripts/upgrades.gd
-msgid "Корова даёт 9 л, а после корма в полдень 12 л"
-msgstr "गाय 9 ली देती है, दोपहर के चारे के बाद 12 ली"
+msgid "Корова даёт 8 л, а после корма в полдень 12 л"
+msgstr "गाय 8 ली देती है, दोपहर के चारे के बाद 12 ली"
 
 #: scripts/upgrades.gd
 msgid "Тёплые руки"

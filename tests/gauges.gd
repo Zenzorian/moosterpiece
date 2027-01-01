@@ -63,15 +63,15 @@ func run():
     check(not milk.visible and not water.visible,"The sheet of the skills hides them at once")
     farm.upgrades.menu.hide()
     # Milk.
-    check(milk.says()=="0/10" and milk.level==0.,"An empty milk pail: "+milk.says())
+    check(milk.says()=="0/12" and milk.level==0.,"An empty milk pail: "+milk.says())
     m.pail=4.5
     farm._process(.1)
-    check(milk.level>0. and milk.level<.45,"The milk rises, it does not jump: %.2f"%milk.level)
+    check(milk.level>0. and milk.level<.375,"The milk rises, it does not jump: %.2f"%milk.level)
     pass_time(1.)
-    check(milk.says()=="4,5/10" and is_equal_approx(painted(milk,"level"),.45),"Milk: %s, %s"%[milk.says(),painted(milk,"level")])
+    check(milk.says()=="4,5/12" and is_equal_approx(painted(milk,"level"),.375),"Milk: %s, %s"%[milk.says(),painted(milk,"level")])
     m.pail=m.capacity
     pass_time(1.)
-    check(milk.says()=="10/10" and milk.level==1.,"A full milk pail: "+milk.says())
+    check(milk.says()=="12/12" and milk.level==1.,"A full milk pail: "+milk.says())
     # Water: the dips that are left, the level stays, its colour turns.
     pass_time(1.)
     check(water.says()=="" and water.level==0.,"No water, no number: "+water.says())
@@ -103,8 +103,8 @@ func run():
     # In every language: the corners, the hints and the money.
     m.dips=18
     farm.murk=11./18.
-    m.capacity=24.
-    m.pail=23.5
+    m.capacity=48.
+    m.pail=47.5
     for code in Settings.LANGUAGES:
         Settings.put("language",code)
         for text in ["ЛКМ   Доить     Молоко уходит в резервуар\nE   Встать     F   Следующая корова","Вода грязная · вылейте на клумбу и наберите чистую\nE   Встать и отпустить корову     F   Следующая корова","ЛКМ   Мыть вымя\nE   Встать     F   Следующая корова     R   Смочить тряпку"]:
@@ -120,7 +120,7 @@ func run():
         for g in [milk,water]:
             var z=g.number.get_theme_font_size("font_size")
             check(g.number.get_theme_font("font").get_string_size(g.number.text,HORIZONTAL_ALIGNMENT_LEFT,-1,z).x<=g.WIDE and z>20,"%s: \"%s\" fits at %d"%[code,g.number.text,z])
-        check(milk.number.text==("23,5/24" if code in ["ru","uk","es"] else "23.5/24") and water.number.text=="7/18","%s: %s, %s"%[code,milk.number.text,water.number.text])
+        check(milk.number.text==("47,5/48" if code in ["ru","uk","es"] else "47.5/48") and water.number.text=="7/18","%s: %s, %s"%[code,milk.number.text,water.number.text])
     Settings.put("language","ru")
     # Machines use the pails without the player.
     player.toggle_seat()

@@ -83,7 +83,7 @@ func run():
     var next=stage()
     check(next.saved,"The file is read")
     same(before,Saves.collect(next),"load")
-    check(next.herd.get_child_count()==15 and next.milking.capacity==16. and next.milking.both and next.herd.pace==1.5,"The skills work again")
+    check(next.herd.get_child_count()==15 and next.milking.capacity==24. and next.milking.both and next.herd.pace==1.5,"The skills work again")
     check(next.pail.get_node("Fresh water").visible and is_equal_approx(next.murk,.5),"The water in the pail")
     check(next.carried==null and not next.player.seated,"Empty hands")
     check(next.herd.at_stool==milked and next.milking.pail==7.5 and next.milk_pail.position.is_equal_approx(farm.PARKED),"The cow waits, the milk pail stands beside the stool")

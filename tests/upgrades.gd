@@ -121,7 +121,7 @@ func run():
     # The tree itself: 39 purchases, every need is a skill, and nothing needs itself.
     var all=up.SKILLS.values().filter(func(k):return k.cost>0).size()
     var sum=up.SKILLS.values().reduce(func(s,k):return s+k.cost,0)
-    check(all==39 and sum==24860,"39 purchases for 24 860 coins: %d for %d"%[all,sum])
+    check(all==39 and sum==23420,"39 purchases for 23 420 coins: %d for %d"%[all,sum])
     for key in up.SKILLS:
         var k=up.SKILLS[key]
         check(k.text and k.need.all(func(n):return up.SKILLS.has(n)),"Skill "+key)
@@ -206,12 +206,12 @@ func run():
     # The pail goes under the clean udder.
     for i in 60:herd.advance(.05,false)
     press(milking,2.,milking.PULL)
-    check(is_equal_approx(milking.milk[0][0],1.) and milking.milk[0][1]==1.25 and is_equal_approx(milking.pail,.25),"At first one teat a press, the mouse pulls")
+    check(is_equal_approx(milking.milk[0][0],.75) and milking.milk[0][1]==1. and is_equal_approx(milking.pail,.25),"At first one teat a press, the mouse pulls")
     press(milking,2.)
     check(is_equal_approx(milking.pail,.25),"Without the mouse no milk")
     buy(up,"pull")
     press(milking,2.)
-    check(is_equal_approx(milking.milk[0][0],.75) and milking.milk[0][1]==1.25 and is_equal_approx(milking.pail,.5),"The hand goes down by itself, once a press")
+    check(is_equal_approx(milking.milk[0][0],.5) and milking.milk[0][1]==1. and is_equal_approx(milking.pail,.5),"The hand goes down by itself, once a press")
     milking.capacity=99.
     var one=empty(milking,.8,.22)
     buy(up,"quick1")
@@ -220,13 +220,13 @@ func run():
     check(absf(one-8.*.67*1.5)<1.2 and quick<one*.6,"A quick hand: %.1f s instead of %.1f s"%[quick,one])
     # Two hands: one press leads the left, then the right hand, on both near teats.
     buy(up,"both")
-    milking.milk[0]=[1.25,1.25,1.25,1.25]
+    milking.milk[0]=[1.,1.,1.,1.]
     milking.pail=0.
     milking.release()
     milking.active=0
     milking.advance(1.)
     press(milking,3.)
-    check(is_equal_approx(milking.milk[0][milking.at[0]],1.) and is_equal_approx(milking.milk[0][milking.at[1]],1.) and is_equal_approx(milking.pail,.5),"One press, two hands: %s"%[milking.milk[0]])
+    check(is_equal_approx(milking.milk[0][milking.at[0]],.75) and is_equal_approx(milking.milk[0][milking.at[1]],.75) and is_equal_approx(milking.pail,.5),"One press, two hands: %s"%[milking.milk[0]])
     # Clicks of any length give no more than whole strokes in the same time.
     var whole=milking.SQUIRT*10./((milking.SHUT+milking.TURNS)*milking.brisk)
     for frames in [1,2,4,9,30]:
@@ -254,14 +254,17 @@ func run():
     milking.dirt[0]=0.
     # The pail.
     up.apply()
-    check(milking.capacity==10.,"Base pail 10 l")
+    check(milking.capacity==12.,"Base pail 12 l")
     buy(up,"pail16")
-    check(milking.capacity==16.,"16 l pail")
+    check(milking.capacity==24.,"24 l pail")
     buy(up,"pail24")
-    milking.milk[0]=[1.25,1.25,1.25,1.25]
-    milking.pail=23.9
-    check(milking.capacity==24. and is_equal_approx(milking.squeeze(0,1),.1) and not milking.ready_pail(),"24 l pail fills up")
+    milking.milk[0]=[1.,1.,1.,1.]
+    milking.pail=47.9
+    check(milking.capacity==48. and is_equal_approx(milking.squeeze(0,1),.1) and not milking.ready_pail(),"48 l pail fills up")
     milking.pail=0.
+    # A pail holds whole cows, fed or not, of the yield it is bought for and of those before it.
+    for i in 3:for k in i+1:for l in farm.feeding.FEEDS[k].litres:
+        check(is_zero_approx(fmod(up.PAIL[i],l)),"%d l hold %.2f cows of %d l"%[up.PAIL[i],up.PAIL[i]/l,l])
     # Cows: they walk faster to the stool.
     var slow=0
     herd.advance(0.,true)
@@ -283,16 +286,16 @@ func run():
     check(shuffle(herd,herd.rigs[5])<.00001,"Cows away from the stool stand still")
     herd.pose(.5)
     var head=rig.get_bone_pose_rotation(rig.find_bone("Head"))
-    # Yield: 5, 7 and 9 l, a half milked udder keeps its share.
+    # Yield: 4, 6 and 8 l, a half milked udder keeps its share.
     farm.money=1090
     milking.refresh(5)
-    milking.milk[5][0]=.625
-    check(up.buy("milk8") and is_equal_approx(milking.milk[5][0],1.75*.5) and is_equal_approx(milking.left(5),7.*.875),"7 l: the udder keeps its share")
+    milking.milk[5][0]=.5
+    check(up.buy("milk8") and is_equal_approx(milking.milk[5][0],1.5*.5) and is_equal_approx(milking.left(5),6.*.875),"6 l: the udder keeps its share")
     milking.refresh(5)
-    check(milking.left(5)==7.,"7 l of milk")
-    check(up.buy("milk12") and farm.money==0 and up.price("milk12")==-1,"9 l")
+    check(milking.left(5)==6.,"6 l of milk")
+    check(up.buy("milk12") and farm.money==0 and up.price("milk12")==-1,"8 l")
     milking.refresh(5)
-    check(milking.left(5)==9.,"9 l of milk")
+    check(milking.left(5)==8.,"8 l of milk")
     farm.money=5000
     buy(up,"warm")
     check(herd.warm and is_equal_approx(farm.price(),5.5),"Warm hands: +10% milk price")
@@ -319,9 +322,9 @@ func run():
     farm.moves.finish()
     check(farm.money==160,"8 l paid at 7.5: %d"%farm.money)
     # More cows: every one of them with an own coat, dirt and milk, on a place of her own.
-    farm.money=3250
+    farm.money=2840
     buy(up,"herd15")
-    check(herd.get_child_count()==15 and milking.dirt.size()==15 and milking.left(14)==9. and herd.spot.size()==15,"15 cows")
+    check(herd.get_child_count()==15 and milking.dirt.size()==15 and milking.left(14)==8. and herd.spot.size()==15,"15 cows")
     buy(up,"herd20")
     var coats=herd.get_children().map(func(c):return c.get_node("Rig/Hide").material_override)
     check(herd.get_child_count()==20 and milking.milk.size()==20 and coats.all(func(c):return coats.count(c)==1 and c.get_shader_parameter("grime")!=null),"20 cows, each with her own coat")
@@ -336,7 +339,7 @@ func run():
     Input.parse_input_event(shift)
     Input.flush_buffered_events()
     check(player.pace()==2.65,"Shift does nothing before the sprint is bought")
-    check(up.buy("sprint") and farm.money==0 and player.pace()==4.5,"The sprint is bought for 50")
+    check(up.buy("sprint") and farm.money==0 and player.pace()==4.5,"The sprint is bought for 40")
     # The painted sheet: the cell of every skill is on the map under its own number, a click on it chooses the skill.
     var map=load("res://art/SkillCells.png").get_image()
     var keys=up.SKILLS.keys()

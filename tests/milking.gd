@@ -49,7 +49,7 @@ func run():
     # Cows start on the meadow: bring the first one to the stool and let the queue fill behind her.
     while herd.at_stool<0:herd.advance(.05,false)
     for i in 1200:herd.advance(.05,false)
-    check(herd.at_stool==0 and milking.dirt[0]>0 and milking.left(0)==5.,"Dirty full cow at the stool")
+    check(herd.at_stool==0 and milking.dirt[0]>0 and milking.left(0)==4.,"Dirty full cow at the stool")
     player.position=Vector3(-8.7,.03,-4.)
     player.toggle_seat()
     farm.moves.finish()
@@ -142,7 +142,7 @@ func run():
     milking.release()
     milking.advance(milking.OPEN*milking.brisk)
     check(is_equal_approx(milking.pail,.125) and milking.pull[0]==0.,"An early release keeps the milk and lets the teat go")
-    milking.milk[0][0]=1.25
+    milking.milk[0][0]=1.
     milking.pail=0.
     var low=milking.tip(0,0).y
     # A flick of the mouse does not make the hand faster than it is.
@@ -157,16 +157,16 @@ func run():
         milking.work(Vector2(0.,20.))
         milking.hold(1./60.)
         milking.advance(1./60.)
-    check(is_equal_approx(milking.pail,.25) and is_equal_approx(milking.milk[0][0],1.) and milking.milk[0][1]==1.25 and milking.pull[0]==1.,"At the bottom the milk stops until the button is let go: %.3f l"%milking.pail)
+    check(is_equal_approx(milking.pail,.25) and is_equal_approx(milking.milk[0][0],.75) and milking.milk[0][1]==1. and milking.pull[0]==1.,"At the bottom the milk stops until the button is let go: %.3f l"%milking.pail)
     # The hand shuts the teat off at its base, pulls it down, opens and goes back up.
-    check(milking.clasp[0]==1. and is_equal_approx(milking.fist(0,0,0).y,milking.BASE-milking.WAY+.0188*.2),"The fist is at the end of the teat")
+    check(milking.clasp[0]==1. and is_equal_approx(milking.fist(0,0,0).y,milking.BASE-milking.WAY+.0188*.25),"The fist is at the end of the teat")
     milking.release()
     for i in 12:milking.advance(1./60.)
     var half=milking.fist(0,0,0).y
     check(milking.clasp[0]==0. and milking.pull[0]==0. and half>milking.BASE-milking.WAY*.8 and half<milking.BASE,"The open hand is on its way back up: %.3f"%half)
     milking.advance(milking.OPEN*milking.brisk)
     press(milking,.75,milking.PULL)
-    check(milking.active==0 and is_equal_approx(milking.milk[0][0],.75) and milking.milk[0][1]==1.25,"The next press takes the same teat again")
+    check(milking.active==0 and is_equal_approx(milking.milk[0][0],.5) and milking.milk[0][1]==1.,"The next press takes the same teat again")
     # Getting up in the middle puts the pail down, the cow waits with the rest of her milk, and the pail comes back to a player who sits.
     var given=milking.pail
     for litres in [given,milking.capacity]:
@@ -174,7 +174,7 @@ func run():
         await rise(farm)
         check(not player.seated and herd.tray==0. and farm.milk_pail.position.is_equal_approx(farm.PARKED),"The pail goes down when the player gets up")
         for i in 1200:herd.advance(.05,false)
-        check(herd.at_stool==0 and not herd.clearing and herd.tray==0. and is_equal_approx(milking.left(0),4.5) and milking.pail==litres,"The cow stays with her milk, and the pail with its own: %.2f, %.2f"%[milking.left(0),milking.pail])
+        check(herd.at_stool==0 and not herd.clearing and herd.tray==0. and is_equal_approx(milking.left(0),3.5) and milking.pail==litres,"The cow stays with her milk, and the pail with its own: %.2f, %.2f"%[milking.left(0),milking.pail])
         player.toggle_seat()
         farm.moves.finish()
         for i in 40:herd.advance(.05,false)
@@ -185,11 +185,11 @@ func run():
         if milking.left(0)==0.:break
         press(milking,1.2,milking.PULL)
         presses+=1
-        if presses==5:check(milking.milk[0][0]==0. and milking.milk[0][1]==1.25,"One teat empty, now the other hand works")
-        if presses==10:
+        if presses==4:check(milking.milk[0][0]==0. and milking.milk[0][1]==1.,"One teat empty, now the other hand works")
+        if presses==8:
             check(milking.milk[0][0]+milking.milk[0][1]==0. and milking.at==[2,3],"Near pair empty, both hands move to the far pair")
             check(milking.tip(0,0).y>low+.01,"The empty quarter draws its teat up")
-    check(milking.left(0)==0. and is_equal_approx(milking.pail,5.) and milking.capacity==10. and presses==20,"One cow fills half the pail in %d presses"%presses)
+    check(milking.left(0)==0. and is_equal_approx(milking.pail,4.) and milking.capacity==12. and presses==16,"One cow fills a third of the pail in %d presses"%presses)
     herd.pose(0.)
     milking.pull[2]=1.
     milking.show_state(.03)
@@ -208,7 +208,7 @@ func run():
     check(farm.interact(false).begins_with("R   Вылить молоко"),"Tank in reach")
     farm.interact(true)
     farm.moves.finish()
-    check(farm.money==25 and milking.pail==0.,"Paid on pouring: %d"%farm.money)
+    check(farm.money==20 and milking.pail==0.,"Paid on pouring: %d"%farm.money)
     player.position=Vector3(-9.4,.03,-5.)
     farm.interact(true)
     farm.moves.finish()
@@ -222,7 +222,7 @@ func run():
     herd.advance(0.,true)
     check(herd.at_stool==-1,"Cow released")
     for i in 300:herd.advance(.05,false)
-    check(herd.at_stool==1 and milking.dirt[1]>0 and milking.left(1)==5.,"Next cow arrives dirty and full")
+    check(herd.at_stool==1 and milking.dirt[1]>0 and milking.left(1)==4.,"Next cow arrives dirty and full")
     for i in 200:
         milking.refresh(1)
         check(milking.dirt[1]>=.55 and milking.dirt[1]<=1.,"Dirt on arrival %.2f"%milking.dirt[1])

@@ -4,9 +4,9 @@ extends Node3D
 # next two milkings, a herd that is not fed gives what it always does.
 
 # The feed by skill: its heap, how it falls and the litres of a cow without it and with it.
-const FEEDS=[{heap="feed_hay",dust=Color("d2bd62"),litres=[5.,6.5]},
-    {heap="feed_clover",dust=Color("86ab4c"),litres=[7.,9.]},
-    {heap="feed_apples",dust=Color("e2b064"),litres=[9.,12.]}]
+const FEEDS=[{heap="feed_hay",dust=Color("d2bd62"),litres=[4.,6.]},
+    {heap="feed_clover",dust=Color("86ab4c"),litres=[6.,8.]},
+    {heap="feed_apples",dust=Color("e2b064"),litres=[8.,12.]}]
 const SKILLS=["milk8","milk12"]
 # The tub of a stall beside the middle of it, see TUB in tools/barn.gd, the oats in it and how deep a heap sinks into them.
 const TUB=Vector2(.47,.79)

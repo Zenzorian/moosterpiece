@@ -74,7 +74,7 @@ func render():
     await seated("MilkingWashing",0.,true)
     milking.dirt[0]=0.
     await seated("MilkingFull")
-    milking.milk[0]=[.25,1.,1.25,1.25]
+    milking.milk[0]=[.25,.75,1.,1.]
     milking.pail=3.
     await seated("MilkingHalf",.7)
     milking.milk[0]=[0.,0.,.75,1.1]

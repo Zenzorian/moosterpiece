@@ -16,7 +16,7 @@ func run():
     feeding=farm.feeding
     farm.herd.day_ended.disconnect(farm.night)
     farm.day=2
-    check(not feeding.offer() and litres()==5.,"No feeding in the morning")
+    check(not feeding.offer() and litres()==4.,"No feeding in the morning")
     check(until(func():return farm.herd.noon),"It is noon")
     check(feeding.pail.get_node("Solid/Box").shape.size.is_equal_approx(farm.pail.get_node("Solid/Box").shape.size),"The red pail is as wide as the others")
     print("At noon: %d cows in the stalls, %d on the way in, %d on the way out"%[farm.herd.phase.count(farm.herd.STALL),farm.herd.phase.count(farm.herd.IN),farm.herd.phase.count(farm.herd.OUT)])
@@ -192,9 +192,9 @@ func deed():
 # The two milkings after a noon: what the udders hold when a cow is let go.
 func milk():
     for n in [farm.milking,hands,farm.machines,farm.herd]:n.set_process(false)
-    check(litres()==5.,"At noon the feed is still in the tubs")
+    check(litres()==4.,"At noon the feed is still in the tubs")
     farm.herd.ring()
-    check(litres()==6.5,"The herd is fed: %s l"%litres())
+    check(litres()==6.,"The herd is fed: %s l"%litres())
     var high=[1.]
     var full=[INF,0.]
     var watch=func():
@@ -205,17 +205,17 @@ func milk():
             full[0]=minf(full[0],farm.milking.left(j))
             full[1]=maxf(full[1],farm.milking.left(j))
         return farm.herd.day_over
-    check(until(watch) and full==[6.5,6.5] and absf(high[0]-.5)<.02,"The evening: %s l, %.2f of the feed is left"%[full,high[0]])
+    check(until(watch) and full==[6.,6.] and absf(high[0]-.5)<.02,"The evening: %s l, %.2f of the feed is left"%[full,high[0]])
     farm.day=3
     farm.herd.dawn()
     full[0]=INF
     full[1]=0.
-    check(until(func():return watch.call() or farm.herd.noon) and full==[6.5,6.5],"The next morning: %s l"%[full])
-    check(litres()==5. and feeding.tubs.max()==0. and farm.noon_free(),"At the next noon it is eaten up")
-    check(range(10).all(func(j):return farm.milking.left(j)<=5.001),"Nobody keeps the milk of the feed")
+    check(until(func():return watch.call() or farm.herd.noon) and full==[6.,6.],"The next morning: %s l"%[full])
+    check(litres()==4. and feeding.tubs.max()==0. and farm.noon_free(),"At the next noon it is eaten up")
+    check(range(10).all(func(j):return farm.milking.left(j)<=4.001),"Nobody keeps the milk of the feed")
     # A noon without feeding: the usual milk and no word about it.
     farm.herd.ring()
-    check(litres()==5.,"Not fed: %s l"%litres())
+    check(litres()==4.,"Not fed: %s l"%litres())
     check(until(func():return farm.herd.day_over),"The evening of the third day")
     farm.day=4
     farm.herd.dawn()
@@ -223,7 +223,7 @@ func milk():
     # A part of the tubs feeds a part of the herd.
     for s in 3:feeding.tubs[s]=1.
     farm.herd.ring()
-    check(litres()==5.5,"Three tubs of nine: %s l"%litres())
+    check(litres()==snappedf(14./3.,.001),"Three tubs of nine: %s l"%litres())
     farm.herd.noon=true
     feeding.noon()
 
@@ -231,7 +231,7 @@ func milk():
 func skills():
     var up=farm.upgrades
     farm.money=100000
-    for step in [["",0,5.,6.5],["milk8",1,7.,9.],["milk12",2,9.,12.]]:
+    for step in [["",0,4.,6.],["milk8",1,6.,8.],["milk12",2,8.,12.]]:
         if step[0]:check(up.buy(step[0]),"Bought: "+step[0])
         feeding.show_state()
         check(feeding.kind==step[1] and feeding.load_.mesh==feeding.shapes[step[1]] and feeding.heaps[0].mesh==feeding.shapes[step[1]],"The feed %d lies in the pail and the tubs"%step[1])
@@ -258,14 +258,14 @@ func feeder():
     check(farm.carried==feeding.pail and feeding.pail.get_node("Solid/Box").disabled,"The pail is in the hand")
     feeding.tubs[4]=1.
     var was=farm.money
-    check(farm.upgrades.buy("feeder") and farm.money==was-1000,"The feeder costs 1000")
+    check(farm.upgrades.buy("feeder") and farm.money==was-600,"The feeder costs 600")
     check(farm.carried==null and not feeding.pail.visible and not feeding.crate.visible and feeding.machine.visible and feeding.offer().is_empty(),"It takes the place of the pail")
     var seconds=0.
     while not feeding.full() and seconds<60.:
         feeding.advance(.05)
         seconds+=.05
     check(absf(seconds-8*feeding.FILL)<1.,"The feeder is done after %.1f s"%seconds)
-    check(farm.noon_free() and litres()==9.,"The noon stays free")
+    check(farm.noon_free() and litres()==8.,"The noon stays free")
     farm.herd.ring()
     check(litres()==12.,"The herd is fed by it")
     check(until(func():return farm.herd.day_over),"The evening")
@@ -311,9 +311,9 @@ func saves():
     var next=load("res://farm.tscn").instantiate()
     root.add_child(next)
     Saves.fill(next,d)
-    check(is_equal_approx(next.milking.quota*4.,6.5) and is_equal_approx(next.milking.left(0),6.5) and next.milking.left(3)==1.5 and next.feeding.full(),"A fed herd comes back: %s l"%next.milking.left(0))
+    check(is_equal_approx(next.milking.quota*4.,6.) and is_equal_approx(next.milking.left(0),6.) and next.milking.left(3)==1.5 and next.feeding.full(),"A fed herd comes back: %s l"%next.milking.left(0))
     check(next.feeding.feeder and next.feeding.machine.visible,"So does the feeder")
-    # A file from before the feeding: a cow of the skill of 8 litres, which gives 7 now, and nothing in the tubs.
+    # A file from before the feeding: a cow of the skill of 8 litres, which gives 6 now, and nothing in the tubs.
     d.erase("Feeding")
     d.skills=["milk8"]
     for m in d.Milking.milk:m.fill(2.)
@@ -321,5 +321,5 @@ func saves():
     next=load("res://farm.tscn").instantiate()
     root.add_child(next)
     Saves.fill(next,d)
-    check(is_equal_approx(next.milking.left(0),7.) and next.feeding.tubs.max()==0. and next.feeding.scoops==0 and not next.feeding.feeder,"An old file: %s l"%next.milking.left(0))
+    check(is_equal_approx(next.milking.left(0),6.) and next.feeding.tubs.max()==0. and next.feeding.scoops==0 and not next.feeding.feeder,"An old file: %s l"%next.milking.left(0))
     for f in [first,next]:f.free()
