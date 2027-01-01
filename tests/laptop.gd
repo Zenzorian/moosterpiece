@@ -25,12 +25,11 @@ func middle(list):
 
 func usual(quality=0):
     Settings.put("quality",quality)
+    # Also when the level stays the same: the last row may have changed what it sets.
+    farm.daylight_cycle.configured=false
+    farm.quality()
     root.scaling_3d_mode=Viewport.SCALING_3D_MODE_BILINEAR
     root.scaling_3d_scale=1.
-    root.use_taa=true
-    root.mesh_lod_threshold=1.
-    farm.sun.shadow_enabled=true
-    farm.get_node("Canvas").show()
     for n in hidden:n.show()
     hidden=[]
     wear(0)
@@ -134,13 +133,13 @@ func run():
         "low":func():pass,
         "low, 67%":func():root.scaling_3d_scale=.67,
         "low, 33%":func():root.scaling_3d_scale=.33,
-        "low, no TAA":func():root.use_taa=false,
+        "low with TAA":func():root.use_taa=true,
         "low, no LOD, 40 bytes":func():wear(1),
         "low, no LOD, 24 bytes":func():wear(2),
         "low, game running":func():
             for n in [farm,farm.herd,farm.milking,farm.machines]:n.set_process(true),
-        "low, no shadows":func():farm.sun.shadow_enabled=false,
-        "low, no paper":func():farm.get_node("Canvas").hide(),
+        "low with shadows":func():farm.sun.shadow_enabled=true,
+        "low with paper":func():farm.get_node("Canvas/Paper grain").show(),
         "low, no lawn, meadow":func():hide(["Valley/Wind","Alpine meadow/Drift"]),
         "low, no trees":func():hide(["Valley/Tree","Alpine meadow/Woodland","Courtyard/September","Courtyard/Apple"]),
         "low, no valley ground":func():hide(["Valley/Pastures"]),
