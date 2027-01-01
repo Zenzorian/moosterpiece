@@ -29,6 +29,18 @@ const CURVED=[14.,20.,14.,14.,4.,2.]
 const PINCH=[52.,60.,20.,60.,66.,24.,66.,74.,30.,70.,76.,30.,20.,20.,40.]
 const LEAD=Vector3(-.026,-.094,-.091)
 const REED=Vector3(-.09,.9,.42)
+# A sheet between the thumb and the fingers, see hold(): the place of the thumb on it in the model, the outer joints of the fingers and of the
+# thumb, the turn of the thumb about itself by joint, or it would touch the paper with its nail, and how far the hand draws back to let go.
+const LEAF=Vector3(-.058,-.014,-.078)
+const HOOKED=[32.,18.,37.,21.,40.,22.,42.,22.,-40.,48.]
+const OPPOSE=[55.,42.,24.]
+const DRAWN=.12
+# The same between the tips of the thumb and the index finger, see nip(): their bends, the middle of the paper between them in the model, the way
+# from it to the thumb and into the sheet.
+const NIP=[57.8,53.6,23.5,30.6,12.7,19.5]
+const BETWEEN=[Vector3(-.0283,-.0643,-.0756),Vector3(-.676,.443,.589),Vector3(-.661,-.718,-.218)]
+# How thick a finger is, the radii at its second and third joint and in its tip, whose middle is so far beyond the third joint.
+const THICK=[[.0072,.0064,.0056,.019],[.0072,.0064,.0057,.0202],[.0068,.0059,.0054,.0199],[.0057,.0051,.0048,.0173],[.0086,.0072,.0064,.0212]]
 # How much more a finger bends at the knuckle than the index: the longer it is, the more it has to.
 const LONGER=[0.,11.,1.,-21.,0.]
 # The cloth reads the shape of the udder at GRID x GRID points.
@@ -52,6 +64,8 @@ var turned=[[],[]]
 # The bends the model is made with, and the hinges.
 var natural=[]
 var hinge=[]
+# How far the thumb is turned against the fingers, 0..1: only for a sheet.
+var opposed=[0.,0.]
 # The idle hands follow the look with a delay.
 var gaze=Quaternion.IDENTITY
 var time=0.
@@ -202,6 +216,65 @@ func tool():
     var y=REED.normalized()
     var z=Vector3.RIGHT.cross(y).normalized()
     return Transform3D(Basis(y.cross(z),y,z),LEAD)
+
+# Hold a sheet by its edge. at is the place under the thumb and +Z there the way to the thumb; the fingers point across the sheet, aim turns
+# them up along it, and they come from behind it aslant. thick is what lies between them and the thumb: the more, the straighter they are.
+# lifted is what the thumb keeps off. away 0..1 lets go: first the fingers open, then the hand draws back the way it came.
+func hold(hand,at,aim,slant=.1,thick=0.,away=0.,lifted=0.):
+    var out=at.basis.z.normalized()
+    var along=at.basis.x.normalized()*(1.-hand*2.)*cos(aim)+at.basis.y.normalized()*sin(aim)
+    var y=along*sin(slant)-out*cos(slant)
+    var back=-along*cos(slant)-out*sin(slant)
+    var pose=Basis(y.cross(back)*(hand*2.-1.),y,back)
+    var up=-out*pose
+    var wide=smoothstep(0.,.45,away)
+    # Something thick lies deeper in the hand, or the root of the index finger would be in it.
+    var leaf=LEAF-up*(minf(thick,.007)*.3+.011*wide)
+    model(hand).global_transform=Transform3D(pose,at.origin-pose*leaf-along*DRAWN*smoothstep(0.,1.,away))
+    opposed[hand]=1.
+    for i in 5:
+        for k in 2:bend(hand,i,k+1,HOOKED[i*2+k]*(1. if i==4 else lerpf(1.,.15,smoothstep(.008,.024,thick))))
+        if i<4:meet(hand,i,Plane(up,up.dot(leaf)+thick+.001),.022*wide)
+        else:meet(hand,i,Plane(-up,-up.dot(leaf)),.001+.024*wide+lifted)
+
+# Take a sheet with the tips of two fingers, the hand stays beside it: at, aim and away as in hold(), thick is between the tips.
+func nip(hand,at,aim,thick=0.,away=0.):
+    var along=at.basis.x.normalized()*(1.-hand*2.)*cos(aim)+at.basis.y.normalized()*sin(aim)
+    var out=at.basis.z.normalized()
+    var into=BETWEEN[2].slide(BETWEEN[1]).normalized()
+    var over=BETWEEN[1].normalized()
+    var pose=Basis(along,out,along.cross(out)*(hand*2.-1.))*Basis(into,over,into.cross(over)).inverse()
+    model(hand).global_transform=Transform3D(pose,at.origin-pose*BETWEEN[0]-along*DRAWN*smoothstep(.12,1.,away))
+    # A degree at the knuckle is a millimetre at the tip.
+    var wide=15.*smoothstep(0.,.45,away)+thick*500.
+    opposed[hand]=.07
+    for n in 15:bend(hand,n/3,n%3,PINCH[n] if n>2 and n<12 else NIP[n%9]-wide*float(n%3==0))
+
+# Turn a finger at its knuckle until it touches a plane in the model, short of it by gap; the finger is on the upper side. The outer joints are
+# bent before. The thumb comes from the other side of the sheet, so it stretches to touch it.
+func meet(hand,i,plane,gap=0.):
+    var rig=rigs[hand]
+    var b=rig.find_bone(NAMES[i]+"1")
+    var knuckle=rig.get_bone_global_rest(b).origin
+    var way=1. if i<4 else -1.
+    var turn_=INF
+    # The joints of the thumb are beyond the edge.
+    for k in range(2 if i==4 else 0,3):
+        var c=(rig.get_bone_global_pose(b+2)*Vector3(0.,THICK[i][3],0.) if k==2 else rig.get_bone_global_pose(b+k+1).origin)-knuckle
+        # Its height over the plane is a cosine of the turn.
+        var along=plane.normal.dot(hinge[i])*hinge[i].dot(c)
+        var swing=Vector2(plane.normal.dot(c)-along,-plane.normal.dot(hinge[i].cross(c)))
+        var low=clampf((THICK[i][k]+gap-plane.distance_to(knuckle)-along)/swing.length(),-1.,1.)
+        turn_=minf(turn_,wrapf(way*swing.angle()+acos(low),-PI,PI))
+    bend(hand,i,0,clampf(turned[hand][i*3]+way*rad_to_deg(turn_),-35.,85.))
+
+# Put the tip of a finger to a point: toward is where the fingers point, out where the back of the hand looks, bends those of pen().
+func touch(hand,i,point,toward,out,bends):
+    var back=-toward.normalized()
+    var y=out.slide(back).normalized()
+    var pose=Basis(y.cross(back)*(hand*2.-1.),y,back)
+    for n in 15:bend(hand,n/3,n%3,bends[n])
+    model(hand).global_transform=Transform3D(pose,point-pose*(rigs[hand].get_bone_global_pose(rigs[hand].find_bone(NAMES[i]+"3"))*Vector3(0.,THICK[i][3],0.)))
 
 # On the stool the milk pail is moved by both hands.
 func tray():
@@ -367,4 +440,6 @@ func bend(hand,i,k,angle):
     var rig=rigs[hand]
     var b=rig.find_bone(NAMES[i]+str(k+1))
     var axis=(rig.get_bone_global_rest(b).basis.inverse()*hinge[i]).normalized()
-    rig.set_bone_pose_rotation(b,rig.get_bone_rest(b).basis.get_rotation_quaternion()*Quaternion(axis,deg_to_rad(natural[i*3+k]-angle)))
+    var turn=Quaternion(axis,deg_to_rad(natural[i*3+k]-angle))
+    if i==4 and opposed[hand]>0.:turn*=Quaternion(Vector3.UP,-deg_to_rad(OPPOSE[k])*opposed[hand])
+    rig.set_bone_pose_rotation(b,rig.get_bone_rest(b).basis.get_rotation_quaternion()*turn)
