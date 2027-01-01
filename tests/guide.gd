@@ -1,8 +1,9 @@
 extends SceneTree
 # The arrows over the next thing, scripts/guide.gd: a player who knows nothing and only goes where the arrow points gets through three
-# rounds of water and milk. After them no arrow comes, nor after loading, nor at noon, in the evening, while she is busy or without hints.
+# rounds of water and milk. After them no arrow comes until a new game, nor after loading, nor at noon, in the evening, while she is busy or without hints.
 const Saves=preload("res://scripts/saves.gd")
 const DT=1./30.
+const FILE="user://guide_test.save"
 var farm
 var herd
 var milking
@@ -103,6 +104,69 @@ func shown():
     play(.5)
     return guide.visible and guide.modulate.a==1.
 
+# The arrow stays over one thing all the time, from the moment it has come.
+func steady(what,seconds):
+    play(.6)
+    for i in ceili(seconds/DT):
+        play(DT)
+        if under()!=what or guide.modulate.a<1.:
+            return false
+    return true
+
+func again():
+    farm.free()
+    start()
+    steps=[]
+
+# The next things the arrow leads to, as many as are expected.
+func leads(to):
+    steps=[]
+    for i in 400:
+        if steps.size()>=to.size():break
+        await step()
+        play(.2)
+    check(steps.slice(0,to.size()).map(func(w):return w.left(3))==to.map(func(w):return w.left(3)),"%s should be %s"%[steps,to])
+
+# Sit down and have a clean cow with half of her milk left, the rest is in the pail.
+func half(pail):
+    farm.set_level(farm.Fill.FRESH)
+    await step()
+    while herd.at_stool<0 or not farm.machines.standing(herd.at_stool):play(DT)
+    milking.dirt[herd.at_stool]=0.
+    while herd.tray<1.:play(DT)
+    milking.milk[herd.at_stool]=milking.milk[herd.at_stool].map(func(q):return q*.5)
+    milking.pail=pail
+    check(under()==("" if pail<milking.capacity else "milk"),"At the udder the lesson shows what to do")
+    press("seat")
+    await process_frame
+    farm.moves.finish()
+    check(not farm.player.seated and herd.at_stool>=0,"She is up and the cow waits")
+
+func cases():
+    # The milk pail is full and the water is muddy at once: first the milk, whatever the cows do, then the water.
+    again()
+    farm.set_level(farm.Fill.MUDDY)
+    milking.pail=milking.capacity
+    check(herd.at_stool<0 and steady("milk",80.) and herd.at_stool>=0,"Both pails: one arrow that does not jump while a cow comes")
+    farm.player.global_position=farm.player.seat.global_position+Vector3(.3,0.,1.2)
+    press("seat")
+    check(farm.player.seated and steady("milk",5.),"On the stool too")
+    await leads(["milk","hopper","milk","pail","bed","trough","pail","stool"])
+    # She got up in the middle of the milking.
+    for water in [farm.Fill.FRESH,farm.Fill.MUDDY]:
+        again()
+        await half(2.)
+        farm.set_level(water)
+        var j=herd.at_stool
+        check(steady("stool",10.) and herd.at_stool==j,"The cow waits half milked: back to the stool, water %d"%water)
+        await step()
+        farm.moves.finish()
+        play(3.)
+        check(farm.player.seated and under()=="" and milking.gesture()=="pull","There she goes on milking")
+    again()
+    await half(milking.capacity)
+    await leads(["milk","hopper","milk","stool"])
+
 func run():
     start()
     farm._process(DT)
@@ -151,6 +215,9 @@ func run():
         check(under()=="","After them no arrow comes")
     check(not shown(),"None is to be seen")
     saved(kept)
+    await cases()
+    print("Guide checks. Failures: %d"%failures.size())
+    quit(1 if failures else 0)
 
 func saved(kept):
     var done=bytes_to_var(var_to_bytes(Saves.collect(farm)))
@@ -170,5 +237,15 @@ func saved(kept):
         start()
         Saves.fill(farm,kept)
         check((farm.rounds.min()==0)==(day==1),"An old file of day %d: %s"%[day,farm.rounds])
-    print("Guide checks. Failures: %d"%failures.size())
-    quit(1 if failures else 0)
+    # The real file, and a new game over it.
+    Saves.path=FILE
+    farm.rounds=[3,3]
+    check(Saves.write(farm),"The file is written")
+    again()
+    check(farm.rounds==[3,3] and under()=="","The game goes on without arrows: %s"%[farm.rounds])
+    Saves.anew=true
+    again()
+    Saves.anew=false
+    Saves.path=""
+    check(farm.rounds==[0,0] and under()=="pail","A new game has them again: %s, %s"%[farm.rounds,under()])
+    DirAccess.remove_absolute(FILE)
