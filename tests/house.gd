@@ -61,5 +61,23 @@ func check_all():
                 await physics_frame
             check(player.position.distance_to(stop)>.15 and absf(player.position.y-FLOOR)<.4,"Held at %s, pushed %s from %s"%[stop,way,from])
     print("Pushed from ",spots.size()," places")
+    see_through()
     print("Failures: ",failures.size())
     quit(mini(failures.size(),1))
+
+# The sheets of tools/occluder.gd must leave every opening free: what they cover is not drawn.
+func see_through():
+    var sheets=farm.get_node("Walls").occluder
+    var lines=[]
+    for w in preload("res://tools/cottage.gd").WINDOWS:
+        for side in [-.6,.6]:for y in [1.1,2.48]:
+            var p=w[0]+w[1].cross(Vector3.UP)*side+Vector3.UP*y
+            lines.append([p-w[1]*.5,p+w[1]*.6])
+    for i in WAY.size()-1:lines.append([Vector3(WAY[i][0],1.7,WAY[i][1]),Vector3(WAY[i+1][0],1.7,WAY[i+1][1])])
+    # The windows of the barn, and its gates from end to end.
+    for x in [3.6,7.5,11.4]:for y in [2.45,3.1]:lines.append([Vector3(x,y,-9.6),Vector3(x,y,-1.9)])
+    for z in [-6.9,-4.6]:for y in [.1,2.9]:lines.append([Vector3(0.,y,z),Vector3(15.,y,z)])
+    for l in lines:
+        for i in range(0,sheets.indices.size(),3):
+            var t=range(i,i+3).map(func(k):return sheets.vertices[sheets.indices[k]])
+            check(Geometry3D.segment_intersects_triangle(l[0],l[1],t[0],t[1],t[2])==null,"A sheet of the occluder is before the view %s"%[l])

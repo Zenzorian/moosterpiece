@@ -50,8 +50,8 @@ void vertex(){
     }
 #endif
 #ifdef LAWN
-    // The low quality has half of the blades, so they are wider. The normal of a blade leans along its width.
-    if(farm_mist.y>.5)VERTEX+=vec3(normalize(NORMAL.xz),0.).xzy*UV.x*.5;
+    // The low and the medium quality have half of the blades, so they are wider. The normal of a blade leans along its width.
+    if(farm_mist.y>.25)VERTEX+=vec3(normalize(NORMAL.xz),0.).xzy*UV.x*.5;
 #endif
     wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
     wn=normalize(MODEL_NORMAL_MATRIX*NORMAL);

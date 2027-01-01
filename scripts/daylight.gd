@@ -32,8 +32,11 @@ var sky
 var valley
 var env
 # The low quality: no pass of the valley air over the whole frame, its haze is in the shaders, and the far land is a picture in the sky.
-# The shadows are coarser, the lawn has half of its blades, and there is neither SMAA nor glow.
+# The shadows are coarser, the lawn has half of its blades, and there is neither SMAA nor glow. The medium one has the shadows and
+# the lawn of the low one and no SMAA either, but the air, the far land and the glow of the high one.
 var low=false
+# As in scripts/settings.gd: 0 low, 2 medium, 1 high.
+var level=1
 
 static func ramp(values):
     var g=Gradient.new()
@@ -64,20 +67,25 @@ func _init(scene):
     sky=env.sky.sky_material
     valley=farm.player.eyes.get_node("Valley air").mesh.material
 
-func quality(poor):
-    if poor==low:return
-    low=poor
+func quality(n):
+    if n==level:return
+    level=n
+    low=n==0
+    var high=n==1
     farm.player.eyes.get_node("Valley air").visible=not low
-    for n in farm.get_node("Alpine meadow").get_children():if n.name.begins_with("Far "):n.visible=not low
-    for n in farm.get_node("Valley/Wind in the grass").get_children():if n.name.begins_with("Spare "):n.visible=not low
+    for g in farm.get_node("Alpine meadow").get_children():if g.name.begins_with("Far "):g.visible=not low
+    for g in farm.get_node("Valley/Wind in the grass").get_children():if g.name.begins_with("Spare "):g.visible=high
     if low:sky.set_shader_parameter("far_view",load("res://art/FarValley.webp"))
     sky.set_shader_parameter("far_on",low)
     var usual=ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/size")
-    RenderingServer.directional_shadow_atlas_set_size(usual/2 if low else usual,true)
-    farm.sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if low else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+    RenderingServer.directional_shadow_atlas_set_size(usual if high else usual/2,true)
+    farm.sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if high else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
     # With the border nearer the small things past it lose their shadows.
-    farm.sun.directional_shadow_split_1=.3 if low else .1
-    farm.get_tree().root.screen_space_aa=Viewport.SCREEN_SPACE_AA_DISABLED if low else ProjectSettings.get_setting("rendering/anti_aliasing/quality/screen_space_aa")
+    farm.sun.directional_shadow_split_1=.1 if high else .3
+    # Hard shadows for a third less than soft ones. The coarse map would draw stripes on a wall in a slanting sun, so it stands off more.
+    farm.sun.light_angular_distance=1.1 if high else 0.
+    farm.sun.shadow_bias=.043 if high else .08
+    farm.get_tree().root.screen_space_aa=ProjectSettings.get_setting("rendering/anti_aliasing/quality/screen_space_aa") if high else Viewport.SCREEN_SPACE_AA_DISABLED
     env.glow_enabled=not low
     apply(maxf(last,0.))
 
@@ -138,7 +146,7 @@ func apply(t):
     sky.set_shader_parameter("far_hour",hour+inverse_lerp(HOURS[hour],HOURS[hour+1],t))
     var tone=valley.get_shader_parameter("air_color")
     RenderingServer.global_shader_parameter_set("farm_air",Vector4(tone.x,tone.y,tone.z,valley.get_shader_parameter("haze")))
-    RenderingServer.global_shader_parameter_set("farm_mist",Vector2(valley.get_shader_parameter("mist_amount"),float(low)))
+    RenderingServer.global_shader_parameter_set("farm_mist",Vector2(valley.get_shader_parameter("mist_amount"),[1.,0.,.5][level]))
     env.glow_intensity=glow.sample(t)
     paper.set_shader_parameter("vignette",.082+.042*smoothstep(.72,1.,t))
     RenderingServer.global_shader_parameter_set("farm_evening",Vector3(t,smoothstep(.83,.98,t),1.-smoothstep(.04,.27,t)))

@@ -11,7 +11,7 @@ func run():
     Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
     farm.herd.set_process(false)
     var low="low" in OS.get_cmdline_user_args()
-    if low:farm.daylight_cycle.quality(true)
+    if low:farm.daylight_cycle.quality(0)
     var folder="res://previews/evening/"+("low" if low else "high")
     DirAccess.make_dir_recursive_absolute(folder)
     farm.daylight_cycle.phase=1.

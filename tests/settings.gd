@@ -104,8 +104,16 @@ func run():
     var sky_glows=func():return farm.get_node("Summer").environment.glow_enabled
     var same=func(on):return air.visible==on and far.all(func(n):return n.visible==on) and spare.all(func(n):return n.visible==on) and (sky.get_shader_parameter("far_on")==true)!=on and sky_glows.call()==on and (root.screen_space_aa!=Viewport.SCREEN_SPACE_AA_DISABLED)==on and (farm.sun.directional_shadow_mode==DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS)==on
     check(far.size()==25 and spare.size()==28 and same.call(true) and o.texts.quality.text=="Высокое","The high quality is the first: %d"%far.size())
+    # The medium one: the shadows and the lawn of the low one, the air, the far land and the glow of the high one.
     o.step("quality",-1)
-    check(same.call(false) and sky.get_shader_parameter("far_view")!=null and o.texts.quality.text=="Низкое","The low one has a picture of the far land")
+    check(Settings.values.quality==2 and o.texts.quality.text=="Среднее" and not o.arrows.quality[0].disabled and not o.arrows.quality[1].disabled,"The medium quality is between the two")
+    check(air.visible and far.all(func(n):return n.visible) and not sky.get_shader_parameter("far_on") and sky_glows.call() and spare.all(func(n):return not n.visible),"It keeps the air and the far land, with a thin lawn")
+    check(farm.sun.directional_shadow_mode==DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS and farm.sun.light_angular_distance==0. and root.screen_space_aa==Viewport.SCREEN_SPACE_AA_DISABLED,"Its shadows are simple, and there is no SMAA")
+    Settings.path=FILE
+    Settings.begin(FILE)
+    check(Settings.values.quality==2,"The file keeps it")
+    o.step("quality",-1)
+    check(o.arrows.quality[0].disabled and same.call(false) and sky.get_shader_parameter("far_view")!=null and o.texts.quality.text=="Низкое","The low one has a picture of the far land")
     for pair in [[0.,0.],[.06,.5],[.5,3.],[1.,6.]]:
         farm.daylight(pair[0])
         check(is_equal_approx(sky.get_shader_parameter("far_hour"),pair[1]),"Its state of the day at %.2f: %s"%[pair[0],sky.get_shader_parameter("far_hour")])
@@ -127,7 +135,7 @@ func run():
         early.load(FILE)
         check(early.get_value("display","window/size/mode.template")==Settings.MODES[i],"The next start of a build opens in mode %d at once"%i)
     var bad=ConfigFile.new()
-    for pair in [["sound",7.],["music","loud"],["mode",9],["window",-3],["full",1],["quality",2],["sync",true],["fps",-60],["meter",1]]:bad.set_value("settings",pair[0],pair[1])
+    for pair in [["sound",7.],["music","loud"],["mode",9],["window",-3],["full",1],["quality",3],["sync",true],["fps",-60],["meter",1]]:bad.set_value("settings",pair[0],pair[1])
     bad.save(FILE)
     Settings.begin(FILE)
     check(Settings.values==Settings.FIRST,"A spoiled file changes nothing: %s"%Settings.values)

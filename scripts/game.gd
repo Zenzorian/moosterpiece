@@ -363,7 +363,7 @@ func daylight(t):
     daylight_cycle.apply(clampf(t,0.,1.))
 
 func quality():
-    daylight_cycle.quality(preload("res://scripts/settings.gd").values.quality==0)
+    daylight_cycle.quality(preload("res://scripts/settings.gd").values.quality)
 
 # Milk price with the care bonuses.
 func price():

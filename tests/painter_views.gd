@@ -37,7 +37,7 @@ func run():
     herd.noon=true
     farm.daylight(.5)
     farm.daylight_cycle.phase=.5
-    if "low" in only:farm.daylight_cycle.quality(true)
+    if "low" in only:farm.daylight_cycle.quality(0)
     player.set_physics_process(false)
     await frames(3)
     await farm.painter.warm()

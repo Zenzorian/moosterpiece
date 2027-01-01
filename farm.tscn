@@ -6,6 +6,7 @@
 [ext_resource type="Material" path="res://shaders/soil.tres" id="soil"]
 [ext_resource type="Material" path="res://shaders/bark.tres" id="orchard_bark"]
 [ext_resource type="Material" path="res://shaders/tree.tres" id="breeze"]
+[ext_resource type="ArrayOccluder3D" path="res://meshes/walls.occ" id="walls"]
 [ext_resource type="PackedScene" path="res://parcel.scn" id="parcel"]
 [ext_resource type="PackedScene" path="res://courtyard.scn" id="yard"]
 [ext_resource type="PackedScene" path="res://landscape.scn" id="mountains"]
@@ -3389,6 +3390,9 @@ cast_shadow = 0
 extra_cull_margin = 6500.0
 ignore_occlusion_culling = true
 mesh = SubResource("AirQuad")
+
+[node name="Walls" type="OccluderInstance3D" parent="."]
+occluder = ExtResource("walls")
 
 [node name="Parcel" parent="." instance=ExtResource("parcel")]
 

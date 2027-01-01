@@ -1,7 +1,7 @@
 extends RefCounted
 # The sound and the screen the player has chosen, the file they are kept in and what they change in the engine. scripts/options.gd
 # shows them. The first values are those of project.godot.
-# quality: 0 is low, 1 is high, see quality() in scripts/daylight.gd. window: height of the window. full: height the farm is drawn at on the whole screen, 0 is that of the screen. sync: a place in SYNCS. fps: 0 is no limit. meter: scripts/meter.gd shows the frames per second. language: a key of LANGUAGES, "" is that of the system.
+# quality: 0 is low, 2 is medium, 1 is high as in the files from before the medium one, see quality() in scripts/daylight.gd. window: height of the window. full: height the farm is drawn at on the whole screen, 0 is that of the screen. sync: a place in SYNCS. fps: 0 is no limit. meter: scripts/meter.gd shows the frames per second. language: a key of LANGUAGES, "" is that of the system.
 const FIRST={sound=1.,music=1.,mode=2,window=720,full=0,quality=1,sync=2,fps=120,meter=false,language=""}
 const MODES=[Window.MODE_WINDOWED,Window.MODE_FULLSCREEN,Window.MODE_EXCLUSIVE_FULLSCREEN]
 # Without sync a moving picture tears. The fast one shows the last whole frame at every turn of the monitor and does not hold the game back.
@@ -34,7 +34,7 @@ static func fits(k,v):
         "window":return v in HEIGHTS
         "full":return v==0 or v in HEIGHTS
         "fps":return v in RATES
-        "quality":return v in [0,1]
+        "quality":return v in choices(k)
         "sync":return v>=0 and v<SYNCS.size()
         "language":return v=="" or v in LANGUAGES
     return true
@@ -123,7 +123,7 @@ static func choices(k):
         "mode":return range(MODES.size())
         "meter":return [false,true]
         "sync":return range(SYNCS.size())
-        "quality":return [0,1]
+        "quality":return [0,2,1]
         "fps":return RATES
         "language":return LANGUAGES.keys()
     var room=screen_size()
@@ -138,7 +138,7 @@ static func says(k):
         "mode":return ["В окне","Окно без рамки","Полный экран"][v]
         "sync":return ["Выключена","Быстрая","Включена"][v]
         "meter":return "Включён" if v else "Выключен"
-        "quality":return ["Низкое","Высокое"][v]
+        "quality":return ["Низкое","Высокое","Среднее"][v]
         "fps":return str(v) if v else "Без предела"
         "language":return LANGUAGES[language()]
         "window":return "%d x %d"%[wide(v).x,v]

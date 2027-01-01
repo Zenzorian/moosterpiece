@@ -105,6 +105,7 @@ func run():
     say("screen %s, milliseconds of the graphics card"%root.size)
     var kinds={
         "high":func():usual(1),
+        "medium":func():usual(2),
         "low":func():pass,
         "low, 67%":func():root.scaling_3d_scale=.67,
         "low, 33%":func():root.scaling_3d_scale=.33,

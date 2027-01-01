@@ -608,6 +608,10 @@ msgid "Низкое"
 msgstr "低"
 
 #: scripts/settings.gd
+msgid "Среднее"
+msgstr "中"
+
+#: scripts/settings.gd
 msgid "Высокое"
 msgstr "高"
 

@@ -64,7 +64,7 @@ Esc, потом «Настройки», или «Настройки» в гла�
 - Общая громкость и громкость музыки.
 - Режим экрана: в окне, окно без рамки на весь экран, полный экран.
 - Разрешение. В окне это размер окна, от 960 x 540 до размера монитора. На весь экран монитор остаётся в своём разрешении, а ферма рисуется в выбранном и растягивается, надписи при этом чёткие. Меньше разрешение — быстрее игра.
-- Качество графики. На низком дальние холмы и лес — картинка, дымка и тени проще, нет SMAA и свечения. Кадр примерно на треть короче.
+- Качество графики: высокое, среднее или низкое. На среднем проще тени, вдвое меньше травинок на газоне и нет SMAA, кадр короче примерно на пятую часть. На низком ещё и дальние холмы и лес — картинка, дымка проще, нет свечения, кадр короче примерно на 40 %.
 - Вертикальная синхронизация и предел FPS: от 30 до 240 или без предела, исходный 120.
 
 ## Сохранения
@@ -203,6 +203,7 @@ sh tests/all.sh                                                         # все
 "$GODOT" --resolution 1440x810 -s res://tests/sketch_views.gd          # набросок и четыре ступени картины в previews/sketch, с «-- house» картины на стене
 "$GODOT" --resolution 1440x810 --fixed-fps 60 -s res://tests/painter_views.gd  # полдень, вечер и стена в previews/painter, с «-- wall» все 14 картин, с «-- low» низкое качество
 "$GODOT" -s res://tests/vegetation.gd
+"$GODOT" --resolution 1440x810 -s res://tests/occluder_views.gd           # заслон в стенах прячет только то, чего не видно
 "$GODOT" --resolution 1440x810 -s res://tests/performance.gd
 "$GODOT" --resolution 1440x810 -s res://tests/performance.gd -- machines   # со всеми автоматами
 "$GODOT" --resolution 1440x810 -s res://tests/performance.gd -- menu       # меню
@@ -223,6 +224,7 @@ GODOT=/Applications/Godot.app/Contents/MacOS/Godot
 "$GODOT" --headless -s res://tools/vessels.gd   # колонка, корыто, бак для молока и ведро с дужкой; одно из них: -- pump, trough, tank, pail или bail
 "$GODOT" --headless -s res://tools/cottage.gd   # дом внутри: стены, двери, мебель; одно из них: -- rooms, girl, kitchen или bath
 "$GODOT" --headless -s res://tools/barn.gd      # ячейки коровника: перегородки, солома, кадки
+"$GODOT" --headless -s res://tools/occluder.gd  # заслон в стенах коровника и дома, meshes/walls.occ: что за ним, не рисуется
 "$GODOT" --headless -s res://tools/feeding.gd   # корм трёх видов, ящик для него и кормораздатчик, потом pack.gd на feed_*.res и feeder.res
 "$GODOT" --headless -s res://tools/bell.gd      # колокол у помоста: столб, купол, верёвка, потом pack.gd
 "$GODOT" --headless -s res://tools/relief.gd

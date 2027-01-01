@@ -12,10 +12,10 @@ float passing_cloud(vec2 p,float seconds){
 global uniform sampler2D farm_currents : filter_linear_mipmap, repeat_enable;
 // The colour of the air, w its haze.
 global uniform vec4 farm_air;
-// x the mist over the pastures, y 1 on the low quality.
+// x the mist over the pastures, y 1 on the low quality, .5 on the medium one: a thin lawn, but the air is a pass.
 global uniform vec2 farm_mist;
 vec4 valley_air(vec3 p,float d,float seconds){
-    if(farm_mist.y<.5)return vec4(0.);
+    if(farm_mist.y<.75)return vec4(0.);
     float air=farm_air.w*pow(smoothstep(60.,5200.,d),.75);
     float drift=textureLod(farm_currents,p.xz*.009+seconds*vec2(.0009,-.00037),2.).b;
     float hollow=1.-smoothstep(-4.,9.,p.y+7.-14.*drift);
