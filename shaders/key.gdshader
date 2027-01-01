@@ -11,6 +11,8 @@ uniform float press=0.;
 // Pixels of the screen for one of the drawing. A big one keeps the thin lines of the pencil, its button is pale until it is pressed.
 uniform float zoom=1.;
 uniform float seed=0.;
+// The paper left round an arrow that is cut out and hangs in the world, see scripts/guide.gd.
+uniform float rim=0.;
 const vec3 PENCIL=vec3(.271,.18,.141);
 const vec3 RED=vec3(.72,.2,.14);
 const vec3 PAPER=vec3(.995,.98,.945);
@@ -46,8 +48,14 @@ void fragment(){
     float body=box(p,vec2(1.2),size-1.2,mouse==0?5.5:min(size.x,size.y)*.5-1.2,0.);
     if(mouse==-1){
         // The shaft gets wider towards the head.
-        float end=mix(9.,size.y-1.,press),t=end-p.y,x=abs(p.x-mid.x+(n(p.y*.12)-.5)*1.2);
+        p.y-=rim;
+        float end=mix(9.,size.y-1.-2.*rim,press),t=end-p.y,x=abs(p.x-mid.x+(n(p.y*.12)-.5)*1.2);
         body=min(max(x-1.1-.9*p.y/end-(n(p.y*.5+step(mid.x,p.x)*50.)-.5)*.4,max(1.-p.y,8.-t)),max((x-t*.6)*.86,t-9.-(n(p.x*.4)-.5)));
+        if(rim>0.){
+            float edge=body-rim*(.8+.3*n((p.x+p.y)*.9));
+            over(c,PENCIL,.3*smoothstep(.7,-.3,edge));
+            over(c,PAPER,cover(edge));
+        }
         over(c,RED,max(hatch(p,2.6),.78)*.85*cover(body));
     }else if(mouse==-2){
         // Each long side wanders by itself.
