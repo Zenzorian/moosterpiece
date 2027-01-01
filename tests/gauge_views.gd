@@ -1,6 +1,6 @@
 extends "res://tests/milking_views.gd"
 # --resolution 1440x810 -s res://tests/gauge_views.gd -- [folder]
-# The pails in the corners in the game itself: washing, milking, a pail in the hand in the yard, a dirty and an empty one, and the
+# The pails in the corners in the game itself: washing, milking, a pail in the hand in the yard, the feed in the barn, a dirty and an empty one, and the
 # two edges of a wide screen. The pictures go to previews/gauges, or to the folder in it.
 var folder="res://previews/gauges/"
 
@@ -53,6 +53,11 @@ func render():
     await yard("YardMilk",farm.milk_pail,Vector3(-11.6,.03,6.2),PI*.72)
     farm.set_level(farm.Fill.MUDDY)
     await yard("YardMud",farm.pail,Vector3(-6.2,.03,4.6),PI-.1)
+    for kind in 3:
+        farm.feeding.kind=kind
+        farm.feeding.scoops=3-kind
+        farm.feeding.show_state()
+        await yard("Feed%d"%kind,farm.feeding.pail,Vector3(4.6,.03,-5.6),-PI*.5)
     player.rotation.y=0.
     player.position=Vector3(-8.7,.03,-4.)
     player.toggle_seat()

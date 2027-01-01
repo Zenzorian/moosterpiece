@@ -1,11 +1,12 @@
 extends SceneTree
-# The two pails in the lower corners, scripts/gauge.gd: when they are there, what they say, that the liquid follows the pails of the
+# The pails in the lower corners, scripts/gauge.gd: when they are there, what they say, that the liquid follows the pails of the
 # game, and that no hint and no money lies on them in any language.
 const Settings=preload("res://scripts/settings.gd")
 var farm
 var player
 var milk
 var water
+var feed
 var failures=[]
 
 func _initialize():
@@ -21,6 +22,7 @@ func pass_time(seconds):
 
 func shown():
     pass_time(.5)
+    check(feed.visible==(farm.carried==farm.feeding.pail) and not (feed.visible and water.visible),"The feed is there with its pail alone")
     return [milk.visible,water.visible]
 
 func painted(gauge,what):
@@ -37,6 +39,7 @@ func run():
     var fill=farm.Fill
     milk=farm.gauges[0]
     water=farm.gauges[1]
+    feed=farm.gauges[2]
     player.set_physics_process(false)
     for n in [herd,farm,m,w,m.hands,farm.moves]:n.set_process(false)
     await physics_frame
@@ -134,6 +137,20 @@ func run():
     farm.set_level(fill.MUDDY)
     m.pail=m.capacity
     check(shown()==[true,true],"A full and a dirty pail call from everywhere")
+    # The feed takes the corner of the water, even of dirty water that calls.
+    var f=farm.feeding
+    for scoops in [0,3,2,1]:
+        f.scoops=scoops
+        farm.carry(f.pail)
+        check(shown()==[true,false] and feed.get_global_rect()==Rect2(1274.,610.,138.,172.),"The feed pail in the hand")
+        pass_time(1.)
+        check(feed.says()=="%d/3"%scoops and feed.number.text==feed.says() and is_equal_approx(painted(feed,"level"),scoops/3.),"Feed for %d tubs: %s, %s"%[scoops,feed.says(),painted(feed,"level")])
+    for kind in 3:
+        f.kind=kind
+        pass_time(.1)
+        check(painted(feed,"crop")==f.FEEDS[kind].dust and painted(feed,"apples")==(kind==2),"The feed on the sheet is that of the tubs: %d"%kind)
+    farm.carry(null)
+    check(shown()==[true,true],"The dirty water is back")
     w.pipes=true
     w.spring=true
     check(shown()==[false,false],"Neither with the pipes and water of their own")

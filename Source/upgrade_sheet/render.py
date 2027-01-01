@@ -1,5 +1,5 @@
 # Paint the upgrade sheet for the game into art/: the sheet with every skill in each of the four states, the map of the cells, the coin
-# and the two empty pails of the gauges.
+# and the three empty pails of the gauges.
 #   python3 render.py          needs Pillow and Chrome or Edge
 import base64,io,os,shutil,subprocess,sys,tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -9,7 +9,7 @@ HERE=Path(__file__).resolve().parent
 ART=HERE.parent.parent/"art"
 BROWSER=next((b for b in [shutil.which("google-chrome"),shutil.which("chromium"),"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",r"C:\Program Files\Google\Chrome\Application\chrome.exe",r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"] if b and os.path.exists(b)),None)
 SIZE=(2560,1440)
-PLAIN={"coin":"SkillCoin.png","milk":"PailMilk.png","water":"PailWater.png"}
+PLAIN={"coin":"SkillCoin.png","milk":"PailMilk.png","water":"PailWater.png","feed":"PailFeed.png"}
 
 def paint(what):
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:

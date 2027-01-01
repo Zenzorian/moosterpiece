@@ -113,7 +113,7 @@ var full=0.
 var pool=MeshInstance3D.new()
 var hints=preload("res://scripts/notes.gd").new()
 const Gauge=preload("res://scripts/gauge.gd")
-var gauges=[Gauge.new(self,true),Gauge.new(self,false)]
+var gauges=["milk","water","feed"].map(func(kind):return Gauge.new(self,kind))
 # How much of each lesson of lesson.gd the player has done, 0..1, by the names of milking.gesture().
 var learned={}
 var lesson=preload("res://scripts/lesson.gd").new(self)

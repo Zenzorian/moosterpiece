@@ -1,7 +1,9 @@
 extends "res://scripts/paper_button.gd"
-# A pail cut in half on the paper of the buttons, in a lower corner of the screen: the milk at the left, the wash water at the right.
+# A pail cut in half on the paper of the buttons, in a lower corner of the screen: the milk at the left, the wash water or the feed
+# at the right, where only one of them is at a time.
 # The empty pail is painted in Source/upgrade_sheet/pails.js, shaders/pail.gdshader fills it. In the world washing does not empty the
-# pail, so the water keeps its level and changes its colour; the number tells how often it was used.
+# pail, so the water keeps its level and changes its colour; the number tells how often it can still be used. The feed has the tubs it is
+# still enough for.
 const SIZE=Vector2(138.,172.)
 # From the edges of the screen, the same as the hints.
 const EDGE=28
@@ -15,30 +17,31 @@ const FILL=.9
 const TURN=.6
 const FADE=.25
 var game
-var milk=false
+# "milk", "water" or "feed".
+var kind
 var level=0.
 var dirt=0.
 var picture=TextureRect.new()
 var number=Label.new()
 
-func _init(farm,is_milk):
+func _init(farm,what):
     super()
     game=farm
-    milk=is_milk
+    kind=what
     focus_mode=FOCUS_NONE
     mouse_filter=MOUSE_FILTER_IGNORE
     # Each pail keeps its side in every language.
     layout_direction=LAYOUT_DIRECTION_LTR
     custom_minimum_size=SIZE
     modulate.a=0.
-    picture.texture=preload("res://art/PailMilk.png") if milk else preload("res://art/PailWater.png")
+    picture.texture={milk=preload("res://art/PailMilk.png"),water=preload("res://art/PailWater.png"),feed=preload("res://art/PailFeed.png")}[kind]
     picture.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
     picture.texture_filter=TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
     picture.position=PLACE.position
     picture.size=PLACE.size
     picture.material=ShaderMaterial.new()
     picture.material.shader=preload("res://shaders/pail.gdshader")
-    picture.material.set_shader_parameter("milk",milk)
+    picture.material.set_shader_parameter("kind",["water","milk","feed"].find(kind))
     picture.material.set_shader_parameter("bristle",preload("res://art/Gouache.png"))
     number.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
     number.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
@@ -52,17 +55,20 @@ func _init(farm,is_milk):
         add_child(n)
 
 func _ready():
-    set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT if milk else PRESET_BOTTOM_RIGHT,PRESET_MODE_MINSIZE,EDGE)
+    set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT if kind=="milk" else PRESET_BOTTOM_RIGHT,PRESET_MODE_MINSIZE,EDGE)
 
 # At the stool both pails, in the hand the one that is carried. Where machines use a pail without the player, also when it has to be
-# emptied. The pipes take the milk pail away, with water of their own the washers need no pail.
+# emptied, unless the feed is in its corner. The pipes take the milk pail away, with water of their own the washers need no pail.
 func wanted():
     var m=game.machines
-    if milk:return not m.pipes and (game.player.seated or game.carried==game.milk_pail or m.bays>0 and game.milking.pail>=game.milking.capacity-.001)
-    return not m.spring and (game.player.seated or game.carried==game.pail or m.wash and game.contents!=game.Fill.FRESH)
+    var feed=game.carried==game.feeding.pail
+    if kind=="feed":return feed
+    if kind=="milk":return not m.pipes and (game.player.seated or game.carried==game.milk_pail or m.bays>0 and game.milking.pail>=game.milking.capacity-.001)
+    return not feed and not m.spring and (game.player.seated or game.carried==game.pail or m.wash and game.contents!=game.Fill.FRESH)
 
 func says():
-    if milk:
+    if kind=="feed":return "%d/%d"%[game.feeding.scoops,game.feeding.HEAPS]
+    if kind=="milk":
         var much=game.milking.pail
         var room=game.milking.capacity
         return "%s/%d"%["0" if much<.05 else str(int(room)) if much>=room-.001 else game.tenth(much),room]
@@ -72,7 +78,7 @@ func says():
     return "%d/%d"%[0 if game.contents==game.Fill.MUDDY else times-int(game.murk*times+.001),times]
 
 func follow(dt):
-    var goal=game.milking.pail/game.milking.capacity if milk else 0. if game.contents==game.Fill.EMPTY else 1.
+    var goal=game.milking.pail/game.milking.capacity if kind=="milk" else float(game.feeding.scoops)/game.feeding.HEAPS if kind=="feed" else 0. if game.contents==game.Fill.EMPTY else 1.
     var mud=1. if game.contents==game.Fill.MUDDY else game.murk
     var unseen=modulate.a==0.
     # New water is clean at once, and what runs out keeps its colour.
@@ -84,6 +90,9 @@ func follow(dt):
     if not visible:return
     picture.material.set_shader_parameter("level",level)
     picture.material.set_shader_parameter("dirt",dirt)
+    if kind=="feed":
+        picture.material.set_shader_parameter("crop",game.feeding.FEEDS[game.feeding.kind].dust)
+        picture.material.set_shader_parameter("apples",game.feeding.kind==2)
     var now=says()
     if now==number.text:return
     number.text=now
