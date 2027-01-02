@@ -8,9 +8,10 @@ const FEEDS=[{heap="feed_hay",dust=Color("d2bd62"),litres=[4.,6.]},
     {heap="feed_clover",dust=Color("86ab4c"),litres=[6.,8.]},
     {heap="feed_apples",dust=Color("e2b064"),litres=[8.,12.]}]
 const SKILLS=["milk8","milk12"]
-# The tub of a stall beside the middle of it, see TUB in tools/barn.gd, the oats in it and how deep a heap sinks into them.
+# The tub of a stall beside the middle of it, see TUB in tools/barn.gd, the top of the oats in it and the middle of the heap in a full one.
 const TUB=Vector2(.47,.79)
-const OATS=.262
+const OATS=.140
+const FULL=.262
 # The box with the feed on the front bale, and the pail before it.
 const STORE=Vector3(4.03,.378,-3.40)
 const BOX=Vector3(.74,.17,.42)
@@ -114,7 +115,7 @@ func noon():
     tubs.fill(0.)
     game.milking.enrich(litres())
 
-# The bell rings: the herd has its feed.
+# The noon is over: the herd has its feed.
 func served():
     if feeder:tubs.fill(1.)
     game.milking.enrich(litres())
@@ -124,7 +125,7 @@ func left():
     return clampf((1.5 if herd.lap>0 else .5)-herd.progress(),0.,1.)
 
 func by_hand():
-    return herd.noon and not feeder and game.noon_deed!="sketch"
+    return herd.noon and not feeder and game.noon_deed=="feed"
 
 func full():
     return tubs.all(func(a):return a==1.)
@@ -159,7 +160,7 @@ func before(s):
     off.z=signf(-5.75-at.z)*maxf(absf(off.z),.4)
     off=off.normalized()
     at+=off.cross(Vector3.UP)*.16
-    return [at+off*.58,at+Vector3.UP*OATS]
+    return [at+off*.58,at+Vector3.UP*FULL]
 
 # A cow is there already, has her head over the tub or walks in or out of the stall: the player would bend into her.
 func busy(s):
@@ -214,8 +215,7 @@ func strew(s):
             fall(pail.to_global(Vector3(0.,.33,-.12)),(u-from[0])*.75)
             from[0]=u,end=func():
                 tubs[s]=1.
-                scoops-=1
-                if game.noon_free():game.noon_deed="feed"},
+                scoops-=1},
         {time=.5,to={"raise":0.,"tip":0.,"askew":0.},free=true}])
 
 # Feed runs from a place.
@@ -241,8 +241,9 @@ func show_state():
         if shown_tubs[s]==amount:continue
         shown_tubs[s]=amount
         heaps[s].visible=amount>.02
-        # It comes up out of the oats and goes down into them.
-        heaps[s].position.y=OATS-.07*(1.-amount)
+        # It comes up out of the oats and goes down into them. The tub is narrower there.
+        heaps[s].position.y=lerpf(OATS-.08,FULL,amount)
+        heaps[s].scale=Vector3(1.,1.,1.)-Vector3(.14,0.,.14)*(1.-amount)
     if shown_scoops==scoops:return
     shown_scoops=scoops
     load_.visible=scoops>0

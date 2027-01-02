@@ -17,14 +17,6 @@ func run():
     for n in [farm.milking,hands,farm.machines,farm.herd]:n.set_process(true)
     player.set_physics_process(true)
     var fill=farm.Fill
-    # At noon the bell calls the herd. Afterwards the rope swings out by itself.
-    farm.herd.noon=true
-    await stage(Vector3(-9.4,.03,-3.6),.7)
-    check(farm.interact(false)=="E   Позвонить в колокол","The bell can be rung: "+farm.interact(false))
-    await act("Ring the bell",func():farm.interact(true),func():return not farm.herd.noon and heard.get("Call",0)==3)
-    check(farm.interact(false)=="E   Позвонить в колокол","It can be rung again: "+farm.interact(false))
-    await wait(600)
-    check(farm.bell.swing==0. and farm.herd.phase.has(farm.herd.IN),"The bell rests, the herd is on its way")
     await stage(Vector3(-7.6,.03,-3.9),.3)
     await act("Take the wash pail",func():farm.interact(true),func():return farm.carried==farm.pail)
     await stage(Vector3(-5.1,.03,10.3),PI)
@@ -48,7 +40,18 @@ func run():
     farm.set_level(fill.FRESH)
     await stage(Vector3(-8.2,.03,-3.9),.2)
     await act("Sit down",player.toggle_seat,func():return player.seated and player.eyes.global_position.distance_to(player.LEAN)<.02)
+    # Neither hand goes through the deck before the stool.
+    var sunk=[0.]
+    var watch_deck=func():
+        for h in 2:
+            var rig=hands.rigs[h]
+            for b in rig.get_bone_count():
+                var p=rig.global_transform*rig.get_bone_global_pose(b).origin
+                if p.z< -5.3:sunk[0]=maxf(sunk[0],.56-p.y)
+    process_frame.connect(watch_deck)
     await act("Rinse the cloth",func():farm.interact(true),func():return m.cloth==1. and m.soak==0. and m.rag)
+    process_frame.disconnect(watch_deck)
+    check(sunk[0]<.005,"The hands stay out of the deck: %.3f"%sunk[0])
     m.dirt[0]=0.
     await act("The milk pail goes under the udder",func():pass,func():return farm.herd.tray==1. and farm.milk_pail.position.is_equal_approx(farm.UNDER),2.2,.3)
     m.milk[0]=[0.,0.,0.,0.]
@@ -93,11 +96,49 @@ func run():
     await act("Put the milk pail down",func():farm.interact(true),func():return farm.carried==null)
     await stage(player.bench.to_global(Vector3(0.,.03,.94)),player.bench.global_rotation.y)
     await act("Sit down on the bench",player.toggle_seat,func():return player.resting)
-    await act("Get up from the bench",player.toggle_seat,func():return not player.resting)
+    await turns("bench")
+    # The things on the bench, from the seat and standing before it: each is taken, comes back to its place and may be taken again.
+    var treats=farm.picnic
+    check(treats.apples.size()==10,"Ten apples in the basket: %d"%treats.apples.size())
+    for sits in [true,false]:
+        if not sits:await act("Get up from the bench",player.toggle_seat,func():return not player.resting)
+        for what in ["Отпить из кружки","Взять яблоко","Открыть книгу"]:
+            if not sits:await stage(player.bench.to_global(Vector3(0.,.03,.94)),player.bench.global_rotation.y)
+            var thing=treats.mug if what=="Отпить из кружки" else treats.book if what=="Открыть книгу" else treats.apples[treats.eaten]
+            var was=thing.global_transform
+            var eaten=treats.eaten
+            check(farm.interact(false)=="","Nothing is on offer before she looks at it: "+farm.interact(false))
+            # As far as she can turn on the bench. The eyes move with the turn.
+            var to
+            for i in 4:
+                to=thing.global_position-player.eyes.global_position
+                player.rotation.y=player.within(atan2(-to.x,-to.z))
+                player.sight()
+            player.eyes.rotation.x=atan2(to.y,Vector2(to.x,to.z).length())
+            player.sight()
+            await wait(40)
+            check(farm.interact(false)=="R   "+what,"She looks at it: %s, not %s"%[farm.interact(false),what])
+            var key=InputEventAction.new()
+            key.action="use"
+            key.pressed=true
+            await act(what+(", sitting" if sits else ", standing"),player.press.bind(key),func():return thing.global_transform.is_equal_approx(was) and treats.cover.rotation.length()<.001 and player.resting==sits and treats.eaten==eaten+int(what=="Взять яблоко") and thing.visible==(what!="Взять яблоко"))
+            player.eyes.rotation.x=.3
+            player.sight()
+    farm.day+=1
+    await wait(2)
+    check(treats.eaten==0 and treats.apples.all(func(a):return a.visible),"The next day the basket is full")
+    farm.day-=1
+    await wait(2)
     # At noon she sits down on the grass with a sheet and draws, scripts/sketch.gd. The arms reach every corner of it.
     farm.day=2
     farm.herd.noon=true
+    farm.noon_deed="sketch"
+    # A cat that happens to pass would take the key E for itself.
+    for c in farm.cats:
+        c.set_process(false)
+        c.global_position=Vector3(0.,0.,-60.)
     await stage(Vector3(-9.6,.03,3.6),-1.)
+    check(farm.interact(false)=="E   Сесть и рисовать","Nothing else is on offer there: "+farm.interact(false))
     await act("Sit down to draw",func():farm.interact(true),func():return farm.scene and player.resting and player.eyes.global_position.y<1.)
     var sketch=farm.scene
     await act("Take the view",sketch.take,func():return sketch.ready_to_draw(),1.2)
@@ -199,7 +240,7 @@ func run():
     for kind in ["splash","wave","plop","patter","dust"]:check(shown.has(kind),"Effect shown: "+kind)
     # The sounds of the actions, see DEEDS in scripts/sound.gd.
     print("Heard: ",heard)
-    for n in ["Draw","Scoop","PailTake","PailPut","StoolSit","StoolRise","BenchSit","BenchRise","Dip","Wring","Tray","Intake","CupOn","CupOff","Pump","Puff","Creak","Snort","Pat","Hum","Coins","Slosh","Build","StoolLift","StoolPut","HoofWood","Cloth","Spill","Lamp","Call"]:check(heard.has(n),"Heard: "+n)
+    for n in ["Draw","Scoop","PailTake","PailPut","StoolSit","StoolRise","BenchSit","BenchRise","Dip","Wring","Tray","Intake","CupOn","CupOff","Pump","Puff","Creak","Snort","Pat","Hum","Coins","Slosh","Build","StoolLift","StoolPut","HoofWood","Cloth","Spill","Lamp"]:check(heard.has(n),"Heard: "+n)
     for n in ["Tank","Watering"]:check(farm.sound.said.has(n) and farm.sound.pours[n].volume_linear==0.,"Heard and over: "+n)
     for n in [farm.machines,farm.milking,farm.herd]:n.set_process(false)
     await wait(130)
@@ -257,6 +298,21 @@ func act(label,begin,done,seconds=0.,spare=SPARE):
     check(maxf(far[0],far[1])<spare,"%s: the arms reach: %.3f, %.3f"%[label,far[0],far[1]])
     check(cross<.2,"%s: the elbows stay out: %.2f"%[label,cross])
     check(hands.tray() or player.stoop<.01 and player.crouch<.01,"%s: upright again: %.2f"%[label,player.stoop])
+
+# She turns only the trunk, a quarter of a turn to either side: the hips and the boots stay, and the eyes go with the trunk.
+func turns(seat):
+    await wait(40)
+    var feet=[0,1].map(func(i):return player.boots.get_child(i).global_position)
+    var hips=player.to_global(player.hips)
+    for way in [1.,-1.]:
+        for i in 60:
+            player.rotation.y=player.within(player.rotation.y+way*.06)
+            player.sight()
+            await wait(1)
+        check(absf(angle_difference(player.facing,player.rotation.y)-way*PI/2.)<.001,"On the %s she turns a quarter: %.2f"%[seat,angle_difference(player.facing,player.rotation.y)])
+        check(range(2).all(func(i):return player.boots.get_child(i).global_position.distance_to(feet[i])<.01) and player.to_global(player.hips).distance_to(hips)<.005,"On the %s the legs stay"%seat)
+    player.rotation.y=player.facing
+    player.sight()
 
 # For the films.
 func frame(_label,_i):

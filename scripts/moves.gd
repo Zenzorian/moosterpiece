@@ -90,6 +90,7 @@ func next():
     var yaw=player.rotation.y
     if beat.has("face"):yaw=atan2(stand.x-beat.face.x,stand.z-beat.face.z)
     elif beat.has("back"):yaw=home.x
+    yaw=player.within(yaw)
     var place=Transform3D(Basis(Vector3.UP,yaw),stand)
     bent=Vector2(player.stoop,player.crouch)
     goal=player.bend(beat.reach,place) if beat.has("reach") else Vector2(beat.get("bow",0.),0.)
@@ -341,18 +342,12 @@ func rinse():
     var pail=game.pail.global_position
     var ahead=pail+Vector3(-.12,.25,-.18)
     var soak=game.milking.SOAK
-    play([{time=soak*.27,face=ahead,reach=[null,pail+Vector3.UP*.34]},
-        {time=soak*.5,reach=[pail+Vector3(-.06,.44,0.),pail+Vector3.UP*.34]},
+    # Until it takes the cloth the left hand leans on the deck.
+    var lean=[func(h):hands.palm(h,Vector3(-8.16,.56,-5.42),Vector3.UP,-player.global_basis.z),null]
+    play([{time=soak*.27,face=ahead,reach=[null,pail+Vector3.UP*.34],grip=lean},
+        {time=soak*.13,reach=[null,pail+Vector3.UP*.34],grip=lean},
+        {time=soak*.37,reach=[pail+Vector3(-.06,.44,0.),pail+Vector3.UP*.34]},
         {time=soak*.23,back=true}])
-
-# Ring the bell for the cows: the right hand swings the rope. The player stands before it, the post is on the left.
-func ring():
-    var bell=game.bell
-    var at=bell.grip()
-    var hold=[null,func(i):hands.fist(i,bell.grip(),Vector3.DOWN)]
-    play([{time=.6,stand=at+Vector3(-.17,0.,.4),face=bell.get_node("Shell").global_position,reach=[null,at],grip=hold},
-        {time=TAU*1.5/bell.BEAT,reach=[null,at],grip=hold,each=bell.pull,end=game.herd.ring},
-        {time=.5,back=true,free=true}])
 
 func stow(way):
     var at=player.seat.global_position

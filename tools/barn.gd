@@ -92,21 +92,21 @@ func cap(x,z,tone):
     loft([[1.215,.066,.066,WOOD*1.1*tone],[1.25,.066,.066,WOOD*1.15*tone],[1.275,.045,.045,WOOD*1.2*tone],[1.275,0.,0.,WOOD*1.2*tone]],8,4.,1.)
     frame=was
 
-# A coopered tub with two hoops, hay in it and sometimes a windfall.
+# A coopered tub with two hoops, some oats in it and sometimes a windfall.
 func tub(p,k):
     var was=frame
     frame=frame*Transform3D(Basis(U,k*1.3),p)
-    spun([[0.,.140,WOOD],[.050,.146,WOOD],[.050,.151,DARK],[.078,.154,DARK],[.078,.149,PINE],[.205,.163,PINE],[.205,.168,DARK],[.233,.171,DARK],[.233,.166,PINE],[.295,.172,PINE*1.12],[.295,.150,PINE*1.12],[.205,.143,WOOD*.8]],16,1.)
+    spun([[0.,.140,WOOD],[.050,.146,WOOD],[.050,.151,DARK],[.078,.154,DARK],[.078,.149,PINE],[.205,.163,PINE],[.205,.168,DARK],[.233,.171,DARK],[.233,.166,PINE],[.295,.172,PINE*1.12],[.295,.150,PINE*1.12],[.205,.143,WOOD*.8],[.100,.137,WOOD*.55]],16,1.)
     for i in 14:
         var a=TAU*i/14.
         box_at(radial(a)*.159+U*.141,a,Vector3(.004,.12,.006),WOOD*.62)
-    # Oats up to the rim, wisps of hay on them.
-    oval(Vector3(0.,.225,0.),Vector3(.146,.060,.146),Color("dcae58"),12,5,.10)
+    # Oats in the lowest third, wisps of hay on them: scripts/feeding.gd puts the feed of the noon on top.
+    oval(Vector3(0.,.110,0.),Vector3(.140,.030,.140),Color("dcae58"),12,5,.10)
     for i in 60:
         var t=r(0.,TAU)
-        var q=radial(t)*r(.0,.10)+U*r(.25,.29)
-        leaf(q,q+radial(t+r(-1.2,1.2))*r(.07,.14)+U*r(-.01,.065),.007,[HAY,STALKS[0],STALKS[1]].pick_random()*r(.85,1.15),U,0.)
-    if k%4==1:for a in [.4,2.3]:apple(radial(a)*.075+U*.315,.036)
+        var q=radial(t)*r(.0,.10)+U*(r(.25,.29)-.145)
+        leaf(q,q+radial(t+r(-1.2,1.2))*r(.07,.14)*.3+U*r(-.01,.065),.007,[HAY,STALKS[0],STALKS[1]].pick_random()*r(.85,1.15),U,0.)
+    if k%4==1:for a in [.4,2.3]:apple(radial(a)*.075+U*.170,.036)
     frame=was
     # Spilled round it.
     for i in 16:straw(p+radial(r(0.,TAU))*r(.17,.36)+U*r(.004,.010),r(0.,TAU),r(.05,.15),r(.006,.011),STALKS.pick_random())

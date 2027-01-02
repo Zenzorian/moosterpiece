@@ -32,6 +32,8 @@ var enabled=true
 var hips=Vector3(0.,UPRIGHT,0.)
 var bow=0.
 var base=hips
+# Where the legs of a sitting player point. Only the trunk turns from there, a quarter of a turn to either side.
+var facing=0.
 var lean=0.
 var stoop=0.
 var crouch=0.
@@ -81,6 +83,7 @@ func toggle_seat():
         global_position=bench.to_global(Vector3(0.,0.,.074)) if resting else standing
         # The seat faces along its local +Z: square to it on the bench and while getting up.
         rotation.y=bench.global_rotation.y+PI
+        facing=rotation.y
         base=Vector3(0.,.45+Body.SITTING,-Body.EYES.z) if resting else Vector3(0.,UPRIGHT,0.)
         eyes.rotation.x=deg_to_rad(-3 if resting else -7)
         sight()
@@ -96,6 +99,7 @@ func toggle_seat():
     global_position=seat.global_position if seated else standing
     var look=udder()
     rotation.y=look.x if seated else 0.
+    facing=rotation.y
     base=Vector3(0.,.428+Body.SITTING if seated else UPRIGHT,0.)
     lean=BOW if seated else 0.
     eyes.rotation.x=look.y if seated else deg_to_rad(-7)
@@ -108,13 +112,18 @@ func udder():
     var look=UDDER-LEAN
     return Vector2(atan2(-look.x,-look.z),atan2(look.y,Vector2(look.x,look.z).length()))
 
+# How far towards a yaw the player can turn.
+func within(yaw):
+    return facing+clampf(angle_difference(facing,yaw),-PI/2.,PI/2.) if seated or resting else yaw
+
 # With a cow at the stool the look stays on her udder, only moves.gd turns it. While she is on her way it is free.
 func fixed():
     return seated and herd.at_stool>=0
 
 # The eyes do not turn on the spot: the neck and the head carry them down and forward, or up and back.
 func sight():
-    hips=base+SQUAT*crouch
+    # The hips stay on the seat while the trunk turns.
+    hips=base.rotated(Vector3.UP,facing-rotation.y)+SQUAT*crouch
     bow=lerpf(lean,DEEP,stoop)
     eyes.position=hips+Vector3.UP*HEAVE*breath+Body.eyes(eyes.rotation.x,bow).rotated(Vector3.UP,eyes.rotation.y)
 
@@ -175,7 +184,7 @@ func _unhandled_input(event):
     if event is InputEventMouseMotion and fixed() and Input.is_action_pressed("milk"):
         get_parent().milking.work(event.screen_relative)
     elif event is InputEventMouseMotion and not fixed():
-        rotate_y(-event.screen_relative.x*.0023)
+        rotation.y=within(rotation.y-event.screen_relative.x*.0023)
         eyes.rotation.x=clampf(eyes.rotation.x-event.screen_relative.y*.0023,-1.45,1.45)
         sight()
     press(event)

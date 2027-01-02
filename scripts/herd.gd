@@ -2,7 +2,7 @@ extends Node3D
 # The herd's day: two rounds, the morning and the evening milking. Cows graze on the meadow north of the
 # chute, walk one by one down the chute, over the milking deck into a free stall of the barn or straight through it, leave at the far
 # end and return through the orchard. Between the rounds it is noon: it begins when the last cow of the morning has been let go, while
-# others are still on their way home, and lasts until the player rings the bell. The evening comes when the last cow is in the barn.
+# others are still on their way home, and lasts until its deed is done, see noon.gd. The evening comes when the last cow is in the barn.
 
 signal joined(j)
 signal returned(j)
@@ -151,7 +151,7 @@ var due=0.
 var trips=[]
 var clear=[]
 var lap=0
-# From the end of the morning milking until the bell, see ring(). Nothing calls the cows or the player.
+# From the end of the morning milking until the deed of the noon is done, see resume(). Nothing calls the cows or the player.
 var noon=false
 var day_over=false
 # Set by upgrades: walking speed to the stool, warm hands, classical music in the barn.
@@ -406,12 +406,8 @@ func where(j):
     return [sample_path(j,s),Vector3(cos(yaw),0.,-sin(yaw)),back]
 
 # The rounds of this day.
-# The bell ends the noon: the evening milking begins. At any other time it calls the next cow, who then does not wait for her turn
-# but sets out as soon as the way is free, see call_next_cow().
-func ring():
-    if not noon:
-        due=minf(due,clock)
-        return
+# The noon is over: the evening milking begins and the cows come by themselves.
+func resume():
     noon=false
     noon_ended.emit()
     begin()

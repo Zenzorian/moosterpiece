@@ -16,7 +16,6 @@ const Saves=preload("res://scripts/saves.gd")
 @onready var rack=pail.position
 @onready var trough=$"Details/Water trough"
 @onready var tank=$"Details/Cooling tank"
-@onready var bell=$Details/Bell
 @onready var beds=[$"Garden/West border",$"Garden/North border",$"Garden/West border south"]
 @onready var fresh=pail.get_node("Fresh water").mesh
 @onready var sun=$Sun
@@ -56,9 +55,10 @@ var milk_pail:MeshInstance3D
 var milking
 var moves
 var petting
-var cat
+var cats=[]
 var machines
 var painter
+var picnic
 var feeding
 var story
 var rain
@@ -80,7 +80,7 @@ var meter=preload("res://scripts/meter.gd").new()
 # From the player to a flower bed. A child of the player, so it does not hit them.
 var sight=RayCast3D.new()
 var day=1
-# What the player has chosen for this noon: "" nothing yet, "sketch" or "feed". One deed a noon, herd.dawn() clears it.
+# What the player has chosen for this noon: "" nothing yet, "sketch", "feed" or "rest", see noon.gd. One deed a noon, herd.dawn() clears it.
 var noon_deed=""
 var daylight_cycle
 # Whether this is a saved game that goes on, and the seconds since the last writing.
@@ -122,6 +122,7 @@ var lesson=preload("res://scripts/lesson.gd").new(self)
 # The pails of water fetched and the pails of milk poured out so far, for scripts/guide.gd.
 var rounds=[0,0]
 var guide=preload("res://scripts/guide.gd").new(self)
+var midday=preload("res://scripts/noon.gd").new(self)
 
 func _ready():
     # A test has a script of its own in place of the tree and plays with the first keys. On the way back to the opening menu the farm
@@ -134,7 +135,7 @@ func _ready():
     herd.day_ended.connect(night)
     var ui=CanvasLayer.new()
     add_child(ui)
-    for sheets in [guide,hints,purse,lesson]+gauges:ui.add_child(sheets)
+    for sheets in [guide,hints,purse,lesson]+gauges+[midday]:ui.add_child(sheets)
     hints.alignment=FlowContainer.ALIGNMENT_CENTER
     hints.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE,Control.PRESET_MODE_MINSIZE,28)
     hints.grow_vertical=Control.GROW_DIRECTION_BEGIN
@@ -168,6 +169,9 @@ func _ready():
     machines=preload("res://scripts/machines.gd").new()
     machines.name="Machines"
     add_child(machines)
+    picnic=preload("res://scripts/picnic.gd").new()
+    picnic.name="Picnic"
+    add_child(picnic)
     feeding=preload("res://scripts/feeding.gd").new()
     feeding.name="Feeding"
     add_child(feeding)
@@ -193,9 +197,11 @@ func _ready():
     father=preload("res://scripts/father.gd").new()
     father.name="Father"
     add_child(father)
-    cat=preload("res://scripts/cat.gd").new()
-    cat.name="Cat"
-    add_child(cat)
+    for kind in ["grey","ginger"]:
+        cats.append(preload("res://scripts/cat.gd").new())
+        cats[-1].kind=kind
+        cats[-1].name="Cat "+kind
+    for c in cats:add_child(c)
     sound=preload("res://scripts/sound.gd").new()
     sound.name="Sound"
     add_child(sound)
@@ -423,7 +429,7 @@ func near(point,r=1.65):
 
 # How much of the afternoon the deed of this noon has taken, 0..1. While she draws the light stays as it was when she took the view.
 func spent():
-    return {"feed":feeding.share(),"sketch":float(not scene)}.get(noon_deed,0.)
+    return {"feed":feeding.share(),"sketch":float(not scene and (not herd.noon or not painter.sketch.is_empty()))}.get(noon_deed,0.)
 
 # How far a place is from the player, more if she looks elsewhere: what she looks at goes before what is a little nearer.
 func aside(point):
@@ -454,11 +460,14 @@ func interact(use,other=false):
         if machines.ready_for_cups():
             if use:moves.attach()
             return "R   Надеть стаканы"
-        if cat.thirsty():
-            if use and cat.gulp<0.:milking.give()
-            return "R   Брызнуть коту"
+        for c in cats:
+            if c.thirsty():
+                if use and c.gulp<0.:milking.give(c)
+                return c.own.hint
         return ""
     if not carried:
+        var treat=picnic.offer(use)
+        if treat or player.resting:return treat
         # The thing in reach she looks at: [point, hint, action, the other action if it is a choice]. A pail that is not worth a walk stays where it is and has no action.
         var things=[[rack,"R   Взять ведро с грязной водой" if contents==Fill.MUDDY else "R   Взять ведро для воды",moves.take.bind(pail)]]
         # With own water the washers muddy no more of it: until the beds are in full bloom she fetches clean water for them.
@@ -474,8 +483,6 @@ func interact(use,other=false):
         things.append_array(feeding.offer())
         things=things.filter(func(a):return near(a[0]))
         if things.any(func(a):return a.size()>2):things=things.filter(func(a):return a.size()>2)
-        # It can be rung at any time and must not hide why a pail stays where it is.
-        if near(bell.grip()):things.append([bell.grip(),"E   Позвонить в колокол",moves.ring])
         things.sort_custom(func(a,b):return aside(a[0])<aside(b[0]))
         if things and things[0][1].begins_with("E   ") and rival()<aside(things[0][0]):things.pop_front()
         if things.is_empty():return painter.offer(use) if rival()==INF else ""
@@ -569,15 +576,14 @@ func _process(dt):
         painted_beds[i]=paint
     var text=interact(false) if show_hints and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED else ""
     if show_hints and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
-        if player.resting:text="E   Встать"
-        elif player.can_rest():text="E   Присесть под яблоней"
+        if player.resting or player.can_rest():
+            text=(text+"     " if text.begins_with("R   ") else "")+("E   Встать" if player.resting else "E   Присесть под яблоней")
         elif player.seated:text=sitting(text)
         else:text=guide.says(standing(text))
         if scene:text=scene.hint
-        elif herd.noon and not player.seated and not moves.busy() and text in ["","E   Сесть и рисовать"]:
-            # On the grass the sketch is on offer everywhere: it does not hide what the bell is for.
-            text+=("\n" if text else "")+("Полдень. Вечернюю дойку начинает колокол у помоста" if spent()<.5 else "День клонится к вечеру. Вечернюю дойку начинает колокол у помоста")
-            if noon_free() and feeding.offer():text+="     Корм для коров лежит в коровнике у сена"
+        elif herd.noon and not player.seated and not moves.busy() and not text:
+            # Where the chosen deed is done.
+            text={feed="Корм для коров лежит в коровнике у сена",sketch="Рисовать можно на траве во дворе"}.get(noon_deed,"")
         elif story.over and not player.seated and not text:text="Лето кончилось. Картина в доме ждёт подписи"
         elif hands_free() and not player.seated and not text:text="Всё делают аппараты. Табурет у помоста больше не нужен"
     # A letter and the sheet on her knees wait for their keys: they are named even when the hints are off.
@@ -586,6 +592,7 @@ func _process(dt):
     hints.text=text
     # The menu has the money in its title.
     purse.visible=not upgrades.menu.visible and not (scene and scene.away)
+    purse.due="Tab   Прокачка" if upgrades.calls() else ""
     var balance=Vector3i(money,int(show_hints),int(pause.kept))
     if balance!=purse_state or purse.stamp!=purse.Bindings.stamp:
         purse_state=balance

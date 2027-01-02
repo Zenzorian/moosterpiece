@@ -120,9 +120,21 @@ msgstr "下一步"
 msgid "Смочить тряпку"
 msgstr "浸湿抹布"
 
-#: scripts/game.gd
+#: scripts/cat.gd
+msgid "Погладить кота"
+msgstr "抚摸猫咪"
+
+#: scripts/cat.gd
+msgid "Погладить кошку"
+msgstr "抚摸橘猫"
+
+#: scripts/cat.gd
 msgid "Брызнуть коту"
 msgstr "给猫咪挤一口奶"
+
+#: scripts/cat.gd
+msgid "Брызнуть кошке"
+msgstr "给橘猫挤一口奶"
 
 #: scripts/game.gd
 msgid "Надеть стаканы"
@@ -199,6 +211,18 @@ msgstr "脏水 · 去花坛"
 #: scripts/game.gd
 msgid "Встать"
 msgstr "起身"
+
+#: scripts/picnic.gd
+msgid "Отпить из кружки"
+msgstr "喝一口杯里的茶"
+
+#: scripts/picnic.gd
+msgid "Взять яблоко"
+msgstr "拿一个苹果"
+
+#: scripts/picnic.gd
+msgid "Открыть книгу"
+msgstr "翻开书"
 
 #: scripts/game.gd
 msgid "Присесть под яблоней"
@@ -303,17 +327,6 @@ msgstr "玛莎"
 #: scripts/game.gd
 msgid "Всё делают аппараты. Табурет у помоста больше не нужен"
 msgstr "一切都由机器完成，挤奶台旁的凳子用不着了"
-
-#: scripts/game.gd
-msgid "Позвонить в колокол"
-msgstr "敲钟"
-
-#: scripts/game.gd
-msgid "Полдень. Вечернюю дойку начинает колокол у помоста"
-msgstr "正午。敲响挤奶台旁的钟，就开始傍晚挤奶"
-
-msgid "День клонится к вечеру. Вечернюю дойку начинает колокол у помоста"
-msgstr "天色渐晚。敲响挤奶台旁的钟，就开始傍晚挤奶"
 
 #: scripts/feeding.gd
 msgid "Взять ведро для корма"
@@ -1381,3 +1394,35 @@ msgstr "到底什么样，没人说得清了。现在它就是这样。"
 #: scripts/guide.gd
 msgid "Всё готово · к табурету"
 msgstr "准备好了 · 去凳子那里"
+
+#: scripts/noon.gd
+msgid "Полдень. Чем заняться до вечерней дойки?"
+msgstr "正午。傍晚挤奶前做什么？"
+
+#: scripts/noon.gd
+msgid "Время вечерней дойки. Коровы идут к помосту"
+msgstr "傍晚挤奶的时间到了，牛正走向挤奶台"
+
+#: scripts/noon.gd
+msgid "Покормить коров"
+msgstr "喂牛"
+
+#: scripts/noon.gd
+msgid "Молока больше: %s л вместо %s"
+msgstr "产奶更多：%s 升，原来 %s 升"
+
+#: scripts/noon.gd
+msgid "Вечером будет новая картина"
+msgstr "晚上会有一幅新画"
+
+#: scripts/noon.gd
+msgid "Отдохнуть"
+msgstr "休息"
+
+#: scripts/noon.gd
+msgid "Дойка начнётся сразу"
+msgstr "马上开始挤奶"
+
+#: scripts/game.gd
+msgid "Рисовать можно на траве во дворе"
+msgstr "可以在院子的草地上画画"

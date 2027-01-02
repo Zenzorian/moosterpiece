@@ -404,7 +404,7 @@ func day():
             farm.money=purse
             check(up.automatic() and farm.hands_free(),"Everything works by itself")
             retire()
-            herd.ring()
+            herd.resume()
             was=herd.held.duplicate()
     farm.sell()
     print("Day of %d cows %.0f s, money %d"%[n,t,farm.money])
@@ -441,4 +441,5 @@ func retire():
     player.global_position=stool.global_position+Vector3(.9,.03,0.)
     player.toggle_seat()
     farm.moves.finish()
+    farm.noon_deed="feed"
     check(not player.seated and not farm.hands_free() and farm.interact(false)=="R   Взять ведро для корма","The stool stays in its corner, the pail for the feed is beside it: "+farm.interact(false))

@@ -120,9 +120,21 @@ msgstr "Siguiente"
 msgid "Смочить тряпку"
 msgstr "Mojar el trapo"
 
-#: scripts/game.gd
+#: scripts/cat.gd
+msgid "Погладить кота"
+msgstr "Acariciar al gato"
+
+#: scripts/cat.gd
+msgid "Погладить кошку"
+msgstr "Acariciar a la gata"
+
+#: scripts/cat.gd
 msgid "Брызнуть коту"
 msgstr "Echar un chorrito al gato"
+
+#: scripts/cat.gd
+msgid "Брызнуть кошке"
+msgstr "Echar un chorrito a la gata"
 
 #: scripts/game.gd
 msgid "Надеть стаканы"
@@ -199,6 +211,18 @@ msgstr "Agua sucia · a las flores"
 #: scripts/game.gd
 msgid "Встать"
 msgstr "Levantarse"
+
+#: scripts/picnic.gd
+msgid "Отпить из кружки"
+msgstr "Beber de la taza"
+
+#: scripts/picnic.gd
+msgid "Взять яблоко"
+msgstr "Coger una manzana"
+
+#: scripts/picnic.gd
+msgid "Открыть книгу"
+msgstr "Abrir el libro"
 
 #: scripts/game.gd
 msgid "Присесть под яблоней"
@@ -303,17 +327,6 @@ msgstr "Marta"
 #: scripts/game.gd
 msgid "Всё делают аппараты. Табурет у помоста больше не нужен"
 msgstr "Las máquinas lo hacen todo. El taburete de la plataforma ya no hace falta"
-
-#: scripts/game.gd
-msgid "Позвонить в колокол"
-msgstr "Tocar la campana"
-
-#: scripts/game.gd
-msgid "Полдень. Вечернюю дойку начинает колокол у помоста"
-msgstr "Mediodía. La campana de la plataforma da comienzo al ordeño de la tarde"
-
-msgid "День клонится к вечеру. Вечернюю дойку начинает колокол у помоста"
-msgstr "El día avanza. La campana de la plataforma da comienzo al ordeño de la tarde"
 
 #: scripts/feeding.gd
 msgid "Взять ведро для корма"
@@ -1381,3 +1394,35 @@ msgstr "Cómo era, ya nadie lo dirá. Ahora es así."
 #: scripts/guide.gd
 msgid "Всё готово · к табурету"
 msgstr "Todo listo · al taburete"
+
+#: scripts/noon.gd
+msgid "Полдень. Чем заняться до вечерней дойки?"
+msgstr "Mediodía. ¿Qué hacer hasta el ordeño de la tarde?"
+
+#: scripts/noon.gd
+msgid "Время вечерней дойки. Коровы идут к помосту"
+msgstr "Hora del ordeño de la tarde. Las vacas van hacia la plataforma"
+
+#: scripts/noon.gd
+msgid "Покормить коров"
+msgstr "Dar de comer a las vacas"
+
+#: scripts/noon.gd
+msgid "Молока больше: %s л вместо %s"
+msgstr "Más leche: %s l en vez de %s"
+
+#: scripts/noon.gd
+msgid "Вечером будет новая картина"
+msgstr "Un cuadro nuevo por la noche"
+
+#: scripts/noon.gd
+msgid "Отдохнуть"
+msgstr "Descansar"
+
+#: scripts/noon.gd
+msgid "Дойка начнётся сразу"
+msgstr "El ordeño empieza ya"
+
+#: scripts/game.gd
+msgid "Рисовать можно на траве во дворе"
+msgstr "Se puede dibujar en la hierba del patio"

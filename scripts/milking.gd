@@ -30,6 +30,11 @@ const SOAK=3.3
 const WIPE=.007
 const RAG=.07
 const CLEAN=.07
+# What is left then dissolves by itself in so many seconds, and how many puffs of it a second come off the skin.
+const FADE=1.5
+const MELT=26.
+# So long the cloth stays on the clean skin before the hand takes it away.
+const STAYS=.3
 const SHARE=.34
 # The mud of a cow lies on a map round the upright axis of her udder: angle by height. The height starts at SPAN.x and covers SPAN.y.
 const MAP=Vector2i(96,56)
@@ -52,6 +57,7 @@ var active=0
 var spent=false
 # This stroke is for the cat, see cat.gd: the hand makes it by itself and lets go.
 var treat=false
+var fed
 # How far down the mouse has led the hand, 0..1.
 var tug=0.
 # The fingers of the pulling hand are to be closed.
@@ -104,6 +110,7 @@ var bag=TriangleMesh.new()
 var coat
 # The cloth is in the hand, seconds until it is out of the pail, where the mouse leads it and where it touches the udder, in cow space.
 var rag=false
+var resting=0.
 var soak=0.
 var lead=Vector2.ZERO
 var swab=Vector3.ZERO
@@ -349,6 +356,7 @@ func wipe(j,motion):
         # The cloth is spent on a clean udder, the next cow starts with a new dip.
         dirt[j]=0.
         cloth=0.
+        resting=STAYS
         return
 
 # The brush of the autowasher wets the udder patch by patch.
@@ -418,7 +426,8 @@ func advance(dt):
         game.dip()
         game.moves.rinse()
     # The cloth stays in the hand until the udder is clean or the player leaves.
-    rag=dirty and (rag or cloth>0. or soak>0.)
+    resting=maxf(0.,resting-dt)
+    rag=dirty and (rag or cloth>0. or soak>0.) or rag and resting>0. and j>=0 and game.player.seated
     if not rag:swab=Vector3.ZERO
     for hand in 2:
         rest[hand]=maxf(0.,rest[hand]-dt)
@@ -487,9 +496,10 @@ func hold(dt):
     stretch()
 
 # The next squirt, or what is left of this one, goes to the cat. A hand that is held down comes up for it first.
-func give():
+func give(cat):
     if drag[active]>=1.:release()
     treat=true
+    fed=cat
 
 func release():
     # Let go in the middle of a stroke, the next press is for the other hand.
@@ -502,7 +512,7 @@ func release():
 func squeeze(j,q,amount=SQUIRT):
     if treat:
         milk[j][q]=maxf(0.,milk[j][q]-amount*SIP)
-        game.cat.catch(tip(j,q))
+        fed.catch(tip(j,q))
         return 0.
     # The last drops leave with the stroke that reaches them.
     amount=milk[j][q] if milk[j][q]-amount<.001 else amount
@@ -578,8 +588,9 @@ func show_state(dt):
     for j in herd.get_child_count():
         var mat=hides[j]
         var m=milk[j]
-        # The last streaks fade when the udder is done.
-        var dirt_now=maxf(dirt[j],film[j]-dt*2.5)
+        # The last mud dissolves when the udder is done.
+        var dirt_now=maxf(dirt[j],film[j]-dt/FADE)
+        if j==current and dirt[j]==0. and film[j]>.35:melt(j,dt)
         if stale[j] or dirt_now!=film[j]:
             film[j]=dirt_now
             mat.set_shader_parameter("dirt",film[j])
@@ -605,6 +616,18 @@ func show_state(dt):
             mat.set_shader_parameter("clear",opening)
     last_cow=current
     pour(dt)
+
+# The mud that is still there comes off in puffs, a little of it runs down. Where the cloth has been they are the last of what it smeared.
+func melt(j,dt):
+    if randf()>dt*MELT*film[j]:return
+    var i=-1
+    for n in 12:
+        i=randi()%points.size()
+        if sight[i] and soil[j][spots[i]*2]>.1 and sticky[i]>-.6:break
+    if not sight[i]:return
+    var from=herd.get_child(j).to_global(points[i])
+    game.effects.burst("melt",from.lerp(game.player.eyes.global_position,.04))
+    if randf()<.4:game.effects.burst("trickle",from,Vector3.DOWN)
 
 # Streams from the teats, splashes where they land, and ripples and froth on the milk.
 func pour(dt):

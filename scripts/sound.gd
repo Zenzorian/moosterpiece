@@ -47,7 +47,7 @@ const CALLS={
 # Where the father whistles: behind the house, by the tank, in the orchard, behind the barn. He is never in sight.
 const FATHER=[Vector3(6.,1.6,14.5),Vector3(-19.,1.6,12.),Vector3(-3.,1.6,-15.),Vector3(9.,1.6,-11.5)]
 # What the player and the cows do, play() starts it where it happens. gap: seconds in which it does not come again, far: metres from
-# which nobody hears it, like: whose files it has, low: how much deeper it plays them.
+# which nobody hears it, like: whose files it has.
 const DEEDS={
     "SquirtEmpty":{files=2,unit=1.,gap=.2},
     "SquirtFull":{files=1,unit=1.,gap=.2},
@@ -65,8 +65,6 @@ const DEEDS={
     "HoofGrass":{files=5,unit=3.,far=24.},
     "HoofWood":{files=4,unit=3.,far=30.},
     "Bell":{files=4,unit=4.,far=45.,gap=1.2},
-    # The bell at the platform: those of the cows, much deeper.
-    "Call":{files=4,like="Bell",low=.5,unit=8.},
     "Dip":{files=1,unit=1.},
     "PailTake":{files=1,unit=1.5},
     "Squeeze":{files=3,unit=1.,gap=.2},
@@ -268,7 +266,7 @@ func play(n,at,quiet=0.,pitch=1.):
     var p=source(n,k,deeds[n],at)
     # The stream itself moves the volume 1.5 dB both ways.
     p.volume_db=quiet-1.5
-    p.pitch_scale=pitch*k.get("low",1.)
+    p.pitch_scale=pitch
     p.finished.connect(p.queue_free)
     p.play()
 

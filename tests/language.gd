@@ -153,10 +153,27 @@ func rows():
     for code in Settings.LANGUAGES:
         Settings.put("language",code)
         for p in phrases:
-            if not phrases[p] in ["game.gd","milking.gd","machines.gd","petting.gd","painter.gd","sketch.gd","feeding.gd","letter.gd","guide.gd"]:continue
+            if not phrases[p] in ["game.gd","milking.gd","machines.gd","petting.gd","picnic.gd","painter.gd","sketch.gd","feeding.gd","letter.gd","guide.gd"]:continue
             probe.text=p
             check(probe.get_minimum_size().x<=farm.hints.size.x,"%s: \"%s\" is wider than the row of the hints: %d"%[code,probe.atr(p),probe.get_minimum_size().x])
     probe.free()
+
+# What the noon asks: one line for each name and for what comes of it, see scripts/noon.gd.
+func noon():
+    var q=farm.midday
+    for code in Settings.LANGUAGES:
+        Settings.put("language",code)
+        for deeds in [["feed","sketch"],["rest","sketch"]]:
+            q.deeds=deeds
+            q.words()
+            for i in 2:
+                var b=q.buttons[i]
+                b.get_child(0).text=q.DEEDS[deeds[i]][0]
+                for l in b.get_children():
+                    l.size=Vector2.ZERO
+                    if l is Label:check(l.get_minimum_size().x<=q.SHEET.x-28.,"%s: \"%s\" is wider than its sheet: %d"%[code,l.atr(l.text),l.get_minimum_size().x])
+        for n in [q.question,q.call_]:check(n.get_minimum_size().x<1000.,"%s: the question and the call fit between the pails"%code)
+    q.deeds=[]
 
 # The counter of frames and the money keep to their own corners, whichever language the game began with.
 func corners():
@@ -208,6 +225,7 @@ func run():
     await sheets(farm.get_node("Opening/Menu"))
     await hints()
     rows()
+    noon()
     await corners()
     file()
     print("Language checks. Failures: ",failures.size())

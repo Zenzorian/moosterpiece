@@ -69,7 +69,7 @@ func draw_key(key,zoom=1.):
     letters.position.y=11.*zoom if mouse else 0.
     letters.size=Vector2(size.x,size.y-(11. if mouse else 4.)*zoom)
 
-# Any shape of the shader: -1 is an arrow down, -2 a bar, -3 a ring.
+# Any shape of the shader: -1 is an arrow down, -2 a bar, -3 a ring, -4 an arrow up and down.
 func draw_shape(kind,measure,zoom):
     mouse=kind
     size=measure*zoom

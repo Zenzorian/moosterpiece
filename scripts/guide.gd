@@ -3,6 +3,8 @@ extends "res://scripts/key.gd"
 # player through the first ROUNDS of fetching water and pouring out the milk, see rounds in game.gd, and the key of each step gets a red
 # ring. It is that of scripts/lesson.gd and keeps its size on the screen, a little smaller far away, so it can be seen across the whole yard.
 const ROUNDS=3
+# Where the grass of the yard is free for her to sit and draw.
+const LAWN=Vector3(2.,1.3,2.)
 const SHAPE=Vector2(15.,23.)
 const ZOOM=4.5
 const RIM=1.4
@@ -34,7 +36,8 @@ func step():
     var milking=game.milking
     var m=game.machines
     var seated=game.player.seated
-    if game.rounds.min()>=ROUNDS or m.pipes or m.spring or game.retired or herd.noon or herd.day_over:return [null,"",""]
+    if herd.noon:return noon()
+    if game.rounds.min()>=ROUNDS or m.pipes or m.spring or game.retired or herd.day_over:return [null,"",""]
     if game.carried:
         # The price at its end is not a part of the phrase.
         if game.carried==game.milk_pail and milking.pail>0.:return [m.HOPPER+Vector3.UP*.15,"R   "+tr("Вылить молоко в резервуар   +%d").get_slice("%",0),""]
@@ -55,12 +58,34 @@ func step():
     if seated:return [null,"F   Следующая корова" if game.player.parting() else "ЛКМ   ",""]
     return [game.player.seat.global_position+Vector3.UP*.65,"E   Сесть","Всё готово · к табурету"]
 
+# The same for the deed she has chosen for this noon, until she has done it a few times, see noon.gd.
+func noon():
+    var feeding=game.feeding
+    var deed=game.noon_deed
+    if not deed in ["feed","sketch"] or game.learned.get(deed,0.)>=1. or deed=="feed" and feeding.feeder:return [null,"",""]
+    if game.carried and game.carried!=feeding.pail:return [game.rest(game.carried)+Vector3.UP*.5,"R   Поставить ведро",""]
+    if deed=="sketch":return [null,"E   Сесть и рисовать",""] if game.painter.offer(false) else [LAWN,"",""]
+    if feeding.full():return [feeding.PLACE+Vector3.UP*.6,"R   Поставить ведро",""]
+    if not game.carried:return [feeding.PLACE+Vector3.UP*.6,"R   Взять ведро для корма",""]
+    if feeding.scoops==0:return [feeding.STORE+Vector3.UP*.5,"R   Набрать корм",""]
+    # The nearest tub that is not full, and where no cow stands rather than where one does.
+    var best=-1
+    var least=INF
+    for s in 9:
+        if feeding.tubs[s]==1.:continue
+        var far=feeding.tub(s).distance_to(game.player.global_position)+(20. if feeding.busy(s) else 0.)
+        if far<least:
+            least=far
+            best=s
+    return [feeding.tub(best)+Vector3.UP*.75,"R   Насыпать корм в кадку",""]
+
 func goal():
     return step()[0]
 
 # The beginning of the sheet whose key is ringed in red, see scripts/notes.gd.
 func wants():
-    var key="" if game.scene or game.moves.busy() else step()[1]
+    if game.scene:return game.scene.wants() if game.scene.has_method("wants") else ""
+    var key="" if game.moves.busy() else step()[1]
     return "E   Встать" if key and game.player.resting else key
 
 # The hints of a standing player with what she has to do before them, as long as the thing for it is out of reach.

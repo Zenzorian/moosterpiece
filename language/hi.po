@@ -120,9 +120,21 @@ msgstr "आगे"
 msgid "Смочить тряпку"
 msgstr "कपड़ा गीला करें"
 
-#: scripts/game.gd
+#: scripts/cat.gd
+msgid "Погладить кота"
+msgstr "बिल्ली को सहलाएँ"
+
+#: scripts/cat.gd
+msgid "Погладить кошку"
+msgstr "नारंगी बिल्ली को सहलाएँ"
+
+#: scripts/cat.gd
 msgid "Брызнуть коту"
 msgstr "बिल्ली को दूध की धार दें"
+
+#: scripts/cat.gd
+msgid "Брызнуть кошке"
+msgstr "नारंगी बिल्ली को दूध की धार दें"
 
 #: scripts/game.gd
 msgid "Надеть стаканы"
@@ -199,6 +211,18 @@ msgstr "गंदा पानी · फूलों की क्यारी �
 #: scripts/game.gd
 msgid "Встать"
 msgstr "उठें"
+
+#: scripts/picnic.gd
+msgid "Отпить из кружки"
+msgstr "मग से घूँट लें"
+
+#: scripts/picnic.gd
+msgid "Взять яблоко"
+msgstr "सेब लें"
+
+#: scripts/picnic.gd
+msgid "Открыть книгу"
+msgstr "किताब खोलें"
 
 #: scripts/game.gd
 msgid "Присесть под яблоней"
@@ -303,17 +327,6 @@ msgstr "गौरी"
 #: scripts/game.gd
 msgid "Всё делают аппараты. Табурет у помоста больше не нужен"
 msgstr "अब सब काम मशीनें करती हैं। चबूतरे के पास का स्टूल नहीं चाहिए"
-
-#: scripts/game.gd
-msgid "Позвонить в колокол"
-msgstr "घंटी बजाएँ"
-
-#: scripts/game.gd
-msgid "Полдень. Вечернюю дойку начинает колокол у помоста"
-msgstr "दोपहर। चबूतरे के पास की घंटी से शाम की दुहाई शुरू होती है"
-
-msgid "День клонится к вечеру. Вечернюю дойку начинает колокол у помоста"
-msgstr "दिन ढल रहा है। चबूतरे के पास की घंटी से शाम की दुहाई शुरू होती है"
 
 #: scripts/feeding.gd
 msgid "Взять ведро для корма"
@@ -1381,3 +1394,35 @@ msgstr "कैसी थी, अब कोई नहीं बताएगा।
 #: scripts/guide.gd
 msgid "Всё готово · к табурету"
 msgstr "सब तैयार · स्टूल पर चलें"
+
+#: scripts/noon.gd
+msgid "Полдень. Чем заняться до вечерней дойки?"
+msgstr "दोपहर। शाम की दुहाई तक क्या करें?"
+
+#: scripts/noon.gd
+msgid "Время вечерней дойки. Коровы идут к помосту"
+msgstr "शाम की दुहाई का समय। गायें चबूतरे की ओर आ रही हैं"
+
+#: scripts/noon.gd
+msgid "Покормить коров"
+msgstr "गायों को चारा दें"
+
+#: scripts/noon.gd
+msgid "Молока больше: %s л вместо %s"
+msgstr "ज़्यादा दूध: %s ली, पहले %s"
+
+#: scripts/noon.gd
+msgid "Вечером будет новая картина"
+msgstr "शाम को नया चित्र बनेगा"
+
+#: scripts/noon.gd
+msgid "Отдохнуть"
+msgstr "आराम करें"
+
+#: scripts/noon.gd
+msgid "Дойка начнётся сразу"
+msgstr "दुहाई तुरंत शुरू होगी"
+
+#: scripts/game.gd
+msgid "Рисовать можно на траве во дворе"
+msgstr "आँगन की घास पर बैठकर चित्र बनाया जा सकता है"

@@ -13,8 +13,12 @@ const DOWN=1.5
 const TURN=.9
 # Pixels of the mouse across the sheet, about as many as it takes on the screen.
 const ACROSS=700.
+# Where the left thumb lies on the board.
+const HELD=Vector3(-.212,-.05,0.)
 # Metres the pencil is off the paper while the button is up.
 const LIFT=.016
+# So much of the width of the sheet under the pencil, and the player knows how to draw.
+const ENOUGH=1.5
 
 @onready var game=get_parent()
 @onready var player=game.player
@@ -48,6 +52,7 @@ func _ready():
 func seat(on):
     # The body of a player on the bench: no steps, the boots before it.
     player.resting=on
+    player.facing=player.rotation.y
     player.get_node("Capsule").set_deferred("disabled",on)
     player.base=Vector3(0.,player.Body.SITTING if on else player.UPRIGHT,0.)
     player.lean=BOW if on else 0.
@@ -61,10 +66,9 @@ func place():
     var middle=LAP[0].lerp(RAISED[0],k)+Vector3.UP*(player.base.y-player.Body.SITTING)
     painter.board.global_transform=player.global_transform*Transform3D(Basis(Vector3.RIGHT,steep-PI*.5),middle)
 
-# The left hand holds the board by its edge.
+# The left hand holds the board by its edge, the thumb in front and the fingers behind it. The arm comes from below.
 func hold(hand):
-    var b=painter.board.global_basis
-    hands.fist(hand,painter.spot(Vector2(-.02,.62)),b.y)
+    hands.hold(hand,painter.board.global_transform*Transform3D(Basis.IDENTITY,HELD),.45,.1,.0085)
 
 func draw_with(hand):
     hands.pen(hand,painter.spot(at,LIFT*lift),painter.board.global_basis.z)
@@ -74,8 +78,17 @@ func take():
     if drawing or leaving or game.moves.busy():return
     drawing=true
     away=true
+    game.learned.view=1.
     look=player.eyes.rotation.x
     painter.picture.capture(player.eyes,painter.OWN)
+
+# What the drawn mouse of lesson.gd shows now, and the key with the red ring, see guide.gd.
+func lesson():
+    return "" if leaving or game.moves.busy() else "view" if not drawing else "draw" if ready_to_draw() else ""
+
+func wants():
+    if lesson() and game.learned.get(lesson(),0.)<1.:return "ЛКМ   "
+    return "E   Закончить набросок" if drawing and game.learned.get("sketch",0.)<1. and painter.sketch else ""
 
 func ready_to_draw():
     return drawing and raised==1. and painter.picture.here
@@ -84,7 +97,7 @@ func ready_to_draw():
 func move(way,down):
     if leaving or game.moves.busy():return
     if not drawing:
-        player.rotate_y(-way.x*.0023)
+        player.rotation.y=player.within(player.rotation.y-way.x*.0023)
         player.eyes.rotation.x=clampf(player.eyes.rotation.x-way.y*.0023,-.6,.7)
         player.sight()
         return
@@ -93,6 +106,7 @@ func move(way,down):
     if down and to!=at:
         painter.start()
         painter.picture.rub(at,to)
+        game.learned.draw=minf(1.,game.learned.get("draw",0.)+at.distance_to(to)/ENOUGH)
         game.sound.play("Draw",painter.spot(to))
     at=to
 

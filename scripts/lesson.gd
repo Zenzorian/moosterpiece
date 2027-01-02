@@ -9,11 +9,20 @@ const LESSONS={
     wash=[Vector2(218.,146.),4.,.5,3.4],
     pull=[Vector2(138.,216.),3.,.5,2.],
     press=[Vector2(138.,146.),1.9,.5,1.15],
-    hold=[Vector2(138.,172.),4.4,.5,3.7]}
+    hold=[Vector2(138.,172.),4.4,.5,3.7],
+    # The key of the skills under the money, when there is enough for the first one.
+    skills=[Vector2(138.,146.),1.9,.5,1.15],
+    # On the grass at noon, see lesson() of sketch.gd: take the view, then lead the pencil.
+    view=[Vector2(138.,146.),1.9,.5,1.15],
+    draw=[Vector2(218.,146.),4.,.5,3.4]}
+# Which of the others the hand does the same as in.
+const LIKE={view="press",draw="wash"}
 # How much of it is enough to know it: three strokes of milk in litres, for the washing half of a wet cloth.
 const ENOUGH={wash=.5,pull=.75,press=.75,hold=.75}
 # From the middle of a screen 810 high, where the udder is: between it and the pail of water, over the meadow.
 const AT=Vector2(286.,-132.)
+# Beside the sheet on her knees.
+const BESIDE=Vector2(430.,-20.)
 # From the side of the screen.
 const EDGE=28.
 # The drawing of the mouse and of a key, pixels for one of theirs, and how wide a key may be.
@@ -32,6 +41,7 @@ const GROW=.35
 var game
 # The lesson on the sheet, the second of its loop, the keys it was drawn with, and the last look at the work: which, and what was left.
 var shown=""
+var like=""
 var time=0.
 var stamp=0
 var last=["",0.]
@@ -58,11 +68,12 @@ func ramp(from,to):
 # With a key of the keyboard the mouse only shows the way, if there is one.
 func begin(what):
     shown=what
+    like=LIKE.get(what,what)
     stamp=Bindings.stamp
     time=0.
-    var key=Bindings.key("milk")
+    var key=Bindings.key("skills" if what=="skills" else "milk")
     var typed=not key in Key.MICE.values()
-    var moves=what in ["wash","pull"]
+    var moves=like in ["wash","pull"]
     mouse.draw_key("" if typed else key,ZOOM)
     cap.draw_key(key if typed else "",KEYS)
     if cap.size.x>WIDE:cap.draw_key(key,KEYS*WIDE/cap.size.x)
@@ -78,13 +89,13 @@ func begin(what):
         size.x+=cap.size.x+TOP*.5
     for i in 2:
         var a=arrows[i]
-        a.visible=what=="wash" or what=="pull" and i==0
-        a.draw_shape(-1,Vector2(12.,(UNDER+(WAY if what=="pull" else ASIDE)-6.)/ZOOM),ZOOM)
+        a.visible=like=="wash" or like=="pull" and i==0
+        a.draw_shape(-1,Vector2(12.,(UNDER+(WAY if like=="pull" else ASIDE)-6.)/ZOOM),ZOOM)
         # Down, or one to the left and one to the right.
-        a.rotation=0. if what=="pull" else PI*(.5-i)
-        a.position=home+(Vector2((mouse.size.x-a.size.x)*.5,mouse.size.y-UNDER) if what=="pull" else
+        a.rotation=0. if like=="pull" else PI*(.5-i)
+        a.position=home+(Vector2((mouse.size.x-a.size.x)*.5,mouse.size.y-UNDER) if like=="pull" else
             Vector2(mouse.size.x-UNDER if i else UNDER,mouse.size.y*.5+a.size.x*(i-.5)))
-    bar.visible=what=="hold"
+    bar.visible=like=="hold"
     bar.draw_shape(-2,Vector2(28.,5.),ZOOM)
     bar.position=Vector2((size.x-bar.size.x)*.5,home.y+mouse.size.y+14.)
 
@@ -98,14 +109,21 @@ func practise(now):
 func follow(dt):
     var now=game.milking.gesture()
     practise(now)
-    if not game.show_hints or game.learned.get(now,0.)>=1.:now=""
+    if game.scene and game.scene.has_method("lesson"):now=game.scene.lesson()
+    if game.learned.get(now,0.)>=1.:now=""
+    if not now and game.upgrades.calls():now="skills"
+    if not game.show_hints:now=""
     if now and (modulate.a==0. or now==shown and stamp!=Bindings.stamp):begin(now)
     modulate.a=move_toward(modulate.a,1. if now and now==shown else 0.,dt/FADE)
-    visible=modulate.a>0. and game.purse.visible
+    visible=modulate.a>0. and (game.purse.visible or shown in LIKE)
     if not visible:return
     var middle=get_parent_area_size()*.5
-    position=middle+AT*middle.y/405.
-    position.x=minf(position.x,middle.x*2.-size.x-EDGE)
+    position=middle+(BESIDE if shown=="draw" else AT)*middle.y/405.
+    if shown=="skills":
+        # Under its sheet in the corner, in some languages that is the left one.
+        var sheet=game.purse.get_child(1).get_global_rect()
+        position=Vector2(sheet.get_center().x-size.x*.5,sheet.end.y+12.)
+    position.x=clampf(position.x,EDGE,middle.x*2.-size.x-EDGE)
     var l=LESSONS[shown]
     time=fmod(time+dt,l[1])
     (cap if cap.visible else mouse).press=ramp(l[2],l[2]+CLICK)-ramp(l[3],l[3]+CLICK)
@@ -115,5 +133,5 @@ func follow(dt):
         a.press=ramp(l[2]+CLICK,l[2]+CLICK+GROW)
         a.modulate.a=ramp(l[2]+CLICK,l[2]+CLICK+.05)-ramp(l[3],l[3]+.2)
     # The mouse goes down over its arrow, or to the left, to the right, to the left and back. Let go, it comes up again.
-    mouse.position=home+(Vector2(0.,WAY*(ramp(1.05,1.75)-ramp(2.25,2.8))) if shown=="pull" else
-        Vector2(ASIDE*(-ramp(1.05,1.4)+2.*ramp(1.5,2.05)-2.*ramp(2.15,2.7)+ramp(2.8,3.15)),0.) if shown=="wash" else Vector2.ZERO)
+    mouse.position=home+(Vector2(0.,WAY*(ramp(1.05,1.75)-ramp(2.25,2.8))) if like=="pull" else
+        Vector2(ASIDE*(-ramp(1.05,1.4)+2.*ramp(1.5,2.05)-2.*ramp(2.15,2.7)+ramp(2.8,3.15)),0.) if like=="wash" else Vector2.ZERO)

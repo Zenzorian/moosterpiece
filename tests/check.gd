@@ -193,6 +193,9 @@ func check_all():
     check(absf(player.position.y-.56)<.033,"Field ramp")
     await walk(-.9,-5.9)
     check(absf(player.position.y-.56)<.033,"Level deck")
+    var wood=farm.get_node("Platform/Larch planks").mesh
+    for i in wood.get_surface_count():check(preload("res://tools/corners.gd").holes(wood.surface_get_arrays(i)).is_empty(),"The planks have all their corners")
+    check(farm.get_node("Milking/Hands").rigs.all(func(r):return r.find_children("*","MeshInstance3D",true,false).all(func(m):return m.cast_shadow==0)),"The hands throw no shadow")
     await walk(2.86,-5.75)
     check(player.position.y<.036,"Ground at entrance")
     await walk(11.72,-5.75)

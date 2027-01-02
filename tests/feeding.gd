@@ -22,6 +22,8 @@ func run():
     print("At noon: %d cows in the stalls, %d on the way in, %d on the way out"%[farm.herd.phase.count(farm.herd.STALL),farm.herd.phase.count(farm.herd.IN),farm.herd.phase.count(farm.herd.OUT)])
     for n in [farm.milking,hands,farm.machines,farm.herd]:n.set_process(true)
     player.set_physics_process(true)
+    check(not feeding.offer(),"Not before she has chosen it")
+    farm.noon_deed="feed"
     noon_farm=copy()
     await actions()
     Saves.fill(farm,noon_farm)
@@ -54,7 +56,7 @@ func actions():
     await stage(Vector3(4.3,.03,-4.5),PI)
     check(hint()=="R   Взять ведро для корма","The pail: "+hint())
     await act("Take the feed pail",func():farm.interact(true),func():return farm.carried==feeding.pail)
-    check(farm.noon_free() and hint()=="R   Набрать корм","The pail alone is no deed: "+hint())
+    check(hint()=="R   Набрать корм","The pail is empty: "+hint())
     await act("Fill it with feed",func():farm.interact(true),func():return feeding.scoops==3)
     var spilt=[INF]
     for s in [8,7]:
@@ -72,7 +74,7 @@ func actions():
         process_frame.disconnect(watch)
         print("The lip is %.2f m off the middle of the tub, %.2f m high"%[off[0],spilt[0]])
         check(off[0]>0. and off[0]<.17 and spilt[0]>.34,"The feed falls into the tub, %.2f m off its middle from %.2f m"%[off[0],spilt[0]])
-    check(farm.noon_deed=="feed" and not farm.noon_free() and feeding.scoops==1,"The first tub is the deed of the noon")
+    check(feeding.scoops==1 and is_equal_approx(farm.spent(),2./9.) and not farm.midday.done(),"Two tubs of nine: %.2f"%farm.spent())
     check(feeding.offer().size()==1,"Which goes on")
     await stage(Vector3(4.3,.03,-4.5),PI)
     check(hint()=="R   Набрать корм","The pail can be filled up: "+hint())
@@ -142,7 +144,7 @@ func deed():
     check(herd.phase[j]==herd.OUT,"She goes when the player has gone")
     farm.carry(null)
     Saves.fill(farm,noon_farm)
-    check(feeding.tubs.max()==0. and feeding.scoops==0 and farm.noon_free(),"The noon again")
+    check(feeding.tubs.max()==0. and feeding.scoops==0,"The noon again")
     # From the stool, where the last cow of the morning was milked, to the pail.
     await stage(Vector3(-8.2,.03,-3.9),0.)
     var start=Engine.get_process_frames()
@@ -178,12 +180,11 @@ func deed():
     await go(feeding.PLACE+Vector3.FORWARD*.6,func():return hint()=="R   Поставить ведро")
     await use()
     var put=Engine.get_process_frames()
-    check(feeding.full() and farm.noon_deed=="feed" and hint()=="Все кадки полные" and feeding.scoops==0,"Nine tubs from three pails: "+hint())
-    farm.interact(true)
-    check(farm.carried==null,"A pail nobody needs stays where it is")
-    # And back to the bell.
-    await way([aisle,Vector3(3.,0.,-5.5),Vector3(1.8,0.,-5.2),Vector3(1.6,0.,-4.)])
-    await go(Vector3(-9.6,0.,-3.9),func():return hint()=="E   Позвонить в колокол")
+    check(feeding.full() and farm.noon_deed=="feed" and feeding.scoops==0,"Nine tubs from three pails: %s"%[feeding.tubs])
+    await wait(3)
+    check(not farm.herd.noon and farm.midday.call_.visible and not "ведро" in hint() and litres()==6.,"Nothing holds the evening up: "+hint())
+    # And back to the stool.
+    await way([aisle,Vector3(3.,0.,-5.5),Vector3(1.8,0.,-5.2),Vector3(1.6,0.,-4.),Vector3(-8.2,0.,-3.9)])
     var seconds=(Engine.get_process_frames()-start)/60.
     print("The whole deed: %.1f s, %.1f s of it with the pail. At work no cow is nearer than %.2f m"%[seconds,(put-taken)/60.,near_cow])
     check(near_cow>.2,"No cow stands in the player: %.2f m"%near_cow)
@@ -192,8 +193,7 @@ func deed():
 # The two milkings after a noon: what the udders hold when a cow is let go.
 func milk():
     for n in [farm.milking,hands,farm.machines,farm.herd]:n.set_process(false)
-    check(litres()==4.,"At noon the feed is still in the tubs")
-    farm.herd.ring()
+    farm.midday.set_process(false)
     check(litres()==6.,"The herd is fed: %s l"%litres())
     var high=[1.]
     var full=[INF,0.]
@@ -214,7 +214,7 @@ func milk():
     check(litres()==4. and feeding.tubs.max()==0. and farm.noon_free(),"At the next noon it is eaten up")
     check(range(10).all(func(j):return farm.milking.left(j)<=4.001),"Nobody keeps the milk of the feed")
     # A noon without feeding: the usual milk and no word about it.
-    farm.herd.ring()
+    farm.herd.resume()
     check(litres()==4.,"Not fed: %s l"%litres())
     check(until(func():return farm.herd.day_over),"The evening of the third day")
     farm.day=4
@@ -222,7 +222,7 @@ func milk():
     check(until(func():return farm.herd.noon),"The fourth noon")
     # A part of the tubs feeds a part of the herd.
     for s in 3:feeding.tubs[s]=1.
-    farm.herd.ring()
+    farm.herd.resume()
     check(litres()==snappedf(14./3.,.001),"Three tubs of nine: %s l"%litres())
     farm.herd.noon=true
     feeding.noon()
@@ -237,7 +237,7 @@ func skills():
         check(feeding.kind==step[1] and feeding.load_.mesh==feeding.shapes[step[1]] and feeding.heaps[0].mesh==feeding.shapes[step[1]],"The feed %d lies in the pail and the tubs"%step[1])
         check(litres()==step[2],"%s: %s l"%[step[0],litres()])
         feeding.tubs.fill(1.)
-        farm.herd.ring()
+        farm.herd.resume()
         check(litres()==step[3],"%s, fed: %s l"%[step[0],litres()])
         farm.herd.noon=true
         feeding.noon()
@@ -247,7 +247,7 @@ func skills():
 
 func feeder():
     # Bought at noon with the pail in the hand and a part of the tubs filled.
-    farm.noon_deed=""
+    farm.noon_deed="feed"
     player.global_position=Vector3(4.3,.03,-4.5)
     farm.interact(true)
     farm.moves.finish()
@@ -265,8 +265,8 @@ func feeder():
         feeding.advance(.05)
         seconds+=.05
     check(absf(seconds-8*feeding.FILL)<1.,"The feeder is done after %.1f s"%seconds)
-    check(farm.noon_free() and litres()==8.,"The noon stays free")
-    farm.herd.ring()
+    check(farm.midday.done() and litres()==8.,"The rest of the deed is done for her")
+    farm.herd.resume()
     check(litres()==12.,"The herd is fed by it")
     check(until(func():return farm.herd.day_over),"The evening")
     farm.day=5
@@ -275,8 +275,8 @@ func feeder():
     farm.noon_deed="sketch"
     feeding.advance(.5)
     check(feeding.tubs[0]>0. and feeding.tubs[1]==0.,"It begins by itself")
-    farm.herd.ring()
-    check(feeding.full() and litres()==12.,"The bell does not wait for it")
+    farm.herd.resume()
+    check(feeding.full() and litres()==12.,"The evening does not wait for it")
     # Nothing of it is in the way of a cow: the mouths are over every head, the pipes higher.
     var top=0.
     for j in farm.herd.get_child_count():
@@ -301,7 +301,7 @@ func saves():
     Saves.fill(farm,d)
     check(feeding.tubs==first.feeding.tubs and feeding.scoops==1 and farm.noon_deed=="feed","Half a deed comes back")
     # A fed herd in the evening, some of it milked.
-    first.herd.ring()
+    first.herd.resume()
     first.feeding.tubs.fill(1.)
     first.feeding.served()
     first.milking.milk[3]=[1.,.5,0.,0.]

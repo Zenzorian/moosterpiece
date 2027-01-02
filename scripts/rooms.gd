@@ -134,6 +134,9 @@ func arrange(farm):
     farm.daylight_cycle.phase=PLACES[which].hour
     farm.daylight(PLACES[which].hour)
     farm.father.hide()
+    for c in farm.cats:
+        c.set_process(false)
+        c.hide()
     herd=farm.herd
     herd.home()
     herd.grazing_only=true

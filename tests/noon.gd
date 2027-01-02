@@ -1,7 +1,6 @@
 extends "res://tests/check.gd"
-# The day of two milkings with a noon between them that waits for the bell, one deed for each noon that takes the afternoon, and Rowan comes
-# first every morning. Then the machines: each takes a third of the cows from the hands, with three none is left at the stool.
-# The hands at the rope of the bell are in tests/moves.gd.
+# The day of two milkings with a noon between them, where scripts/noon.gd asks what she does: one deed for each noon that takes the
+# afternoon, then the evening milking begins by itself. Rowan comes first every morning. Then the machines: each takes a third of the cows from the hands, with three none is left at the stool.
 # A part of it runs with: -- day, or -- 10 20 for the milkings of herds of 10 and 20 cows
 const SKILLS=["step15","step2","sensor","washer","brush1","brush2","spring","rig","pump1","pump2","pipes"]
 var m
@@ -49,26 +48,25 @@ func days():
         check(farm.noon_free() and herd.lap==1,"A free noon on day %d"%day)
         # Nothing happens however long it lasts.
         for i in 6000:herd.advance(.1)
-        check(herd.noon and herd.phase.all(func(p):return p==herd.MEADOW) and is_equal_approx(herd.progress(),.5) and herd.held==[-1,-1,-1,-1],"The herd grazes until the bell")
-        player.global_position=Vector3(-3.,.03,3.)
-        check(not "колокол" in farm.interact(false) and (DisplayServer.get_name()=="headless" or "колокол" in hint()),"Away from the bell: "+hint())
-        farm.noon_deed="sketch" if day==2 else "feed"
-        check(herd.noon and not farm.noon_free(),"One deed a noon")
-        # The sketch takes the afternoon at once, the feeding with every tub. Nobody who does nothing loses it.
-        if day!=2:
-            check(is_equal_approx(herd.hour(),.5),"The feeding has not begun: %.2f"%herd.hour())
+        check(herd.noon and herd.phase.all(func(p):return p==herd.MEADOW) and is_equal_approx(herd.progress(),.5) and herd.held==[-1,-1,-1,-1],"The herd grazes all through the noon")
+        var deed=asks(day)
+        # The sketch takes the afternoon once it is done, the feeding with every tub. Nobody who does nothing loses it.
+        check(is_equal_approx(herd.hour(),.5) and farm.midday.done()==(deed=="rest"),"The deed has not begun: %.2f"%herd.hour())
+        if deed=="feed":
             for s in 3:farm.feeding.tubs[s]=1.
             check(is_equal_approx(herd.hour(),.5+herd.AFTERNOON/3.),"A third of the tubs: %.2f"%herd.hour())
             farm.feeding.tubs.fill(1.)
-        check(is_equal_approx(herd.hour(),.5+herd.AFTERNOON) and is_equal_approx(herd.progress(),.5),"After the deed it is late in the afternoon: %.2f"%herd.hour())
-        check("клонится" in hint() or DisplayServer.get_name()=="headless","The hint names the hour: "+hint())
-        player.global_position=farm.bell.grip()*Vector3(1.,0.,1.)+Vector3(0.,.03,.9)
-        farm.carry(farm.pail)
-        check(farm.interact(false)!="E   Позвонить в колокол","Not with a pail in the hand")
-        farm.carry(null)
-        check(farm.interact(true)=="E   Позвонить в колокол" and farm.moves.busy() and herd.noon,"The bell: "+farm.interact(false))
-        farm.moves.finish()
-        check(not herd.noon and not farm.noon_free(),"The bell ends the noon")
+            farm.carry(farm.feeding.pail)
+            pass_(3.)
+            check(herd.noon,"The pail is still in the hand")
+            farm.carry(null)
+        elif deed=="sketch":farm.painter.sketch={name="test",open=null}
+        check(is_equal_approx(herd.hour(),.5+(0. if deed=="rest" else herd.AFTERNOON)) and is_equal_approx(herd.progress(),.5),"After the deed it is late in the afternoon: %.2f"%herd.hour())
+        pass_(.1)
+        check(not herd.noon and not farm.noon_free() and farm.midday.call_.visible and farm.learned[deed]==.5,"The evening milking begins by itself and is called")
+        pass_(farm.midday.STAYS+.5)
+        check(not farm.midday.call_.visible,"The call goes away")
+        farm.painter.sketch={}
         # The evening comes when the last cow is in the barn, with a pail in the hand it waits until they are all home.
         if day==3:farm.carry(farm.pail)
         var hours=[herd.hour()]
@@ -88,44 +86,76 @@ func days():
     check(farm.noon_deed=="" and not herd.noon and herd.spot[0]==herd.spot.min(),"The new day forgets the deed, Rowan has the first place")
     drop()
 
-# Outside the noon the bell calls the next cow before her turn. It is there for whoever looks at it, also when the milk pail is nearer.
-func calls():
-    var left=[]
-    for rung in [false,true]:
-        stage(1)
-        until(func():return herd.last>=0 and herd.distance[herd.last]>-20.)
-        var first=herd.last
-        if rung:
-            player.global_position=farm.bell.grip()*Vector3(1.,0.,1.)+Vector3(0.,.03,.9)
-            check(farm.interact(true)=="E   Позвонить в колокол","The bell in the morning: "+farm.interact(false))
-            farm.moves.finish()
-            check(herd.lap==0 and not herd.noon and herd.went.count(true)==1,"It does not begin another milking")
-        var t=herd.clock
-        until(func():return herd.last!=first)
-        left.append(herd.clock-t)
-        if not rung:drop()
-    check(left[1]<1. and left[0]>left[1]+5.,"The next cow comes %.1f s after the bell, %.1f s without it"%[left[1],left[0]])
-    # Once the last cow is on her way there is nobody to call, and the noon comes as ever.
-    check(until(func():
-        if herd.noon:return true
-        herd.ring()
-        return false) and herd.noon and herd.lap==1 and herd.went.count(true)==10,"A milking with the bell all the time: lap %d, %s"%[herd.lap,herd.went])
-    drop()
-    stage(2)
-    farm.milking.pail=5.
-    var g=farm.bell.grip()
-    var missed=[]
-    for r in [.6,1.,1.5]:for a in range(0,360,15):
-        player.global_position=Vector3(g.x,.03,g.z)+Vector3(sin(deg_to_rad(a)),0.,cos(deg_to_rad(a)))*r
-        player.rotation.y=deg_to_rad(a)
-        # Where the pail stands she cannot.
-        if farm.spot.distance_to(player.global_position)<.45:continue
-        if farm.interact(false)!="E   Позвонить в колокол":missed.append([r,a])
-    check(missed.is_empty(),"She looks at the bell, and the hint is another one: %s"%[missed])
-    player.global_position=farm.spot+Vector3(0.,.03,.9)
-    player.rotation.y=0.
-    check(farm.interact(false)=="R   Взять ведро для молока","She looks at the milk pail: "+farm.interact(false))
-    drop()
+func pass_(seconds):
+    for i in ceili(seconds*20.):farm.midday.advance(.05)
+
+# The question of the noon: it waits for her hands, takes them away, the arrow goes from side to side until one is chosen.
+func asks(day):
+    var q=farm.midday
+    # On the second day she still sits at the stool, on the third the feeder is there.
+    if day==2:
+        player.global_position=player.seat.global_position+Vector3(0.,0.,1.)
+        player.toggle_seat()
+        pass_(3.)
+        check(not q.asking,"Not while she sits down")
+        farm.moves.finish()
+    if day==3:
+        farm.feeding.feeder=true
+        farm.upgrades.toggle()
+        pass_(3.)
+        check(not q.asking,"Not over the sheet of the skills")
+        farm.upgrades.toggle()
+    pass_(q.WAIT*.5)
+    check(not q.asking and player.enabled,"A moment to look up")
+    pass_(q.WAIT*.5+.1)
+    check(q.asking and not player.enabled and farm.scene==q,"Then the question, and the player has to choose")
+    q.choose(0)
+    check(q.asking,"Not before the sheets are there")
+    pass_(1.)
+    check(q.deeds==(["rest","sketch"] if day==3 else ["feed","sketch"]),"Two deeds on day %d: %s"%[day,q.deeds])
+    # One arrow with two heads: it swings to both sides without a leap and is there all the time.
+    var middle=q.size.x*.5-q.arrow.size.x*.5
+    var spots=[]
+    for i in 60:
+        spots.append(q.arrow.position.x-middle)
+        pass_(.05)
+    check(q.side()==-1 and spots.min()<-5. and spots.max()>5. and range(59).all(func(i):return absf(spots[i+1]-spots[i])<2.),"The arrow swings to one and to the other: %s"%[[spots.min(),spots.max()]])
+    check(q.arrow.visible and q.arrow.modulate.a==1. and q.arrow.press==1.,"The arrow does not fade")
+    var wide=root.get_visible_rect().size
+    for b in q.buttons:check(Rect2(Vector2.ZERO,wide).encloses(Rect2(b.position,b.size)) and b.position.y>wide.y*.6,"At the lower edge: %s"%b.position)
+    check(q.buttons[0].get_child(1).text==("Дойка начнётся сразу" if day==3 else "Молока больше: 6 л вместо 4"),"What comes of it: "+q.buttons[0].get_child(1).text)
+    var i=1 if day==2 else 0
+    var key=InputEventAction.new()
+    key.pressed=true
+    key.action="seat"
+    q._input(key)
+    check(q.asking,"Nothing is chosen yet, the key does nothing")
+    key.action=["left","right"][i]
+    q._input(key)
+    check(q.side()==i and q.buttons[i].has_focus(),"The keys choose a side")
+    if day==3:
+        # The mouse does the same.
+        q.buttons[1-i].grab_focus()
+        var at=q.buttons[i].get_global_rect().get_center()
+        var over=InputEventMouseMotion.new()
+        over.position=at
+        root.push_input(over,true)
+        check(q.side()==i,"The arrow follows the mouse")
+        for down in [true,false]:
+            var click=InputEventMouseButton.new()
+            click.position=at
+            click.button_index=MOUSE_BUTTON_LEFT
+            click.pressed=down
+            root.push_input(click,true)
+    else:
+        key.action="seat"
+        q._input(key)
+    check(not q.asking and player.enabled and farm.scene==null and farm.noon_deed==q.deeds[i],"E takes it: "+farm.noon_deed)
+    farm.moves.finish()
+    check(not player.seated,"She has got up")
+    player.global_position=Vector3(2.,.03,2.)
+    check((farm.painter.offer(false)!="")==(farm.noon_deed=="sketch") and (farm.feeding.offer()!=[])==(farm.noon_deed=="feed"),"One deed a noon: "+farm.noon_deed)
+    return farm.noon_deed
 
 # A day of so many cows with so many machines, the player sits at the stool, pumps and has the sensor: who milks how many cows of a round.
 func thirds(n,bays):
@@ -153,7 +183,7 @@ func thirds(n,bays):
         if rounds.size()<herd.lap:
             rounds.append(by)
             by=[0,0,0,0]
-        if herd.noon:herd.ring()
+        if herd.noon:herd.resume()
     print("%d cows, %d machines, %d s: %s"%[n,bays,t,rounds])
     check(herd.day_over and rounds.size()==2 and rounds.all(func(r):
         return r[0]+r[1]+r[2]+r[3]==n and absf(r[0]-n*(3-bays)/3.)<=1. and range(1,bays+1).all(func(k):return absf(r[k]-n/3.)<=1.)),
@@ -164,7 +194,6 @@ func check_all():
     var args=OS.get_cmdline_user_args()
     if not args or "day" in args:
         days()
-        calls()
     for n in [10,15,20]:
         if not args or str(n) in args:for bays in 4:thirds(n,bays)
     print("Noon checks. Failures: ",failures.size())

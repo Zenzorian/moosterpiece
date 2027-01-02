@@ -162,6 +162,7 @@ func fly():
     # The windows shine, however far the sun has come behind the herd.
     game.daylight_cycle.phase=1.
     game.herd.home()
+    for c in game.cats:c.sleep()
     if game.day==game.story.home:
         game.father.paint()
         supper=preload("res://scripts/supper.gd").new()

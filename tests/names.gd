@@ -13,7 +13,7 @@ func check(condition,msg):
 func run():
     var farm=load("res://farm.tscn").instantiate()
     root.add_child(farm)
-    for n in [farm,farm.herd,farm.milking,farm.machines,farm.cat]:n.set_process(false)
+    for n in [farm,farm.herd,farm.milking,farm.machines,farm.cats[0],farm.cats[1]]:n.set_process(false)
     var herd=farm.herd
     var player=farm.player
     var names=farm.petting.NAMES

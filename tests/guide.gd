@@ -1,6 +1,7 @@
 extends SceneTree
 # The arrows over the next thing, scripts/guide.gd: a player who knows nothing and only goes where the arrow points and presses the key
-# that is ringed in red gets through three rounds of water and milk. After them no arrow comes until a new game, nor after loading, nor at noon, in the evening, while she is busy or without hints.
+# that is ringed in red gets through three rounds of water and milk. After them no arrow comes until a new game, nor after loading, in the evening, while she is busy or without hints.
+# At noon, once she has chosen, the same player feeds the whole herd and makes a sketch, for two noons each.
 const Saves=preload("res://scripts/saves.gd")
 const DT=1./30.
 const KEYS={"":"","E":"seat","R":"use","F":"next"}
@@ -26,7 +27,7 @@ func start():
     herd=farm.herd
     milking=farm.milking
     guide=farm.guide
-    for n in [farm,herd,milking,farm.machines,farm.cat]:n.set_process(false)
+    for n in [farm,herd,milking,farm.machines,farm.cats[0],farm.cats[1]]:n.set_process(false)
     farm.player.set_physics_process(false)
 
 func play(seconds):
@@ -187,6 +188,71 @@ func cases():
     await half(milking.capacity)
     await leads(["milk","hopper","milk","stool"])
 
+# The deeds of the noon by somebody who only follows the arrow and presses the ringed key.
+func noons():
+    again()
+    var player=farm.player
+    farm.rounds=[3,3]
+    for n in 3:
+        for s in 9:farm.feeding.tubs[s]=0.
+        herd.noon=true
+        farm.noon_deed="feed"
+        farm.carry(farm.pail)
+        if n==2:
+            check(guide.goal()==null and guide.wants()=="","She knows it after two noons")
+            break
+        check(guide.goal().distance_to(farm.rack)<.6,"First the pail in her hand goes to its place")
+        farm.carry(null)
+        var tries=0
+        while guide.goal()!=null and not farm.midday.done() and tries<60:
+            tries+=1
+            var to=guide.goal()
+            # From the aisle.
+            var side=Vector3(0.,0.,.6 if to.z<-5.75 else -.6)
+            player.global_position=Vector3(to.x,.03,to.z)+side
+            player.rotation.y=atan2(side.x,side.z)
+            await physics_frame
+            check(ringed()=="R","Its key is ringed: "+farm.interact(false))
+            press("use")
+        check(farm.feeding.full() and farm.midday.done(),"The arrows feed the whole herd: %d steps, %s"%[tries,farm.feeding.tubs])
+        check(tries==14,"One way for everything: %d"%tries)
+        farm.midday.advance(.1)
+        check(not herd.noon and guide.goal()==null,"Then the evening comes")
+    farm.carry(null)
+    var lesson=farm.lesson
+    for n in 3:
+        farm.painter.sketch={}
+        herd.noon=true
+        farm.noon_deed="sketch"
+        # In the barn.
+        player.global_position=Vector3(3.5,.15,-5.5)
+        if n==2:
+            check(guide.goal()==null,"She knows where to draw")
+            break
+        check(guide.goal()==guide.LAWN and not farm.painter.offer(false),"To the grass")
+        player.global_position=guide.LAWN*Vector3(1.,0.,1.)+Vector3.UP*.03
+        await physics_frame
+        check(ringed()=="E","Sit down: "+farm.interact(false))
+        press("seat")
+        var sketch=farm.scene
+        check(sketch.lesson()=="view","First the view")
+        play(.5)
+        check(lesson.visible==(n==0) and (n or lesson.shown=="view" and guide.wants()=="ЛКМ   "),"The mouse shows it once")
+        sketch.take()
+        farm.moves.finish()
+        for i in 120:if not sketch.ready_to_draw():await process_frame
+        play(.5)
+        check(sketch.lesson()=="draw" and lesson.visible==(n==0),"Then the pencil: "+sketch.lesson())
+        if n==0:check(guide.wants()=="ЛКМ   ","The mouse is ringed")
+        for hand in 2:check(milking.hands.model(hand).global_position.distance_to(farm.painter.board.global_position)<.4,"Hand %d is at the sheet, also behind the bench"%hand)
+        for i in 40:sketch.move(Vector2(200. if i%2 else -200.,8.),true)
+        play(.5)
+        check(farm.learned.draw==1. and not lesson.visible and guide.wants()=="E   Закончить набросок","Enough of it: %s"%farm.learned.draw)
+        sketch.leave()
+        farm.moves.finish()
+        for i in 3:await process_frame
+        check(farm.painter.sketch and not herd.noon and farm.midday.call_.visible,"The sketch is the deed, the evening comes")
+
 func run():
     start()
     farm._process(DT)
@@ -203,7 +269,7 @@ func run():
     check(not shown(),"H hides it")
     farm.show_hints=true
     check(shown(),"and brings it back")
-    farm.scene=farm.cat
+    farm.scene=farm.midday
     check(not shown(),"Not in a scene")
     farm.scene=null
     herd.noon=true
@@ -220,8 +286,8 @@ func run():
     var kept={}
     while farm.rounds.min()<3 and took<1500.:
         if farm.rounds[1]==2 and not kept:kept=bytes_to_var(var_to_bytes(Saves.collect(farm)))
-        # A noon in between: the bell.
-        if herd.noon:herd.ring()
+        # A noon in between, see noons().
+        if herd.noon:herd.resume()
         await step()
         play(.2)
         took+=.2
@@ -236,6 +302,7 @@ func run():
     check(not shown(),"None is to be seen")
     saved(kept)
     await cases()
+    await noons()
     print("Guide checks. Failures: %d"%failures.size())
     quit(1 if failures else 0)
 

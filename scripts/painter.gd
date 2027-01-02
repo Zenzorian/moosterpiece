@@ -111,11 +111,11 @@ func warm():
     await picture.finished()
     if not sketch and not game.scene:close_sheet()
 
-# At noon, wherever she can sit in the yard: not on boards, not in the way of the cows through the barn and home, not beside the bench.
+# At a noon she has chosen for it, wherever she can sit in the yard: not on boards, not in the way of the cows through the barn and home, not beside the bench.
 # Returns the hint, with use she sits down.
 func offer(use):
     var at=player.global_position
-    if not game.noon_free() or player.outside(at)>0. or player.resting or player.can_rest() or game.sound.ground(at)=="Wood":return ""
+    if not game.herd.noon or game.noon_deed!="sketch" or sketch or player.outside(at)>0. or player.resting or player.can_rest() or game.sound.ground(at)=="Wood":return ""
     if game.sound.within(at) and absf(at.z-game.herd.AISLE)<1.3 or at.x>11. and at.z<-4.5:return ""
     if use:
         game.scene=preload("res://scripts/sketch.gd").new()
@@ -151,7 +151,6 @@ func spot(at,off=0.):
 # The first stroke of a noon: from now on there is a sketch.
 func start():
     if sketch:return
-    game.noon_deed="sketch"
     sketch={name="%d_%d"%[Time.get_unix_time_from_system(),works.size()],open=picture.open}
     shown=sketch.name
     var from=picture

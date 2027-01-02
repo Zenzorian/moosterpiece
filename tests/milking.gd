@@ -107,7 +107,15 @@ func run():
             dips+=1
         sweep(milking,0)
     check(milking.dirt[0]==0. and milking.cloth==0.,"Udder washed, the cloth is spent")
+    # The last mud does not vanish at once: the cloth stays a moment, the mud fades.
+    milking.film[0]=1.
     milking.advance(.01)
+    check(milking.rag,"The cloth is still on the clean udder")
+    for i in 45:milking.show_state(1./60.)
+    check(milking.film[0]>.3 and milking.film[0]<.7,"Half of the last mud is gone: %.2f"%milking.film[0])
+    for i in 60:milking.show_state(1./60.)
+    check(milking.film[0]==0.,"And then all of it: %.2f"%milking.film[0])
+    milking.advance(milking.STAYS)
     for i in 20:hands._process(.05)
     check(not milking.rag and not hands.cloth.visible and farm.pail.get_node("Cloth").visible,"The cloth goes back on the rim of the pail")
     check(dips==3,"Washing takes three dips, took %d"%dips)

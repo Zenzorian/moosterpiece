@@ -1,6 +1,6 @@
 extends RefCounted
-# Petting: any cow in reach that the player looks at, on the meadow, on her way, on the deck or in a stall. The side the player comes from
-# decides what the hand does and how she answers. She stops for it, see herd.pet(), the hand lies on her live skin, bones and all.
+# Petting: any cow in reach that the player looks at, on the meadow, on her way, on the deck or in a stall, and both cats, see fur() and
+# cat.gd. The side the player comes from decides what the hand does and how a cow answers. She stops for it, see herd.pet(), the hand lies on her live skin, bones and all.
 
 # The cows by number, in the case in which the hint names them: flowers and a few usual names, most of them fit the coat, see PLAIN in
 # herd.gd. To swap one, change it here and in language/*.po. Nobody may be called «Зорька», the story may need that name.
@@ -16,10 +16,14 @@ const ASIDE=.6
 const STAND=[.58,.74]
 # A hand may be so much too short: it has no arm, and she comes nearer herself.
 const SHORT=.1
+# How near a cat has to be: it may still make a step, and the player another one.
+const CAT=1.5
 # How far the hand is off the skin on its way back to the start of a stroke.
 const LIFT=.07
 # Bent fingers would go into the skin, the palm rises with them: degrees and metres.
 const CLAW=[18.,.022]
+# On a cat: how much the hand leans on the fingers, metres it goes into the fur, degrees more in every joint, and where on the hand the fur is.
+const HUG=[.24,-.004,9.,.1]
 # By side, in the cow's frame on her left, she looks along +X:
 #   path   the ends of a stroke within her body, along from the skin is looked for
 #          (off the middle plane, a ray along that slips through the seam between her halves)
@@ -102,6 +106,20 @@ func find():
         if player.short>SHORT+SIDES[key].get("comes",0.):continue
         least=score
         best={j=j,key=key,way=way,score=score}
+    # A cat, with both hands free: she kneels down to it, and a pail would go into the ground.
+    for c in game.cats if not game.carried else []:
+        if not c.visible or not c.clip in c.CALM or c.gulp>=0.:continue
+        var off=c.global_position+Vector3.UP*.2-player.global_position
+        var high=off.y
+        off.y=0.
+        var score=off.length()+ahead.angle_to(off)
+        if score>least or off.length()>CAT or absf(high-.2)>.35 or ahead.angle_to(off)>AHEAD:continue
+        game.sight.global_position=player.eyes.global_position
+        game.sight.target_position=game.sight.to_local(c.global_position+Vector3.UP*.2)
+        game.sight.force_raycast_update()
+        if game.sight.is_colliding():continue
+        least=score
+        best={cat=c,score=score}
     return best
 
 # Where the player stands to reach a point of the skin, with the way out of her there.
@@ -125,12 +143,17 @@ func reach(at,from=null):
 
 func hint():
     var found=find()
+    if found.has("cat"):return found.cat.own.pet
     return "E   "+tr(SIDES[found.key].hint)%tr(NAMES[found.j]) if found else ""
 
 # Pet the cow in reach. Returns whether there is one.
 func begin():
     var found=find()
     if not found:return false
+    if found.has("cat"):
+        found.cat.pet()
+        game.moves.play(wait(found.cat,0))
+        return true
     var j=found.j
     var cow=herd.get_child(j)
     var pose=SIDES[found.key].pose.duplicate()
@@ -145,6 +168,51 @@ func begin():
     game.moves.play([{time=pause,face=at,end=func():game.moves.queue.append_array(strokes(found))}])
     return true
 
+# Until the cat stands still, a stride and a step away.
+func wait(c,n):
+    return [{time=.3 if n==0 else .1,face=c.global_position+Vector3.UP*.2,end=func():game.moves.queue.append_array(wait(c,n+1) if n<40 and not c.still() else fur(c))}]
+
+# From the head of a cat down its back, whichever way it lies: the highest points of its fur in the pose of now over a line.
+func fur(c):
+    var mesh=c.model.find_children("*","MeshInstance3D",true,false)[0]
+    var a=mesh.mesh.surface_get_arrays(0)
+    var skin_of=mesh.skin
+    var binds=range(skin_of.get_bind_count()).map(func(i):return c.bones.find_bone(skin_of.get_bind_name(i)) if skin_of.get_bind_name(i) else skin_of.get_bind_bone(i))
+    var to=range(binds.size()).map(func(i):return c.bones.global_transform*c.bones.get_bone_global_pose(binds[i])*skin_of.get_bind_pose(i))
+    var bone=func(n):return c.bones.global_transform*c.bones.get_bone_global_pose(c.bones.find_bone(n)).origin
+    var ends=[bone.call("Head" if c.level<3 else "Ribs"),bone.call("Hips")]
+    # Every vertex goes with its strongest bone: near enough to find the top.
+    var width=a[Mesh.ARRAY_BONES].size()/a[Mesh.ARRAY_VERTEX].size()
+    var points=a[Mesh.ARRAY_VERTEX]
+    var all={}
+    var low=Vector2(minf(ends[0].x,ends[1].x),minf(ends[0].z,ends[1].z))-Vector2.ONE*.02
+    var box=Rect2(low,Vector2(absf(ends[0].x-ends[1].x),absf(ends[0].z-ends[1].z))+Vector2.ONE*.04)
+    for v in points.size():
+        var q=to[c.strong[v]]*points[v]
+        if box.has_point(Vector2(q.x,q.z)):all[v]=q
+    var line=[]
+    for i in STEPS:
+        var p=ends[0].lerp(ends[1],i/(STEPS-1.))
+        var top=-1
+        for v in all:
+            if Vector2(all[v].x-p.x,all[v].z-p.z).length_squared()<.0004 and (top<0 or all[v].y>all[top].y):top=v
+        if top<0:continue
+        var bones=[]
+        for e in width:if a[Mesh.ARRAY_WEIGHTS][top*width+e]>0.:bones.append([binds[a[Mesh.ARRAY_BONES][top*width+e]],a[Mesh.ARRAY_WEIGHTS][top*width+e]])
+        line.append({at=a[Mesh.ARRAY_VERTEX][top],out=a[Mesh.ARRAY_NORMAL][top],bones=bones,rig=c.bones})
+    var at=middle(line)
+    var place=stand(at,player.global_position-at,"")
+    # From the front or from behind the far end is beyond the arm.
+    while line.size()>2:
+        var off=[0,-1].map(func(i):return carried(line[i])[0].distance_to(place+Vector3.UP*.8))
+        reach(carried(line[0 if off[0]>off[1] else -1])[0],place)
+        # The wrist stays that far behind.
+        if player.short<=HUG[3]-.062:break
+        line.remove_at(0 if off[0]>off[1] else line.size()-1)
+        at=live(line,.5)[0]
+        place=stand(at,player.global_position-at,"")
+    return stroke(line,{times=[3,1.4],hug=true,down=.9,up=.9},place,live(line,.3)[0],c.release)
+
 func strokes(found):
     var k=SIDES[found.key]
     var cow=herd.get_child(found.j)
@@ -152,12 +220,20 @@ func strokes(found):
     var line=[]
     for i in STEPS:
         var hit=skin(way.ends[0].lerp(way.ends[1],i/(STEPS-1.)),way.from)
-        if hit:line.append(bind(hit))
-    # The palm is flat: it does not turn with every bump.
+        if hit:line.append(bind(hit,cow))
+    var at=middle(line)
+    return stroke(line,k,stand(at,cow.global_basis*way.from,found.key),at+cow.global_basis*k.look,func():
+        herd.petted=-1
+        game.sound.play("Fond",game.sound.head(found.j)))
+
+# The palm is flat: it does not turn with every bump. Returns the middle of the line.
+func middle(line):
     var mean=line.reduce(func(sum,p):return sum+p.out,Vector3.ZERO)/line.size()
     for p in line:p.out=(p.out+mean*1.5).normalized()
-    var at=live(cow,line,.5)[0]
-    var place=stand(at,cow.global_basis*way.from,found.key)
+    return live(line,.5)[0]
+
+# The beats of the hand along a line on the skin, from a place, and what is over with them.
+func stroke(line,k,place,face,over):
     var hand=0 if game.carried else 1
     # Where the hand is on the path, 0..1, how far off the skin, and how far the fingers are bent.
     var now=[0.,0.,0.]
@@ -165,19 +241,19 @@ func strokes(found):
     var way_on=[-1]
     var hold=[null,null]
     hold[hand]=func(h):
-        var spot=live(cow,line,now[0])
+        var spot=live(line,now[0])
+        if k.has("hug"):return hug(h,line,spot,now[1])
         # The fingers point away from the shoulder and up.
         var along=(spot[0]-player.shoulder(h)).normalized()+Vector3.UP*.5
         game.milking.hands.palm(h,spot[0]+spot[1]*now[1],spot[1],along,now[2])
     # The far end of the path, the elbow bends for the near one.
-    var ends=[live(cow,line,0.)[0],live(cow,line,1.)[0]]
+    var ends=[live(line,0.)[0],live(line,1.)[0]]
     var points=reach(ends[int(ends[1].distance_to(place+Vector3.UP)>ends[0].distance_to(place+Vector3.UP))])
-    var face=at+cow.global_basis*k.look
     var n=k.times[0]
-    return [{time=.45,stand=place,face=face,reach=points,grip=hold,each=func(u):now[1]=.12*(1.-smoothstep(.4,1.,u)),end=func():game.sound.play("Pat",at,-9.)},
+    return [{time=k.get("down",.45),stand=place,face=face,reach=points,grip=hold,each=func(u):now[1]=.12*(1.-smoothstep(.4,1.,u)),end=func():game.sound.play("Pat",live(line,0.)[0],-9.)},
         {time=n*k.times[1],reach=points,grip=hold,each=func(u):
             var t=u*n
-            var skin_at=live(cow,line,now[0])[0]
+            var skin_at=live(line,now[0])[0]
             if k.has("rub"):
                 game.sound.run("Scratch",skin_at)
                 now[0]=.5-.5*cos(PI*t)
@@ -193,28 +269,38 @@ func strokes(found):
             if t>n-1.:share*=.66
             now[0]=smoothstep(0.,.66,share)-smoothstep(.66,1.,share)
             now[1]=LIFT*sin(PI*clampf((share-.66)/.34,0.,1.)),
-        end=func():
-            herd.petted=-1
-            game.sound.play("Fond",game.sound.head(found.j))},
-        {time=.5,free=true}]
+        end=over},
+        {time=k.get("up",.5),free=true}]
+
+# The hand on something as small as a cat: the roots of the fingers lie on the spine, the wrist is a little higher and the fingers bend down
+# over the fur. They point away from her and, if the cat lies across, along its back to the left, as her right arm comes.
+func hug(h,line,spot,off):
+    var away=(spot[0]-player.shoulder(h)).slide(Vector3.UP).normalized()
+    var spine=(live(line,1.)[0]-live(line,0.)[0]).slide(Vector3.UP).normalized()
+    var aside=-player.global_basis.x.dot(spine)
+    var along=(away+spine*aside*1.2).normalized()
+    # On the steep back of a sitting cat the wrist would hang below the palm, out of reach.
+    var out=(spot[1]+Vector3.UP).normalized()
+    out=(out+along.slide(out).normalized()*HUG[0]).normalized()
+    game.milking.hands.palm(h,spot[0]+out*(off+HUG[1]),out,along,HUG[2],HUG[3])
 
 # A point of the skin with the bones that carry it.
-func bind(hit):
+func bind(hit,cow):
     var a=game.milking.coat
     var v=a[Mesh.ARRAY_INDEX][hit.face_index*3]
     var bones=[]
     for i in 4:if a[Mesh.ARRAY_WEIGHTS][v*4+i]>0.:bones.append([a[Mesh.ARRAY_BONES][v*4+i],a[Mesh.ARRAY_WEIGHTS][v*4+i]])
-    return {at=hit.position,out=hit.normal,bones=bones}
+    return {at=hit.position,out=hit.normal,bones=bones,rig=cow.get_node("Rig")}
 
 # The place on the line and the way out of the skin there, as she stands now.
-func live(cow,line,u):
+func live(line,u):
     var n=u*(line.size()-1)
-    var a=carried(cow,line[int(n)])
-    var b=carried(cow,line[mini(int(n)+1,line.size()-1)])
+    var a=carried(line[int(n)])
+    var b=carried(line[mini(int(n)+1,line.size()-1)])
     return [a[0].lerp(b[0],n-int(n)),a[1].lerp(b[1],n-int(n)).normalized()]
 
-func carried(cow,point):
-    var rig=cow.get_node("Rig")
+func carried(point):
+    var rig=point.rig
     var at=Vector3.ZERO
     var out=Vector3.ZERO
     for b in point.bones:

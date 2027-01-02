@@ -206,7 +206,7 @@ func summers():
             if way==0 and today<4:
                 for i in 30000:
                     herd.advance(.1)
-                    if herd.noon:herd.ring()
+                    if herd.noon:herd.resume()
                     for k in 4:if farm.machines.standing(herd.held[k]) and herd.tray in [0.,1.] and i%20==0:herd.release(k)
                     if farm.get_child(-1).get_script()==Evening:break
             else:

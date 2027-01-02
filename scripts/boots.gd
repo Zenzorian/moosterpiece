@@ -127,9 +127,9 @@ func ground(i,lead):
     var body=player.global_transform
     if player.seated:
         spot=ASTRIDE*Vector3(side,1.,1.)
-        # They stay by the stool while the player turns to the pails.
-        body.basis=Basis.looking_at((player.UDDER-player.LEAN).slide(Vector3.UP))
     elif player.resting:spot=Vector3(side*GAP*1.5,0.,-.42)
+    # They stay where they are while the trunk turns.
+    if player.seated or player.resting:body.basis=Basis(Vector3.UP,player.facing)
     var at=body*spot+lead
     var ray=PhysicsRayQueryParameters3D.create(at+Vector3.UP*.5,at+Vector3.DOWN*.8,0xffffffff,[player.get_rid()])
     var hit=get_world_3d().direct_space_state.intersect_ray(ray)

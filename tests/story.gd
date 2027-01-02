@@ -228,7 +228,7 @@ func left():
     # A real day to its end.
     for i in 30000:
         herd.advance(.1)
-        if herd.noon:herd.ring()
+        if herd.noon:herd.resume()
         for k in 4:if farm.machines.standing(herd.held[k]) and herd.tray in [0.,1.] and i%20==0:herd.release(k)
         if herd.day_over:break
     check(herd.day_over,"The day ends")
@@ -264,6 +264,7 @@ func both():
     story.answers=["show"]
     story.letters=1
     herd.noon=true
+    farm.noon_deed="sketch"
     await put(Vector3(-9.6,.03,3.6))
     var sketch=sit_down()
     await draw(sketch)
@@ -353,7 +354,7 @@ func stool():
         for i in 40000:
             herd.advance(.1)
             for k in 4:if farm.machines.standing(herd.held[k]) and i%40==0:herd.release(k)
-            if herd.noon:herd.ring()
+            if herd.noon:herd.resume()
             if herd.day_over:break
         check(herd.day_over,"The herd still comes home: %.2f"%herd.progress())
         drop()
@@ -396,7 +397,7 @@ func rain():
     check(farm.rain.now==0. and farm.interact(false)=="R   Взять ведро для воды","At noon it is dry: "+farm.interact(false))
     var share=farm.rain.share
     check(range(0,101).all(func(i):return share.call(9,i*.01)==0.) and share.call(10,.7)==1. and share.call(10,1.)==0. and share.call(10,.92)==0.,"The hours of the rain")
-    check(not farm.cat.wanted(),"The cat stays at home")
+    check(not farm.cats.any(func(c):return c.wanted()),"The cats stay at home")
     drop()
 
 # A summer that began before there were letters: day 9, music and a filter bought.

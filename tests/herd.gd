@@ -2,7 +2,7 @@ extends SceneTree
 
 # Whole days of the herd, from the meadow over the deck and through the barn back to the meadow: first milked by hand, then with
 # more cows, a faster pace and the machines. A part of the days runs with: -- 0 2
-# At noon the bell rings at once, while cows are still on their way home, or with "late" after the whole herd has been home for a while.
+# The noon is over at once, while cows are still on their way home, or with "late" after the whole herd has been home for a while.
 var failures=[]
 var farm
 var herd
@@ -117,7 +117,7 @@ func day(name,bought,ways,work):
             check(herd.lap==1 and herd.progress()<=.5,"%s: noon after the first round, the sun at %.2f"%[name,herd.progress()])
             if not ways.has("late") or idle>300.:
                 check(not ways.has("late") or is_equal_approx(herd.progress(),.5) and herd.phase.all(func(p):return p==herd.MEADOW),"%s: nobody goes anywhere at noon, the sun at %.2f"%[name,herd.progress()])
-                herd.ring()
+                herd.resume()
         if herd.held[0]<0 and player.seated and herd.phase.has(herd.IN):stood+=.05
         if k%5==0:
             herd.pose(t)

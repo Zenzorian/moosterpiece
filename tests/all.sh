@@ -5,8 +5,8 @@ cd "$(dirname "$0")/.." || exit 1
 export GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
 export LOGS="$(mktemp -d)"
 "$GODOT" --headless --import >"$LOGS/import.log" 2>&1 || { cat "$LOGS/import.log"; exit 1; }
-printf '%s\n' "herd 0 1" "herd 2 4" "herd 3" "noon day" "noon 10 15" "noon 20" petting names cat_day language moves rig automation menu controls milking figure check \
-    upgrades sound saves settings render_scale daylight cats house evening truck gauges lesson guide painter beds feeding story letter summer | xargs -P 3 -I{} sh -c '
+printf '%s\n' "herd 0 1" "herd 2 4" "herd 3" "noon day" "noon 10 15" "noon 20" petting petting_cat names "cat_day ways" "cat_day milk" "cat_day day 1" "cat_day day 2" language moves rig automation menu controls milking figure check \
+    upgrades sound saves settings render_scale daylight cats house evening truck gauges lesson guide painter beds feeding story letter book summer | xargs -P 3 -I{} sh -c '
     set -- $1
     log="$LOGS/$(echo "$*" | tr " " _).log"
     name=$1

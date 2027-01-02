@@ -12,6 +12,8 @@ const KINDS={
     "patter":{shape=DROP,amount=4,life=.28,size=[.006,.014],speed=[.35,.85],cone=46.,fall=9.8,room=.02,colors=["ffffff"]},
     "drip":{shape=DROP,amount=9,life=.5,size=[.009,.016],speed=[0.,.05],cone=10.,fall=9.8,room=.10,burst=0.,colors=WATER},
     "trickle":{shape=DROP,amount=1,life=.42,size=[.008,.013],speed=[0.,.05],cone=10.,fall=9.8,room=.04,colors=["b59a7c"]},
+    # The last mud of a washed udder, see milking.gd.
+    "melt":{shape=PUFF,amount=4,life=1.2,size=[.05,.10],speed=[.02,.08],cone=70.,fall=.06,room=.02,burst=.5,grow=Vector2(.5,1.3),colors=["8a6244b0","ab8460a0"]},
     # Milk that flies from a teat to the cat, see cat.gd for its speed.
     "squirt":{shape=DROP,amount=64,life=.5,size=[.02,.036],speed=[5.95,6.05],cone=.4,fall=9.8,room=.003,burst=.55,colors=["fbf6ea"]},
     "wave":{shape=RING,amount=2,life=1.3,size=[.58,.62],speed=[0.,0.],cone=0.,fall=0.,room=.01,grow=Vector2(.5,1.),burst=.6,colors=["dceff460"]},

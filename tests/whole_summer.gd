@@ -1,7 +1,7 @@
 extends SceneTree
 # A whole summer in one go: the game's own nodes run, the bot goes to things, presses keys, buys, answers, draws, leaves and comes back.
 #   --headless --fixed-fps 60 -s res://tests/whole_summer.gd -- cows 1      two to four minutes, not in tests/all.sh
-# cows chooses the farm everywhere, show herself, lazy buys nothing and passes every noon by. The number is the seed: when it leaves.
+# cows chooses the farm everywhere, show herself, lazy buys nothing. The number is the seed: when it leaves.
 # Washing and milking are done at once, everything else goes the way of the hints. It says what every day brought and what went wrong.
 const Saves=preload("res://scripts/saves.gd")
 var f
@@ -61,6 +61,12 @@ func shop():
         if f.money<0:fail("money below zero")
 func scene():
     var s=f.scene
+    if s==f.midday:
+        # cows feeds every other day, show draws then, lazy draws a line and is done. With the feeder they rest every other day.
+        var i=1 if way=="lazy" or (f.day%2==0)==(way=="show") else 0
+        if s.shown==1.:print("  day %d: at noon she chooses «%s»"%[f.day,s.deeds[i]])
+        s.choose(i)
+        return
     if s.get("letter"):
         var l=s.letter
         if l.step==l.ANSWER:
@@ -175,19 +181,13 @@ func act():
         return
     if h.noon:
         if h.phase.any(func(q):return q==h.OUT):return
-        if way!="lazy" and f.noon_free() or f.noon_deed=="feed" and not f.feeding.feeder and not f.feeding.full():
-            if (f.day%2==0)==(way=="show") or f.feeding.feeder:
-                if f.noon_free():
-                    strokes=0
-                    go(Vector3(2.,.03,2.),Vector3(0.,0.,-6.))
-                    ask("Сесть и рисовать","seat")
-                    return
-            else:
-                feed();return
-        if randi()%2==0 and loads<f.day:await reload("noon");return
-        var g=f.bell.grip()
-        go(g+Vector3(0.,0.,.9),g)
-        ask("Позвонить в колокол","seat")
+        # The game asks by itself, see scene().
+        if f.noon_deed=="sketch" and not f.painter.sketch:
+            strokes=0
+            go(Vector3(2.,.03,2.),Vector3(0.,0.,-6.))
+            ask("Сесть и рисовать","seat")
+        elif f.noon_deed=="feed" and not f.feeding.feeder:feed()
+        if randi()%40==0 and loads<f.day:await reload("noon")
         return
     if f.hands_free() and not f.retired and f.story.over:
         go(p.seat.global_position+Vector3(0.,0.,1.),p.seat.global_position)

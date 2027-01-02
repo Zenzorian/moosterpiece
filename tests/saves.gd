@@ -118,7 +118,7 @@ func run():
     next=stage()
     check(next.herd.noon and next.noon_deed=="sketch" and not next.noon_free(),"Noon goes on")
     play(next,300.)
-    check(next.herd.noon and next.herd.lap==1 and is_equal_approx(next.herd.progress(),.5),"The herd waits for the bell")
+    check(next.herd.noon and next.herd.lap==1 and is_equal_approx(next.herd.progress(),.5),"The herd waits for her deed")
     drop(next)
     # Files from the day of three rounds: every one of them comes to a noon or to an evening. lap: the rounds made, over: the rest
     # between two of them.
@@ -138,7 +138,7 @@ func run():
         next.noon_deed=""
         Saves.fill(next,d)
         check(next.herd.noon==(old[1]==1 and old[2]) and next.noon_deed=="","An old file of day %d with %d rounds: noon %s"%[old[0],old[1],next.herd.noon])
-        if next.herd.noon:next.herd.ring()
+        if next.herd.noon:next.herd.resume()
         for i in 100:if not next.herd.day_over:play(next,20.)
         check(next.herd.day_over,"The day of an old file ends: %s"%[old])
     drop(next)

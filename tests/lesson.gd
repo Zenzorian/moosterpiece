@@ -138,10 +138,11 @@ func loops():
     for what in lesson.LESSONS:
         var l=lesson.LESSONS[what]
         at.call(what,0.)
-        check(lesson.mouse.press==0. and lesson.mouse.position==lesson.home and lesson.arrows.all(func(a):return a.modulate.a==0.),what+": first the mouse lies still")
+        var key=lesson.cap if lesson.cap.visible else lesson.mouse
+        check(key.press==0. and lesson.mouse.position==lesson.home and lesson.arrows.all(func(a):return a.modulate.a==0.),what+": first the mouse lies still")
         at.call(what,l[2]+.5)
-        check(lesson.mouse.press==1. and lesson.mouse.position==lesson.home,what+": then its button is down")
-        check(lesson.arrows.map(func(a):return a.visible and a.press==1.)==[what in ["wash","pull"],what=="wash"],what+": the arrows are there before it moves")
+        check(key.press==1. and lesson.mouse.position==lesson.home,what+": then its button is down")
+        check(lesson.arrows.map(func(a):return a.visible and a.press==1.)==[lesson.like in ["wash","pull"],lesson.like=="wash"],what+": the arrows are there before it moves")
         check(l[3]+.15<l[1],what+": the button comes up within the loop")
     var rect=func(a):return a.get_transform()*Rect2(Vector2.ZERO,a.size)
     at.call("pull",1.)
@@ -166,8 +167,9 @@ func keys():
     Bindings.swap("milk",0,KEY_SPACE)
     Bindings.apply()
     for what in lesson.LESSONS:
+        if what=="skills":continue
         lesson.begin(what)
-        check(lesson.cap.visible and lesson.cap.letters.text=="Space" and lesson.mouse.mouse==6 and lesson.mouse.visible==(what in ["wash","pull"]),what+": a key, and the mouse only where it has to move")
+        check(lesson.cap.visible and lesson.cap.letters.text=="Space" and lesson.mouse.mouse==6 and lesson.mouse.visible==(lesson.like in ["wash","pull"]),what+": a key, and the mouse only where it has to move")
     Bindings.restore()
 
 # On every screen and with the longest key it lies on no teat, no hand and no other sheet.
@@ -186,6 +188,7 @@ func places():
             Bindings.swap("milk",0,key)
             Bindings.apply()
             for what in lesson.LESSONS:
+                if what=="skills":continue
                 lesson.begin(what)
                 lesson.modulate.a=1.
                 lesson.visible=true
@@ -203,6 +206,38 @@ func places():
                     if c.visible:check(Rect2(Vector2.ZERO,lesson.size).grow(-14.).encloses(c.get_transform()*Rect2(Vector2.ZERO,c.size)),"%s: the drawing is on its sheet"%name)
     Bindings.restore()
     root.size=Vector2i(1440,810)
+
+# With the first money for a skill the key of the skills is ringed and its lesson stands under it, until the sheet was open once.
+func skills():
+    var up=farm.upgrades
+    for k in up.SKILLS:up.level[k]=0
+    up.apply()
+    farm.learned={wash=1.,pull=1.,press=1.,hold=1.}
+    var least=up.SKILLS.keys().filter(up.open).map(func(k):return up.price(k)).filter(func(p):return p>0).min()
+    farm.money=least-1
+    check(seen()=="" and farm.purse.due=="","Not enough money yet: "+seen())
+    farm.money=least
+    check(seen()=="skills" and farm.purse.due!="","Enough for the first skill: %s, %s"%[seen(),farm.purse.due])
+    check(lesson.cap.visible and lesson.cap.letters.text==Bindings.key("skills"),"It shows the key of the skills: "+lesson.cap.letters.text)
+    for language in [Settings.LANGUAGES.keys()[0]]+Settings.LANGUAGES.keys():
+        TranslationServer.set_locale(language)
+        for size in [Vector2i(1440,810),Vector2i(1024,768),Vector2i(2560,1080)]:
+            root.size=size
+            for i in 3:await process_frame
+            farm._process(0.)
+            lesson.follow(0.)
+            var r=lesson.get_global_rect()
+            check(root.get_visible_rect().grow(-10.).encloses(r),"%s, %s: on the screen, %s"%[language,size,r])
+            for c in farm.gauges+farm.hints.get_children()+farm.purse.get_children():check(not c.visible or not r.intersects(c.get_global_rect()),"%s, %s: off the other sheets, %s"%[language,size,c.get_global_rect()])
+    TranslationServer.set_locale("ru")
+    root.size=Vector2i(1440,810)
+    up.toggle()
+    up.toggle()
+    check(farm.learned.skills==1. and seen()=="" and farm.purse.due=="","Once open it does not come again")
+    farm.learned={wash=1.,pull=1.,press=1.,hold=1.}
+    up.level[up.SKILLS.keys().filter(func(k):return up.SKILLS[k].cost>0)[0]]=1
+    check(seen()=="" and farm.purse.due=="","Whoever has bought something knows the key")
+    farm.money=0
 
 func saved():
     farm.learned={wash=1.,pull=.5}
@@ -237,6 +272,7 @@ func run():
     loops()
     keys()
     await places()
+    await skills()
     saved()
     print("Lesson checks. Failures: ",failures.size())
     quit(0 if failures.is_empty() else 1)

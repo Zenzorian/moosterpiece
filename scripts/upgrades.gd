@@ -198,8 +198,13 @@ func apply():
     herd.music=has("music")
     herd.grow(HERD[many])
 
+# The first time there is money for something: the player has to learn where to spend it, see lesson.gd and the sheet beside the money.
+func calls():
+    return not game.learned.has("skills") and level.values().max()==0 and level.keys().any(can_buy)
+
 func toggle():
     menu.visible=not menu.visible
+    game.learned.skills=1.
     game.player.enabled=not menu.visible
     Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if menu.visible else Input.MOUSE_MODE_CAPTURED
     if menu.visible:menu.refresh()

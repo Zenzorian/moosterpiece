@@ -39,6 +39,7 @@ func render():
         if herd.noon:break
         herd.advance(.1)
         for k in 4:if farm.machines.standing(herd.held[k]) and i%20==0:herd.release(k)
+    farm.noon_deed="feed"
     Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
     await stage(Vector3(4.2,.03,-4.7),f.STORE)
     await shot("1 Box")

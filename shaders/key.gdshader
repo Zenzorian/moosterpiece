@@ -4,7 +4,7 @@ shader_type canvas_item;
 // and there is an arrow.
 uniform vec2 size=vec2(28.);
 // 0 a key, a mouse with 1 the left, 2 the right, 3 the middle button shaded, 4 and 5 those at its side, above that none. -1 is an
-// arrow down, -2 a bar, -3 a ring round a key.
+// arrow down, -2 a bar, -3 a ring round a key, -4 an arrow with a head at both ends.
 uniform int mouse=0;
 // How far the key or the button is down, how much of the arrow is drawn and of the bar shaded.
 uniform float press=0.;
@@ -46,11 +46,12 @@ void fragment(){
     // The pressed button sinks at its front end.
     if(p.y<mid.y&&(mouse==1&&p.x<mid.x||mouse==2&&p.x>mid.x))p.y-=press*2.2*(1.-p.y/mid.y);
     float body=box(p,vec2(1.2),size-1.2,mouse==0?5.5:min(size.x,size.y)*.5-1.2,0.);
-    if(mouse==-1){
-        // The shaft gets wider towards the head.
+    if(mouse==-1||mouse==-4){
+        // The shaft gets wider towards the head, between two heads it is even.
         p.y-=rim;
         float end=mix(9.,size.y-1.-2.*rim,press),t=end-p.y,x=abs(p.x-mid.x+(n(p.y*.12)-.5)*1.2);
-        body=min(max(x-1.1-.9*p.y/end-(n(p.y*.5+step(mid.x,p.x)*50.)-.5)*.4,max(1.-p.y,8.-t)),max((x-t*.6)*.86,t-9.-(n(p.x*.4)-.5)));
+        if(mouse==-4)t=min(t,p.y-1.);
+        body=min(max(x-1.1-(mouse==-4?.6:.9*p.y/end)-(n(p.y*.5+step(mid.x,p.x)*50.)-.5)*.4,max(1.-p.y,8.-t)),max((x-t*.6)*.86,t-9.-(n(p.x*.4)-.5)));
         if(rim>0.){
             float edge=body-rim*(.8+.3*n((p.x+p.y)*.9));
             over(c,PENCIL,.3*smoothstep(.7,-.3,edge));

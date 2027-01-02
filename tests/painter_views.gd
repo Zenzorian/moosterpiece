@@ -35,6 +35,7 @@ func run():
     farm.story.letters=5
     farm.story.choices.school="farm"
     herd.noon=true
+    farm.noon_deed="sketch"
     farm.daylight(.5)
     farm.daylight_cycle.phase=.5
     if "low" in only:farm.daylight_cycle.quality(0)

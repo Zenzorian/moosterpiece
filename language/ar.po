@@ -120,9 +120,21 @@ msgstr "التالي"
 msgid "Смочить тряпку"
 msgstr "بلّل قطعة القماش"
 
-#: scripts/game.gd
+#: scripts/cat.gd
+msgid "Погладить кота"
+msgstr "داعب القط"
+
+#: scripts/cat.gd
+msgid "Погладить кошку"
+msgstr "داعب القطة"
+
+#: scripts/cat.gd
 msgid "Брызнуть коту"
 msgstr "رشّ الحليب للقط"
+
+#: scripts/cat.gd
+msgid "Брызнуть кошке"
+msgstr "رشّ الحليب للقطة"
 
 #: scripts/game.gd
 msgid "Надеть стаканы"
@@ -199,6 +211,18 @@ msgstr "ماء متسخ · إلى حوض الزهور"
 #: scripts/game.gd
 msgid "Встать"
 msgstr "انهض"
+
+#: scripts/picnic.gd
+msgid "Отпить из кружки"
+msgstr "ارشف من الكوب"
+
+#: scripts/picnic.gd
+msgid "Взять яблоко"
+msgstr "خذ تفاحة"
+
+#: scripts/picnic.gd
+msgid "Открыть книгу"
+msgstr "افتح الكتاب"
 
 #: scripts/game.gd
 msgid "Присесть под яблоней"
@@ -303,17 +327,6 @@ msgstr "مرتا"
 #: scripts/game.gd
 msgid "Всё делают аппараты. Табурет у помоста больше не нужен"
 msgstr "الآلات تقوم بكل شيء. لم يعد الكرسي بجانب المنصة لازمًا"
-
-#: scripts/game.gd
-msgid "Позвонить в колокол"
-msgstr "اقرع الجرس"
-
-#: scripts/game.gd
-msgid "Полдень. Вечернюю дойку начинает колокол у помоста"
-msgstr "الظهيرة. الجرس بجانب المنصة يبدأ حلبة المساء"
-
-msgid "День клонится к вечеру. Вечернюю дойку начинает колокол у помоста"
-msgstr "النهار يميل إلى المساء. الجرس بجانب المنصة يبدأ حلبة المساء"
 
 #: scripts/feeding.gd
 msgid "Взять ведро для корма"
@@ -1381,3 +1394,35 @@ msgstr "كيف كانت، لن يخبرك أحد. الآن هي هكذا."
 #: scripts/guide.gd
 msgid "Всё готово · к табурету"
 msgstr "كل شيء جاهز · إلى الكرسي"
+
+#: scripts/noon.gd
+msgid "Полдень. Чем заняться до вечерней дойки?"
+msgstr "الظهيرة. ماذا تفعل حتى حلبة المساء؟"
+
+#: scripts/noon.gd
+msgid "Время вечерней дойки. Коровы идут к помосту"
+msgstr "حان وقت حلبة المساء. الأبقار قادمة إلى المنصة"
+
+#: scripts/noon.gd
+msgid "Покормить коров"
+msgstr "أطعم الأبقار"
+
+#: scripts/noon.gd
+msgid "Молока больше: %s л вместо %s"
+msgstr "حليب أكثر: %s لتر بدلًا من %s"
+
+#: scripts/noon.gd
+msgid "Вечером будет новая картина"
+msgstr "لوحة جديدة في المساء"
+
+#: scripts/noon.gd
+msgid "Отдохнуть"
+msgstr "استرح"
+
+#: scripts/noon.gd
+msgid "Дойка начнётся сразу"
+msgstr "تبدأ الحلبة فورًا"
+
+#: scripts/game.gd
+msgid "Рисовать можно на траве во дворе"
+msgstr "يمكن الرسم على عشب الفناء"

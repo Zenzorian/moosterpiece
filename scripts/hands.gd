@@ -35,6 +35,10 @@ const LEAF=Vector3(-.058,-.014,-.078)
 const HOOKED=[32.,18.,37.,21.,40.,22.,42.,22.,-40.,48.]
 const OPPOSE=[55.,42.,24.]
 const DRAWN=.12
+# The milking deck before the stool: its top, its edge, and over how many metres before that a hand already rises to get over it.
+const DECK=[.575,-5.3,.1]
+# The front of the back of the bench, in its frame: how far behind the middle it is at the height of the seat, and how much it leans with every metre.
+const BACK=[-.09,-.18]
 # The same between the tips of the thumb and the index finger, see nip(): their bends, the middle of the paper between them in the model, the way
 # from it to the thumb and into the sheet.
 const NIP=[57.8,53.6,23.5,30.6,12.7,19.5]
@@ -93,7 +97,10 @@ func _ready():
         var model=preload("res://meshes/hand.glb").instantiate()
         add_child(model)
         rigs.append(model.find_children("*","Skeleton3D",true,false)[0])
-        for m in model.find_children("*","MeshInstance3D",true,false):m.material_override=preload("res://shaders/hand.tres")
+        for m in model.find_children("*","MeshInstance3D",true,false):
+            m.material_override=preload("res://shaders/hand.tres")
+            # Hands without arms would throw a strange shadow.
+            m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         for list in [open,turned]:
             list[hand].resize(15)
             list[hand].fill(0.)
@@ -174,7 +181,32 @@ func _process(dt):
         if reached[hand]<1.:
             model(hand).global_transform=(eyes*left[hand]).interpolate_with(model(hand).global_transform,smoothstep(0.,1.,reached[hand]))
             if now!=Job.MILK and last[hand]!=Job.MILK:tether(hand,1.-smoothstep(.8,1.,reached[hand]))
+        if player.seated:
+            var up_=above(hand)
+            model(hand).global_position.y+=up_
+            if now==Job.WASH:cloth.global_position.y+=up_
+        # On the grass and at the desk she rests too, but not on the bench.
+        if player.resting and game.scene in [null,game.midday]:model(hand).global_position+=player.bench.global_basis.z*behind(hand)
         seen[hand]=to_eyes*model(hand).global_transform
+
+# How much higher a hand has to be to stay out of the deck.
+func above(hand):
+    var least=0.
+    if model(hand).global_position.y>DECK[0]+.25:return least
+    var rig=rigs[hand]
+    for b in rig.get_bone_count():
+        var p=rig.global_transform*rig.get_bone_global_pose(b).origin
+        least=maxf(least,(DECK[0]-p.y)*clampf((DECK[1]-p.z)/DECK[2]+1.,0.,1.))
+    return least
+
+# How much farther from the back of the bench a hand has to be when she turns to the things beside her.
+func behind(hand):
+    var least=0.
+    var rig=rigs[hand]
+    for b in rig.get_bone_count():
+        var p=player.bench.to_local(rig.global_transform*rig.get_bone_global_pose(b).origin)
+        least=maxf(least,BACK[0]+BACK[1]*(p.y-.45)+.02-p.z)
+    return least
 
 # An idle hand: open, the palm turned in. It swings against the boot of its side. The look turns it round the shoulders, so it
 # is always as far from them as an arm with a bent elbow reaches.
@@ -204,13 +236,19 @@ func fist(hand,point,axis,roll=0.,share=1.):
         var n=i*3+k
         bend(hand,i,k,lerpf(turned[hand][n],ROUND[k+(3 if i==4 else 0)]+(LONGER[i] if k==0 else 0.),share))
 
-# Lay the open hand on a surface: out is the way out of it, the fingers point along, bent by some degrees more to scratch.
-func palm(hand,point,out,along,claw=0.):
+# Lay the open hand on a surface: out is the way out of it, the fingers point along, bent by some degrees more to scratch. from is how far
+# before the wrist the point is: the middle of the palm, or more for the roots of the fingers.
+func palm(hand,point,out,along,claw=0.,from=.062):
     var back=-along.slide(out).normalized()
-    model(hand).global_transform=Transform3D(Basis(out.cross(back)*(hand*2.-1.),out,back),point+out*.024+back*.062)
+    model(hand).global_transform=Transform3D(Basis(out.cross(back)*(hand*2.-1.),out,back),point+out*.024+back*from)
     for i in 5:for k in 3:
         var n=k+(3 if i==4 else 0)
         bend(hand,i,k,lerpf(FLAT[n],CURVED[n],.7)+(claw if i<4 else 0.))
+
+# A pose given whole: the place of the model and its bends by finger.
+func put(hand,pose,bends):
+    model(hand).global_transform=pose
+    for n in 15:bend(hand,n/3,n%3,bends[n])
 
 # Hold a pencil or a brush with its tip on a sheet, up is the way out of it. The arm comes from the elbow. Held so many metres from its tip,
 # at .03 the fingertips are there.

@@ -76,6 +76,10 @@ func offers():
     check(farm.interact(false)=="" and not farm.noon_free(),"No sketch while the cows are milked")
     farm.day=maxi(farm.day,2)
     herd.noon=true
+    for deed in ["","feed"]:
+        farm.noon_deed=deed
+        check(farm.interact(false)=="","Not before she has chosen it: "+deed)
+    farm.noon_deed="sketch"
     check(farm.interact(false)=="E   Сесть и рисовать","On the grass at noon")
     for at in [[Vector3(-6.,.6,-5.9),"the platform"],[Vector3(9.,.2,9.),"the house"],[Vector3(5.,.03,-5.75),"the way of the cows"],[Vector3(-25.,.03,4.),"the pasture"],[player.bench.to_global(Vector3(0.,.03,.9)),"the bench"]]:
         await put(at[0])
@@ -93,12 +97,12 @@ func noon():
     scene.move(Vector2(100.,0.),false)
     check(player.rotation.y!=yaw,"The player looks for a view")
     await get_up(scene)
-    check(farm.scene==null and player.enabled and not player.resting and farm.noon_free() and not painter.sketch and not painter.picture and not painter.board.visible,"Nothing is drawn, the noon is still free")
+    check(farm.scene==null and player.enabled and not player.resting and farm.interact(false)=="E   Сесть и рисовать" and not painter.sketch and not painter.picture and not painter.board.visible,"Nothing is drawn, she can sit down again")
     # She takes a view but draws nothing.
     scene=sit_down()
     scene.take()
     await get_up(scene)
-    check(farm.noon_free() and not painter.sketch,"A view without a stroke is no sketch")
+    check(not painter.sketch and not farm.midday.done(),"A view without a stroke is no sketch")
     scene=sit_down()
     yaw=player.rotation.y
     await draw(scene)
@@ -114,7 +118,7 @@ func noon():
     Saves.path=FILE
     check(Saves.write(farm) and files().size()==2,"The sketch is kept while she draws: %s"%[files()])
     await get_up(scene)
-    check(farm.interact(false)=="" and painter.picture,"One deed a noon")
+    check(farm.interact(false)=="" and painter.picture and not herd.noon,"One sketch a noon, and the noon is over")
 
 func again(message):
     check(Saves.write(farm),message+": written")
@@ -171,6 +175,7 @@ func evening():
 func trouble():
     farm.day=maxi(farm.day,2)
     herd.noon=true
+    farm.noon_deed="sketch"
     await put(Vector3(-9.6,.03,3.6))
     var scene=sit_down()
     await draw(scene)
@@ -200,6 +205,7 @@ func trouble():
     # A sketch whose file is gone: the evening goes on without it.
     farm.day=maxi(farm.day,2)
     herd.noon=true
+    farm.noon_deed="sketch"
     await put(Vector3(-9.6,.03,3.6))
     scene=sit_down()
     await draw(scene)
