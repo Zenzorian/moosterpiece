@@ -27,8 +27,8 @@ func _ready():
     box.grow_horizontal=GROW_DIRECTION_BOTH
     box.grow_vertical=GROW_DIRECTION_BOTH
     box.item_rect_changed.connect(func():
-        page.position=box.position-Vector2(56.,28.)
-        page.size=box.size+Vector2(112.,56.))
+        page.position=box.position-Vector2(56.,26.)
+        page.size=box.size+Vector2(112.,52.))
     var head=line(box)
     head.custom_minimum_size.y=72.
     label(head,"Настройки",56).size_flags_horizontal=SIZE_EXPAND_FILL
